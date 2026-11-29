@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiple and dynamical scattering — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch05">
+<main>
+<article class="chapter" id="ch05">
+  <div class="chapnum">Chapter 05</div>
+  <h1>Multiple and dynamical scattering</h1>
+  <p class="standfirst">Everything up to here assumed that an electron interacts with the specimen
+  exactly once and that the specimen is a flat projection. This chapter removes both assumptions:
+  you will be able to say, for any thickness and voltage, how many electrons scatter how many
+  times, derive the multislice algorithm from the Schr&ouml;dinger equation and run it, predict the
+  thickness at which image contrast saturates and then reverses, compute the resolution at which
+  the flat-Ewald-sphere approximation fails, and decide quantitatively whether an energy filter is
+  worth its transmission loss.</p>
+
+  <h2 id="ch05-s1">1. Why one scattering event is not the whole story</h2>
+
+  <p>In <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> the specimen became a <em>phase object</em>: a thin sheet
+  that multiplies the incident wave by \(\exp(i\sigma V_p(\mathbf r))\), where \(V_p\) is the
+  potential projected along the beam and \(\sigma\) the interaction parameter. That picture contains
+  two separate idealisations. The first is <em>kinematic</em>: each electron is deflected at most
+  once, so the scattered amplitude is linear in the potential. The second is <em>geometric</em>: all
+  the scattering happens in one infinitesimally thin plane, so the specimen can be replaced by its
+  projection. Both are excellent for a 20&nbsp;nm film of ice and both are wrong for a 300&nbsp;nm
+  lamella. The purpose of this chapter is to say exactly <em>how</em> wrong, and at what thickness
+  and resolution the error starts to matter.</p>
+
+  <p>Start with the counting problem, which needs no wave mechanics at all. Scattering events along
+  a path are independent and occur at a constant rate per unit length. The number of events \(n\) in
+  a path of length \(t\) is therefore Poisson-distributed with mean \(\mu = t/\Lambda\), where
+  \(\Lambda\) is the mean free path:</p>
+
+  <div class="keyeq">
+    <span class="tag">Poisson statistics of scattering order</span>
+    \[ P(n) = \frac{(t/\Lambda)^{n}}{n!}\,e^{-t/\Lambda},
+       \qquad \langle n \rangle = \frac{t}{\Lambda} \]
+  </div>
+
+  <p>The \(n=0\) term, \(P(0) = e^{-t/\Lambda}\), is the Beer&ndash;Lambert law: the unscattered
+  (and, if you filter, the zero-loss) beam decays exponentially. The \(n=1\) term is everything the
+  kinematic theory of <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> describes. Everything with \(n \ge 2\) is
+  what this chapter is about, and it is <em>not</em> a small correction once \(t\) approaches
+  \(\Lambda\).</p>
+
+  <p>Three mean free paths matter and they are routinely confused:</p>
+
+  <table class="sym">
+    <caption>Table 5.1 &mdash; mean free paths in vitreous ice. The 300&nbsp;kV anchors are
+    measurements: \(\Lambda_{\mathrm{in}}\approx 320\ \mathrm{nm}\) (Yesibolati et al., 2020) to
+    \(395\ \mathrm{nm}\) (Rice et al., 2018), and \(\Lambda_{\mathrm{el}}\approx 300\ \mathrm{nm}\)
+    for scattering outside a standard objective aperture (Rice et al., 2018). The 120 and
+    200&nbsp;kV rows are those anchors scaled by \(\Lambda \propto \beta^{2}\) (and, for the
+    inelastic channel, the Bethe logarithm); the scaled 120&nbsp;kV value of 221&nbsp;nm agrees with
+    the measured \(203 \pm 33\ \mathrm{nm}\) of Grimm et al.&nbsp;(1996). Published values scatter
+    by \(\pm 30\,\%\); treat them as working numbers, not constants of nature.</caption>
+    <thead><tr><th>Symbol</th><th>What it counts</th><th>120 kV</th><th>200 kV</th><th>300 kV</th></tr></thead>
+    <tbody>
+      <tr><td>\(\Lambda_{\mathrm{el}}\)</td><td>Elastic events (deflection, no energy loss)</td>
+          <td class="num">171 nm</td><td class="num">241 nm</td><td class="num">300 nm</td></tr>
+      <tr><td>\(\Lambda_{\mathrm{in}}\)</td><td>Inelastic events (energy loss, mostly plasmon)</td>
+          <td class="num">221 nm</td><td class="num">293 nm</td><td class="num">350 nm</td></tr>
+      <tr><td>\(\Lambda_{\mathrm{tot}}\)</td>
+          <td>Any event; \(\Lambda_{\mathrm{tot}}^{-1}=\Lambda_{\mathrm{el}}^{-1}+\Lambda_{\mathrm{in}}^{-1}\)</td>
+          <td class="num">97 nm</td><td class="num">132 nm</td><td class="num">162 nm</td></tr>
+      <tr><td>\(\lambda\)</td><td>Electron wavelength</td>
+          <td class="num">3.35 pm</td><td class="num">2.51 pm</td><td class="num">1.97 pm</td></tr>
+      <tr><td>\(\sigma\)</td><td>Interaction parameter</td>
+          <td class="num">8.64&#215;10&#8315;&#8308;</td><td class="num">7.29&#215;10&#8315;&#8308;</td>
+          <td class="num">6.53&#215;10&#8315;&#8308; rad/(V&#183;&#8491;)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>&ldquo;The mean free path in ice is 350&nbsp;nm&rdquo; is the <em>inelastic</em> mean free
+    path, the one you use to convert a filtered/unfiltered intensity ratio into an ice thickness.
+    It is <strong>not</strong> the length that governs whether the projection approximation holds.
+    For that you want \(\Lambda_{\mathrm{tot}} \approx 162\ \mathrm{nm}\) at 300&nbsp;kV &mdash;
+    less than half as long. A 150&nbsp;nm lamella is &ldquo;0.43 inelastic mean free paths&rdquo;
+    and sounds thin; it is also &ldquo;0.93 total mean free paths&rdquo;, and only 40&nbsp;% of the
+    electrons emerge unscattered.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 5.1 &mdash; How many times does an electron scatter?</div>
+    <div class="bd">
+      <p><b>Problem.</b> At 300&nbsp;kV, compute the fraction of electrons that scatter
+      \(0, 1, 2\) and \(\ge 2\) times in vitreous ice of thickness 50, 100, 200 and 300&nbsp;nm.
+      Use \(\Lambda_{\mathrm{tot}} = 162\ \mathrm{nm}\) from Table&nbsp;5.1.</p>
+
+      <p><b>Solution.</b> Only one number per thickness is needed, \(\mu = t/\Lambda_{\mathrm{tot}}\),
+      and then \(P(0)=e^{-\mu}\), \(P(1)=\mu e^{-\mu}\), \(P(2)=\tfrac12\mu^{2}e^{-\mu}\). For
+      \(t=100\ \mathrm{nm}\): \(\mu = 100/162 = 0.617\), \(e^{-0.617}=0.539\), so \(P(0)=53.9\,\%\),
+      \(P(1)=0.617\times 0.539=33.3\,\%\), \(P(2)=\tfrac12 (0.617)^2 (0.539)=10.3\,\%\) and
+      \(P(\ge 2)=1-0.539-0.333=12.8\,\%\). Repeating:</p>
+
+      <table>
+        <caption>Table 5.2 &mdash; scattering-order fractions at 300&nbsp;kV,
+        \(\Lambda_{\mathrm{tot}}=162\ \mathrm{nm}\). The last column uses
+        \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\).</caption>
+        <thead><tr><th>\(t\)</th><th>\(\mu\)</th><th>\(P(0)\)</th><th>\(P(1)\)</th><th>\(P(2)\)</th>
+                   <th>\(P(\ge 2)\)</th><th>inelastic at least once</th></tr></thead>
+        <tbody>
+          <tr><td class="num">50 nm</td><td class="num">0.31</td><td class="num">73.4 %</td>
+              <td class="num">22.7 %</td><td class="num">3.5 %</td><td class="num">3.9 %</td>
+              <td class="num">13.3 %</td></tr>
+          <tr><td class="num">100 nm</td><td class="num">0.62</td><td class="num">53.8 %</td>
+              <td class="num">33.3 %</td><td class="num">10.3 %</td><td class="num">12.8 %</td>
+              <td class="num">24.9 %</td></tr>
+          <tr><td class="num">200 nm</td><td class="num">1.24</td><td class="num">29.0 %</td>
+              <td class="num">35.9 %</td><td class="num">22.2 %</td><td class="num">35.1 %</td>
+              <td class="num">43.5 %</td></tr>
+          <tr><td class="num">300 nm</td><td class="num">1.86</td><td class="num">15.6 %</td>
+              <td class="num">29.0 %</td><td class="num">26.9 %</td><td class="num">55.4 %</td>
+              <td class="num">57.6 %</td></tr>
+        </tbody>
+      </table>
+
+      <p><b>Answer.</b> In 50&nbsp;nm ice, plural scattering involves 4&nbsp;% of the electrons and
+      can be ignored. In a 200&nbsp;nm lamella it involves 35&nbsp;%, which is larger than the
+      singly-scattered fraction at 300&nbsp;nm. By 300&nbsp;nm, more electrons have scattered twice
+      or more (55&nbsp;%) than have scattered once or not at all (45&nbsp;%).</p>
+
+      <p><b>Sanity check.</b> The Poisson mean must equal \(\mu\):
+      \(0\times0.156+1\times0.290+2\times0.269+\dots = 1.86\) for the 300&nbsp;nm row, which is
+      \(300/162\). And \(P(\ge 1) = 1-e^{-1.86}=84.4\,\%\) matches the familiar statement that
+      &ldquo;almost nothing gets through a 300&nbsp;nm lamella unscattered&rdquo;.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 5.2 &mdash; The thickness at which plural scattering overtakes single scattering</div>
+    <div class="bd">
+      <p><b>Problem.</b> At what thickness does \(P(\ge 2)\) exceed \(P(1)\)? Evaluate at 300&nbsp;kV
+      and at 120&nbsp;kV, and comment on what this says about low-voltage cryo-EM of cells.</p>
+      <p><b>Solution.</b> Write \(\mu = t/\Lambda_{\mathrm{tot}}\). The condition
+      \(P(\ge 2) &gt; P(1)\) is \(1-e^{-\mu}-\mu e^{-\mu} &gt; \mu e^{-\mu}\), i.e.
+      \(e^{\mu} &gt; 1 + 2\mu\). Solving numerically, \(e^{\mu}=1+2\mu\) at \(\mu = 1.2564\)
+      (check: \(e^{1.2564}=3.513\), \(1+2(1.2564)=3.513\)&nbsp;&#10003;). So the crossover is at
+      \(t = 1.256\,\Lambda_{\mathrm{tot}}\).</p>
+      <p>At 300&nbsp;kV, \(t = 1.256 \times 162 = 204\ \mathrm{nm}\). At 120&nbsp;kV,
+      \(t = 1.256 \times 97 = 122\ \mathrm{nm}\).</p>
+      <p><b>Answer.</b> Plural scattering becomes the majority channel at roughly 200&nbsp;nm on a
+      300&nbsp;kV Krios and at roughly 120&nbsp;nm on a 120&nbsp;kV instrument.
+      <b>Sanity check.</b> The ratio of the two crossover thicknesses, \(204/122 = 1.67\), should
+      equal the ratio of the total mean free paths, \(162/97 = 1.67\)&nbsp;&#10003;, and the mean
+      free paths themselves scale roughly as \(\beta^{2}\):
+      \(\beta^{2}(300)/\beta^{2}(120) = 0.603/0.344 = 1.75\), close to 1.67 once the Bethe
+      logarithm in the inelastic channel is included. This is the quantitative reason cellular
+      cryo-ET is done at 300&nbsp;kV and the reason 100&nbsp;kV instruments, attractive for small
+      particles because the contrast per electron is higher, are not used for thick lamellae.</p>
+    </div>
+  </div>
+
+  <p>The widget below is Table&nbsp;5.2 made continuous. Push the thickness through the 100&ndash;300
+  nm range that a focused-ion-beam lamella actually occupies and watch the bar chart of \(P(n)\)
+  slide to the right.</p>
+
+  <div id="w05-poisson"></div>
+
+  <h2 id="ch05-s2">2. Three different things called &ldquo;multiple scattering&rdquo;</h2>
+
+  <p>The literature uses one phrase for three physically distinct processes with different
+  remedies. Separating them is most of the battle.</p>
+
+  <h3>(i) Plural <em>elastic</em> scattering &mdash; the one that breaks the projection approximation</h3>
+
+  <p>An electron is deflected twice or more by the electrostatic potential, losing no energy. The
+  exit wave is then no longer linear in the potential: the amplitude scattered into a given
+  direction contains terms in \(V^{2}, V^{3},\dots\). Because the energy is unchanged, these
+  electrons remain perfectly coherent with the unscattered beam and are transferred by the objective
+  lens exactly as singly-scattered electrons are. They do not degrade the image in any obvious way
+  &mdash; they simply make it a <em>nonlinear</em> function of the structure you are trying to
+  recover. This is the dangerous one, because nothing in the micrograph announces it. Multislice
+  (Section&nbsp;3) is the way to model it.</p>
+
+  <h3>(ii) Inelastic scattering &mdash; the one that makes a blurred background</h3>
+
+  <p>The electron excites the specimen: a valence/plasmon excitation at \(\Delta E \approx
+  20\text{--}25\ \mathrm{eV}\) in water and organics, far less often a core loss (C&ndash;K at
+  284&nbsp;eV, N&ndash;K at 400&nbsp;eV, O&ndash;K at 532&nbsp;eV). Three consequences follow, and
+  they are the whole justification for energy filtering (Section&nbsp;8):</p>
+
+  <ul class="chk-list">
+    <li><strong>The scattering is extremely forward-peaked.</strong> The characteristic angle is
+    \(\theta_E = \Delta E / (\gamma m_0 v^{2})\). At 300&nbsp;kV with \(\Delta E = 20\ \mathrm{eV}\),
+    \(\theta_E = 5.4\times10^{-5}\ \mathrm{rad} = 0.054\ \mathrm{mrad}\) &mdash; two orders of
+    magnitude smaller than a typical objective aperture semi-angle. Essentially every inelastically
+    scattered electron reaches the detector unless you remove it deliberately.</li>
+    <li><strong>The event is delocalised.</strong> A plasmon is a collective excitation; the
+    impact parameter is of order \(0.8\lambda/\theta_E^{3/4} \approx 2.5\ \mathrm{nm}\) (Egerton's
+    delocalisation estimate). The inelastic image therefore carries structural information only down
+    to a few nanometres.</li>
+    <li><strong>It is defocused by chromatic aberration.</strong> A 20&nbsp;eV loss at 300&nbsp;kV
+    with \(C_c = 2.7\ \mathrm{mm}\) produces a defocus offset
+    \(\Delta f = C_c \Delta E/E = 2.7\times10^{7}\,\mathring{\mathrm A} \times 20/3\times10^{5}
+    = 1800\ \mathring{\mathrm A} = 180\ \mathrm{nm}\), and a transverse blur
+    \(\delta = \Delta f\,\lambda k\) that is 3.5&nbsp;&aring; at 10&nbsp;&aring; resolution and
+    8.9&nbsp;&aring; at 4&nbsp;&aring;.</li>
+  </ul>
+
+  <p>Put together: inelastically scattered electrons contribute a smooth, nearly structureless haze
+  on which the elastic image sits. They add shot noise but almost no high-resolution signal. They do
+  not break the projection approximation; they dilute it.</p>
+
+  <h3>(iii) Dynamical diffraction &mdash; the crystallographic one</h3>
+
+  <p>In a crystal, plural elastic scattering is not a diffuse redistribution but a coherent,
+  resonant exchange of amplitude between a small number of Bragg beams. Section&nbsp;7 treats it
+  properly. It is the dominant concern in materials electron microscopy and in micro-crystal
+  electron diffraction (MicroED), and &mdash; as we will show &mdash; is almost irrelevant for
+  single particles in amorphous ice, because an amorphous specimen has no reciprocal lattice points
+  to be resonantly excited.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>For a protein in vitreous ice the sequence of failures as you increase thickness is:
+    (1) the <em>weak</em>-phase approximation fails first, at a few tens of nanometres, because
+    \(\sigma V_p\) stops being small; (2) the <em>projection</em> approximation fails next, at around
+    100&nbsp;nm for high-resolution information, because of Fresnel propagation <em>inside</em> the
+    specimen (equivalently, Ewald-sphere curvature); (3) genuine plural <em>elastic</em> scattering
+    becomes quantitatively important last, near 200&nbsp;nm. Dynamical diffraction in the
+    crystallographic sense never arrives at all. People who say &ldquo;multiple scattering ruins
+    thick specimens&rdquo; usually mean (2) and the inelastic background, not (3).</p>
+  </div>
+
+  <h2 id="ch05-s3">3. From the Schr&ouml;dinger equation to multislice</h2>
+
+  <p>Multislice is the standard numerical solution of the full elastic scattering problem
+  (Cowley &amp; Moodie, 1957; the modern reference implementation is Kirkland's). It is not a
+  perturbation series: it is an exact integration of a parabolic wave equation, and its only
+  approximations are the paraxial reduction and the finite slice thickness. Deriving it is worth
+  doing in full, because every term you drop reappears later as a known failure mode.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the multislice recursion</div>
+    <div class="bd">
+      <p><b>Step 1: the stationary Schr&ouml;dinger equation.</b> An electron of total kinetic
+      energy \(eV_{\mathrm{acc}}\) moving in the specimen's electrostatic potential
+      \(V(\mathbf r_\perp, z)\) (positive inside matter; the potential <em>energy</em> of the
+      electron is \(-eV\)) obeys</p>
+      \[ -\frac{\hbar^{2}}{2m}\nabla^{2}\Psi - eV(\mathbf r_\perp,z)\,\Psi = E\,\Psi , \]
+      <p>with \(m = \gamma m_0\) the relativistic mass. Writing \(E = \hbar^{2}k_0^{2}\cdot
+      (2\pi)^{2}/(2m)\) with \(k_0 = 1/\lambda\) in cycles per &aring;ngstr&ouml;m, this rearranges
+      to</p>
+      \[ \nabla^{2}\Psi + 4\pi^{2}k_0^{2}\Psi + \frac{2me}{\hbar^{2}}V\Psi = 0 . \]
+
+      <p><b>Step 2: factor out the carrier wave.</b> The electron is travelling very nearly along
+      \(+z\) at a wavelength of 2&nbsp;pm, while the structure we care about varies on &aring;ngstr&ouml;m
+      scales. Separate the fast carrier from a slowly varying envelope \(\psi\):</p>
+      \[ \Psi(\mathbf r_\perp, z) = \psi(\mathbf r_\perp, z)\, e^{2\pi i k_0 z} . \]
+      <p>Substituting and cancelling the common exponential,</p>
+      \[ \nabla_\perp^{2}\psi + \frac{\partial^{2}\psi}{\partial z^{2}}
+         + 4\pi i k_0 \frac{\partial \psi}{\partial z} + \frac{2me}{\hbar^{2}}V\psi = 0 . \]
+
+      <p><b>Step 3: the paraxial / forward-scattering approximation.</b> Drop
+      \(\partial^{2}\psi/\partial z^{2}\) against \(4\pi k_0 \,\partial\psi/\partial z\). This is
+      legitimate when the envelope changes little over one wavelength, i.e. when all the scattering
+      is at small angles. It removes backscattering entirely and makes the equation first order in
+      \(z\) &mdash; parabolic, formally identical to a time-dependent Schr&ouml;dinger equation with
+      \(z\) in the role of time:</p>
+      \[ \boxed{\;\frac{\partial \psi}{\partial z}
+         = \underbrace{\frac{i\lambda}{4\pi}\nabla_\perp^{2}\psi}_{\hat A\,:\ \text{diffraction}}
+         + \underbrace{i\sigma V(\mathbf r_\perp,z)\,\psi}_{\hat B\,:\ \text{phase shift}} \;} \]
+      <p>where the interaction parameter has emerged automatically as</p>
+      \[ \sigma = \frac{2\pi m e \lambda}{h^{2}} = \frac{2\pi e}{h v}
+         = \frac{2\pi}{\lambda V_{\mathrm{acc}}}\,
+           \frac{m_0c^{2}+eV_{\mathrm{acc}}}{2m_0c^{2}+eV_{\mathrm{acc}}} , \]
+      <p>which is \(6.53\times10^{-4}\ \mathrm{rad\,V^{-1}\mathring{A}^{-1}}\) at 300&nbsp;kV.</p>
+
+      <p><b>Step 4: formal solution and the split-operator factorisation.</b> The formal solution
+      over a slab from \(z\) to \(z+\Delta z\) is
+      \(\psi(z+\Delta z) = \exp\!\big[\int_z^{z+\Delta z}(\hat A + \hat B)\,\mathrm dz'\big]\psi(z)\).
+      The two operators do not commute: \(\hat A\) is diagonal in Fourier space,
+      \(\hat B\) is diagonal in real space. Use the Lie&ndash;Trotter factorisation</p>
+      \[ e^{(\hat A+\hat B)\Delta z} = e^{\hat B \Delta z}\,e^{\hat A \Delta z}
+         \;-\; \tfrac12 [\hat A,\hat B]\,\Delta z^{2} + \mathcal O(\Delta z^{3}) . \]
+
+      <p><b>Step 5: identify the two factors.</b> The \(\hat B\) factor is a pure multiplication by
+      the <em>transmission function</em> of the slice,</p>
+      \[ t_n(\mathbf r_\perp) = \exp\!\Big[i\sigma \!\!\int_{z_n}^{z_n+\Delta z}\!\! V(\mathbf r_\perp,z)\,\mathrm dz\Big]
+        \;\equiv\; \exp\!\big[i\sigma v_n(\mathbf r_\perp)\big], \]
+      <p>with \(v_n\) the potential of slice \(n\) projected onto its own mid-plane (units
+      V&#183;&#8491;). The \(\hat A\) factor is diagonal in Fourier space, where
+      \(\nabla_\perp^{2} \to -4\pi^{2}k^{2}\):</p>
+      \[ P_{\Delta z}(\mathbf k) = \exp\!\Big[\frac{i\lambda}{4\pi}\big(-4\pi^{2}k^{2}\big)\Delta z\Big]
+         = \exp\!\big(-i\pi\lambda k^{2}\Delta z\big), \]
+      <p>the <em>Fresnel propagator</em> for a distance \(\Delta z\).</p>
+
+      <p><b>Step 6: the recursion.</b> Multiply by the slice, propagate to the next slice, repeat:</p>
+      \[ \psi_{n+1}(\mathbf r_\perp) = \mathcal F^{-1}\Big\{ P_{\Delta z}(\mathbf k)\;
+         \mathcal F\big\{ t_n(\mathbf r_\perp)\,\psi_n(\mathbf r_\perp) \big\} \Big\},
+         \qquad \psi_0 = 1 . \]
+      <p>Two fast Fourier transforms per slice. That is the entire algorithm.</p>
+    </div>
+  </div>
+
+  <div class="keyeq">
+    <span class="tag">Multislice</span>
+    \[ \psi_{n+1} = P_{\Delta z} \otimes \big( t_n\,\psi_n \big),
+       \qquad t_n = e^{\,i\sigma v_n},
+       \qquad P_{\Delta z}(\mathbf k) = e^{-i\pi\lambda k^{2}\Delta z} \]
+  </div>
+
+  <h3>What was dropped, and when it bites</h3>
+
+  <p><strong>(a) The \(\partial^{2}_z\) term (backscattering and non-paraxiality).</strong> The exact
+  longitudinal wavevector for an in-plane spatial frequency \(k\) is
+  \(k_z = \sqrt{k_0^{2}-k^{2}}\); the parabolic equation keeps only
+  \(k_0 - \lambda k^{2}/2\). The next term is \(\lambda^{3}k^{4}/8\), so the phase error accumulated
+  over a thickness \(t\) is \(2\pi t \lambda^{3}k^{4}/8\). At 300&nbsp;kV over \(t = 1000\
+  \mathring{\mathrm A}\) this is \(6\times10^{-3}\) rad at \(k = 1\ \mathring{\mathrm A}^{-1}\)
+  (1&nbsp;&aring; resolution) and 0.23&nbsp;rad at \(k = 2.5\ \mathring{\mathrm A}^{-1}\). It is
+  negligible for cryo-EM and matters for high-angle work on heavy elements.</p>
+
+  <p><strong>(b) The Trotter commutator.</strong> \([\hat A,\hat B] \propto \nabla_\perp^{2}V +
+  2(\nabla_\perp V)\!\cdot\!\nabla_\perp\): the splitting error is concentrated where the potential
+  varies <em>rapidly across the beam</em>, i.e. at atomic cores. The naive factorisation above is
+  globally first order in \(\Delta z\); the symmetric (Strang) form
+  \(P_{\Delta z/2}\,t_n\,P_{\Delta z/2}\) is globally second order for the same cost and is what
+  careful implementations use.</p>
+
+  <p><strong>(c) Projecting the potential within a slice.</strong> Replacing \(V(\mathbf r_\perp,z)\)
+  by its projection onto the slice mid-plane throws away the \(z\)-structure inside \(\Delta z\).
+  For atomic-resolution simulation that forces \(\Delta z \lesssim 1\text{--}2\ \mathring{\mathrm A}\),
+  comparable to the core size of an atom. For cryo-EM at 3&ndash;5&nbsp;&aring; target resolution,
+  slices of 5&ndash;20&nbsp;&aring; are entirely adequate, which is why whole-cell multislice
+  simulations are tractable.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 5.3 &mdash; Is a single multislice slice a weak phase object?</div>
+    <div class="bd">
+      <p><b>Problem.</b> At 300&nbsp;kV, with the mean inner potential of protein
+      \(\approx 7.8\ \mathrm V\) and of vitreous ice \(\approx 4.15\ \mathrm V\), compute the phase
+      shift imposed by (i) a 2&nbsp;&aring; slice of protein, (ii) a 20&nbsp;&aring; slice of
+      protein, (iii) the whole 200&nbsp;nm lamella. How many slices does the lamella need at
+      \(\Delta z = 2\ \mathring{\mathrm A}\) and at \(20\ \mathring{\mathrm A}\)?</p>
+      <p><b>Solution.</b> \(\phi = \sigma V \Delta z\) with
+      \(\sigma = 6.53\times10^{-4}\ \mathrm{rad\,V^{-1}\mathring{A}^{-1}}\).</p>
+      <ul class="chk-list">
+        <li>2&nbsp;&aring; of protein: \(\phi = 6.53\times10^{-4}\times 7.8 \times 2
+        = 1.02\times10^{-2}\ \mathrm{rad} = 0.58^\circ\).</li>
+        <li>20&nbsp;&aring; of protein: \(\phi = 0.102\ \mathrm{rad} = 5.8^\circ\).</li>
+        <li>2000&nbsp;&aring; of protein-dense material:
+        \(\phi = 6.53\times10^{-4}\times7.8\times2000 = 10.2\ \mathrm{rad}\), i.e. more than three
+        full cycles.</li>
+      </ul>
+      <p>Slice counts: \(2000/2 = 1000\) slices, or \(2000/20 = 100\) slices.</p>
+      <p><b>Answer.</b> Every individual slice is a textbook weak phase object
+      (\(\phi \ll 1\)) even at 20&nbsp;&aring;, which is precisely why the factorisation
+      \(t_n = e^{i\sigma v_n} \approx 1 + i\sigma v_n\) is numerically benign; the whole specimen is
+      emphatically not (\(\phi = 10.2\ \mathrm{rad}\)). Multislice works by never asking a single
+      step to be strongly scattering. <b>Sanity check.</b> The accumulated phase must be the sum of
+      the slice phases: \(1000 \times 1.02\times10^{-2} = 10.2\ \mathrm{rad}\)&nbsp;&#10003;. The
+      relevant number for <em>contrast</em>, though, is not the absolute phase but the
+      protein-minus-ice difference, \(\Delta V \approx 3.5\ \mathrm V\), which over 2000&nbsp;&aring;
+      gives 4.6&nbsp;rad &mdash; still far outside the weak-phase regime (Section&nbsp;5).</p>
+    </div>
+  </div>
+
+  <p>The widget below runs the recursion live, and it is the one to spend time on. Press play: the
+  wave steps down through the specimen one slice at a time, and the second panel paints
+  \(\bigl||\psi|^{2}-1\bigr|\) at every depth it has reached, so the scattered wave is visible as
+  it peels off each feature and fans out sideways between slices. Ahead of the wave nothing has
+  happened yet and the illumination is still the incident plane wave, which is why that region is
+  blank. Pause at any moment and drag the depth slider: the animation and the slider are the same
+  control, so you can step back and forth through the calculation by hand and read the slice
+  number. Watch the <em>intensity</em> panels in particular: a pure phase object has
+  \(|\psi|^{2}=1\) everywhere by construction, so <strong>every deviation from flat that you see is
+  Fresnel propagation happening inside the specimen</strong> &mdash; the projection approximation
+  failing in front of you, with no multiple scattering required. Notice too that the spreading
+  starts at the <em>narrow</em> feature near the top and barely touches the wide one at the
+  bottom, exactly as \(d=\sqrt{\lambda t}\) says it should.</p>
+
+  <div id="w05-multislice"></div>
+
+  <h2 id="ch05-s4">4. The Fresnel propagator, sampling, and the 2/3 rule</h2>
+
+  <p>The propagator deserves its own section because almost every multislice artefact traces back to
+  it. In Fourier space it is a pure phase factor</p>
+
+  <div class="keyeq">
+    <span class="tag">Fresnel propagator, Fourier and real space</span>
+    \[ P_{\Delta z}(\mathbf k) = e^{-i\pi\lambda k^{2}\Delta z},
+       \qquad
+       p_{\Delta z}(\mathbf r) = \frac{1}{i\lambda \Delta z}\,
+       \exp\!\Big(\frac{i\pi r^{2}}{\lambda \Delta z}\Big) \]
+  </div>
+
+  <p>The real-space form is a chirp &mdash; a complex Gaussian of imaginary width &mdash; and
+  convolving with it is what spreads a point of the exit wave into a Fresnel fringe pattern of
+  radius \(\sqrt{\lambda \Delta z}\). Three practical facts follow.</p>
+
+  <p><strong>Fact 1: the lateral spread over the specimen thickness.</strong> Information at spatial
+  frequency \(k\) travels at angle \(\theta = \lambda k\) from the axis, so over a thickness \(t\) it
+  moves sideways by \(\lambda k t\). At 300&nbsp;kV, 3&nbsp;&aring; information
+  (\(k = 0.333\ \mathring{\mathrm A}^{-1}\)) crossing a 100&nbsp;nm specimen is displaced by
+  \(0.0197 \times 0.333 \times 1000 = 6.6\ \mathring{\mathrm A}\) &mdash; more than twice the
+  feature size it describes. That single number is the projection approximation dying.</p>
+
+  <p><strong>Fact 2: the propagator must be sampled, not just the wave.</strong> On an
+  \(N\times N\) grid of pixel size \(a\), the propagator phase between adjacent Fourier pixels is
+  \(\Delta\phi = \pi\lambda \Delta z\,\big[(k+\delta k)^{2}-k^{2}\big] \approx
+  2\pi\lambda \Delta z\, k\,\delta k\) with \(\delta k = 1/(Na)\). Requiring
+  \(\Delta\phi &lt; \pi\) at \(k = k_{\max}\) gives the sampling condition
+  \(\Delta z &lt; Na/(2\lambda k_{\max})\). It is generous &mdash; for
+  \(N=512, a=1\ \mathring{\mathrm A}, k_{\max}=1/3\): \(\Delta z &lt; 512/(2\times0.0197\times0.333)
+  = 3.9\times10^{4}\ \mathring{\mathrm A}\) &mdash; but it is the condition that fails first when
+  people try to simulate a whole 1&nbsp;&micro;m cell in one or two slices.</p>
+
+  <p><strong>Fact 3: band-width limiting is compulsory, not optional.</strong> Each slice multiplies
+  \(\psi\) by \(t_n\) in real space, which convolves their spectra in Fourier space. The product of
+  two functions each band-limited to \(k_b\) contains frequencies up to \(2k_b\). On a periodic FFT
+  grid with Nyquist frequency \(k_N = 1/(2a)\), anything above \(k_N\) folds back as
+  \(k \to k - 2k_N\), i.e. aliases into the band you are keeping. Demanding that the aliased
+  components land <em>outside</em> the retained band,</p>
+
+  \[ 2k_b - 2k_N \le -k_b \quad\Longrightarrow\quad k_b \le \tfrac{2}{3}\,k_N , \]
+
+  <p>which is the <strong>two-thirds rule</strong>: after every slice (or, equivalently, built into
+  the propagator), zero all amplitudes with \(k &gt; \tfrac23 k_N\). Without it, high-frequency
+  energy generated at the atom cores wraps around the array and reappears as spurious low-frequency
+  structure that grows slice by slice &mdash; the classic symptom is a multislice simulation whose
+  background fluctuations increase steadily with thickness for no physical reason.</p>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p>Strictly, \(t_n = \exp(i\sigma v_n)\) is not a quadratic nonlinearity but an entire function,
+    so its spectrum is unbounded and no finite cut-off is exactly sufficient. The 2/3 rule is the
+    standard compromise, borrowed from pseudo-spectral fluid dynamics, and it is adequate because
+    \(\sigma v_n \ll 1\) per slice makes the quadratic term dominant. Some codes band-limit to
+    \(\tfrac12 k_N\) when the specimen contains heavy atoms.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 5.4 &mdash; What resolution is a multislice simulation actually valid to?</div>
+    <div class="bd">
+      <p><b>Problem.</b> You simulate a 100&nbsp;nm ice slab on a \(512\times512\) grid at
+      \(a = 1.0\ \mathring{\mathrm A}\)/pixel, 300&nbsp;kV, with \(\Delta z = 5\ \mathring{\mathrm A}\).
+      (i) To what resolution is the output trustworthy? (ii) What pixel size would you need for a
+      trustworthy 2&nbsp;&aring;? (iii) How much memory and how many FFTs does that cost?</p>
+      <p><b>Solution.</b> (i) \(k_N = 1/(2\times1.0) = 0.5\ \mathring{\mathrm A}^{-1}\). The
+      band-limit is \(k_b = \tfrac23 \times 0.5 = 0.333\ \mathring{\mathrm A}^{-1}\), i.e.
+      \(d = 1/k_b = 3.0\ \mathring{\mathrm A}\). Everything the simulation reports beyond
+      3&nbsp;&aring; is aliasing, not physics.</p>
+      <p>(ii) For \(d = 2\ \mathring{\mathrm A}\) we need \(k_b = 0.5\), hence
+      \(k_N = 1.5 k_b = 0.75\ \mathring{\mathrm A}^{-1}\), hence
+      \(a = 1/(2k_N) = 0.667\ \mathring{\mathrm A}\)/pixel. To keep the same
+      \(512\ \mathring{\mathrm A}\) field of view that requires \(512/0.667 = 768\) pixels; round up
+      to 1024 for a fast FFT length.</p>
+      <p>(iii) A 100&nbsp;nm slab at \(\Delta z = 5\ \mathring{\mathrm A}\) is 200 slices, i.e. 400
+      two-dimensional FFTs of size \(1024^{2}\). A complex \(1024^{2}\) array in double precision is
+      \(1024^{2}\times 16 = 16.8\ \mathrm{MB}\); the projected potentials, if you cache them all,
+      are another \(200 \times 8.4\ \mathrm{MB} = 1.7\ \mathrm{GB}\), so in practice you generate
+      them slice by slice.</p>
+      <p><b>Answer.</b> 3.0&nbsp;&aring; as set up; 0.667&nbsp;&aring;/pixel (1024&sup2;) for
+      2&nbsp;&aring;. <b>Sanity check.</b> The ratio of costs between the two set-ups is
+      \((1024/512)^{2} = 4\) in memory and \(4\log_2\) in time &mdash; multislice cost scales as
+      \(a^{-2}\log(1/a)\) at fixed field of view, which is why simulating a realistically large
+      cellular volume at atomic sampling is a cluster job, not a laptop job.</p>
+    </div>
+  </div>
+
+  <h2 id="ch05-s5">5. Thickness dependence of contrast: growth, saturation, reversal</h2>
+
+  <p>Take a feature whose potential exceeds that of the surrounding ice by
+  \(\Delta V \approx 3.5\ \mathrm V\) (protein at \(\approx 7.8\ \mathrm V\) against vitreous ice at
+  \(\approx 4.15\ \mathrm V\)) and whose thickness along the beam is \(t\). Ignore propagation for a
+  moment; the exit wave inside the feature is</p>
+
+  \[ \psi = e^{\,i\phi}, \qquad \phi = \sigma\,\Delta V\,t , \]
+
+  <p>and outside it is 1. The <em>difference</em> wave that the objective lens turns into contrast is
+  \(e^{i\phi}-1 = \underbrace{(\cos\phi - 1)}_{\text{behaves like amplitude contrast}}
+  + \; i\underbrace{\sin\phi}_{\text{phase contrast}}\). Three regimes follow immediately:</p>
+
+  <table>
+    <caption>Table 5.3 &mdash; regimes of the phase-object expansion for a protein feature against
+    ice, \(\Delta V = 3.5\ \mathrm V\), 300&nbsp;kV
+    (\(\sigma \Delta V = 2.28\times10^{-3}\ \mathrm{rad/\mathring{A}}\)).</caption>
+    <thead><tr><th>Regime</th><th>Condition</th><th>Exit wave</th><th>Thickness at 300 kV</th></tr></thead>
+    <tbody>
+      <tr><td>Weak phase object</td><td>\(\phi \ll 1\)</td><td>\(1 + i\phi\); contrast \(\propto t\)</td>
+          <td class="num">\(t \lesssim 100\ \mathring{\mathrm A}\) for \(\phi &lt; 0.23\)</td></tr>
+      <tr><td>Strong (full) phase object</td><td>\(\phi \sim 1\)</td>
+          <td>\(e^{i\phi}\); contrast \(\propto \sin\phi\), saturating</td>
+          <td class="num">\(\phi = \pi/2\) at 688 &#8491; = 69 nm</td></tr>
+      <tr><td>Reversed contrast</td><td>\(\phi &gt; \pi\)</td>
+          <td>\(\sin\phi &lt; 0\): dark features go light</td>
+          <td class="num">\(\phi = \pi\) at 1375 &#8491; = 138 nm</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box worked">
+    <div class="hd">Example 5.5 &mdash; Where does contrast saturate and reverse?</div>
+    <div class="bd">
+      <p><b>Problem.</b> For \(\Delta V = 3.5\ \mathrm V\), find the thickness at which the phase
+      contrast of a feature is maximal and the thickness at which it vanishes, at 300&nbsp;kV and at
+      200&nbsp;kV. Comment on which voltage is better for thick specimens.</p>
+      <p><b>Solution.</b> Maximum of \(\sin\phi\) at \(\phi = \pi/2\), zero at \(\phi = \pi\), with
+      \(\phi = \sigma \Delta V t\).</p>
+      <p>At 300&nbsp;kV: \(\sigma\Delta V = 6.526\times10^{-4}\times3.5
+      = 2.284\times10^{-3}\ \mathrm{rad/\mathring{A}}\). So
+      \(t_{\pi/2} = 1.5708/2.284\times10^{-3} = 688\ \mathring{\mathrm A} = 68.8\ \mathrm{nm}\) and
+      \(t_{\pi} = 1375\ \mathring{\mathrm A} = 137.5\ \mathrm{nm}\).</p>
+      <p>At 200&nbsp;kV: \(\sigma\Delta V = 7.288\times10^{-4}\times3.5
+      = 2.551\times10^{-3}\), giving \(t_{\pi/2} = 616\ \mathring{\mathrm A} = 61.6\ \mathrm{nm}\)
+      and \(t_{\pi} = 1232\ \mathring{\mathrm A} = 123\ \mathrm{nm}\).</p>
+      <p><b>Answer.</b> Contrast peaks near 69&nbsp;nm of protein-dense material at 300&nbsp;kV and
+      reverses beyond 138&nbsp;nm; both thresholds are about 11&nbsp;% lower at 200&nbsp;kV. The
+      higher voltage buys you a thicker usable specimen before the response becomes nonlinear,
+      exactly in the ratio \(\sigma_{200}/\sigma_{300} = 1.117\).</p>
+      <p><b>Sanity check.</b> These are thicknesses of <em>continuous protein</em>, which is why a
+      300&nbsp;nm lamella of cytoplasm (perhaps 20&ndash;30&nbsp;% protein by volume along any one
+      column) does not actually show inverted contrast everywhere: the effective \(\Delta V\)
+      averaged along a column is a few tenths of a volt, not 3.5&nbsp;V. Dense organelles, lipid
+      droplets, carbon support film edges and gold fiducials <em>do</em> cross these thresholds,
+      which is one reason fiducials look strange in thick tomograms.</p>
+    </div>
+  </div>
+
+  <p>The next widget measures this properly rather than by hand-waving. It builds a one-dimensional
+  protein-like object, computes the exit wave three ways &mdash; weak phase object, full phase
+  object, and multislice &mdash; applies a real contrast transfer function to each, and then
+  extracts the amplitude of the <em>linear-response component</em> of the image with a matched
+  filter. Plotted against thickness, the weak-phase model is a straight line by construction, the
+  phase-object model peaks and reverses, and multislice departs from both once Fresnel propagation
+  inside the specimen becomes significant.</p>
+
+  <div id="w05-divergence"></div>
+
+  <p>Two features of that widget deserve comment. First, the measured reversal thickness sits
+  <em>beyond</em> the analytic \(\sigma\Delta V t = \pi\) point. That is not an error: at
+  \(\phi = \pi\) the exit wave is \(1 - 2m(\mathbf r)\), a purely <em>real</em> object, and
+  the \((\cos\phi - 1)\) term behaves like amplitude contrast, which the matched filter also
+  picks up. The pure \(\sin\phi\) zero is the behaviour of the phase channel alone. Second, the
+  multislice and phase-object curves stay within a few per cent of each other up to a couple of
+  hundred nanometres for this object, because its features are 25&ndash;100&nbsp;&aring; across
+  while the Fresnel radius \(\sqrt{\lambda t}\) is only 8.9&nbsp;&aring; at 400&nbsp;nm. Shrink
+  the features and the gap opens immediately &mdash; that is the content of the previous widget,
+  where the 10&nbsp;&aring; column develops visible propagation fringes within 20&nbsp;nm.</p>
+
+  <div class="box example">
+    <div class="hd">Example 5.6 &mdash; What goes wrong: a gold fiducial in a 250 nm lamella</div>
+    <div class="bd">
+      <p>A 10&nbsp;nm colloidal gold fiducial has a mean inner potential of roughly 30&nbsp;V, so at
+      300&nbsp;kV its central column imposes
+      \(\phi = 6.53\times10^{-4}\times30\times100 = 1.96\ \mathrm{rad}\) &mdash; already past
+      \(\pi/2\). Its edges, where the column is shorter, sit on the rising part of \(\sin\phi\)
+      while its centre sits past the maximum, so the fiducial images with a bright core inside a
+      dark ring at some defocus values and the reverse at others, and the apparent centre of mass
+      shifts with defocus. Fiducial-based tilt-series alignment packages (IMOD's
+      <code>beadtrack</code>) fit the bead centre from a model that assumes a simple dark blob;
+      this is a known source of residual alignment error in thick, high-defocus tomograms, and it is
+      one reason patch-tracking alignment (AreTomo, Warp/M) has largely displaced fiducials for
+      lamella data. The deeper point is that the <em>same</em> object can be dark, invisible or
+      bright depending only on how much of it the beam passed through.</p>
+    </div>
+  </div>
+
+  <h2 id="ch05-s6">6. Ewald sphere curvature and the projection approximation</h2>
+
+  <p>The projection (central-slice) theorem that underpins all of single-particle reconstruction
+  says: the Fourier transform of a projection of an object equals a <em>plane</em> through the
+  object's three-dimensional transform. Elastic scattering does not actually sample a plane. It
+  samples a sphere.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the resolution limit set by Ewald curvature</div>
+    <div class="bd">
+      <p>Elastic scattering conserves \(|\mathbf k|\): the incident wavevector has magnitude
+      \(1/\lambda\) and so does the scattered one. The set of momentum transfers
+      \(\mathbf q = \mathbf k_{\mathrm{out}} - \mathbf k_{\mathrm{in}}\) therefore lies on a sphere
+      of radius \(1/\lambda\) passing through the origin &mdash; the Ewald sphere. For an in-plane
+      transfer of magnitude \(k\), the out-of-plane component is</p>
+      \[ q_z = \frac{1}{\lambda} - \sqrt{\frac{1}{\lambda^{2}} - k^{2}}
+             = \frac{\lambda k^{2}}{2} + \frac{\lambda^{3}k^{4}}{8} + \dots \]
+      <p>A projection assumes the measurement was made at \(q_z = 0\). The error is tolerable only
+      if the object's transform does not change appreciably over \(q_z\). For an object of
+      thickness \(t\), the transform varies on a scale \(\delta q_z \sim 1/t\) (a slab of thickness
+      \(t\) has reciprocal-space &ldquo;rel-rods&rdquo; of length \(\approx 1/t\)). The condition
+      is therefore</p>
+      \[ \frac{\lambda k^{2}}{2} \;\lesssim\; \frac{c}{t},\qquad c = \mathcal O(1), \]
+      <p>which rearranges to a limiting resolution</p>
+      \[ d \;=\; \frac1k \;\gtrsim\; \sqrt{\frac{\lambda t}{2c}} . \]
+      <p>The conventional choice \(c = \tfrac12\) &mdash; allow the Ewald sphere to depart from the
+      plane by half a rel-rod half-width &mdash; gives the form most often quoted:</p>
+      \[ \boxed{\;d_{\min} \approx \sqrt{\lambda\,t}\;}
+         \qquad\text{equivalently}\qquad t_{\max} \approx \frac{d^{2}}{\lambda} . \]
+      <p>A stricter criterion (demand a phase error below \(\pi/2\) at the extreme planes of the
+      object, \(c = \tfrac14\)) gives \(d_{\min} = \sqrt{2\lambda t}\), a factor \(\sqrt2\) worse; a
+      looser one, \(c=1\), gives \(\sqrt{\lambda t/2}\). Papers quote all three, so always check the
+      prefactor before comparing numbers.</p>
+    </div>
+  </div>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>\(d_{\min}=\sqrt{\lambda t}\) is the same physics as the Fresnel displacement
+    \(\lambda k t\) of Section&nbsp;4 and the same physics as depth of field. Setting the lateral
+    displacement equal to the feature size, \(\lambda k t = 1/k\), gives \(k^{2}=1/(\lambda t)\),
+    i.e. \(d = \sqrt{\lambda t}\) again. Ewald curvature, finite depth of field and
+    Fresnel propagation inside the specimen are three descriptions of one fact: at high resolution,
+    a thick specimen is not a projection.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 5.7 &mdash; Which of your specimens needs Ewald sphere correction?</div>
+    <div class="bd">
+      <p><b>Problem.</b> At 300&nbsp;kV (\(\lambda = 0.0197\ \mathring{\mathrm A}\)), compute
+      \(d_{\min}=\sqrt{\lambda t}\) for (a) apoferritin, outer diameter 130&nbsp;&aring;;
+      (b) a 70S ribosome, 300&nbsp;&aring;; (c) an icosahedral virus, 1000&nbsp;&aring;;
+      (d) a 200&nbsp;nm FIB lamella. Compare with the resolution each is typically pushed to.</p>
+      <p><b>Solution.</b></p>
+      <ul class="chk-list">
+        <li>Apoferritin: \(\sqrt{0.0197\times130} = \sqrt{2.56} = 1.60\ \mathring{\mathrm A}\).
+        Routine apoferritin maps reach 1.2&ndash;1.8&nbsp;&aring;, so the best of them are at or past
+        the limit &mdash; and indeed the sub-1.5&nbsp;&aring; records apply Ewald correction.</li>
+        <li>Ribosome: \(\sqrt{0.0197\times300} = 2.43\ \mathring{\mathrm A}\). A 2.0&nbsp;&aring;
+        ribosome would need the correction; a 2.9&nbsp;&aring; one would not.</li>
+        <li>Virus: \(\sqrt{0.0197\times1000} = 4.44\ \mathring{\mathrm A}\). Any virus map better
+        than about 4.4&nbsp;&aring; is affected &mdash; which is why Ewald correction was first
+        shown to matter on large icosahedral viruses (Wolf, DeRosier &amp; Grigorieff, 2006).</li>
+        <li>200&nbsp;nm lamella: \(\sqrt{0.0197\times2000} = 6.27\ \mathring{\mathrm A}\).</li>
+      </ul>
+      <p><b>Answer.</b> Correction is irrelevant for ribosomes at 3&nbsp;&aring;, marginal for
+      apoferritin at 1.6&nbsp;&aring;, and essential for large viruses beyond 4.4&nbsp;&aring;.
+      <b>Sanity check.</b> \(d_{\min}\) scales as \(\sqrt{t}\), so the four answers should be in the
+      ratio \(\sqrt{130}:\sqrt{300}:\sqrt{1000}:\sqrt{2000} = 11.4:17.3:31.6:44.7\), i.e.
+      \(1:1.52:2.77:3.92\). The computed values 1.60, 2.43, 4.44, 6.27 are in the ratios
+      \(1:1.52:2.78:3.92\)&nbsp;&#10003;.</p>
+    </div>
+  </div>
+
+  <h3>Single-sideband imaging and how the correction is actually implemented</h3>
+
+  <p>A recorded intensity is real, so its Fourier transform is Hermitian: the information at
+  \(+\mathbf k\) and at \(-\mathbf k\) is mixed into one measurement. In the Ewald construction the
+  two originate from opposite sides of the sphere, at \(q_z = +\lambda k^{2}/2\) and
+  \(-\lambda k^{2}/2\) relative to the plane. A conventional bright-field image is therefore the
+  <em>sum of two sidebands</em> that belong at different heights in reciprocal space, and the flat
+  projection assumption is the statement that you may put them both at \(q_z = 0\).</p>
+
+  <p>Two families of fix exist. <strong>Curved-surface insertion</strong> (Wolf, DeRosier &amp;
+  Grigorieff, 2006) keeps the two sidebands but inserts each particle's transform into the 3D volume
+  twice, once onto each hemisphere of the sphere, with the appropriate \(q_z\) offset. It needs only
+  the defocus and the particle diameter and is what RELION does with <code>--do_ewald</code> (which
+  also requires <code>--mask_diameter</code>, because the \(q_z\) offset is applied as a real-space
+  propagation over the particle's half-thickness) and what cryoSPARC exposes as &ldquo;Ewald sphere
+  correction&rdquo; in homogeneous refinement. <strong>Single-sideband processing</strong>
+  (Downing &amp; Glaeser, 2008; Russo &amp; Henderson, 2018) instead separates the two sidebands
+  before reconstruction, using the fact that they acquire different phases as defocus changes, and
+  reconstructs from one of them. Both recover roughly the same information; the insertion method is
+  cheaper and is the one in general use.</p>
+
+  <p>The construction below is drawn to scale in \(k\) but with the \(q_z\) axis exaggerated (the
+  exaggeration factor is printed), because the Ewald sphere radius \(1/\lambda = 50.8\
+  \mathring{\mathrm A}^{-1}\) dwarfs the \(0.5\ \mathring{\mathrm A}^{-1}\) of interest. Move the
+  thickness slider and find the frequency at which the sphere leaves the rel-rods.</p>
+
+  <div id="w05-ewald"></div>
+
+  <h2 id="ch05-s7">7. Dynamical diffraction proper, and why cryo-EM mostly escapes it</h2>
+
+  <p>In a crystal the elastically scattered waves are not a diffuse continuum but a discrete set of
+  Bragg beams, and plural scattering couples them resonantly. In the two-beam approximation, the
+  incident beam \(\psi_0\) and one diffracted beam \(\psi_g\) exchange amplitude periodically with
+  depth:</p>
+
+  <div class="keyeq">
+    <span class="tag">Two-beam Pendell&ouml;sung and the extinction distance</span>
+    \[ |\psi_g(t)|^{2} = \sin^{2}\!\Big(\frac{\pi t}{\xi_g}\Big)
+       \quad\text{(at the exact Bragg condition)},
+       \qquad
+       \xi_g = \frac{\pi V_c}{\lambda\,|F_g|} \]
+  </div>
+
+  <p>Here \(V_c\) is the unit-cell volume in &aring;&sup3;, \(|F_g|\) is the electron structure
+  factor amplitude of reflection \(g\) in &aring;ngstr&ouml;ms (the electron scattering factors of
+  <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> summed over the cell), and \(\xi_g\) is the
+  <em>extinction distance</em> &mdash; the depth at which all the intensity has moved from the direct
+  beam into the diffracted one. The kinematic (single-scattering) result,
+  \(|\psi_g|^{2} \approx (\pi t/\xi_g)^{2}\), is the small-argument limit of the sine and is
+  accurate to 10&nbsp;% only for \(t \lesssim 0.25\,\xi_g\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 5.8 &mdash; Extinction distance: silicon versus a protein crystal</div>
+    <div class="bd">
+      <p><b>Problem.</b> Compute \(\xi_g\) at 300&nbsp;kV for (a) Si&nbsp;\(\{111\}\)
+      (\(V_c = 160.2\ \mathring{\mathrm A}^{3}\), \(|F_{111}| \approx 22.6\ \mathring{\mathrm A}\))
+      and (b) a strong low-resolution reflection of tetragonal lysozyme
+      (\(V_c = 2.37\times10^{5}\ \mathring{\mathrm A}^{3}\),
+      \(|F_g| \approx 150\ \mathring{\mathrm A}\)). What crystal thickness keeps each within
+      10&nbsp;% of kinematic?</p>
+      <p><b>Solution.</b> \(\xi_g = \pi V_c/(\lambda |F_g|)\) with
+      \(\lambda = 0.0197\ \mathring{\mathrm A}\).</p>
+      <p>Silicon: \(\xi_{111} = \pi \times 160.2/(0.0197 \times 22.6)
+      = 503.3/0.4452 = 1.13\times10^{3}\ \mathring{\mathrm A} = 113\ \mathrm{nm}\).
+      Kinematic to 10&nbsp;% up to \(0.25\xi = 28\ \mathrm{nm}\).</p>
+      <p>Lysozyme: \(\xi_g = \pi \times 2.37\times10^{5}/(0.0197\times150)
+      = 7.45\times10^{5}/2.955 = 2.52\times10^{5}\ \mathring{\mathrm A} = 25\ \mathrm{\mu m}\).
+      Kinematic to 10&nbsp;% up to \(6\ \mathrm{\mu m}\).</p>
+      <p><b>Answer.</b> A 100&nbsp;nm silicon foil is deeply dynamical; a 200&nbsp;nm protein
+      microcrystal &mdash; a typical MicroED specimen &mdash; is at \(t/\xi_g = 0.008\) and is
+      kinematic to better than 1&nbsp;%. <b>Sanity check.</b> The ratio of the two extinction
+      distances is \((V_c\ \text{ratio}) / (|F_g|\ \text{ratio}) = 1480/6.6 = 224\), and
+      \(2.52\times10^{5}/1.13\times10^{3} = 223\)&nbsp;&#10003;. Physically: a protein unit cell is
+      enormous and mostly disordered solvent, so its structure factors are spread thinly over
+      thousands of reflections and no single one is strong enough to resonate. This is the reason
+      MicroED can use kinematic refinement at all, and the reason that for single particles in
+      amorphous ice &mdash; which has no reciprocal lattice whatsoever &mdash; dynamical diffraction
+      in the Bragg sense simply does not occur.</p>
+    </div>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Two situations in cryo-EM <em>do</em> show Bragg dynamical effects: two-dimensional crystals
+    tilted to high angle (electron crystallography of membrane proteins), where the specimen is thin
+    but strongly ordered; and helical or crystalline inorganic components such as gold fiducials,
+    graphene supports and crystalline ice contamination. A hexagonal ice crystal in your field of
+    view produces sharp Bragg spots whose intensity oscillates with crystal thickness &mdash; which
+    is why ice crystal contamination can appear either black or, disconcertingly, white.</p>
+  </div>
+
+  <h2 id="ch05-s8">8. Energy filtering: the quantitative case</h2>
+
+  <p>An in-column or post-column energy filter (Gatan BioQuantum, Thermo Fisher Selectris) passes
+  only electrons within a slit of typically 10&ndash;20&nbsp;eV around the zero-loss peak. The
+  electron energy-loss spectrum of ice and organics is dominated by that zero-loss peak, a broad
+  valence/plasmon band centred near 22&nbsp;eV with a width of order 10&nbsp;eV, and a long weak
+  tail containing the core edges. A 20&nbsp;eV slit removes essentially all of the plasmon band and
+  everything above it.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the SNR gain from zero-loss filtering</div>
+    <div class="bd">
+      <p>Let \(N_0\) electrons per unit area reach the specimen and let the <em>elastic</em>
+      image modulation of the feature of interest be \(C_0\) (a fractional contrast). Inelastic
+      electrons are delocalised by a few nanometres and chromatically blurred (Section&nbsp;2), so to
+      a good approximation at high resolution they contribute a flat background and no signal.</p>
+      <p><b>Unfiltered.</b> The detector receives all \(N_0\) electrons. Only the zero-loss fraction
+      \(e^{-t/\Lambda_{\mathrm{in}}}\) carries the modulation, so the observed contrast is diluted:
+      \(C_{\mathrm{unf}} = C_0\,e^{-t/\Lambda_{\mathrm{in}}}\). The shot noise is
+      \(\sqrt{N_0}\). Hence</p>
+      \[ \mathrm{SNR}_{\mathrm{unf}} = C_0\,e^{-t/\Lambda_{\mathrm{in}}}\sqrt{N_0}. \]
+      <p><b>Filtered.</b> The detector receives only
+      \(N_{\mathrm{zl}} = N_0 e^{-t/\Lambda_{\mathrm{in}}}\) electrons, but all of them carry the
+      modulation, so \(C_{\mathrm{fil}} = C_0\) and the noise is \(\sqrt{N_{\mathrm{zl}}}\):</p>
+      \[ \mathrm{SNR}_{\mathrm{fil}} = C_0\sqrt{N_0}\;e^{-t/2\Lambda_{\mathrm{in}}}. \]
+      <p>Dividing:</p>
+      \[ \boxed{\;\frac{\mathrm{SNR}_{\mathrm{fil}}}{\mathrm{SNR}_{\mathrm{unf}}}
+         = \exp\!\Big(\frac{t}{2\Lambda_{\mathrm{in}}}\Big)\;} \]
+      <p>and since the number of images (or particles) needed scales as \(\mathrm{SNR}^{-2}\), the
+      equivalent saving in dose or in particle count is \(\exp(t/\Lambda_{\mathrm{in}})\).</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 5.9 &mdash; Is the energy filter worth it?</div>
+    <div class="bd">
+      <p><b>Problem.</b> Using \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\) at 300&nbsp;kV, compute
+      the SNR gain and the equivalent particle-count saving from zero-loss filtering at ice/lamella
+      thicknesses of 30, 100, 200 and 300&nbsp;nm. A filter has a transmission of roughly 80&nbsp;%
+      at the slit widths used and costs a factor \(\sqrt{0.8}=0.89\) in SNR. At what thickness does
+      the filter pay for itself?</p>
+      <p><b>Solution.</b> Gain \(= \exp(t/700\ \mathrm{nm})\); saving \(=\exp(t/350\ \mathrm{nm})\).</p>
+      <table>
+        <caption>Table 5.4 &mdash; zero-loss filtering, \(\Lambda_{\mathrm{in}}=350\ \mathrm{nm}\).</caption>
+        <thead><tr><th>\(t\)</th><th>zero-loss fraction</th><th>SNR gain</th>
+                   <th>net gain after 80 % transmission</th><th>particles saved</th></tr></thead>
+        <tbody>
+          <tr><td class="num">30 nm</td><td class="num">0.918</td><td class="num">1.04</td>
+              <td class="num">0.93</td><td class="num">1.09&#215;</td></tr>
+          <tr><td class="num">100 nm</td><td class="num">0.751</td><td class="num">1.15</td>
+              <td class="num">1.03</td><td class="num">1.33&#215;</td></tr>
+          <tr><td class="num">200 nm</td><td class="num">0.565</td><td class="num">1.33</td>
+              <td class="num">1.19</td><td class="num">1.77&#215;</td></tr>
+          <tr><td class="num">300 nm</td><td class="num">0.424</td><td class="num">1.54</td>
+              <td class="num">1.38</td><td class="num">2.36&#215;</td></tr>
+        </tbody>
+      </table>
+      <p>Break-even (net gain = 1) is at \(\exp(t/700) = 1/0.894\), i.e.
+      \(t = 700\ln(1.118) = 78\ \mathrm{nm}\).</p>
+      <p><b>Answer.</b> Below about 80&nbsp;nm of ice, a filter is break-even or slightly negative on
+      pure SNR grounds; at 200&ndash;300&nbsp;nm it is worth 20&ndash;40&nbsp;% in SNR, which is a
+      factor 1.8&ndash;2.4 in particle number or exposure time. <b>Sanity check.</b> This reproduces
+      the field's practice exactly: filters are optional for thin-ice single-particle work (and many
+      1.8&nbsp;&aring; structures were collected unfiltered) and are considered mandatory for
+      cellular cryo-ET on lamellae. It also understates the case for tomography, because the
+      argument above counts only shot noise and ignores that the inelastic background is not
+      perfectly flat &mdash; at low resolution it carries its own blurred structure, which acts as
+      correlated noise that averaging does not remove.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>The filter does not remove <em>elastic</em> plural scattering, and it does not restore the
+    projection approximation. A perfectly zero-loss-filtered 300&nbsp;nm lamella still has 26&nbsp;%
+    of its electrons elastically scattered two or more times
+    (Poisson with \(\Lambda_{\mathrm{el}} = 300\ \mathrm{nm}\)) and still has
+    \(d_{\min}=\sqrt{\lambda t}=7.7\ \mathring{\mathrm A}\). Filtering fixes the noise problem;
+    only thinning fixes the physics problem.</p>
+  </div>
+
+  <h2 id="ch05-s9">9. Practical consequences</h2>
+
+  <h3>Why lamellae are milled to 100&ndash;200 nm</h3>
+
+  <p>Three independent curves cross in that window. The zero-loss fraction
+  \(e^{-t/350\ \mathrm{nm}}\) falls from 0.75 at 100&nbsp;nm to 0.56 at 200&nbsp;nm to 0.42 at
+  300&nbsp;nm. The fraction of electrons scattered two or
+  more times by <em>any</em> process rises from 13&nbsp;% to 35&nbsp;% to 55&nbsp;% over the same
+  range (Table&nbsp;5.2, which uses \(\Lambda_{\mathrm{tot}}\)); counting elastic events alone,
+  with \(\Lambda_{\mathrm{el}} = 300\ \mathrm{nm}\), the plural-<em>elastic</em> fraction is
+  about half that &mdash; 4.5&nbsp;%, 14&nbsp;% and 26&nbsp;% &mdash; and it is that smaller number,
+  not the total, that measures the breakdown of linearity in the exit wave. And the Ewald/depth-of-field limit \(\sqrt{\lambda t}\) degrades
+  from 4.4&nbsp;&aring; to 6.3&nbsp;&aring; to 7.7&nbsp;&aring;. Below about 100&nbsp;nm you start
+  losing the biology &mdash; a mitochondrion is 300&ndash;800&nbsp;nm across, and a 60&nbsp;nm
+  lamella is a thin slice through it with most of its context removed &mdash; and milling time and
+  lamella bending both get worse. 150&nbsp;nm is the usual compromise; 100&nbsp;nm is what you mill
+  when you intend to push subtomogram averaging to better than 5&nbsp;&aring;.</p>
+
+  <h3>Why thick ice destroys high-resolution single-particle analysis</h3>
+
+  <p>For a particle in ice, the contrast dilution argument of Section&nbsp;8 applies with the
+  <em>whole</em> ice column in the exponent. Going from 30&nbsp;nm to 100&nbsp;nm ice costs a factor
+  \(e^{(100-30)/350} = 1.22\) in contrast and therefore \(1.22^{2} = 1.49\) in particle number; to
+  200&nbsp;nm it is \(e^{170/350}=1.63\) in contrast and \(2.65\) in particles. That is the measured
+  behaviour (thicker ice reliably costs a factor of two to three in particle count) and it is why
+  ice-thickness screening is a standard part of session setup. The second, sharper penalty is that
+  thick ice forces a higher defocus to find the particles at all, and defocus-induced delocalisation
+  \(\Delta f \lambda k\) then demands a larger box and amplifies the cost of any residual beam-induced
+  motion (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>).</p>
+
+  <h3>Why subtomogram averaging from thick lamellae saturates</h3>
+
+  <p>Subtomogram averaging in principle has no resolution ceiling: average enough copies and the
+  Fourier shell correlation keeps climbing. In practice, in-cell structures from 150&ndash;250&nbsp;nm
+  lamellae cluster between 3 and 10&nbsp;&aring; and rarely go further, and the reason is that
+  \(\sqrt{\lambda t}\) is a <em>systematic</em> error, not a noise term. Averaging does not remove
+  it. At 200&nbsp;nm the flat-Ewald error reaches a full rel-rod at 6.3&nbsp;&aring;; the particle
+  also sits at an unknown height within the lamella, so each copy has a different defocus, and
+  unless that per-particle \(z\) is refined (Warp/M, RELION-5 tomography, emClarity all do this) the
+  defocus spread alone blurs the average. The counter-measures are exactly the ones the physics
+  suggests: thinner lamellae, per-particle defocus refinement, and &mdash; for the best data &mdash;
+  Ewald correction.</p>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>When you need the full simulation rather than a rule of thumb, the packages are
+    <code>abTEM</code> (Python/GPU multislice, convenient for cryo-sized problems),
+    Kirkland's <code>computem</code>, <code>Dr.&nbsp;Probe</code>, <code>MULTEM</code>, and for
+    biological specimens specifically <code>InSilicoTEM</code> (Vulovi&#263; et al., 2013) and
+    the TEM-simulator of Rullg&aring;rd et al.&nbsp;(2011), which add the inelastic background,
+    detector MTF/DQE and dose. The companion notebook to this chapter implements the recursion in
+    NumPy at realistic array sizes, so you can reproduce the curves in the widgets above and then
+    break them.</p>
+  </div>
+
+  <h2 id="ch05-s10">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>Scattering order is Poisson with mean \(t/\Lambda\). At 300&nbsp;kV in ice
+    (\(\Lambda_{\mathrm{tot}}=162\ \mathrm{nm}\)) plural scattering is 4&nbsp;% of electrons at
+    50&nbsp;nm, 13&nbsp;% at 100&nbsp;nm, 35&nbsp;% at 200&nbsp;nm and 55&nbsp;% at 300&nbsp;nm.</li>
+    <li>Three distinct processes: plural <em>elastic</em> scattering (nonlinear, coherent, breaks
+    linearity), <em>inelastic</em> scattering (delocalised, chromatically blurred, adds noise not
+    signal), and <em>dynamical diffraction</em> (Bragg resonance, essentially absent in amorphous
+    ice).</li>
+    <li>Multislice follows from the paraxial reduction of the Schr&ouml;dinger equation plus a
+    split-operator factorisation: multiply by \(t_n = e^{i\sigma v_n}\), convolve with
+    \(P_{\Delta z}(\mathbf k) = e^{-i\pi\lambda k^{2}\Delta z}\), repeat. Band-limit to
+    \(\tfrac23 k_{\mathrm{Nyquist}}\) or the result is aliasing.</li>
+    <li>Contrast grows linearly, saturates at \(\sigma \Delta V t = \pi/2\) (69&nbsp;nm of protein
+    at 300&nbsp;kV) and reverses beyond \(\pi\) (138&nbsp;nm).</li>
+    <li>The flat-Ewald-sphere approximation fails at \(d \approx \sqrt{\lambda t}\): 1.6&nbsp;&aring;
+    for apoferritin, 4.4&nbsp;&aring; for a 1000&nbsp;&aring; virus, 6.3&nbsp;&aring; for a
+    200&nbsp;nm lamella.</li>
+    <li>Zero-loss filtering improves SNR by \(\exp(t/2\Lambda_{\mathrm{in}})\) &mdash; break-even
+    near 80&nbsp;nm, worth 1.5&times; at 300&nbsp;nm, and equivalent to a 2.4&times; saving in
+    particle number there.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>A lamella measures \(t/\Lambda_{\mathrm{in}} = 0.6\) on the filter's thickness map. How
+      thick is it, and what fraction of electrons emerge completely unscattered?
+      <em>(answer: \(t = 0.6\times350 = 210\ \mathrm{nm}\); unscattered fraction uses
+      \(\Lambda_{\mathrm{tot}}=162\ \mathrm{nm}\), giving \(e^{-210/162}=27\,\%\) &mdash; the
+      thickness map's own exponent would wrongly suggest \(e^{-0.6}=55\,\%\))</em></li>
+      <li>Why does a pure phase object show \(|\psi|^{2} = 1\) in the exit plane, and what does it
+      mean when a multislice simulation of a non-absorbing specimen returns an exit intensity that
+      is not flat? <em>(answer: \(|e^{i\sigma V_p}|^{2}=1\) identically; any structure in
+      \(|\psi_{\mathrm{exit}}|^{2}\) comes from Fresnel propagation between slices, i.e. from the
+      specimen's finite thickness &mdash; it is exactly the part of the physics the projection
+      approximation discards)</em></li>
+      <li>You halve the pixel size of a multislice simulation but keep the slice thickness and the
+      field of view. What happens to the highest trustworthy spatial frequency, and what happens to
+      the run time? <em>(answer: \(k_b = \tfrac23 k_N\) doubles, so the valid resolution halves in
+      &aring;ngstr&ouml;ms; the array is \(4\times\) larger in each 2-D FFT so the cost rises by
+      \(4\log_2\) &mdash; a little over fourfold)</em></li>
+      <li>Two 300&nbsp;kV data sets reach 3.2&nbsp;&aring;: one on a 450&nbsp;&aring; proteasome, one
+      on a 1300&nbsp;&aring; virus. Which one needs Ewald correction to go further?
+      <em>(answer: the virus. \(\sqrt{\lambda t}\) is 3.0&nbsp;&aring; for the proteasome and
+      5.1&nbsp;&aring; for the virus, so the virus is already past its flat-Ewald limit at
+      3.2&nbsp;&aring; while the proteasome only reaches it at 3.0&nbsp;&aring;)</em></li>
+      <li>Your collaborator proposes imaging a 400&nbsp;nm lamella at 100&nbsp;kV &ldquo;because
+      contrast per electron is higher at low voltage&rdquo;. Give two quantitative objections.
+      <em>(answer: (i) \(\Lambda_{\mathrm{tot}}\) scales roughly as \(\beta^{2}\), so at 100&nbsp;kV
+      it is about 85&nbsp;nm and \(t/\Lambda = 4.7\) &mdash; under 1&nbsp;% of electrons emerge
+      unscattered and the image is almost pure plural-scattering background; (ii) \(\sigma\) is
+      larger, so \(\sigma\Delta V t\) passes \(\pi\) sooner and contrast reversal sets in at a
+      smaller thickness. Low voltage is for thin specimens)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

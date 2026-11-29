@@ -1,0 +1,13 @@
+# reference material: copyrighted, never publish
+*.pdf
+
+# the original single-file course, now split into chapters/
+cryoEM_courseFinal.html
+
+.DS_Store
+
+# optional browser-test dependencies
+node_modules/
+package-lock.json
+package.json
+test-results/

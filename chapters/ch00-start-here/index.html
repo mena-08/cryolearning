@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start here: the shape of the field — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch00">
+<main>
+<article class="chapter" id="ch00">
+  <div class="chapnum">Orientation</div>
+  <h1>Start here: the shape of the field</h1>
+  <p class="standfirst">What cryo-EM and cryo-ET actually are, how the two differ, and a map of
+  the physics you need in order to read a micrograph and know what every number in a processing
+  log is doing.</p>
+
+  <div class="callout note">
+    <span class="lbl">New to electron microscopy?</span>
+    <p>This chapter opens the in-depth course, which derives its results and assumes some physics.
+    If you would rather see the ideas before the equations, begin with the
+    <a href="../p01-why-electrons/index.html">visual primer</a>: eight animated chapters that cover
+    the same ground, each of which links to the in-depth chapter that takes it further.</p>
+  </div>
+
+  <h2 id="ch00-s1">1. One sentence, then the complications</h2>
+
+  <p>Cryo-electron microscopy makes images of biological material by firing electrons through a
+  thin layer of <em>vitreous</em> (non-crystalline) ice and recording the interference pattern
+  that emerges. Everything hard about the field follows from three facts about that sentence.</p>
+
+  <p><strong>First, electrons are a phase-contrast probe.</strong> A protein embedded in ice barely
+  absorbs 300 keV electrons. It does, however, retard their phase, because the electrostatic
+  potential inside the molecule is a region of raised potential energy for a negatively charged
+  particle. A detector counts electrons; it is blind to phase. The entire optical design of a
+  cryo-electron microscope &mdash; including the deliberate decision to <em>defocus</em>, which in
+  light microscopy would be a mistake &mdash; exists to convert that invisible phase modulation into
+  recordable intensity. The function that describes this conversion is the contrast transfer
+  function, and it is the single most consequential object in the field
+  (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>).</p>
+
+  <p><strong>Second, the specimen is destroyed as you look at it.</strong> Every inelastic scattering
+  event deposits of order 20&nbsp;eV in a structure held together by bonds of a few eV. A dose that
+  would give a comfortable signal-to-noise ratio destroys the high-resolution information you came
+  for. In practice you spend a total budget of roughly
+  \(30\text{--}60\ \mathrm{e^-/\mathring{A}^2}\), and the resulting images have a per-pixel
+  signal-to-noise ratio well below one. Structures are recovered only by averaging tens of thousands
+  to millions of copies (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>).</p>
+
+  <p><strong>Third, the sample is a projection through a slab.</strong> A single image is a
+  two-dimensional projection of a three-dimensional object. Recovering the third dimension is a
+  tomographic problem, and the two branches of the field differ precisely in how they solve it.</p>
+
+  <div class="callout insight">
+    <span class="lbl">The one distinction to internalise</span>
+    <p><strong>Single-particle analysis (SPA)</strong> obtains the missing orientations <em>for
+    free</em>, from the fact that thousands of identical copies of the molecule are frozen in random
+    orientations. One image per copy, each a different projection direction, then computationally
+    sorted. <strong>Cryo-electron tomography (cryo-ET)</strong> obtains them <em>by paying for
+    them</em>: it physically tilts a single, unique object and takes an image at each tilt. The
+    cumulative budget is raised to roughly \(100\text{--}150\ \mathrm{e^-/\mathring{A}^2}\) &mdash;
+    the object is unique and already being sacrificed, so there is less reason to be frugal &mdash;
+    but dividing it across 40&ndash;60 tilts leaves only about
+    \(2\text{--}3\ \mathrm{e^-/\mathring{A}^2}\) per image, an order of magnitude below a
+    single-particle exposure. SPA buys resolution with redundancy; cryo-ET buys context with
+    resolution.</p>
+  </div>
+
+  <table>
+    <caption>Table 0.1 &mdash; the two modalities compared. Values are typical rather than
+    record-setting.</caption>
+    <thead><tr><th></th><th>Single-particle cryo-EM</th><th>Cryo-electron tomography</th></tr></thead>
+    <tbody>
+      <tr><td>Specimen</td><td>Purified, homogeneous complex in a thin ice film</td>
+          <td>Cells, organelles, tissue lamellae</td></tr>
+      <tr><td>Thickness</td><td class="num">20&ndash;80 nm</td><td class="num">100&ndash;300 nm</td></tr>
+      <tr><td>Total dose</td><td class="num">30&ndash;60 e&#8315;/&#8491;&#178;</td>
+          <td class="num">100&ndash;150 e&#8315;/&#8491;&#178; split over the series</td></tr>
+      <tr><td>Images per object</td><td class="num">1</td><td class="num">41&ndash;61</td></tr>
+      <tr><td>Where 3D comes from</td><td>Random orientations of many copies</td>
+          <td>Mechanical tilt of one object</td></tr>
+      <tr><td>Fourier coverage</td><td>Complete (given enough views)</td>
+          <td>Missing wedge: \(\pm 60^\circ\) leaves \(60^\circ\) unmeasured</td></tr>
+      <tr><td>Typical resolution</td><td class="num">1.8&ndash;3.5 &#8491;</td>
+          <td class="num">3&ndash;10 &#8491; after subtomogram averaging; 2&ndash;4 nm for raw tomograms</td></tr>
+      <tr><td>What you learn</td><td>Atomic structure of an isolated machine</td>
+          <td>Where the machine is, what it touches, what state it is in</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="ch00-s2">2. The pipeline, and where each chapter sits</h2>
+
+  <p>The widget below is the map for the rest of the course. Hover a stage to see what physically
+  happens there, which chapter covers it, and the handful of numbers that stage is controlled by.
+  Switch between the SPA and cryo-ET branches to see where the two diverge.</p>
+
+  <div id="w00-map"></div>
+
+  <h2 id="ch00-s3">3. The numbers that run the field</h2>
+
+  <p>A surprising amount of day-to-day cryo-EM reasoning is arithmetic with five or six quantities.
+  It is worth being able to do these conversions without thinking, because they are the ones that
+  tell you whether a collection strategy is sane before you spend a week of microscope time.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the relativistic electron wavelength</div>
+    <div class="bd">
+      <p>An electron accelerated through a potential difference \(V\) gains kinetic energy
+      \(T = eV\). Relativistically, the total energy is \(E = T + m_0c^{2}\) and the
+      energy&ndash;momentum relation is \(E^{2} = (pc)^{2} + (m_0c^{2})^{2}\). Eliminating
+      \(E\),</p>
+      \[ (pc)^{2} = (T + m_0c^{2})^{2} - (m_0c^{2})^{2} = T^{2} + 2Tm_0c^{2}. \]
+      <p>Substituting \(T = eV\) and factoring out \(2eVm_0c^{2}\),</p>
+      \[ p = \frac{1}{c}\sqrt{2eVm_0c^{2}\left(1 + \frac{eV}{2m_0c^{2}}\right)}
+           = \sqrt{2m_0eV\left(1 + \frac{eV}{2m_0c^{2}}\right)}. \]
+      <p>The de Broglie relation \(\lambda = h/p\) then gives the boxed result below. The
+      non-relativistic limit drops the bracket, which is legitimate only while
+      \(eV \ll 2m_0c^{2} = 1.022\ \mathrm{MeV}\). At 300&nbsp;kV the bracket equals
+      \(1 + 300/1022 = 1.294\), so neglecting it inflates \(\lambda\) by
+      \(\sqrt{1.294} = 1.137\) &mdash; the 13.7&nbsp;% error quoted above. Everything in this
+      course uses the relativistic form.</p>
+    </div>
+  </div>
+
+  <div class="keyeq">
+    <span class="tag">Relativistic electron wavelength</span>
+    \[ \lambda = \frac{h}{\sqrt{2 m_0 e V\left(1 + \dfrac{eV}{2 m_0 c^{2}}\right)}} \]
+  </div>
+
+  <p>with \(h\) Planck's constant, \(m_0\) the electron rest mass, \(e\) the elementary charge and
+  \(V\) the accelerating voltage in volts. The bracketed term is the relativistic correction; at
+  300&nbsp;kV it is not small, and dropping it gives 2.239&nbsp;pm instead of 1.969&nbsp;pm &mdash;
+  a wavelength 13.7&nbsp;% too large (9.3&nbsp;% too large at 200&nbsp;kV). The
+  numbers worth memorising are \(\lambda = 1.97\ \mathrm{pm}\) at 300&nbsp;kV and
+  \(2.51\ \mathrm{pm}\) at 200&nbsp;kV &mdash; that is, roughly a hundredth of an &aring;ngstr&ouml;m,
+  which is why diffraction is never the resolution limit in cryo-EM. Aberrations and radiation
+  damage are.</p>
+
+  <div class="keyeq">
+    <span class="tag">Sampling</span>
+    \[ k_{\mathrm{Nyquist}} = \frac{1}{2\,a}, \qquad d_{\mathrm{Nyquist}} = 2a \]
+  </div>
+
+  <p>where \(a\) is the pixel size at the specimen in &aring;ngstr&ouml;ms. You cannot recover
+  detail finer than two pixels, and in practice you want the target resolution to sit at roughly
+  \(0.4\text{--}0.7\) of Nyquist so that the CTF can be fitted and the detector's own transfer
+  function has not yet collapsed.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 0.1 &mdash; Is this collection strategy sane?</div>
+    <div class="bd">
+      <p><b>Problem.</b> You plan a 300&nbsp;kV session at a nominal magnification giving a pixel
+      size of \(a = 0.83\ \mathrm{\mathring{A}}\), a total dose of
+      \(45\ \mathrm{e^-/\mathring{A}^2}\) fractionated into 40 frames, over a 1.5&nbsp;s exposure on
+      a detector running at 40 frames per second. Your target is 2.2&nbsp;&aring;ngstr&ouml;m.
+      Check the sampling, the per-frame dose and the frame rate for consistency.</p>
+
+      <p><b>Solution.</b> Nyquist resolution is \(d_{\mathrm{Nyq}} = 2a = 1.66\
+      \mathrm{\mathring{A}}\), so the 2.2&nbsp;&aring; target sits at
+      \(1.66/2.2 = 0.75\) of Nyquist. That is on the aggressive side: the CTF
+      oscillates fastest near Nyquist and the detector's detective quantum efficiency is lowest
+      there, so a somewhat smaller pixel would be safer. Per-frame dose is
+      \(45/40 = 1.125\ \mathrm{e^-/\mathring{A}^2}\) per frame; per pixel that is
+      \(1.125 \times a^2 = 1.125 \times 0.83^2 = 0.78\ \mathrm{e^-/pixel/frame}\), comfortably
+      inside the counting regime where coincidence loss is negligible (you want well under
+      about 1 e&#8315;/pixel/frame). The requested 40 frames in 1.5&nbsp;s needs
+      \(40/1.5 = 27\) frames per second, which the detector can supply.</p>
+
+      <p><b>Answer.</b> Dose fractionation and frame rate are consistent; the sampling is
+      marginal for the stated target. <b>Sanity check.</b> Total exposure rate is
+      \(45/1.5 = 30\ \mathrm{e^-/\mathring{A}^2/s}\), or \(30 \times 0.83^2 = 21\)
+      e&#8315;/pixel/s &mdash; a normal Krios-class illumination level, so nothing is off by an
+      order of magnitude.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 0.2 &mdash; How many particles for 3&nbsp;&aring;ngstr&ouml;m?</div>
+    <div class="bd">
+      <p><b>Problem.</b> Estimate the order of magnitude of the particle count needed to reach
+      3&nbsp;&aring; on a 400&nbsp;kDa complex, assuming a B-factor of
+      \(100\ \mathrm{\mathring{A}^2}\).</p>
+      <p><b>Solution.</b> The Rosenthal&ndash;Henderson relation (derived in
+      <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>) says that the number of asymmetric units \(N\) needed
+      scales as
+      \( \ln N \propto B / (2 d^{2}) \) for target resolution \(d\). Empirically, for a particle of
+      mass \(M\) in kDa, reaching resolution \(d\) needs roughly
+      \( N \approx \dfrac{3\times 10^{4}}{M/100}\exp\!\left(\dfrac{B}{2d^{2}}\right)\Big/ C\) with
+      \(C\) the point-group order. With \(B = 100\ \mathrm{\mathring{A}^2}\) and
+      \(d = 3\ \mathrm{\mathring{A}}\), the exponential factor is
+      \(\exp(100/18) = \exp(5.56) = 2.6\times10^{2}\). Scaling for the 400&nbsp;kDa mass
+      (factor 4 better than 100&nbsp;kDa) and no symmetry gives
+      \(N \sim 3\times10^{4}/4 \times 2.6\times10^{2} \approx 2\times10^{6}\) &mdash; but this
+      naive form overestimates; the practical number for a well-behaved 400&nbsp;kDa complex is
+      \(10^{4}\text{--}10^{5}\) particles.</p>
+      <p><b>Answer.</b> Tens of thousands of particles, not hundreds. <b>Sanity check.</b> At
+      roughly 200 particles per micrograph, that is a few hundred to a few thousand micrographs
+      &mdash; which is exactly what a one- to two-day session delivers. The estimate is
+      self-consistent with how the field actually operates; Chapter&nbsp;9 does this properly.</p>
+    </div>
+  </div>
+
+  <p>The converter below does all of these conversions at once. Use it whenever a chapter quotes
+  a spatial frequency and you want to know what that means in &aring;ngstr&ouml;ms, or vice versa.</p>
+
+  <div id="w00-scale"></div>
+
+  <h2 id="ch00-s4">4. Notation used throughout</h2>
+
+  <p>Conventions differ between textbooks and between software packages, which is a recurring
+  source of confusion. This course fixes the following, and flags every point where a common
+  package disagrees.</p>
+
+  <table class="sym">
+    <caption>Table 0.2 &mdash; master notation. Angstr&ouml;m and electronvolt units are used
+    wherever the field uses them, even at the cost of SI purity.</caption>
+    <thead><tr><th>Symbol</th><th>Meaning</th><th>Units / convention</th></tr></thead>
+    <tbody>
+      <tr><td>\(\mathbf r = (x,y)\)</td><td>Position in the image plane</td><td>&#8491;</td></tr>
+      <tr><td>\(\mathbf k = (k_x,k_y)\)</td><td>Spatial frequency</td>
+          <td>&#8491;&#8315;&#185;, <em>not</em> angular; \(k = 1/d\)</td></tr>
+      <tr><td>\(\lambda\)</td><td>Electron wavelength</td><td>&#8491;</td></tr>
+      <tr><td>\(V(\mathbf r, z)\)</td><td>Electrostatic potential of the specimen</td><td>V</td></tr>
+      <tr><td>\(V_p(\mathbf r)\)</td><td>Projected potential \(\int V\,\mathrm dz\)</td><td>V&#183;&#8491;</td></tr>
+      <tr><td>\(\sigma\)</td><td>Interaction parameter</td><td>rad&#183;V&#8315;&#185;&#183;&#8491;&#8315;&#185;</td></tr>
+      <tr><td>\(\Delta f\)</td><td>Defocus</td>
+          <td>&#8491; or &micro;m; <strong>underfocus positive</strong> (RELION/CTFFIND convention)</td></tr>
+      <tr><td>\(C_s\)</td><td>Spherical aberration coefficient</td><td>mm</td></tr>
+      <tr><td>\(\chi(\mathbf k)\)</td><td>Aberration (wave-aberration) function</td><td>rad</td></tr>
+      <tr><td>\(w\)</td><td>Amplitude contrast fraction</td><td>dimensionless, typically 0.07&ndash;0.10</td></tr>
+      <tr><td>\(\Lambda_{\mathrm{el}}, \Lambda_{\mathrm{in}}\)</td>
+          <td>Elastic / inelastic mean free path</td><td>nm</td></tr>
+      <tr><td>\(D\)</td><td>Electron dose (fluence)</td><td>e&#8315;/&#8491;&#178;</td></tr>
+      <tr><td>\(a\)</td><td>Pixel size at the specimen</td><td>&#8491;/pixel</td></tr>
+      <tr><td>\(B\)</td><td>B-factor (Debye&ndash;Waller-like falloff)</td>
+          <td>&#8491;&#178;; attenuation \(\exp(-B k^{2}/4)\)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>The sign of defocus and the sign of the CTF are the two places where almost every
+    cryo-EM argument goes wrong. This course writes the aberration function as
+    \(\chi(k)=\pi\lambda k^{2}\left(\tfrac12 C_s\lambda^{2}k^{2}-\Delta f\right)\) with
+    <em>underfocus positive</em>, giving
+    \(\mathrm{CTF}(k) = -\sin\!\big(\chi(k)+\arcsin w\big)\), so that a weak-phase object imaged at
+    modest underfocus appears <em>dark on light</em> at low frequency. Some texts (and the
+    scattering-theory literature) use the opposite sign for \(\Delta f\) or omit the minus sign;
+    the physics is identical, the plots are flipped. Whenever you compare a formula with a paper,
+    check these two signs first.</p>
+  </div>
+
+  <h2 id="ch00-s5">5. How to use this course</h2>
+
+  <p>Chapters build on each other and are meant to be read in order, but each is self-contained
+  enough to be used as a reference. Every chapter follows the same rhythm: theory with the
+  derivation written out, then at least two examples &mdash; at least one of them a worked numerical
+  example with real instrument parameters &mdash; then an interactive widget where you can move the
+  parameters yourself and watch the formula respond.</p>
+
+  <ul class="chk-list">
+    <li><strong>Chapters 1&ndash;2</strong> build the instrument: how electrons are made,
+    focused, aberrated and counted.</li>
+    <li><strong>Chapters 3&ndash;5</strong> are the physics of the specimen and the electron:
+    vitrification and sample geometry, the scattering cross sections and the projected potential,
+    and then the full dynamical treatment of <em>multiple</em> scattering via multislice.</li>
+    <li><strong>Chapters 6&ndash;7</strong> are image formation and its correction: the contrast
+    transfer function in full, and beam-induced motion with dose weighting.</li>
+    <li><strong>Chapters 8&ndash;9</strong> turn images into structures: the single-particle
+    pipeline, then resolution, FSC and validation.</li>
+    <li><strong>Chapters 10&ndash;11</strong> are cryo-ET: tilt-series geometry, the missing
+    wedge and reconstruction, then subtomogram averaging in cells.</li>
+  </ul>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Accompanying this site is a set of five Jupyter notebooks that implement the heavy numerics
+    in NumPy &mdash; multislice multiple scattering, CTF simulation and fitting, motion correction,
+    weighted back-projection with a missing wedge, and FSC versus particle number. The widgets here
+    are for intuition and are deliberately small; the notebooks are where you can change the physics
+    and see what happens at realistic array sizes.</p>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">About the citations</span>
+    <p>Papers are cited inline in the usual author&ndash;year form &mdash; (Rosenthal &amp;
+    Henderson, 2003), (Grant &amp; Grigorieff, 2015), (Hagen et al., 2017) and so on. These are
+    <strong>pointers to the literature, written from domain knowledge rather than retrieved and
+    checked against the published text</strong>. Three were partially checked against live search
+    records while this course was assembled, and it is worth being precise about how far that
+    went, because those searches returned titles and links only, not article text:</p>
+    <ul>
+      <li><strong>Tegunov et al. 2021</strong> (Nature Methods) &mdash; confirmed, including the
+      3.5&nbsp;&#8491; in-cell ribosome&ndash;antibiotic result, because that figure appears in the
+      article title itself; the deposition EMD-11603 was also found.</li>
+      <li><strong>Schur et al. 2016</strong> (Science) &mdash; the paper, its DOI and the
+      PDB&nbsp;5L93 / EMD-4015 depositions were confirmed, but the <em>3.9&nbsp;&#8491;</em>
+      resolution quoted in <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> was <em>not</em>: that number comes
+      from domain knowledge.</li>
+      <li>The <strong>Science Advances</strong> lamella-thickness study cited in
+      <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> &mdash; title and link confirmed; no number is attributed
+      to it.</li>
+    </ul>
+    <p>Everything else, including all journal volume and page numbers, is unverified. Author, year
+    and the headline number should be right, but <em>check any citation against the paper itself
+    before it goes into your thesis or a manuscript</em>. The physics, the derivations and every
+    computed number in the text and widgets are independent of this caveat: those were calculated
+    directly and cross-checked numerically. Density shown in widgets is real deposited EMDB data
+    and carries its accession in the readout.</p>
+  </div>
+
+  <h2 id="ch00-s6">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>Cryo-EM is phase contrast: the specimen retards the electron phase, and defocus plus
+    aberrations convert that phase into intensity.</li>
+    <li>Radiation damage, not diffraction, sets the resolution limit; the dose budget is the
+    master constraint on every experimental decision.</li>
+    <li>SPA recovers 3D from many randomly oriented copies; cryo-ET recovers it by tilting one
+    object and pays for it with a missing wedge and a divided dose.</li>
+    <li>Underfocus is positive in this course, and \(\mathrm{CTF} = -\sin(\chi + \arcsin w)\).</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>At 200&nbsp;kV, is the electron wavelength larger or smaller than at 300&nbsp;kV, and by
+      roughly what factor? <em>(answer: larger, 2.51/1.97 &asymp; 1.27&#215;, because a slower
+      electron has a smaller momentum)</em></li>
+      <li>A micrograph has a pixel size of 1.1&nbsp;&aring;. What is the highest spatial frequency
+      present, and what resolution does that correspond to? <em>(answer:
+      \(k_{\mathrm{Nyq}} = 1/2.2 = 0.455\ \mathrm{\mathring{A}^{-1}}\), i.e. 2.2&nbsp;&aring;)</em></li>
+      <li>Why does splitting the dose over 40 movie frames not cost you signal, given that each
+      frame is almost pure noise? <em>(answer: the frames are summed after alignment, so the total
+      counted signal is unchanged; fractionation only costs the detector's read noise, which for a
+      counting direct detector is effectively zero &mdash; see Chapters 2 and 7)</em></li>
+      <li>You are told a tomogram reached "4&nbsp;nm resolution". Why is that number not comparable
+      to a 3&nbsp;&aring; single-particle map? <em>(answer: different objects, different dose per
+      view, and an anisotropic resolution caused by the missing wedge &mdash; a single number hides
+      the anisotropy; see Chapter 10)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

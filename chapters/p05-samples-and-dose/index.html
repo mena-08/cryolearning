@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Samples, ice and the dose budget — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p05">
+<main>
+<article class="chapter" id="p05">
+  <div class="chapnum">Visual primer &middot; P5</div>
+  <h1>Samples, ice and the dose budget</h1>
+  <p class="standfirst">A protein lives in water. An electron microscope is an empty tube whose beam
+  wrecks whatever it lights. This chapter is about the bargain between the two: how water is frozen
+  so fast that it has no time to become ice, how the sample is made thinner than a wavelength of
+  light, and why every picture is taken with a strictly rationed number of electrons.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>name the three problems that every biological sample poses in an electron microscope, and the answer to each;</li>
+      <li>say what a negative-stain image shows, and what it cannot show;</li>
+      <li>explain what vitreous ice is, how fast water must be cooled to make it, and why the grid is plunged into ethane rather than into liquid nitrogen;</li>
+      <li>find your way around a grid: mesh, square, support film, hole, ice;</li>
+      <li>judge whether an ice film is too thin or too thick for a given particle;</li>
+      <li>describe how a cell is thinned with an ion beam;</li>
+      <li>explain why fine detail is recorded only by the first few electrons, and how low-dose imaging protects it.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/jYhp4aLZEb4">Fundamental challenges in biological TEM<small>G. Jensen &middot; Part 4 &middot; 3 min</small></a></li>
+    <li><a href="https://youtu.be/aXj9rCr2Imk">Sample prep: room-temperature methods<small>G. Jensen &middot; Part 4 &middot; 20 min</small></a></li>
+    <li><a href="https://youtu.be/7HHdFBA-fDs">Sample prep: methods involving freezing<small>G. Jensen &middot; Part 4 &middot; 27 min</small></a></li>
+    <li><a href="https://youtu.be/uHbyk2_tZn4">Sample prep: grids<small>G. Jensen &middot; Part 4 &middot; 11 min</small></a></li>
+    <li><a href="https://youtu.be/4BEXfZo-zDs">Dose limitations<small>G. Jensen &middot; Part 4 &middot; 22 min</small></a></li>
+    <li><a href="https://youtu.be/ZHczVkI-jNw">SPA sample prep<small>G. Jensen &middot; Part 6 &middot; 22 min</small></a></li>
+  </ul>
+
+  <h2 id="p05-s1">1. Three problems</h2>
+
+  <p class="lead">An electron microscope can separate two atoms in a grain of gold. Point the same
+  instrument at a living cell and you see nothing useful, for three reasons that have nothing to do
+  with the lenses.</p>
+
+  <table>
+    <tr><th>Problem</th><th>What goes wrong</th><th>The answer</th></tr>
+    <tr><td><strong>The vacuum</strong></td>
+        <td>The column is pumped to about a ten-billionth of atmospheric pressure. Liquid water
+        boils away at once, and a cell that loses its water collapses.</td>
+        <td>Turn the water into a solid: dry it out and replace it (section&nbsp;2), or freeze it (sections&nbsp;3 and 4).</td></tr>
+    <tr><td><strong>Thickness</strong></td>
+        <td>Electrons interact with matter very strongly. In ice, a 300&nbsp;keV electron travels
+        about 350&nbsp;nm on average before it loses energy in a collision. A bacterium is about
+        1000&nbsp;nm thick, a human cell 5000 to 20&nbsp;000&nbsp;nm.</td>
+        <td>Spread purified molecules into a film a few tens of nanometres thick (sections&nbsp;5 and 6), or carve a thin window out of a cell (section&nbsp;7).</td></tr>
+    <tr><td><strong>Radiation damage</strong></td>
+        <td>Every electron that loses energy in the sample breaks chemical bonds. The beam destroys
+        the structure while it records it.</td>
+        <td>Use as few electrons as possible, and spend them only on the picture you keep (sections&nbsp;8 and 9).</td></tr>
+  </table>
+
+  <p>The third problem sets the scale of everything else. The electrons that fall on a sample
+  during one ordinary cryo-EM exposure deposit a radiation dose of more than a hundred million
+  gray. A whole-body dose of about five gray is usually fatal to a person. No living thing, and
+  no single protein molecule, comes out of the microscope intact.</p>
+
+  <h2 id="p05-s2">2. The room-temperature answer: replace the water</h2>
+
+  <p>The first microscopists solved the vacuum problem by removing the water before the sample went
+  in. For cells and tissue the recipe has five steps, and it filled the textbooks of cell biology.</p>
+
+  <ol>
+    <li><strong>Fix.</strong> Soak the tissue in a cross-linker such as glutaraldehyde. Each
+    cross-linker molecule has two reactive ends, and it staples neighbouring proteins and lipids
+    together so that nothing moves.</li>
+    <li><strong>Dehydrate.</strong> Wash with more and more alcohol until no water is left.</li>
+    <li><strong>Embed.</strong> Let a liquid resin soak in, then harden it into a block of plastic.</li>
+    <li><strong>Section.</strong> Shave slices 50 to 100&nbsp;nm thick off the block with a diamond knife.</li>
+    <li><strong>Stain.</strong> Soak the slices in salts of heavy metals such as uranium and lead.
+    The metals stick to membranes and proteins and scatter electrons strongly.</li>
+  </ol>
+
+  <p>What the microscope then shows is the metal, not the molecules. The stain tolerates a large
+  dose and gives strong contrast, so membranes, ribosomes and filaments stand out clearly. But the
+  proteins underneath have been cross-linked, dried and soaked in plastic. Turning up the
+  magnification reveals grains of stain, not &alpha;-helices.</p>
+
+  <h3>Negative stain: a metal cast of a single particle</h3>
+
+  <p>For purified molecules there is a quicker version. A drop of sample is placed on a thin carbon
+  film, a solution of a uranium salt is added, the excess is blotted away, and the rest dries in
+  seconds. The salt sets as a dense, glassy layer around each particle. In the image the particle
+  appears light against a dark background, because it is the place where stain is
+  <em>missing</em>. Hence the name.</p>
+
+  <p>The widget puts the same protein, apoferritin, into stain and into ice. The top row is a side
+  view: what surrounds the particle. The bottom row is what the camera records when the electrons
+  have travelled through it from top to bottom.</p>
+
+  <div id="wp05-stain"></div>
+
+  <div class="grid2">
+    <div class="callout note">
+      <span class="lbl">What stain is good for</span>
+      <p>It takes ten minutes, needs very little protein and a simple room-temperature microscope,
+      and the particles are obvious at a glance. It tells you whether your sample is intact, all
+      one size, and not clumped. Almost every cryo-EM project still begins with a negative-stain
+      grid.</p>
+    </div>
+    <div class="callout warn">
+      <span class="lbl">What stain cannot do</span>
+      <p>The image is the outline of a hole in the stain. Nothing inside the protein is recorded,
+      and the grain of the stain limits the outline to roughly 15 to 20&nbsp;&Aring;. The particle
+      has also been dried and often flattened against the carbon. To see the inside of a molecule,
+      the water has to stay.</p>
+    </div>
+  </div>
+
+  <a class="deeper" href="../ch12-sample-quality/index.html"><b>Go deeper &rarr;</b> Chapter&nbsp;12
+  explains where the contrast of a stain comes from, gives a staining protocol, and shows how to
+  read a negative-stain grid as a test of your biochemistry.</a>
+
+  <h2 id="p05-s3">3. Freezing water without making ice</h2>
+
+  <p>Keeping the water means freezing it, and ordinary freezing is a disaster. When water cools
+  slowly, its molecules have time to turn, find partners and lock into the open hexagonal lattice
+  of ice. That does three kinds of harm.</p>
+
+  <ul>
+    <li><strong>Ice takes more room.</strong> It is about 8&nbsp;% less dense than liquid water, so
+    growing crystals push and tear whatever is between them.</li>
+    <li><strong>Ice is pure.</strong> A growing crystal accepts only water molecules. Salts and
+    proteins are swept ahead of it and end up crushed together in the gaps between crystals.</li>
+    <li><strong>Ice diffracts.</strong> A crystal throws electrons into sharp, strong beams. These
+    produce dark bands and spots in the image that swamp the faint signal of a protein.</li>
+  </ul>
+
+  <p>The way out is speed. Cool water quickly enough and the molecules slow to a halt before they
+  can arrange themselves. The result is a solid with the disorder of a liquid: a glass. It is called
+  <strong>vitreous ice</strong> (from the Latin for glass), and making it is called
+  <strong>vitrification</strong>. A protein in vitreous ice is still surrounded by water molecules
+  in the positions they had in solution.</p>
+
+  <p>&ldquo;Quickly enough&rdquo; means about 100&nbsp;000 to 1&nbsp;000&nbsp;000 degrees per
+  second. Try different cooling rates below. The model is a small two-dimensional patch of water,
+  and the pattern on the right is its diffraction pattern, computed from the positions of the
+  molecules you see.</p>
+
+  <div id="wp05-vitrify"></div>
+
+  <div class="callout insight">
+    <span class="lbl">A glass is only patient, not stable</span>
+    <p>Vitreous ice would rather be crystalline. It simply cannot move. Warm it above about
+    136&nbsp;K (&minus;137&nbsp;&deg;C) and the molecules regain enough freedom to crystallise, and
+    the sample is lost for good. This is why a cryo-EM grid, once frozen, spends the rest of its
+    life in or just above liquid nitrogen: in storage, during transfer and inside the
+    microscope.</p>
+  </div>
+
+  <h2 id="p05-s4">4. Plunge freezing, step by step</h2>
+
+  <p>Such cooling rates sound extreme, but there is a simple way to reach them: make the sample very
+  thin and drop it into a very cold liquid. A layer of water 100&nbsp;nm thick has almost no heat
+  to give up, and loses it in about ten millionths of a second. The method was worked out by Jacques
+  Dubochet and his colleagues in the early 1980s, and it has hardly changed since.</p>
+
+  <div id="wp05-plunge"></div>
+
+  <div class="callout note">
+    <span class="lbl">Why ethane, when liquid nitrogen is colder?</span>
+    <p>Liquid nitrogen sits exactly at its own boiling point. A room-temperature grid makes it boil
+    on contact, and for an instant the grid is wrapped in a jacket of nitrogen gas. Gas is a poor
+    conductor of heat, so the film cools tens of times more slowly, which is slow enough for ice
+    crystals to form. Liquid ethane kept at about &minus;180&nbsp;&deg;C by a surrounding bath of
+    liquid nitrogen is almost a hundred degrees <em>below</em> its boiling point. The grid cannot
+    make it boil, the liquid stays in contact with the film, and the heat is gone in
+    microseconds. Switch the cryogen in the widget and compare the two cooling curves.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">A colleague suggests skipping the ethane and plunging grids straight into liquid nitrogen, &ldquo;because it is colder&rdquo;. What would happen?</p>
+    <button>The ice would be better, because a colder liquid always cools faster.</button>
+    <button>The nitrogen would boil where it touches the warm grid, the gas would insulate the film, and the slower cooling would give crystalline ice.</button>
+    <button>Nothing would change: only the final temperature matters, not the path to it.</button>
+    <p class="why">What matters is how fast the water passes through the temperatures at which ice
+    can form, and that is decided by how well heat flows out of the film. A liquid that boils on
+    contact is a poor heat sink, however cold it is. The final temperature does matter afterwards:
+    the grid must stay below about 136&nbsp;K.</p>
+  </div>
+
+  <h2 id="p05-s5">5. The grid at every scale</h2>
+
+  <p>The object that carries the sample is called a <strong>grid</strong>, and it is built on four
+  scales at once. Each scale has its own name, and each corresponds to one of the magnifications
+  you move through at the microscope.</p>
+
+  <ul>
+    <li><strong>The grid</strong> is a metal disc 3&nbsp;mm across, usually copper or gold, with a
+    mesh of bars like a tea strainer. A &ldquo;300-mesh&rdquo; grid has 300 bars per inch: one bar
+    every 85&nbsp;&micro;m, about the width of a hair.</li>
+    <li><strong>A grid square</strong> is one opening in the mesh, about 60&nbsp;&micro;m wide.
+    Across it stretches the <strong>support film</strong> (or foil): a sheet of carbon or gold only
+    10 to 50&nbsp;nm thick.</li>
+    <li><strong>The holes</strong> in the support film are 1 to 2&nbsp;&micro;m across, about the
+    size of a bacterium, punched in a regular pattern. A film labelled &ldquo;R1.2/1.3&rdquo; has
+    1.2&nbsp;&micro;m holes separated by 1.3&nbsp;&micro;m of film.</li>
+    <li><strong>The ice</strong> spans each hole like a soap film in a bubble wand. It is 20 to
+    100&nbsp;nm thick and holds the particles, with nothing but water above and below them.</li>
+  </ul>
+
+  <div id="wp05-zoom"></div>
+
+  <p>From the whole grid to one protein is a factor of 250&nbsp;000. Nobody finds a good patch of
+  ice at high magnification: you choose squares on a map of the whole grid, then holes on a picture
+  of one square, and only then take the exposure. Section&nbsp;9 explains why it must be done in
+  that order.</p>
+
+  <h2 id="p05-s6">6. Ice thickness and the air&ndash;water interface</h2>
+
+  <p>The best ice is only a little thicker than the particle. Everything else in the electron's
+  path is water that adds noise and no information. But the film cannot be made arbitrarily thin,
+  and the widget shows what happens at both extremes. The side view is drawn to scale: a hole
+  1.2&nbsp;&micro;m wide is twenty to fifty times wider than the ice is thick.</p>
+
+  <div id="wp05-ice"></div>
+
+  <table>
+    <tr><th>Ice</th><th>What you see</th><th>Why</th></tr>
+    <tr><td><strong>Too thin</strong></td><td>Empty hole centres, particles crowded at the rim, or broken particles</td>
+        <td>The film is thinnest in the middle of the hole. Where it is thinner than the particle, the particle does not fit.</td></tr>
+    <tr><td><strong>About right</strong></td><td>One layer of well-separated particles</td>
+        <td>Little water in the beam, and all particles at nearly the same height, so they share one focus.</td></tr>
+    <tr><td><strong>Too thick</strong></td><td>Grey, low-contrast images with particles on top of one another</td>
+        <td>More electrons lose energy on the way through, and particles at different heights overlap in projection.</td></tr>
+  </table>
+
+  <p>The electrons that lose energy can be removed by the
+  <a href="../p02-inside-the-microscope/index.html#p02-s7">energy filter of chapter&nbsp;P2</a>, which
+  takes away the fog. It cannot give the lost electrons back: in thick ice fewer of them are left
+  to form the picture.</p>
+
+  <div class="callout warn">
+    <span class="lbl">The surface of the film is not a friendly place</span>
+    <p>A film 50&nbsp;nm thick is nearly all surface. In the second or so between blotting and
+    freezing, a protein diffuses to the top or bottom of the film tens of thousands of times, and
+    the boundary between water and air is sticky: the water-avoiding parts of a protein prefer to
+    poke out into the air. When particles have been located in three dimensions, most turn out to sit
+    at one of the two surfaces rather than in the middle. Some simply stick there in one
+    favourite pose, which leaves views missing. Others partly unfold. A trace of detergent, a thin
+    continuous support film for the particles to sit on, or a faster freezing machine are the
+    usual remedies.</p>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">Your particle is 15&nbsp;nm across. One grid square has ice 30&nbsp;nm thick, another 200&nbsp;nm. What do you expect from the thick square?</p>
+    <button>Better pictures: the extra water protects the particles from the beam.</button>
+    <button>The same pictures: vitreous ice is transparent to electrons.</button>
+    <button>Noisier pictures: several times more electrons lose energy in the ice, and particles at different heights overlap.</button>
+    <p class="why">In 30&nbsp;nm of ice about 8&nbsp;% of the electrons lose energy; in 200&nbsp;nm
+    it is about 44&nbsp;%. Those electrons blur the image instead of sharpening it. The thick film
+    also holds several layers of particles, each at a different focus. Water does not shield a
+    protein from radiation damage.</p>
+  </div>
+
+  <h2 id="p05-s7">7. Samples that are too thick: cells</h2>
+
+  <p>A purified protein can be spread as thinly as you like. A cell cannot. Only the thinnest
+  parts of a cell, or the smallest bacteria, let a useful number of electrons through. Two extra
+  tools extend cryo-EM to everything else.</p>
+
+  <p><strong>High-pressure freezing.</strong> Plunge freezing vitrifies water to a depth of roughly
+  10&nbsp;&micro;m; deeper inside, the heat cannot escape fast enough. A piece of tissue is frozen
+  instead under about 2000 atmospheres of pressure while jets of liquid nitrogen cool it. Ice
+  crystals need room to expand, and the pressure denies them that room, so water can be vitrified
+  at cooling rates a thousand times lower. This reaches about 200&nbsp;&micro;m into the sample.</p>
+
+  <p><strong>Cryo-FIB milling.</strong> Whether plunge-frozen or high-pressure-frozen, the cell is
+  then far too thick for the beam. The frozen cell goes into a second microscope that has a
+  <strong>focused ion beam</strong> (FIB): a fine jet of gallium ions that knocks atoms off
+  whatever it strikes, like a sand-blaster with a jet only tens of nanometres wide. The beam comes in at a shallow
+  angle and removes everything above and below a chosen plane. What is left is a
+  <strong>lamella</strong>: a window 100 to 200&nbsp;nm thick cut through the middle of the cell,
+  never thawed, never stained, never touched by a knife.</p>
+
+  <div id="wp05-fib"></div>
+
+  <p>One lamella shows one thin slice of one cell, and no two cells are alike, so there is nothing
+  to average. Instead the lamella is tilted in the electron microscope and photographed from many
+  directions, and the views are combined into a three-dimensional picture.
+  <a href="../p06-tomography/index.html">Chapter&nbsp;P6</a> shows how.</p>
+
+  <h2 id="p05-s8">8. Radiation damage and the dose budget</h2>
+
+  <p>Now the third problem. An electron that loses energy in the sample leaves that energy behind,
+  and about 20&nbsp;eV is several times more than it takes to break a chemical bond. Broken bonds
+  mean fragments that drift apart, side chains that fall off, and eventually hydrogen gas that
+  collects into bubbles and tears the sample open. Cooling the sample does not prevent the bonds
+  from breaking, but it holds the fragments in place for longer, which is the second reason cryo-EM
+  is done cold.</p>
+
+  <p>The amount of beam a sample has received is measured in electrons per square &aring;ngstr&ouml;m
+  (e&#8315;/&Aring;&sup2;) and is called the <strong>dose</strong> or exposure. Damage does not
+  happen all at once, and this is the important part: <strong>the finest details are destroyed
+  first.</strong> A side chain needs to move only an &aring;ngstr&ouml;m to blur a 3&nbsp;&Aring;
+  feature. The overall shape of a protein survives far longer.</p>
+
+  <p>Meanwhile every image is built from individual electrons that arrive at random, so a picture
+  made with few electrons is grainy. More electrons mean less noise. The widget lets the two
+  effects compete on a real projection of apoferritin.</p>
+
+  <div id="wp05-dose"></div>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>Each electron both records the structure and damages it. Fine detail is recorded only by the
+    first few electrons per square &aring;ngstr&ouml;m; the rest of the exposure adds contrast for
+    coarse features. No single molecule can ever be photographed sharply. The way round is to
+    photograph many identical molecules gently and add the pictures
+    (<a href="../p07-single-particles/index.html">chapter&nbsp;P7</a>).</p>
+  </div>
+
+  <table>
+    <tr><th>Total dose</th><th>What it is used for, and what it does</th></tr>
+    <tr><td>below 1 e&#8315;/&Aring;&sup2;</td><td>Finding your way: maps of the grid, of a square, of a hole.</td></tr>
+    <tr><td>the first 10 to 15</td><td>Carry nearly all the information finer than about 4&nbsp;&Aring;.</td></tr>
+    <tr><td>40 to 60</td><td>A typical single-particle exposure. The later part adds little fine detail but makes the particles easy to find and align.</td></tr>
+    <tr><td>about 100</td><td>A whole tilt series for tomography: the budget is shared between 40 or more pictures of the same area.</td></tr>
+    <tr><td>from about 150</td><td>Bubbles of hydrogen gas begin to form; by a few hundred the sample is visibly wrecked.</td></tr>
+  </table>
+
+  <p>Because a detector records each exposure as a movie, there is no need to stop the exposure
+  early to protect the fine detail. The early frames, where the fine detail is still intact, are
+  simply given more weight at fine detail than the late ones.
+  <a class="deeper" href="../ch07-motion-and-dose/index.html"><b>Go deeper &rarr;</b> Chapter&nbsp;7
+  derives this dose weighting from the measured critical dose at each resolution, and shows how the
+  frames of a movie are aligned first.</a></p>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You double the exposure from 50 to 100&nbsp;e&#8315;/&Aring;&sup2;, hoping for a sharper map at 3&nbsp;&Aring;. What do you get?</p>
+    <button>Twice the 3&nbsp;&Aring; signal, so a clearly better map.</button>
+    <button>Almost no extra 3&nbsp;&Aring; signal: that detail was destroyed long before. Only the coarse features gain.</button>
+    <button>A map at 1.5&nbsp;&Aring;, because twice the electrons resolve half the distance.</button>
+    <p class="why">The 3&nbsp;&Aring; detail has largely gone after about 10&nbsp;e&#8315;/&Aring;&sup2;.
+    Electrons that arrive later see a molecule that no longer has it. They still add to the
+    coarse picture, and to the noise. To improve the fine detail you need more particles, not more
+    electrons per particle.</p>
+  </div>
+
+  <h2 id="p05-s9">9. Low-dose practice: look where it does not matter</h2>
+
+  <p>If the first few electrons are the valuable ones, they must not be wasted on looking for the
+  sample or on focusing. But the microscope has to be focused, and you have to find the hole. The
+  answer is a routine called <strong>low-dose imaging</strong>, which every acquisition program
+  follows for every picture.</p>
+
+  <ol>
+    <li><strong>Search</strong> at low magnification, with the beam spread so thin that a whole
+    field of holes receives a tiny fraction of the budget.</li>
+    <li><strong>Focus</strong> at high magnification on a patch <em>next to</em> the target,
+    usually on the support film. That patch is sacrificed.</li>
+    <li><strong>Expose</strong> the target once, with the full dose, recorded as a movie. It has
+    seen almost no electrons before this moment.</li>
+  </ol>
+
+  <div id="wp05-lowdose"></div>
+
+  <p>The same logic explains a rule that surprises newcomers: you never &ldquo;have a quick look&rdquo;
+  at your particles at high magnification before collecting data. Looking is exposing. Whatever
+  you look at properly, you have used up.</p>
+
+  <h2 id="p05-s10">Recap</h2>
+
+  <ul class="chk-list">
+    <li>A biological sample faces three problems in the microscope: the vacuum removes water, the
+    beam crosses only a few hundred nanometres, and the electrons destroy what they image.</li>
+    <li>Fixing, embedding and staining solve the first two but show the stain, not the molecule.
+    Negative stain gives a quick, high-contrast outline of a particle and nothing of its inside.</li>
+    <li>Water cooled faster than about 10<sup>5</sup> to 10<sup>6</sup> degrees per second becomes
+    vitreous ice: a glass with no crystals to damage the sample or diffract the beam. It must stay
+    below about 136&nbsp;K for ever after.</li>
+    <li>Plunge freezing: glow-discharge the grid, apply 3&nbsp;&micro;L, blot to a film tens of
+    nanometres thick, plunge into liquid ethane, keep under liquid nitrogen.</li>
+    <li>A grid is a 3&nbsp;mm mesh, carrying a support film with micrometre-sized holes, each
+    spanned by ice a little thicker than the particle. Particles collect at the two surfaces of
+    that film.</li>
+    <li>Cells are thinned to a 100 to 200&nbsp;nm lamella with a focused ion beam, then imaged by
+    tomography.</li>
+    <li>Fine detail is destroyed within the first few e&#8315;/&Aring;&sup2;. Exposures are limited
+    to tens of e&#8315;/&Aring;&sup2;, and searching and focusing are done away from the target.</li>
+  </ul>
+
+  <a class="deeper" href="../ch03-specimens-and-ice/index.html"><b>Go deeper &rarr;</b> Chapter&nbsp;3
+  works out the cooling rate of a plunged film from heat transfer, the shape of the blotted film,
+  how often a protein meets the air&ndash;water interface, and the details of cryo-FIB milling.</a>
+
+  <a class="deeper" href="../ch13-grid-preparation/index.html"><b>Go deeper &rarr;</b> Chapter&nbsp;13
+  is the practical companion: glow discharge, grid and foil types, every blotting parameter and
+  what it changes, and how to diagnose a bad grid.</a>
+
+  <h2 id="p05-s11">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 4: &ldquo;Fundamental challenges in
+    biological TEM&rdquo;, &ldquo;Sample prep: room temperature methods&rdquo;, &ldquo;Sample prep:
+    methods involving freezing&rdquo;, &ldquo;Sample prep: grids&rdquo; and &ldquo;Dose
+    limitations&rdquo;; Part 6: &ldquo;SPA sample prep&rdquo; (linked at the top of this page).</li>
+    <li>E. D&rsquo;Imprima, H. K. H. Fung, I. Zagoriy and J. Mahamid, &ldquo;Cryogenic Preparations of
+    Biological Specimens for Cryo-Electron Tomography&rdquo;, chapter 3 of F. F&ouml;rster and A.
+    Briegel (eds.), <em>Cryo-Electron Tomography</em>, Springer 2024: vitrification, plunge
+    freezing, the Leidenfrost effect and high-pressure freezing.</li>
+    <li>D. Singh and E. Villa, &ldquo;Cryo-Focused Ion Beam Milling of Cells&rdquo;, chapter 4 of the
+    same book; and V. Lam and E. Villa, &ldquo;Practical Approaches for Cryo-FIB Milling and
+    Applications for Cellular Cryo-Electron Tomography&rdquo;, chapter 3 of T. Gonen and B. L.
+    Nannenga (eds.), <em>CryoEM: Methods and Protocols</em>, Springer 2021: milling geometry,
+    protective platinum, rough and fine milling.</li>
+    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of <em>Cryo-Electron Tomography</em>,
+    section 1.10: the stages of radiation damage and typical dose budgets.</li>
+    <li>S. Gonen, &ldquo;Progress Towards CryoEM: Negative-Stain Procedures for Biological
+    Samples&rdquo;, chapter 5 of <em>CryoEM: Methods and Protocols</em>: what stain shows, its
+    resolution and its artefacts.</li>
+    <li>R. Singh, <em>Transmission Electron Microscopy Sample Preparation</em>, Springer 2024,
+    chapter 6: cryo-TEM grids, vitrification and low-dose imaging.</li>
+    <li>J. Dubochet et al., &ldquo;Cryo-electron microscopy of vitrified specimens&rdquo;,
+    <em>Quarterly Reviews of Biophysics</em> 21 (1988) 129&ndash;228: the founding description of
+    the method.</li>
+    <li>T. Grant and N. Grigorieff, &ldquo;Measuring the optimal exposure for single particle
+    cryo-EM using a 2.6&nbsp;&Aring; reconstruction of rotavirus VP6&rdquo;, <em>eLife</em> 4 (2015)
+    e06980: the critical dose at each resolution used in the dose widgets.</li>
+    <li>A. J. Noble et al., &ldquo;Routine single particle CryoEM sample and grid characterization
+    by tomography&rdquo;, <em>eLife</em> 7 (2018) e34257: where particles sit in the ice.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

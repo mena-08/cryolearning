@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the microscope — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p02">
+<main>
+<article class="chapter" id="p02">
+  <div class="chapnum">Visual primer &middot; P2</div>
+  <h1>Inside the microscope</h1>
+  <p class="standfirst">A transmission electron microscope is a three-metre steel tube with nothing
+  in it. Electrons are made at the top, steered by magnetic fields through a sample thinner than a
+  soap film, and counted one at a time at the bottom. This chapter follows a single electron all the
+  way down, and stops at every part it meets.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>name every major part of the column, say what it does and which control on the microscope changes it;</li>
+      <li>explain why a coil of wire acts as a lens for electrons, and why the image rotates as it passes through;</li>
+      <li>say what &ldquo;coherent&rdquo; means for an electron beam and why the type of gun matters;</li>
+      <li>relate magnification to pixel size and field of view;</li>
+      <li>explain what an energy filter removes and why counting electrons beats integrating them.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/C6DSFK7zJo0">Electron guns<small>G. Jensen &middot; Part 1 &middot; 19 min</small></a></li>
+    <li><a href="https://youtu.be/SKjxp-al_UI">EM lenses<small>G. Jensen &middot; Part 1 &middot; 32 min</small></a></li>
+    <li><a href="https://youtu.be/hc2s4uSbpyI">The column<small>G. Jensen &middot; Part 1 &middot; 26 min</small></a></li>
+    <li><a href="https://youtu.be/EaXbk9OQDHw">Sample chamber<small>G. Jensen &middot; Part 1 &middot; 14 min</small></a></li>
+    <li><a href="https://youtu.be/UzKNE8ZZBxw">Energy filters<small>G. Jensen &middot; Part 1 &middot; 7 min</small></a></li>
+    <li><a href="https://youtu.be/-0bjbWgxH2k">Detectors<small>G. Jensen &middot; Part 1 &middot; 11 min</small></a></li>
+    <li><a href="https://youtu.be/LUlM0kl6Lp0">Vacuum systems<small>G. Jensen &middot; Part 1 &middot; 9 min</small></a></li>
+  </ul>
+
+  <h2 id="p02-s1">1. The whole machine in one picture</h2>
+
+  <p class="lead">Before any detail, look at the whole thing. A TEM is built exactly like the light
+  microscope on a teaching bench, turned upside down and stretched: a <strong>source</strong>, a
+  <strong>condenser</strong> that lights the sample, an <strong>objective</strong> that forms the
+  first image, <strong>projector</strong> lenses that enlarge it, and a <strong>detector</strong>.</p>
+
+  <p>The differences all come from swapping light for electrons. Electrons are stopped by air, so
+  the tube is pumped out. Glass cannot bend them, so the lenses are coils of wire. And they pass
+  through only a few hundred nanometres of matter, so the sample has to be extremely thin.</p>
+
+  <div id="wp02-column"></div>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>Everything above the sample exists to deliver a clean, parallel, single-energy beam.
+    Everything below the sample exists to turn what the sample did to that beam into a magnified
+    picture, without adding blur or noise.</p>
+  </div>
+
+  <p>In a typical cryo-EM exposure the electrons are tens of centimetres apart as they fly down the
+  column: most of the time there is at most a handful of electrons in the whole machine. The image
+  is not made by a flood of particles. It is built from individual electrons, one after another,
+  each of which passes through the sample alone.</p>
+
+  <h2 id="p02-s2">2. The gun: making electrons, and making them alike</h2>
+
+  <p>The source of electrons is a piece of metal held at a very large negative voltage, typically
+  &minus;300&nbsp;000&nbsp;V in a high-end cryo-microscope. The rest of the column sits at ground,
+  0&nbsp;V. An electron that escapes the metal therefore falls &ldquo;downhill&rdquo; through
+  300&nbsp;kV and arrives at the top of the column with 300&nbsp;keV of energy, moving at 78&nbsp;%
+  of the speed of light.</p>
+
+  <p>There are two ways to get an electron out of a metal. You can <strong>heat</strong> the metal
+  until a few electrons have enough energy to boil off, like molecules evaporating from hot water:
+  this is thermionic emission, used by tungsten and LaB<sub>6</sub> filaments. Or you can
+  <strong>pull</strong> them out with an intense electric field concentrated at an extremely sharp
+  tip: this is field emission, and the source is called a field emission gun, or FEG.</p>
+
+  <div id="wp02-gun"></div>
+
+  <h3>Why the type of gun matters: coherence</h3>
+
+  <p>The image in cryo-EM is an interference pattern (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>
+  shows how). Interference only works if the electrons are alike in two ways.</p>
+
+  <div class="grid2">
+    <div class="callout note">
+      <span class="lbl">Spatial coherence &mdash; same direction</span>
+      <p>Do all electrons appear to come from the same point? If they come from a broad patch, each
+      one lights the sample from a slightly different angle and lays its image down in a slightly
+      different place. The sum is blurred. A sharp tip is a small source, so a FEG is far more
+      spatially coherent than a hot wire.</p>
+    </div>
+    <div class="callout note">
+      <span class="lbl">Temporal coherence &mdash; same energy</span>
+      <p>Do all electrons have the same speed? A magnetic lens focuses slow electrons more strongly
+      than fast ones, so a spread of energies is a spread of focus. Electrons pulled gently from a
+      cold tip differ by about 0.3&nbsp;eV out of 300&nbsp;000; electrons boiled off a tungsten wire
+      differ by ten times more.</p>
+    </div>
+  </div>
+
+  <div class="callout analogy">
+    <span class="lbl">An analogy</span>
+    <p>A hot filament is a light bulb: many colours, sent in every direction. A field emission gun
+    is a laser: one colour, one direction. You can read by either, but only one of them makes
+    crisp interference fringes.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You swap a tungsten filament for a cold field emission gun and change nothing else. Which statement is true?</p>
+    <button>The electrons now have a shorter wavelength, so the resolution limit is finer.</button>
+    <button>The wavelength is unchanged, but the electrons are more alike, so fine detail survives in the image.</button>
+    <button>The electrons are now cold, so they damage the sample less.</button>
+    <p class="why">The wavelength is set only by the accelerating voltage. What the gun changes is
+    how similar the electrons are in direction and energy, which decides how much fine detail
+    survives the interference that forms the image. Damage depends on the energy and the number of
+    electrons, not on the temperature of the tip they came from.</p>
+  </div>
+
+  <h2 id="p02-s3">3. A coil of wire is a lens</h2>
+
+  <p>A lens is anything that takes rays spreading out from a point and bends them so that they meet
+  again at another point. Glass does this to light. For electrons, the trick is a magnetic field.</p>
+
+  <p>A moving electron in a magnetic field feels a sideways force, at right angles both to its
+  motion and to the field. Run a current through a coil and the field inside points mostly along
+  the axis, bulging outward at the top and bottom. An electron travelling exactly down the axis
+  moves parallel to the field and feels nothing. An electron that is off the axis crosses the
+  bulging field lines: it is first pushed sideways, into a swirl around the axis, and that swirling
+  motion crossing the field then pushes it <em>inward</em>. The further off-axis it started, the
+  harder the push. That is exactly what a lens has to do.</p>
+
+  <div id="wp02-spiral"></div>
+
+  <p>Two consequences follow, and you will meet both at the microscope.</p>
+  <ul>
+    <li><strong>You focus by changing a current.</strong> A glass lens has a fixed strength, so a
+    light microscope focuses by moving the lens. A magnetic lens stays where it is; you turn a knob
+    and the current, and with it the focal length, changes continuously. &ldquo;Focus&rdquo;,
+    &ldquo;magnification&rdquo; and &ldquo;intensity&rdquo; on a TEM are all just lens currents.</li>
+    <li><strong>The image rotates.</strong> Because the electrons swirl around the axis on the way
+    through, the picture comes out turned. Change the magnification and the picture turns by a
+    different amount. Manufacturers pair the lens currents so the rotations largely cancel, but a
+    grid square rarely has the same orientation at two magnifications.</li>
+  </ul>
+
+  <div class="callout warn">
+    <span class="lbl">Magnetic lenses are poor lenses</span>
+    <p>A round magnetic lens can only ever converge, and it always bends the outer rays too
+    strongly (spherical aberration) and the slower electrons too strongly (chromatic aberration).
+    With glass you fix such errors by pairing a converging lens with a diverging one. With round
+    magnetic lenses there is no diverging lens to pair with. This is why an electron lens uses only
+    a very narrow cone of rays, about a hundred times narrower than a light microscope objective,
+    and why the resolution of a TEM is tens of times worse than the electron wavelength would allow.</p>
+  </div>
+
+  <h2 id="p02-s4">4. From one lens to a million-fold image</h2>
+
+  <p>Rays leaving one point of the object in different directions are brought back together at one
+  point of the image. Do that for every point of the object and you have a picture. How large the
+  picture is depends only on distances: an object close to the lens gives a large image far away.
+  Drag the object below, or change the lens strength, and watch where the image lands.</p>
+
+  <div id="wp02-rays"></div>
+
+  <p>One lens can magnify perhaps fifty times before the column becomes impractically long. So a
+  TEM is a <strong>compound</strong> microscope: the objective lens makes a first image, the
+  intermediate lenses take that image as their object and enlarge it again, and the projector lens
+  does it a final time. Fifty times twenty times a hundred is a hundred thousand.</p>
+
+  <p>What you actually care about is not the magnification but its consequence: how much of the
+  sample lands on one pixel of the detector.</p>
+
+  <div id="wp02-mag"></div>
+
+  <div class="callout insight">
+    <span class="lbl">The trade you make with the magnification knob</span>
+    <p>Higher magnification means a finer pixel, so finer detail can be recorded. It also means
+    the detector covers a smaller patch of ice, so each picture holds fewer particles and you need
+    more pictures. Every data collection is a compromise between the two.</p>
+  </div>
+
+  <h2 id="p02-s5">5. Keeping the beam on the axis: deflectors, stigmators, apertures</h2>
+
+  <p>No lens can be bolted into the column exactly on top of the one above it, and no coil is
+  wound perfectly round. Every lens in the microscope is therefore accompanied by three helpers.</p>
+
+  <table>
+    <tr><th>Part</th><th>What it is</th><th>What it fixes</th></tr>
+    <tr><td><strong>Deflectors</strong></td><td>Two pairs of small coils above the lens</td>
+        <td>Shift and tilt the beam so it runs straight down the axis of the lens below. Finding
+        these settings is what &ldquo;aligning the microscope&rdquo; means.</td></tr>
+    <tr><td><strong>Stigmator</strong></td><td>A ring of weak coils</td>
+        <td>A lens that is slightly stronger in one direction than another focuses a point into a
+        short line (astigmatism). The stigmator adds an equal and opposite squeeze.</td></tr>
+    <tr><td><strong>Aperture</strong></td><td>A metal disc with a small hole</td>
+        <td>Stops electrons travelling far from the axis, where lens errors are worst. The
+        objective aperture also removes electrons scattered to high angles, which adds contrast.</td></tr>
+  </table>
+
+  <p>Try it. The beam below is off-centre and astigmatic, as it would be after a filament change.
+  Use the deflectors to centre it and the stigmator to make it round.</p>
+
+  <div id="wp02-align"></div>
+
+  <h2 id="p02-s6">6. The sample chamber</h2>
+
+  <p>The sample sits in the gap between the two halves of the objective lens, in the strongest part
+  of the magnetic field. A cryo-EM grid is a metal disc 3&nbsp;mm across, held at about
+  &minus;180&nbsp;&deg;C by liquid nitrogen so that the ice stays glass-like. Three things about
+  this chamber shape everything you do with the microscope.</p>
+
+  <ul>
+    <li><strong>The gap is small.</strong> The narrower the gap between the pole pieces, the better
+    the lens. But the grid has to tilt inside it, so the gap cannot be made too small. This is the
+    physical reason a tomographic tilt series stops at about &plusmn;60&deg; to &plusmn;70&deg;.</li>
+    <li><strong>The sample is the coldest thing in the column.</strong> Any stray water molecule
+    that hits it sticks, and slowly buries the sample in ice. A liquid-nitrogen-cooled shield with
+    two small holes, the cryo-box, surrounds the grid and catches most of them first.</li>
+    <li><strong>There is one special height.</strong> The stage tilts about a fixed axis. If the
+    feature you are looking at sits exactly on that axis, at the <em>eucentric height</em>, it
+    stays put when you tilt. If it sits above or below, it swings sideways out of view and out of
+    focus.</li>
+  </ul>
+
+  <div id="wp02-stage"></div>
+
+  <h2 id="p02-s7">7. The energy filter</h2>
+
+  <p>Some electrons pass through the sample without noticing it. Some are deflected by an atomic
+  nucleus and lose no energy: these <strong>elastically</strong> scattered electrons carry the
+  image. And some collide with the sample's own electrons and hand over a little energy, typically
+  20&nbsp;eV out of 300&nbsp;000. These <strong>inelastically</strong> scattered electrons are the
+  ones that damage the sample, and because they are now slightly slower the lenses focus them at
+  the wrong place. In the image they are a fog.</p>
+
+  <p>An energy filter is a bent magnet that acts as a prism. Slower electrons are bent more, so the
+  beam is spread into a spectrum, and a slit lets through only the electrons that lost nothing. The
+  thicker the sample, the more electrons have lost energy, and the more the filter helps.</p>
+
+  <div id="wp02-filter"></div>
+
+  <h2 id="p02-s8">8. The detector: one electron, one count</h2>
+
+  <p>For decades the electrons at the bottom of the column were recorded indirectly. In a CCD
+  camera each electron hits a scintillator, makes a splash of light, and the light is carried to
+  the sensor. The splash is broad, so the image is blurred; and its brightness varies wildly from
+  one electron to the next, so some electrons count for four times as much as others. That
+  variation is noise that the sample never put there.</p>
+
+  <p>A <strong>direct electron detector</strong> is a thin silicon chip that the electrons strike
+  directly, read out hundreds of times per second. That is fast enough to catch electrons one at a
+  time. Each splash, large or small, is then replaced by exactly one count at the place it landed.
+  This single change, in about 2012, is what turned cryo-EM from blurry blobs into atomic models.</p>
+
+  <div id="wp02-detector"></div>
+
+  <p>Because the chip is read out continuously, every exposure is automatically a
+  <strong>movie</strong>. That turns out to matter as much as the counting: the sample drifts and
+  bends while it is being illuminated, and with a movie the frames can be shifted back into
+  register before they are added. <a class="deeper" href="../ch07-motion-and-dose/index.html">
+  <b>Go deeper &rarr;</b> Chapter 7 covers beam-induced motion and how the frames of a movie are
+  aligned and weighted.</a></p>
+
+  <h2 id="p02-s9">9. Why the tube is empty: the vacuum</h2>
+
+  <p>A 300&nbsp;keV electron in room air is scattered within a fraction of a millimetre. To travel
+  three metres untouched, the column is pumped down to roughly a ten-billionth of atmospheric
+  pressure, and the gun, whose sharp tip is ruined by a single layer of adsorbed gas, to a hundred
+  times lower still. No single pump covers that range, so a microscope uses a relay.</p>
+
+  <table>
+    <tr><th>Pump</th><th>How it works</th><th>Where it is used</th></tr>
+    <tr><td>Rotary (rough) pump</td><td>Mechanically sweeps gas out</td><td>From atmosphere down to a rough vacuum; airlocks and backing the other pumps</td></tr>
+    <tr><td>Turbomolecular pump</td><td>Fast-spinning blades bat molecules downward</td><td>Airlock and column, after roughing</td></tr>
+    <tr><td>Ion getter pump</td><td>Ionises stray molecules and buries them in a charged plate</td><td>Column and gun, holding the final ultra-high vacuum</td></tr>
+    <tr><td>Cold surfaces</td><td>Gas freezes onto anything at liquid-nitrogen temperature</td><td>The cryo-box around the sample</td></tr>
+  </table>
+
+  <p>The cold surfaces slowly load up with frozen gas, which is why a cryo-microscope is warmed
+  up and pumped out at regular intervals, the <em>cryo-cycle</em>, usually overnight.</p>
+
+  <h2 id="p02-s10">Recap</h2>
+
+  <ul class="chk-list">
+    <li>Gun, condenser, sample, objective, projector, detector: the same layout as a light
+    microscope, with coils in place of glass and a vacuum in place of air.</li>
+    <li>The gun sets how alike the electrons are. A field emission gun gives a small source (same
+    direction) and a narrow energy spread (same speed); both are needed for fine detail.</li>
+    <li>A current-carrying coil focuses electrons by making them swirl inward. Its strength is set
+    by the current, and the image rotates on the way through.</li>
+    <li>Magnification fixes the pixel size, and the pixel size fixes both the finest recordable
+    detail and the field of view.</li>
+    <li>Deflectors put the beam on the axis, stigmators make the lens round, apertures remove the
+    badly focused outer rays.</li>
+    <li>An energy filter removes electrons that lost energy in the sample; it matters most for
+    thick samples such as cells.</li>
+    <li>Direct detectors count single electrons and record movies. Both are essential to modern cryo-EM.</li>
+  </ul>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">At the microscope you turn the knob labelled &ldquo;Intensity&rdquo;. What physically changes?</p>
+    <button>The number of electrons leaving the gun.</button>
+    <button>The accelerating voltage.</button>
+    <button>The current in the second condenser lens, which spreads or concentrates the same beam on the sample.</button>
+    <p class="why">The C2 lens moves the beam crossover up or down, so the same number of electrons
+    is spread over a larger or smaller patch of the sample. The patch looks dimmer or brighter,
+    hence the name. For data collection the knob is left at the one setting that makes the
+    illumination parallel.</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Why can a tomographic tilt series not simply continue to &plusmn;90&deg;?</p>
+    <button>The grid and its holder hit the pole pieces of the objective lens, and a steeply tilted sample is too thick for the beam to cross.</button>
+    <button>The detector cannot record tilted images.</button>
+    <button>The electron gun loses coherence at high tilt.</button>
+    <p class="why">Both limits are geometric. The pole-piece gap is only a few millimetres, and a
+    slab tilted to 70&deg; presents nearly three times its thickness to the beam, so almost every
+    electron is scattered more than once. The missing views are the &ldquo;missing wedge&rdquo; of
+    <a href="../p06-tomography/index.html">chapter&nbsp;P6</a>.</p>
+  </div>
+
+  <a class="deeper" href="../ch01-electrons-and-optics/index.html"><b>Go deeper &rarr;</b> Chapter 1
+  derives the relativistic wavelength, brightness and coherence, the paraxial ray equation and the
+  aberrations of round lenses. Chapter 2 does the same for detectors: MTF, DQE and coincidence loss.</a>
+
+  <h2 id="p02-s11">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 1: &ldquo;Currents, coils, knobs and
+    names&rdquo; (the seven lectures linked at the top of this page).</li>
+    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of F. F&ouml;rster and A. Briegel (eds.),
+    <em>Cryo-Electron Tomography</em>, Springer 2024: sources, lenses, detectors, energy filters and
+    the cryo-cycle.</li>
+    <li>M. A. Herzik Jr, &ldquo;Setting Up Parallel Illumination on the Talos Arctica for
+    High-Resolution Data Collection&rdquo;, chapter 6 of T. Gonen and B. L. Nannenga (eds.),
+    <em>CryoEM: Methods and Protocols</em>, Springer 2021: why the condenser setting matters.</li>
+    <li>R. Singh, <em>Transmission Electron Microscopy Sample Preparation</em>, Springer 2024,
+    chapter 1: a general introduction to the instrument and its imaging modes.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

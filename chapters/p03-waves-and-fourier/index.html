@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waves and Fourier transforms, by eye — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p03">
+<main>
+<article class="chapter" id="p03">
+  <div class="chapnum">Visual primer &middot; P3</div>
+  <h1>Waves and Fourier transforms, by eye</h1>
+  <p class="standfirst">Any picture can be taken apart into simple waves and put back together
+  again with nothing lost. That one idea explains what &ldquo;resolution&rdquo; means, how noise
+  is filtered out of an image, why a microscope blurs, and how a computer finds a particle that
+  the eye cannot see. This chapter builds the idea up from a single wave, without equations: you
+  add waves, draw shapes, place spots and cut holes, and watch what happens.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>describe any wave by three numbers: amplitude, wavelength (or spatial frequency) and phase;</li>
+      <li>say what a Fourier transform is: the list of waves that add up to a signal;</li>
+      <li>explain why resolution is &ldquo;the finest wave you keep&rdquo;, and why the pixel size sets a hard limit on it;</li>
+      <li>read a two-dimensional transform: where the coarse and the fine detail sit, and why spots come in pairs;</li>
+      <li>predict what a low-pass, a high-pass and a band-pass filter do to an image;</li>
+      <li>explain why the phases of the waves matter more than their amplitudes;</li>
+      <li>say what convolution and cross-correlation do, and why both are computed in Fourier space.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/OESy_ltOCvI">1-D sine waves and their sums<small>G. Jensen &middot; Part 2 &middot; 32 min</small></a></li>
+    <li><a href="https://youtu.be/IUaqeoMK5y4">1-D reciprocal space<small>G. Jensen &middot; Part 2 &middot; 20 min</small></a></li>
+    <li><a href="https://youtu.be/nyk75ufbP74">2-D waves and images<small>G. Jensen &middot; Part 2 &middot; 19 min</small></a></li>
+    <li><a href="https://youtu.be/fEyLh9HqsWU">2-D transforms and filters<small>G. Jensen &middot; Part 2 &middot; 32 min</small></a></li>
+    <li><a href="https://youtu.be/INtehLmqfmA">3-D waves and transforms<small>G. Jensen &middot; Part 2 &middot; 13 min</small></a></li>
+    <li><a href="https://youtu.be/MQm6ZP1F6ms">Convolution and cross-correlation<small>G. Jensen &middot; Part 2 &middot; 15 min</small></a></li>
+  </ul>
+
+  <h2 id="p03-s1">1. A wave is three numbers</h2>
+
+  <p class="lead">Start with the simplest pattern there is: something that goes up and down,
+  smoothly and evenly, for ever. Ripples on a pond, seen from the side. This is a <strong>sine
+  wave</strong>, and it is the only building block this chapter needs.</p>
+
+  <p>To pin down one particular sine wave you need three numbers.</p>
+  <ul>
+    <li><strong>Amplitude</strong>: how far it swings above and below its middle.</li>
+    <li><strong>Wavelength</strong>: the distance from one crest to the next. In cryo-EM people
+    usually quote its inverse, the <strong>spatial frequency</strong>: how many crests fit into
+    one &aring;ngstr&ouml;m. A wavelength of 20&nbsp;&Aring; is a spatial frequency of
+    1/20&nbsp;=&nbsp;0.05&nbsp;&Aring;<sup>&minus;1</sup>. Short wavelength, high frequency and
+    fine detail are three names for the same thing.</li>
+    <li><strong>Phase</strong>: where the crests sit. Slide the wave sideways without changing its
+    shape and you have changed its phase, and nothing else.</li>
+  </ul>
+
+  <p>Phase is the awkward one, because it is quoted as an angle rather than a distance. The
+  picture that makes sense of this is a clock hand. Imagine a hand that turns steadily as you walk
+  along the sample, one full turn for every wavelength. The height of its tip is the wave. The
+  phase is simply the angle the hand points at when you set off.</p>
+
+  <div id="wp03-wave"></div>
+
+  <p>Two things are worth taking from this. First, a phase only means something as a fraction of
+  a full turn: 360&deg; brings back exactly the wave you started with. Second, the same sideways
+  shift is a small change of phase for a long wave and a large one for a short wave. Slide a
+  100&nbsp;&Aring; wave by 5&nbsp;&Aring; and its phase changes by 18&deg;. Slide a 10&nbsp;&Aring;
+  wave by the same 5&nbsp;&Aring; and its phase changes by 180&deg;, which turns it upside down.
+  Fine detail is very sensitive to position.</p>
+
+  <div class="callout note">
+    <span class="lbl">Frequency in space, not in time</span>
+    <p>A sound wave rises and falls as time passes, and its frequency is counted per second. The
+    waves in this chapter are frozen patterns: they rise and fall as you move across the sample,
+    and their frequency is counted per &aring;ngstr&ouml;m. Nothing is travelling. The clock hand
+    in the animation turns with position, not with time.</p>
+  </div>
+
+  <h2 id="p03-s2">2. Adding waves makes shapes</h2>
+
+  <p>Add two sine waves and the result is no longer a sine wave. Add more, with well-chosen
+  amplitudes and phases, and you can build any shape at all. Joseph Fourier found this about two
+  hundred years ago, and everything else in this chapter follows from it.</p>
+
+  <p>The recipe is strict. Take a pattern that repeats, and call the length of one repeat the
+  <em>box</em>. The only waves you will ever need are those that fit a whole number of times into
+  the box: zero times (a flat line, which sets the average level), once, twice, three times, and
+  so on. That count is the <strong>wave number</strong>. Each wave gets its own amplitude and its
+  own phase, and there is nothing else to adjust.</p>
+
+  <div id="wp03-sum"></div>
+
+  <p>Three things to notice.</p>
+  <ul>
+    <li><strong>The first few waves set the overall shape.</strong> Each later, finer wave makes a
+    smaller correction: it sharpens an edge or adds a small bump.</li>
+    <li><strong>Sharp corners are expensive.</strong> The smooth density profile is nearly perfect
+    after a dozen waves. The square wave still has ripples after twenty, and a small overshoot
+    next to each jump never goes away however many waves you add.</li>
+    <li><strong>Sliding the shape changes only the phases.</strong> The bars stay exactly as they
+    are and every clock hand turns. The amplitudes say <em>how much</em> of each wave the shape
+    contains. The phases say <em>where</em> the shape is.</li>
+  </ul>
+
+  <div class="callout analogy">
+    <span class="lbl">An analogy</span>
+    <p>Your ear already does this. A chord played on a piano reaches the ear as a single,
+    complicated pressure wave. The inner ear sorts it by frequency, low pitches at one end of the
+    cochlea and high pitches at the other, and so you hear separate notes. A Fourier transform
+    does to a picture what the ear does to a chord.</p>
+  </div>
+
+  <h2 id="p03-s3">3. The list of waves is the Fourier transform</h2>
+
+  <p>Now run the game backwards. Instead of building a shape out of waves, start with a shape
+  and ask which waves it contains. The answer, an amplitude and a phase for every wave number, is
+  the <strong>Fourier transform</strong> of the shape.</p>
+
+  <p>The shape itself is said to live in <strong>real space</strong>, where the horizontal axis is
+  a position. The list of its waves lives in <strong>reciprocal space</strong>, also called
+  Fourier space, where the horizontal axis is a spatial frequency: one divided by a distance,
+  hence &ldquo;reciprocal&rdquo;.</p>
+
+  <p>The two are the same information in two languages. A profile measured at 128 points is 128
+  numbers. Its transform is one average, 63 waves with an amplitude and a phase each, and one last
+  wave with an amplitude only: again 128 numbers. You can translate back and forth as often as
+  you like and nothing is lost. In the widget below, the translation is done by the same
+  algorithm that every cryo-EM program uses, the fast Fourier transform (FFT).</p>
+
+  <div id="wp03-draw"></div>
+
+  <h3>Resolution is the finest wave you keep</h3>
+
+  <p>Moving the cutoff in the widget is what &ldquo;resolution&rdquo; means in cryo-EM. A
+  structure &ldquo;at 3&nbsp;&Aring; resolution&rdquo; is one whose waves are reliably known down
+  to a wavelength of 3&nbsp;&Aring;, and not beyond. The definition says nothing about how sharp a
+  picture looks. It is a statement about which waves can be trusted.</p>
+
+  <h3>Pixels set a limit: the Nyquist frequency</h3>
+
+  <p>A detector does not record a continuous curve. It records one number per pixel. To show that
+  a wave is there at all you need at least two samples per wavelength, one for the crest and one
+  for the trough. The wave with exactly two pixels per wavelength is the finest that a row of
+  pixels can hold. Its frequency is called the <strong>Nyquist frequency</strong>, and it is the
+  right-hand end of the bar chart above: 128 samples, so at most 64 waves.</p>
+
+  <p>The practical rule is short. With a pixel size of 1&nbsp;&Aring;, nothing finer than
+  2&nbsp;&Aring; can be recorded, however good the microscope. With 0.8&nbsp;&Aring; pixels the
+  limit is 1.6&nbsp;&Aring;. This is why the magnification, which sets the pixel size
+  (<a href="../p02-inside-the-microscope/index.html#p02-s4">chapter&nbsp;P2</a>), is chosen with
+  the hoped-for resolution in mind.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 800 244" width="800" role="img" aria-label="A wave sampled by 16 pixels at three different wavelengths">
+    <path d="M16.0 8V72M48.5 8V72M81.0 8V72M113.5 8V72M146.0 8V72M178.5 8V72M211.0 8V72M243.5 8V72M276.0 8V72M308.5 8V72M341.0 8V72M373.5 8V72M406.0 8V72M438.5 8V72M471.0 8V72M503.5 8V72M536.0 8V72" style="stroke:var(--line);stroke-width:1;fill:none"/>
+    <path d="M16 40H536" style="stroke:var(--tx3);stroke-width:1;fill:none"/>
+    <path d="M16.0 40.0L26.8 33.8L37.7 28.0L48.5 23.0L59.3 19.2L70.2 16.8L81.0 16.0L91.8 16.8L102.7 19.2L113.5 23.0L124.3 28.0L135.2 33.8L146.0 40.0L156.8 46.2L167.7 52.0L178.5 57.0L189.3 60.8L200.2 63.2L211.0 64.0L221.8 63.2L232.7 60.8L243.5 57.0L254.3 52.0L265.2 46.2L276.0 40.0L286.8 33.8L297.7 28.0L308.5 23.0L319.3 19.2L330.2 16.8L341.0 16.0L351.8 16.8L362.7 19.2L373.5 23.0L384.3 28.0L395.2 33.8L406.0 40.0L416.8 46.2L427.7 52.0L438.5 57.0L449.3 60.8L460.2 63.2L471.0 64.0L481.8 63.2L492.7 60.8L503.5 57.0L514.3 52.0L525.2 46.2L536.0 40.0" style="stroke:var(--ac);stroke-width:1.6;fill:none;opacity:0.9"/>
+    <g style="fill:var(--tx)"><circle cx="32.3" cy="30.8" r="3.6"/><circle cx="64.8" cy="17.8" r="3.6"/><circle cx="97.3" cy="17.8" r="3.6"/><circle cx="129.8" cy="30.8" r="3.6"/><circle cx="162.3" cy="49.2" r="3.6"/><circle cx="194.8" cy="62.2" r="3.6"/><circle cx="227.3" cy="62.2" r="3.6"/><circle cx="259.8" cy="49.2" r="3.6"/><circle cx="292.3" cy="30.8" r="3.6"/><circle cx="324.8" cy="17.8" r="3.6"/><circle cx="357.3" cy="17.8" r="3.6"/><circle cx="389.8" cy="30.8" r="3.6"/><circle cx="422.3" cy="49.2" r="3.6"/><circle cx="454.8" cy="62.2" r="3.6"/><circle cx="487.3" cy="62.2" r="3.6"/><circle cx="519.8" cy="49.2" r="3.6"/></g>
+    <path d="M16.0 90V154M48.5 90V154M81.0 90V154M113.5 90V154M146.0 90V154M178.5 90V154M211.0 90V154M243.5 90V154M276.0 90V154M308.5 90V154M341.0 90V154M373.5 90V154M406.0 90V154M438.5 90V154M471.0 90V154M503.5 90V154M536.0 90V154" style="stroke:var(--line);stroke-width:1;fill:none"/>
+    <path d="M16 122H536" style="stroke:var(--tx3);stroke-width:1;fill:none"/>
+    <path d="M16.0 122.0L18.7 115.8L21.4 110.0L24.1 105.0L26.8 101.2L29.5 98.8L32.3 98.0L35.0 98.8L37.7 101.2L40.4 105.0L43.1 110.0L45.8 115.8L48.5 122.0L51.2 128.2L53.9 134.0L56.6 139.0L59.3 142.8L62.0 145.2L64.8 146.0L67.5 145.2L70.2 142.8L72.9 139.0L75.6 134.0L78.3 128.2L81.0 122.0L83.7 115.8L86.4 110.0L89.1 105.0L91.8 101.2L94.5 98.8L97.3 98.0L100.0 98.8L102.7 101.2L105.4 105.0L108.1 110.0L110.8 115.8L113.5 122.0L116.2 128.2L118.9 134.0L121.6 139.0L124.3 142.8L127.0 145.2L129.8 146.0L132.5 145.2L135.2 142.8L137.9 139.0L140.6 134.0L143.3 128.2L146.0 122.0L148.7 115.8L151.4 110.0L154.1 105.0L156.8 101.2L159.5 98.8L162.3 98.0L165.0 98.8L167.7 101.2L170.4 105.0L173.1 110.0L175.8 115.8L178.5 122.0L181.2 128.2L183.9 134.0L186.6 139.0L189.3 142.8L192.0 145.2L194.8 146.0L197.5 145.2L200.2 142.8L202.9 139.0L205.6 134.0L208.3 128.2L211.0 122.0L213.7 115.8L216.4 110.0L219.1 105.0L221.8 101.2L224.5 98.8L227.3 98.0L230.0 98.8L232.7 101.2L235.4 105.0L238.1 110.0L240.8 115.8L243.5 122.0L246.2 128.2L248.9 134.0L251.6 139.0L254.3 142.8L257.0 145.2L259.8 146.0L262.5 145.2L265.2 142.8L267.9 139.0L270.6 134.0L273.3 128.2L276.0 122.0L278.7 115.8L281.4 110.0L284.1 105.0L286.8 101.2L289.5 98.8L292.3 98.0L295.0 98.8L297.7 101.2L300.4 105.0L303.1 110.0L305.8 115.8L308.5 122.0L311.2 128.2L313.9 134.0L316.6 139.0L319.3 142.8L322.0 145.2L324.8 146.0L327.5 145.2L330.2 142.8L332.9 139.0L335.6 134.0L338.3 128.2L341.0 122.0L343.7 115.8L346.4 110.0L349.1 105.0L351.8 101.2L354.5 98.8L357.3 98.0L360.0 98.8L362.7 101.2L365.4 105.0L368.1 110.0L370.8 115.8L373.5 122.0L376.2 128.2L378.9 134.0L381.6 139.0L384.3 142.8L387.0 145.2L389.8 146.0L392.5 145.2L395.2 142.8L397.9 139.0L400.6 134.0L403.3 128.2L406.0 122.0L408.7 115.8L411.4 110.0L414.1 105.0L416.8 101.2L419.5 98.8L422.3 98.0L425.0 98.8L427.7 101.2L430.4 105.0L433.1 110.0L435.8 115.8L438.5 122.0L441.2 128.2L443.9 134.0L446.6 139.0L449.3 142.8L452.0 145.2L454.8 146.0L457.5 145.2L460.2 142.8L462.9 139.0L465.6 134.0L468.3 128.2L471.0 122.0L473.7 115.8L476.4 110.0L479.1 105.0L481.8 101.2L484.5 98.8L487.3 98.0L490.0 98.8L492.7 101.2L495.4 105.0L498.1 110.0L500.8 115.8L503.5 122.0L506.2 128.2L508.9 134.0L511.6 139.0L514.3 142.8L517.0 145.2L519.8 146.0L522.5 145.2L525.2 142.8L527.9 139.0L530.6 134.0L533.3 128.2L536.0 122.0" style="stroke:var(--ac);stroke-width:1.6;fill:none;opacity:0.9"/>
+    <g style="fill:var(--tx)"><circle cx="32.3" cy="98.0" r="3.6"/><circle cx="64.8" cy="146.0" r="3.6"/><circle cx="97.3" cy="98.0" r="3.6"/><circle cx="129.8" cy="146.0" r="3.6"/><circle cx="162.3" cy="98.0" r="3.6"/><circle cx="194.8" cy="146.0" r="3.6"/><circle cx="227.3" cy="98.0" r="3.6"/><circle cx="259.8" cy="146.0" r="3.6"/><circle cx="292.3" cy="98.0" r="3.6"/><circle cx="324.8" cy="146.0" r="3.6"/><circle cx="357.3" cy="98.0" r="3.6"/><circle cx="389.8" cy="146.0" r="3.6"/><circle cx="422.3" cy="98.0" r="3.6"/><circle cx="454.8" cy="146.0" r="3.6"/><circle cx="487.3" cy="98.0" r="3.6"/><circle cx="519.8" cy="146.0" r="3.6"/></g>
+    <path d="M16.0 172V236M48.5 172V236M81.0 172V236M113.5 172V236M146.0 172V236M178.5 172V236M211.0 172V236M243.5 172V236M276.0 172V236M308.5 172V236M341.0 172V236M373.5 172V236M406.0 172V236M438.5 172V236M471.0 172V236M503.5 172V236M536.0 172V236" style="stroke:var(--line);stroke-width:1;fill:none"/>
+    <path d="M16 204H536" style="stroke:var(--tx3);stroke-width:1;fill:none"/>
+    <path d="M16.0 204.0L17.7 197.8L19.3 192.0L21.0 187.0L22.7 183.2L24.3 180.8L26.0 180.0L27.7 180.8L29.3 183.2L31.0 187.0L32.7 192.0L34.3 197.8L36.0 204.0L37.7 210.2L39.3 216.0L41.0 221.0L42.7 224.8L44.3 227.2L46.0 228.0L47.7 227.2L49.3 224.8L51.0 221.0L52.7 216.0L54.3 210.2L56.0 204.0L57.7 197.8L59.3 192.0L61.0 187.0L62.7 183.2L64.3 180.8L66.0 180.0L67.7 180.8L69.3 183.2L71.0 187.0L72.7 192.0L74.3 197.8L76.0 204.0L77.7 210.2L79.3 216.0L81.0 221.0L82.7 224.8L84.3 227.2L86.0 228.0L87.7 227.2L89.3 224.8L91.0 221.0L92.7 216.0L94.3 210.2L96.0 204.0L97.7 197.8L99.3 192.0L101.0 187.0L102.7 183.2L104.3 180.8L106.0 180.0L107.7 180.8L109.3 183.2L111.0 187.0L112.7 192.0L114.3 197.8L116.0 204.0L117.7 210.2L119.3 216.0L121.0 221.0L122.7 224.8L124.3 227.2L126.0 228.0L127.7 227.2L129.3 224.8L131.0 221.0L132.7 216.0L134.3 210.2L136.0 204.0L137.7 197.8L139.3 192.0L141.0 187.0L142.7 183.2L144.3 180.8L146.0 180.0L147.7 180.8L149.3 183.2L151.0 187.0L152.7 192.0L154.3 197.8L156.0 204.0L157.7 210.2L159.3 216.0L161.0 221.0L162.7 224.8L164.3 227.2L166.0 228.0L167.7 227.2L169.3 224.8L171.0 221.0L172.7 216.0L174.3 210.2L176.0 204.0L177.7 197.8L179.3 192.0L181.0 187.0L182.7 183.2L184.3 180.8L186.0 180.0L187.7 180.8L189.3 183.2L191.0 187.0L192.7 192.0L194.3 197.8L196.0 204.0L197.7 210.2L199.3 216.0L201.0 221.0L202.7 224.8L204.3 227.2L206.0 228.0L207.7 227.2L209.3 224.8L211.0 221.0L212.7 216.0L214.3 210.2L216.0 204.0L217.7 197.8L219.3 192.0L221.0 187.0L222.7 183.2L224.3 180.8L226.0 180.0L227.7 180.8L229.3 183.2L231.0 187.0L232.7 192.0L234.3 197.8L236.0 204.0L237.7 210.2L239.3 216.0L241.0 221.0L242.7 224.8L244.3 227.2L246.0 228.0L247.7 227.2L249.3 224.8L251.0 221.0L252.7 216.0L254.3 210.2L256.0 204.0L257.7 197.8L259.3 192.0L261.0 187.0L262.7 183.2L264.3 180.8L266.0 180.0L267.7 180.8L269.3 183.2L271.0 187.0L272.7 192.0L274.3 197.8L276.0 204.0L277.7 210.2L279.3 216.0L281.0 221.0L282.7 224.8L284.3 227.2L286.0 228.0L287.7 227.2L289.3 224.8L291.0 221.0L292.7 216.0L294.3 210.2L296.0 204.0L297.7 197.8L299.3 192.0L301.0 187.0L302.7 183.2L304.3 180.8L306.0 180.0L307.7 180.8L309.3 183.2L311.0 187.0L312.7 192.0L314.3 197.8L316.0 204.0L317.7 210.2L319.3 216.0L321.0 221.0L322.7 224.8L324.3 227.2L326.0 228.0L327.7 227.2L329.3 224.8L331.0 221.0L332.7 216.0L334.3 210.2L336.0 204.0L337.7 197.8L339.3 192.0L341.0 187.0L342.7 183.2L344.3 180.8L346.0 180.0L347.7 180.8L349.3 183.2L351.0 187.0L352.7 192.0L354.3 197.8L356.0 204.0L357.7 210.2L359.3 216.0L361.0 221.0L362.7 224.8L364.3 227.2L366.0 228.0L367.7 227.2L369.3 224.8L371.0 221.0L372.7 216.0L374.3 210.2L376.0 204.0L377.7 197.8L379.3 192.0L381.0 187.0L382.7 183.2L384.3 180.8L386.0 180.0L387.7 180.8L389.3 183.2L391.0 187.0L392.7 192.0L394.3 197.8L396.0 204.0L397.7 210.2L399.3 216.0L401.0 221.0L402.7 224.8L404.3 227.2L406.0 228.0L407.7 227.2L409.3 224.8L411.0 221.0L412.7 216.0L414.3 210.2L416.0 204.0L417.7 197.8L419.3 192.0L421.0 187.0L422.7 183.2L424.3 180.8L426.0 180.0L427.7 180.8L429.3 183.2L431.0 187.0L432.7 192.0L434.3 197.8L436.0 204.0L437.7 210.2L439.3 216.0L441.0 221.0L442.7 224.8L444.3 227.2L446.0 228.0L447.7 227.2L449.3 224.8L451.0 221.0L452.7 216.0L454.3 210.2L456.0 204.0L457.7 197.8L459.3 192.0L461.0 187.0L462.7 183.2L464.3 180.8L466.0 180.0L467.7 180.8L469.3 183.2L471.0 187.0L472.7 192.0L474.3 197.8L476.0 204.0L477.7 210.2L479.3 216.0L481.0 221.0L482.7 224.8L484.3 227.2L486.0 228.0L487.7 227.2L489.3 224.8L491.0 221.0L492.7 216.0L494.3 210.2L496.0 204.0L497.7 197.8L499.3 192.0L501.0 187.0L502.7 183.2L504.3 180.8L506.0 180.0L507.7 180.8L509.3 183.2L511.0 187.0L512.7 192.0L514.3 197.8L516.0 204.0L517.7 210.2L519.3 216.0L521.0 221.0L522.7 224.8L524.3 227.2L526.0 228.0L527.7 227.2L529.3 224.8L531.0 221.0L532.7 216.0L534.3 210.2L536.0 204.0" style="stroke:var(--ac);stroke-width:1.6;fill:none;opacity:0.55"/>
+    <path d="M16.0 204.0L23.2 197.8L30.4 192.0L37.7 187.0L44.9 183.2L52.1 180.8L59.3 180.0L66.6 180.8L73.8 183.2L81.0 187.0L88.2 192.0L95.4 197.8L102.7 204.0L109.9 210.2L117.1 216.0L124.3 221.0L131.6 224.8L138.8 227.2L146.0 228.0L153.2 227.2L160.4 224.8L167.7 221.0L174.9 216.0L182.1 210.2L189.3 204.0L196.6 197.8L203.8 192.0L211.0 187.0L218.2 183.2L225.4 180.8L232.7 180.0L239.9 180.8L247.1 183.2L254.3 187.0L261.6 192.0L268.8 197.8L276.0 204.0L283.2 210.2L290.4 216.0L297.7 221.0L304.9 224.8L312.1 227.2L319.3 228.0L326.6 227.2L333.8 224.8L341.0 221.0L348.2 216.0L355.4 210.2L362.7 204.0L369.9 197.8L377.1 192.0L384.3 187.0L391.6 183.2L398.8 180.8L406.0 180.0L413.2 180.8L420.4 183.2L427.7 187.0L434.9 192.0L442.1 197.8L449.3 204.0L456.6 210.2L463.8 216.0L471.0 221.0L478.2 224.8L485.4 227.2L492.7 228.0L499.9 227.2L507.1 224.8L514.3 221.0L521.6 216.0L528.8 210.2L536.0 204.0" style="stroke:var(--ac4);stroke-width:2.2;fill:none;stroke-dasharray:6 4"/>
+    <g style="fill:var(--tx)"><circle cx="32.3" cy="190.7" r="3.6"/><circle cx="64.8" cy="180.5" r="3.6"/><circle cx="97.3" cy="199.3" r="3.6"/><circle cx="129.8" cy="224.0" r="3.6"/><circle cx="162.3" cy="224.0" r="3.6"/><circle cx="194.8" cy="199.3" r="3.6"/><circle cx="227.3" cy="180.5" r="3.6"/><circle cx="259.8" cy="190.7" r="3.6"/><circle cx="292.3" cy="217.3" r="3.6"/><circle cx="324.8" cy="227.5" r="3.6"/><circle cx="357.3" cy="208.7" r="3.6"/><circle cx="389.8" cy="184.0" r="3.6"/><circle cx="422.3" cy="184.0" r="3.6"/><circle cx="454.8" cy="208.7" r="3.6"/><circle cx="487.3" cy="227.5" r="3.6"/><circle cx="519.8" cy="217.3" r="3.6"/></g>
+      <g style="font-family:var(--sans);font-size:13px;fill:var(--tx2)">
+        <text x="552" y="36">8 pixels per wave:</text>
+        <text x="552" y="54">the dots follow the wave</text>
+        <text x="552" y="118">2 pixels per wave:</text>
+        <text x="552" y="136">the Nyquist limit</text>
+        <text x="552" y="192">fewer than 2 pixels per wave:</text>
+        <text x="552" y="210" style="fill:var(--ac4)">the dots trace a slower</text>
+        <text x="552" y="228" style="fill:var(--ac4)">wave that is not there</text>
+      </g>
+    </svg>
+    <figcaption>Sampling a wave (the thin curve) with a row of 16 pixels. Each dot is the value recorded at
+    the centre of one pixel. Top: plenty of samples. Middle: two samples per wavelength, just
+    enough for the dots to alternate up and down. Bottom: thirteen wavelengths in sixteen pixels.
+    The dots now fit a wave with only three wavelengths (dashed), which was never in the sample.
+    Such a false wave is called an <em>alias</em>.</figcaption>
+  </figure>
+
+  <a class="deeper" href="../ch90-fourier-toolkit/index.html#ch90-s7"><b>Go deeper &rarr;</b> The
+  Fourier toolkit, section 7, derives the sampling theorem and shows what aliasing looks like in
+  a real micrograph.</a>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">A data set is recorded with a pixel size of 1.2&nbsp;&Aring;. What is the finest detail the images could possibly contain?</p>
+    <button>1.2&nbsp;&Aring;, the size of one pixel.</button>
+    <button>2.4&nbsp;&Aring;, two pixels.</button>
+    <button>0.6&nbsp;&Aring;, half a pixel.</button>
+    <p class="why">A wave needs at least two samples per wavelength, one on the crest and one in
+    the trough. The finest wave that 1.2&nbsp;&Aring; pixels can hold therefore has a wavelength
+    of 2.4&nbsp;&Aring;. To reach 2&nbsp;&Aring; you would have to record again at a higher
+    magnification, with pixels of 1&nbsp;&Aring; or smaller.</p>
+  </div>
+
+  <h2 id="p03-s4">4. Waves in two dimensions</h2>
+
+  <p>An image has two dimensions, so its waves do too. A two-dimensional sine wave looks like a
+  ploughed field or a sheet of corrugated roofing: straight, parallel stripes, bright crests and
+  dark troughs, running across the whole picture. It still has an amplitude and a phase. What is
+  new is that the wavelength now comes with a direction. You have to say how far apart the stripes
+  are <em>and</em> which way they run.</p>
+
+  <p>That is two numbers, and two numbers are a point on a map. So every possible wave can be
+  given its own place: the direction from the centre of the map to the point is the direction in
+  which the wave goes up and down (at right angles to its stripes), and the distance from the
+  centre is its spatial frequency. Near the centre are the broad stripes, far out the fine ones.
+  That map is two-dimensional Fourier space.</p>
+
+  <div id="wp03-spots"></div>
+
+  <p><strong>Why the spots come in pairs.</strong> A set of stripes has no front and no back: the
+  wave that goes up and down towards the right is the same picture as the one that goes up and
+  down towards the left. Fourier space has a place for each, so every wave lights up two points,
+  mirror images of each other through the centre. One half of the transform of any ordinary
+  picture therefore repeats what the other half says.</p>
+
+  <p><strong>Lattices give themselves away.</strong> Press &ldquo;Three waves 60&deg; apart&rdquo;.
+  Three sets of stripes are enough to make a honeycomb, and its transform is six spots on a
+  hexagon. Whenever something in a micrograph is packed in a regular array, the transform shows a
+  few sharp spots, often long before the eye can see the order in the picture itself.
+  <a href="../p08-crystals-and-microed/index.html">Chapter&nbsp;P8</a> is built on this.</p>
+
+  <h2 id="p03-s5">5. A picture, its transform, and what filters do</h2>
+
+  <p>A real picture is the sum of very many such waves: a small image of 64 &times; 64 pixels
+  contains about two thousand of them. Its Fourier transform is usually shown as an image too.
+  Each pixel of that image stands for one wave, and its brightness shows how strong the wave is.
+  What programs display is normally the amplitude squared, called the <strong>power
+  spectrum</strong>. Either way, the phases are not shown.</p>
+
+  <p>Almost every picture of a molecule has a transform of the same general kind.</p>
+  <ul>
+    <li>It is brightest at the centre. Most of the contrast sits in the coarse waves, which carry
+    the overall size and shape.</li>
+    <li>It fades towards the edge. Fine detail is carried by weak waves.</li>
+    <li>Random noise is different: it is spread more or less evenly over the whole transform.
+    Near the edge, where the signal has faded, the noise wins.</li>
+  </ul>
+
+  <p>Because each wave has its own pixel, Fourier space lets you do something that is impossible
+  in the picture itself: remove some waves and leave all the others exactly as they were. Set part
+  of the transform to zero, transform back, and you have <strong>filtered</strong> the image. A
+  <strong>low-pass</strong> filter keeps the centre, and with it the low frequencies. A
+  <strong>high-pass</strong> filter removes the centre. A <strong>band-pass</strong> filter keeps
+  a ring.</p>
+
+  <div id="wp03-filter"></div>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>In a Fourier transform, distance from the centre is fineness of detail. The centre holds
+    the overall shape, the outer part holds the fine detail and most of the noise, and the radius
+    out to which the signal can still be trusted is the resolution.</p>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">Where you will meet filters</span>
+    <p>Micrographs are low-pass filtered on screen so that you can see the particles at all. Maps
+    are low-pass filtered to their resolution before anyone interprets them, so that noise beyond
+    it is not mistaken for detail. And the objective aperture of the microscope is a low-pass
+    filter made of metal: it sits in a plane where the lens has laid out the Fourier transform of
+    the sample, and it blocks the outer part
+    (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>).</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">You apply a high-pass filter with a cutoff of 100&nbsp;&Aring; to a micrograph. What disappears?</p>
+    <button>Slow changes in brightness across the picture, such as the ice being thicker on one side.</button>
+    <button>The fine detail inside each particle.</button>
+    <button>Most of the noise.</button>
+    <p class="why">A high-pass filter removes the centre of the transform: the waves longer than
+    100&nbsp;&Aring;. Those carry gradual shading and the overall brightness. Fine detail and
+    noise sit far from the centre and pass untouched. To remove noise you would use a low-pass
+    filter instead, and pay for it with the fine detail.</p>
+  </div>
+
+  <h2 id="p03-s6">6. Phases carry the picture</h2>
+
+  <p>Every wave in a transform has an amplitude and a phase, and the displays so far have shown
+  only the amplitudes. It is natural to assume that the amplitudes are the important half. They
+  are not, and one experiment settles it. Take two pictures. Transform both. Build a new transform
+  from the amplitudes of the first and the phases of the second, and transform it back.</p>
+
+  <div id="wp03-phase"></div>
+
+  <p>The reason is the one you saw when sliding the square wave. The amplitude of a wave says how
+  strong it is. Its phase says where its crests are. A feature in a picture, an edge or a hole or
+  a helix, appears at the place where the crests of many waves coincide. Change the amplitudes and
+  the feature gets stronger or weaker but stays where it is. Change the phases and the crests no
+  longer meet anywhere in particular.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Three consequences you will meet again</span>
+    <p><strong>Aligning is matching phases.</strong> Finding how far one image is shifted relative
+    to another means finding the shift that makes their phases agree.
+    <strong>Imaging keeps the phases; diffraction loses them.</strong> A diffraction pattern
+    records only how strong each wave is, which is the &ldquo;phase problem&rdquo; of
+    crystallography. A microscope image keeps both
+    (<a href="../p08-crystals-and-microed/index.html">chapter&nbsp;P8</a>).
+    <strong>A defocused microscope damages phases in a known way.</strong> It turns the waves in
+    some bands of spatial frequency upside down and leaves the others upright. Undoing that is the
+    first job of CTF correction
+    (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>).</p>
+  </div>
+
+  <a class="deeper" href="../ch90-fourier-toolkit/index.html#ch90-s3"><b>Go deeper &rarr;</b> The
+  Fourier toolkit, section 3, treats amplitude and phase with complex numbers, and section 4
+  derives the shift theorem that every alignment program relies on.</a>
+
+  <h2 id="p03-s7">7. Convolution: one shape stamped on another</h2>
+
+  <p>No instrument turns a point into a point. A camera slightly out of focus turns every point of
+  the scene into a small disc, and the photograph is the sum of all those discs. The operation
+  behind this has a name, <strong>convolution</strong>: take one signal, put a copy of a second
+  shape (the <em>kernel</em>) on every one of its points, each copy scaled by the height of the
+  point it sits on, and add everything up.</p>
+
+  <div id="wp03-conv"></div>
+
+  <p>The last step of the widget is the <strong>convolution theorem</strong>, and it is worth
+  saying slowly: <em>convolving two things in real space is the same as multiplying their
+  transforms in Fourier space.</em> A blur therefore does nothing more than turn each wave of the
+  picture down by a set amount, a different amount for each spatial frequency. No wave gets mixed
+  with any other.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Why the next chapter needs this</span>
+    <p>A microscope convolves the true picture of the sample with its point spread function. By
+    the theorem, that is the same as multiplying the transform of the true picture by a curve that
+    says, for each spatial frequency, how much of that wave gets through. For an electron
+    microscope the curve is called the <strong>contrast transfer function</strong>. It is far
+    easier to think about than the point spread function itself, which is why everyone in cryo-EM
+    thinks in Fourier space.</p>
+  </div>
+
+  <p>Convolution also describes things that have nothing to do with blur. A crystal is one
+  molecule stamped on every point of a lattice
+  (<a href="../p08-crystals-and-microed/index.html">chapter&nbsp;P8</a>). In each case a shape is
+  stamped onto known positions. The next section asks the opposite question: given the picture
+  and the shape, can you get the positions back?</p>
+
+  <h2 id="p03-s8">8. Cross-correlation: finding a shape in a picture</h2>
+
+  <p>Suppose you know roughly what a particle looks like and want to find every copy of it in a
+  noisy micrograph. The method is as simple as it sounds. Lay a small picture of the particle, the
+  <em>template</em>, over the micrograph. Multiply the two, pixel by pixel, and add up the
+  products to get one number: a score for how well they match there. Move the template by one
+  pixel and do it again. The map of all the scores is the <strong>cross-correlation</strong> of
+  micrograph and template.</p>
+
+  <div id="wp03-xcorr"></div>
+
+  <p>Cross-correlation is convolution's close cousin. The arithmetic is the same except that
+  neither picture is flipped before the two are slid over each other, so the same Fourier shortcut
+  applies: transform both, multiply, transform back. That shortcut is what makes the method usable
+  at all, because a single cryo-EM project computes such comparisons many millions of times.</p>
+
+  <ul>
+    <li><strong>Picking.</strong> Templates in many orientations are correlated with each
+    micrograph, and the peaks are taken as particle positions.</li>
+    <li><strong>Aligning.</strong> To average particle images they must first be brought into
+    register. Each one is correlated with a reference at many rotations and shifts, and the
+    highest score wins (<a href="../p07-single-particles/index.html">chapter&nbsp;P7</a>).</li>
+    <li><strong>Motion correction.</strong> The frames of a movie are correlated with one another
+    to measure how far the sample drifted between them.</li>
+  </ul>
+
+  <a class="deeper" href="../ch90-fourier-toolkit/index.html#ch90-s5"><b>Go deeper &rarr;</b> The
+  Fourier toolkit, sections 5 and 6: point spread functions and transfer functions, then
+  correlation, how its score is normalised so that it can be thresholded, and the matched
+  filter.</a>
+
+  <div class="callout warn">
+    <span class="lbl">A search always finds something</span>
+    <p>Turn the noise up in the widget and false alarms appear: the highest peak of pure noise can
+    stand as tall as a real particle. Worse, averaging many patches that were picked because they
+    resemble a template gives back a picture of the template, even if the patches contained nothing
+    but noise. Cross-correlation tells you where a shape would fit best. It does not tell you that
+    the shape is there.</p>
+  </div>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">Why does a particle that is buried in noise still give a clear peak in the cross-correlation map?</p>
+    <button>Because the search removes the noise from the picture before it compares.</button>
+    <button>Because the search only looks at the brightest pixel of each particle.</button>
+    <button>Because the score adds up evidence from every pixel under the template, so the particle's weak signal accumulates while the random noise largely cancels.</button>
+    <p class="why">Nothing is removed. Each score is a sum over about a thousand pixels. Where
+    the template really lies on a particle, every pixel contributes a little in the same
+    direction. Noise contributes with random sign and mostly cancels. The sum therefore stands out
+    even when no single pixel does.</p>
+  </div>
+
+  <h2 id="p03-s9">9. The same in three dimensions</h2>
+
+  <p>Nothing new is needed for three dimensions. A 3-D wave is a stack of flat, parallel sheets of
+  high and low density, with a spacing, a direction in space, an amplitude and a phase. A density
+  map of a molecule is a sum of such waves, and its 3-D Fourier transform has one point for each
+  of them. Distance from the centre still means fineness of detail, so resolution becomes the
+  radius of a sphere instead of a circle. One further fact ties this chapter to the rest of the
+  primer. A microscope image is a projection: the density of the molecule added up along the
+  direction of view. The 2-D transform of that projection is exactly one flat slice through the
+  centre of the molecule's 3-D transform, at right angles to the direction of view. Record enough
+  views from different directions and the slices fill the whole 3-D transform, which can then be
+  transformed back into a 3-D map. <a href="../p06-tomography/index.html">Chapter&nbsp;P6</a>
+  develops this idea, and <a href="../p07-single-particles/index.html">chapter&nbsp;P7</a> uses it
+  again.</p>
+
+  <h2 id="p03-s10">Recap</h2>
+
+  <ul class="chk-list">
+    <li>A wave is fixed by its amplitude, its wavelength (or spatial frequency = 1 &divide; wavelength)
+    and its phase. In two or three dimensions the wavelength also has a direction.</li>
+    <li>Any signal is a sum of waves. The list of their amplitudes and phases is its Fourier
+    transform: the same information, written in reciprocal space instead of real space.</li>
+    <li>Resolution is the wavelength of the finest wave you keep or trust. Pixels limit it to
+    twice the pixel size, the Nyquist limit.</li>
+    <li>In a 2-D transform each wave is a pair of spots. The centre holds coarse shape, the
+    outside fine detail and most of the noise. Masking the transform filters the image.</li>
+    <li>Amplitudes say how much of each wave there is. Phases say where things are, and they
+    carry most of what makes a picture recognisable.</li>
+    <li>Convolution stamps one shape on every point of another. In Fourier space it is a simple
+    multiplication, which is why a microscope is described by a transfer function.</li>
+    <li>Cross-correlation slides a template over a picture and scores the match everywhere. Its
+    peaks locate and align particles.</li>
+    <li>A projection image is one central slice of the 3-D transform of the object.</li>
+  </ul>
+
+  <p>You now have every tool the next chapter needs.
+  <a href="../p04-image-formation/index.html">Chapter&nbsp;P4</a> returns to the microscope and
+  asks how a nearly transparent molecule produces any contrast at all. The answer is a curve in
+  Fourier space.</p>
+
+  <a class="deeper" href="../ch90-fourier-toolkit/index.html"><b>Go deeper &rarr;</b> A Fourier
+  toolkit for cryo-EM states everything on this page with its equations: conventions and the
+  discrete transform, the shift and convolution theorems, correlation and matched filters,
+  sampling and aliasing, power spectra, practical filters, and the projection&ndash;slice
+  theorem.</a>
+
+  <h2 id="p03-s11">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 2: &ldquo;Fourier transforms for
+    beginners&rdquo; (the six lectures linked at the top of this page). The order of this chapter,
+    the step-by-step build-up of a square wave and the ear as a frequency analyser follow these
+    lectures.</li>
+    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of F. F&ouml;rster and A. Briegel (eds.),
+    <em>Cryo-Electron Tomography</em>, Springer 2024, section 1.6.3: spatial frequency, phase, the
+    Nyquist limit, the power spectrum, and masks in Fourier space as low-pass, high-pass and
+    band-pass filters.</li>
+    <li>A. V. Oppenheim and J. S. Lim, &ldquo;The importance of phase in signals&rdquo;,
+    <em>Proceedings of the IEEE</em> 69 (1981) 529&ndash;541: the original amplitude-and-phase
+    swap experiment of section 6.</li>
+    <li>Density shown in the widgets: EMDB entries EMD-68809 (human apoferritin), EMD-65644 (rat
+    TRPV1) and EMD-57666 (yeast 80S ribosome in situ), reduced to 64 voxels per side.</li>
+    <li>On this site: <a href="../ch90-fourier-toolkit/index.html">A Fourier toolkit for
+    cryo-EM</a>, the quantitative companion to this chapter.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

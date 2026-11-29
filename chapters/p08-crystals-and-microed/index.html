@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystals, helices and MicroED — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p08">
+<main>
+<article class="chapter" id="p08">
+  <div class="chapnum">Visual primer &middot; P8</div>
+  <h1>Crystals, helices and MicroED</h1>
+  <p class="standfirst">Sometimes the molecules do the hard work for you and line up. A sheet, a tube
+  or a tiny block of identical molecules in identical orientations turns a faint, noisy signal into a
+  handful of sharp spots that stand far above the noise. This chapter shows where those spots come
+  from, what they can and cannot tell you, and how three methods, 2-D crystallography, helical
+  reconstruction and MicroED, turn them into structures.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>describe a crystal as one motif repeated on a lattice, and say why its Fourier transform is a lattice of spots;</li>
+      <li>explain why the spots survive noise that hides every individual molecule;</li>
+      <li>say what an image keeps that a diffraction pattern loses, and what a diffraction pattern does better;</li>
+      <li>explain lattice lines, why a flat crystal has to be tilted, and where the missing cone comes from;</li>
+      <li>read the layer lines of a helix and say why one picture of a helix holds many views;</li>
+      <li>describe a MicroED experiment and why the crystal turns while the camera films;</li>
+      <li>choose between the five main routes to a structure for a given sample.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/Qn7aP-fRT5I">2-D crystallography: introduction and sample preparation<small>G. Jensen &middot; Part 7 &middot; 6 min</small></a></li>
+    <li><a href="https://youtu.be/EZ08dXR4JaU">The Fourier transform of a 2-D crystal<small>G. Jensen &middot; Part 7 &middot; 24 min</small></a></li>
+    <li><a href="https://youtu.be/ViDGSwMOjLQ">2-D crystallography: data collection and reconstruction<small>G. Jensen &middot; Part 7 &middot; 17 min</small></a></li>
+    <li><a href="https://youtu.be/GKcvGoD3jfg">Helical tubes<small>G. Jensen &middot; Part 7 &middot; 3 min</small></a></li>
+    <li><a href="https://youtu.be/IyDanBwRcs8">Farewell<small>G. Jensen &middot; Part 7 &middot; 2 min</small></a></li>
+  </ul>
+
+  <h2 id="p08-s1">1. When molecules line up</h2>
+
+  <p class="lead">In the last two chapters every molecule had to be found, and its orientation worked
+  out, one at a time. A crystal removes that problem. All its molecules face the same way and sit at
+  positions you can predict from just two arrows.</p>
+
+  <p>A <strong>two-dimensional crystal</strong> is a sheet, one molecule thick, in which the same
+  molecule repeats in two directions. Some membrane proteins form such sheets on their own. The
+  bacterium <em>Halobacterium</em> packs its light-driven proton pump, bacteriorhodopsin, so tightly
+  that patches of its membrane are natural 2-D crystals; in 1975 those patches gave the first
+  three-dimensional picture of any membrane protein. Aquaporin-0, a water channel, forms ordered
+  arrays in the membranes of the eye lens. Other proteins can be coaxed: mix the purified protein
+  with a little lipid, remove the detergent slowly, and the protein is forced into a bilayer so
+  crowded that it may settle into a regular pattern. A protein can also be gathered on a film of
+  lipid floating on a drop of solution, where it is free to slide about until neighbours lock
+  together.</p>
+
+  <p>However it was made, every crystal can be described in the same way. There is a
+  <strong>motif</strong>, the thing that repeats, and a <strong>lattice</strong>, the set of points
+  it repeats on.</p>
+
+  <div id="wp08-build"></div>
+
+  <p>Keep hold of the operation in step 3. Putting a copy of one picture at every point of another
+  is a <strong>convolution</strong>, the same operation that blurred images in
+  <a href="../p03-waves-and-fourier/index.html">chapter&nbsp;P3</a>. There you also met the rule that
+  makes convolutions easy to handle: a convolution in the picture becomes a plain multiplication in
+  its Fourier transform. That one rule explains the next widget.</p>
+
+  <div class="callout practice">
+    <span class="lbl">At the bench</span>
+    <p>Two-dimensional crystals are fragile sheets a micrometre or so across. They are laid on a
+    continuous carbon film and either plunge-frozen, like any other cryo-EM sample, or dried in a
+    thin layer of sugar such as trehalose or glucose, which takes the place of water and keeps the
+    sheet flat. Flatness matters more than anything else: a sheet one molecule thick has no
+    stiffness, and every wrinkle in the support is copied into the crystal.</p>
+  </div>
+
+  <h2 id="p08-s2">2. The transform of a crystal is a lattice of spots</h2>
+
+  <p>A crystal is the motif convolved with the lattice. So its Fourier transform is the transform of
+  the motif <em>multiplied by</em> the transform of the lattice. The transform of the motif is a
+  smooth, cloudy pattern, the kind you saw for single molecules in chapter&nbsp;P3. The transform of
+  a lattice of points is another lattice of points, called the <strong>reciprocal lattice</strong>.
+  Multiply the two and the cloud survives only at the points: a set of sharp spots.</p>
+
+  <div id="wp08-transform"></div>
+
+  <p>Three things are worth finding with the sliders.</p>
+  <ul>
+    <li><strong>Wide spacing gives close spots.</strong> Pull the molecules apart along one direction
+    and the spots crowd together along the matching direction. Spacing in the crystal and spacing in
+    the transform are reciprocals of each other, hence the name.</li>
+    <li><strong>Rotating the crystal rotates the spots.</strong> The pattern of spots tells you how
+    the lattice lies, and nothing about what the molecule looks like.</li>
+    <li><strong>The strengths of the spots belong to the molecule.</strong> Change the lattice and
+    each spot slides to a new place on the right-hand picture and takes the brightness it finds
+    there. The lattice decides <em>where</em> the molecule's transform is read off; the molecule
+    decides <em>what</em> is read.</li>
+  </ul>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>The transform of a crystal is the transform of one molecule, sampled at the points of the
+    reciprocal lattice. Where the spots are tells you about the lattice. How strong they are, and
+    what phase they carry, tells you about the molecule.</p>
+  </div>
+
+  <p>It may seem that a few hundred spots cannot hold a whole picture of hundreds of molecules. But
+  the picture is hugely repetitive: it is one unit cell, copied. The spots hold exactly as many
+  numbers as it takes to describe one unit cell, and no more are needed.</p>
+
+  <p>In the microscope the spots are not just a calculation. A crystal sends electrons only into
+  certain directions, one for each set of parallel rows in the lattice, at angles given by
+  <strong>Bragg's law</strong>: rows a distance <em>d</em> apart deflect waves of wavelength
+  <em>&lambda;</em> by an angle close to <em>&lambda;</em>/<em>d</em>. The objective lens gathers each
+  direction to a point in its back focal plane, and there the spots physically exist. For
+  300&nbsp;keV electrons (<em>&lambda;</em>&nbsp;=&nbsp;1.97&nbsp;pm) and rows 100&nbsp;&Aring; apart
+  the angle is about a hundredth of a degree.</p>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You grow a second crystal form of the same protein in which the molecules sit twice as far apart along <b>a</b>. Nothing else changes. What happens to the transform?</p>
+    <button>The spots move twice as far apart along a*, and every spot becomes twice as bright.</button>
+    <button>The spots move twice as close together along a*, and read off the same molecular transform at more places.</button>
+    <button>The spots stay where they are; only their phases change.</button>
+    <p class="why">Distances in the crystal and in its transform are reciprocal, so doubling a
+    spacing halves the distance between spots. The molecule has not changed, so the cloud that the
+    lattice samples is the same one. The new crystal simply samples it more finely along that
+    direction.</p>
+  </div>
+
+  <a class="deeper" href="../ch90-fourier-toolkit/index.html#ch90-s7"><b>Go deeper &rarr;</b> In the
+  Fourier toolkit a row of evenly spaced points is called a &ldquo;comb&rdquo;. Its transform is
+  another comb with the inverse spacing, and the same fact that gives a crystal its spots also
+  explains pixel sampling and aliasing. The section on convolution derives the multiplication rule
+  used here.</a>
+
+  <h2 id="p08-s3">3. Why order helps: the signal collects, the noise spreads</h2>
+
+  <p>A cryo-EM image is mostly noise, because the sample tolerates so few electrons
+  (<a href="../p05-samples-and-dose/index.html">chapter&nbsp;P5</a>). The cure is always the same:
+  average many copies. For single particles that meant finding each copy and aligning it. In a
+  crystal the copies are already aligned, and the Fourier transform does the averaging for you.</p>
+
+  <p>The reason is the one you have just seen. Whatever repeats from one unit cell to the next lands
+  on the reciprocal lattice points. Noise does not repeat, so it lands everywhere. A spot collects
+  the signal of every unit cell in the image, while the samples around it hold only their small
+  share of the noise.</p>
+
+  <div id="wp08-filter"></div>
+
+  <p>Keeping only the lattice points and transforming back is the same thing as averaging all the
+  unit cells: it is averaging done in Fourier space. The more unit cells, the better. With <em>N</em>
+  cells in the image the signal in a spot grows in proportion to <em>N</em> and the noise only as
+  the square root of <em>N</em>. A sheet one micrometre across made of 100&nbsp;&Aring; cells holds
+  ten thousand of them, so each spot stands a hundred times further above the noise than a single
+  molecule would.</p>
+
+  <div class="callout insight">
+    <span class="lbl">What lies between the spots</span>
+    <p>For a perfect crystal the space between the spots would hold nothing but noise. Real sheets
+    stretch and buckle, so their unit cells are not quite identical and not quite in place, and that
+    information spills out around each spot. The classical remedy, <strong>unbending</strong>, uses
+    the filtered image as a template, finds where each unit cell really sits, and shifts small
+    patches of the image back onto a perfect lattice before averaging. The modern remedy is to cut
+    the unit cells out and treat them as single particles
+    (<a href="../p07-single-particles/index.html">chapter&nbsp;P7</a>), each free to shift and tilt
+    by its own small amount.</p>
+  </div>
+
+  <h2 id="p08-s4">4. Two ways to record a crystal: images and diffraction patterns</h2>
+
+  <p>Below the objective lens the electron wave passes through two special planes in turn. In the
+  back focal plane it forms the <strong>diffraction pattern</strong>, the Fourier transform of the
+  sample. Further down it forms the <strong>image</strong>. The lenses below can be set to project
+  either plane onto the detector, so the same microscope, on the same crystal, has two modes.</p>
+
+  <div class="grid2">
+    <div class="callout note">
+      <span class="lbl">Imaging mode</span>
+      <p>The detector records a picture. From its Fourier transform you get, for every spot, an
+      <strong>amplitude</strong> (how strong) and a <strong>phase</strong> (where the corresponding
+      wave has its crests). Both are needed to compute a structure. The price is that the picture
+      has passed through the lens, so it carries the contrast transfer function of
+      <a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>, and anything that moves
+      during the exposure blurs it.</p>
+    </div>
+    <div class="callout note">
+      <span class="lbl">Diffraction mode</span>
+      <p>The detector records the spots themselves. A detector counts electrons, so it measures
+      <strong>intensity</strong>, the amplitude squared, and nothing else: the phases are lost. In
+      return the pattern is untouched by defocus and lens errors, and it does not care if the
+      crystal drifts. Diffraction usually reaches finer detail than images of the same crystal.</p>
+    </div>
+  </div>
+
+  <div id="wp08-modes"></div>
+
+  <p>Why does drift not matter? Sliding a picture sideways does not change which waves it is made
+  of, or how strong each one is. It only moves their crests, which is a change of phase. A
+  diffraction pattern never knew the phases, so it has nothing to lose.</p>
+
+  <div class="callout warn">
+    <span class="lbl">The phase problem</span>
+    <p>Intensities alone do not give a structure: without phases you know which waves to add and how
+    strong each is, but not how to line them up. Every diffraction method has to get phases from
+    somewhere else. For 2-D crystals the classic answer is to take them from images, and to take the
+    more accurate amplitudes from diffraction patterns. For the three-dimensional crystals of
+    section&nbsp;7, the usual answer is <strong>molecular replacement</strong>: a known, similar
+    structure supplies starting phases, which are then improved against the data. When the data
+    reach atomic resolution, about 1&nbsp;&Aring;, the phases can even be worked out from the
+    intensities themselves, by so-called <strong>direct methods</strong>.</p>
+  </div>
+
+  <h2 id="p08-s5">5. From a flat crystal to three dimensions: lattice lines and the missing cone</h2>
+
+  <p>So far the crystal has been viewed straight down, which gives a projection: all the density
+  along the beam, added up. To separate what lies at different heights you have to look from other
+  directions, as in tomography. For a 2-D crystal that means tilting the sheet.</p>
+
+  <p>What does the three-dimensional transform of a sheet look like? Within the sheet the molecule
+  repeats, so in those two directions the transform is sampled at spots, as before. Across the
+  sheet nothing repeats: there is one molecule and then nothing. So in that third direction the
+  transform is not sampled at all. Each spot becomes a continuous rod, a <strong>lattice
+  line</strong>, along which amplitude and phase vary smoothly.</p>
+
+  <p>An image of the crystal gives the values of the transform on one flat plane through the
+  origin, at right angles to the beam. Untilted, that plane cuts every lattice line at height zero.
+  Tilt the crystal and the lattice lines tilt with it, so the same plane now cuts each of them
+  higher up or lower down.</p>
+
+  <div id="wp08-tilt"></div>
+
+  <p>In practice each crystal is recorded once, at one tilt, because it would not survive a second
+  exposure. Hundreds of crystals at tilts spread between 0&deg; and about 60&deg; fill in the
+  lattice lines point by point. A smooth curve is fitted through the points on each line and read
+  off at regular heights, and an inverse Fourier transform of all the lines gives the
+  three-dimensional map.</p>
+
+  <p>The stage cannot tilt to 90&deg;, so the steepest part of every lattice line is never reached.
+  The unmeasured region is a <strong>missing cone</strong> around the direction perpendicular to
+  the sheet. It is the smaller relative of the missing wedge of
+  <a href="../p06-tomography/index.html">chapter&nbsp;P6</a>: a wedge is what one tilt axis leaves
+  behind, while crystals lie on the grid turned every which way, so together they leave only a
+  cone. The effect on the map is the same in kind: features are stretched along the direction of
+  the beam, and resolution is worse across the membrane than within it.</p>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">Why does the transform of a 2-D crystal have continuous lattice lines, where a three-dimensional crystal has separate spots in every direction?</p>
+    <button>Because electrons have a much shorter wavelength than X-rays.</button>
+    <button>Because the crystal is tilted during data collection, which smears the spots.</button>
+    <button>Because the sheet is one molecule thick: nothing repeats across it, so nothing samples the transform in that direction.</button>
+    <p class="why">Spots appear wherever an object repeats. A sheet repeats in two directions and
+    not in the third, so its transform is sampled in two directions and continuous in the third. The
+    lines are a property of the crystal, not of the way it is recorded; tilting is how you read
+    them.</p>
+  </div>
+
+  <h2 id="p08-s6">6. Helices: a crystal rolled into a tube</h2>
+
+  <p>Cut a strip from a 2-D lattice, roll it up and join the edges, and you have a <strong>helical
+  tube</strong>. Many of the cell's own structures are built this way: actin filaments,
+  microtubules, bacterial flagella, the coats of rod-shaped viruses, amyloid fibrils. Each subunit
+  is related to the next by the same small step, a <strong>rise</strong> along the axis and a
+  <strong>twist</strong> about it.</p>
+
+  <p>Rolling the lattice up has a lovely consequence. Subunits on the near side of the tube face
+  you, those on the edge are seen side-on, and those at the back face away. A single picture of a
+  helix therefore already contains views of the subunit from all the way round the axis. There is
+  nothing to tilt and no missing cone.</p>
+
+  <div id="wp08-helix"></div>
+
+  <p>The transform of a helix is neither a lattice of spots nor a smooth cloud. Along the axis a
+  helix has two rhythms, one beat per turn and one beat per subunit, so its transform is confined to
+  horizontal <strong>layer lines</strong>. The basic ladder of lines has rungs one over the pitch
+  apart, and the first strong spot on the axis itself lies at one over the rise. Around the axis
+  nothing is sampled, so along each layer line the intensity varies smoothly. Near the centre the
+  lines form a slanted cross, the same X that gave away the helix in the famous X-ray photograph of
+  DNA.</p>
+
+  <p>For decades helices were solved by measuring the layer lines, much as lattice lines are
+  measured for sheets. Today the usual route is simpler. A long filament is cut into short,
+  overlapping segments, the segments are treated as single particles, and the rise and twist are
+  imposed as a symmetry during reconstruction, so that every subunit in every segment adds to the
+  same average. One practical trap remains from the rolling-up picture: the same sheet can close
+  into tubes of several slightly different widths, each with its own rise and twist, and they have
+  to be sorted before they are averaged.</p>
+
+  <a class="deeper" href="../ch08-particles-to-3d/index.html#ch08-s8"><b>Go deeper &rarr;</b> Chapter 8
+  treats symmetry in reconstruction, including helical symmetry as a pair of numbers, rise and
+  twist, and shows how the projection-slice theorem ties every image to a plane through the
+  three-dimensional transform.</a>
+
+  <h2 id="p08-s7">7. MicroED: crystals too small for X-rays</h2>
+
+  <p>Three-dimensional crystals are the business of X-ray crystallography, which usually needs
+  crystals many micrometres across. Many proteins refuse to grow them. What they often do produce
+  is a cloudy shower of crystals too small to pick out in a light microscope. Because electrons
+  interact with matter far more strongly than X-rays do, a crystal only a few hundred nanometres
+  thick, useless for a conventional X-ray experiment, still gives an excellent electron diffraction
+  pattern. <strong>MicroED</strong>, microcrystal electron diffraction, is the method built on that
+  fact.</p>
+
+  <p>A three-dimensional crystal repeats in all three directions, so its transform is sampled in all
+  three: a three-dimensional lattice of separate points, with no lattice lines. At any one moment
+  only some of those points give a spot. They are the ones that lie on the <strong>Ewald
+  sphere</strong>, a sphere through the origin whose radius is one over the wavelength. For X-rays
+  the sphere is small and strongly curved, comparable in size to the lattice itself. For
+  300&nbsp;keV electrons its radius is 51&nbsp;&Aring;<sup>&minus;1</sup>, enormous compared with
+  the lattice, so the part that matters is almost perfectly flat. A still crystal therefore shows one flat sheet of its reciprocal
+  lattice and nothing else. To see the rest, the crystal has to turn.</p>
+
+  <div id="wp08-microed"></div>
+
+  <p>That is the whole experiment. The grid is prepared and plunge-frozen much as for single
+  particles. A crystal is found at low magnification, the microscope is switched to diffraction
+  mode, and the stage is set rotating steadily, typically at 0.1 to 0.5 degrees per second, while a
+  fast camera films the diffraction pattern without pause. Each frame covers a thin wedge of
+  rotation, often less than one degree. The resulting movie is processed with the same programs
+  that X-ray crystallographers use.</p>
+
+  <p>The beam is kept extraordinarily weak, about a hundredth of an electron per square
+  &aring;ngstr&ouml;m per second. A sweep of 60&deg; at half a degree per second takes two minutes
+  and delivers roughly one electron per square &aring;ngstr&ouml;m in total, a small fraction of
+  what a single-particle image receives. It is enough because every unit cell in the crystal, a
+  million or more of them, contributes to every spot.</p>
+
+  <div class="callout warn">
+    <span class="lbl">Limits you should know</span>
+    <p><strong>Thickness.</strong> The strong interaction that makes small crystals usable also sets
+    an upper limit: in a crystal much thicker than a few hundred nanometres many electrons scatter
+    more than once and the intensities can no longer be trusted. Crystals that are too thick can be
+    thinned with a focused ion beam, as lamellae are for tomography.
+    <strong>Damage.</strong> The finest spots fade first as the dose builds up, so the early frames
+    of a sweep are the best.
+    <strong>The wedge.</strong> The stage reaches only about &plusmn;70&deg;, and flat crystals tend
+    to lie the same way up, so some of the lattice is never brought to the sphere. Crystal symmetry
+    and merging data from several crystals fill most of the gap.</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Why is the crystal rotated continuously during a MicroED exposure?</p>
+    <button>Because the Ewald sphere is nearly flat, a still crystal shows only one plane of its reciprocal lattice; turning the crystal carries the rest of the lattice through the sphere.</button>
+    <button>To spread the radiation damage evenly over the whole crystal.</button>
+    <button>To cancel the drift of the stage, which would otherwise blur the spots.</button>
+    <p class="why">A spot appears only while its lattice point lies on the Ewald sphere. For
+    electrons the sphere is so large that it acts as a plane through the origin, so one orientation
+    gives one slice of the lattice. Rotation sweeps the lattice through that plane, and filming
+    without gaps records each spot as it passes. Drift would not matter in any case: diffraction
+    intensities do not notice it.</p>
+  </div>
+
+  <h2 id="p08-s8">8. Which method when</h2>
+
+  <p>You have now met every main route from a cryo-electron microscope to a three-dimensional
+  structure. They differ less in physics than in what they ask of the sample.</p>
+
+  <table>
+    <tr><th>Method</th><th>The sample must be</th><th>What is recorded</th><th>Typical resolution</th><th>Main limitation</th></tr>
+    <tr><td><strong>Single-particle analysis</strong><br><a href="../p07-single-particles/index.html">chapter&nbsp;P7</a></td>
+        <td>Many identical, separate particles in thin ice; larger than roughly 50&nbsp;kDa</td>
+        <td>Images of thousands to millions of particles in unknown orientations</td>
+        <td>1.8&ndash;3.5&nbsp;&Aring;</td>
+        <td>Small, flexible or rare particles are hard to align; some stick to the ice surface in one orientation</td></tr>
+    <tr><td><strong>Tomography with subtomogram averaging</strong><br><a href="../p06-tomography/index.html">chapter&nbsp;P6</a></td>
+        <td>One unique object: a cell, an organelle, a virus, thinned to a few hundred nanometres</td>
+        <td>A tilt series of images of the same area</td>
+        <td>2&ndash;4&nbsp;nm in the raw tomogram; 3&ndash;10&nbsp;&Aring; after averaging repeated copies</td>
+        <td>The dose is shared among all tilts; missing wedge; thick samples</td></tr>
+    <tr><td><strong>2-D crystallography</strong></td>
+        <td>A flat, ordered sheet one molecule thick, usually a membrane protein in lipid</td>
+        <td>Images and diffraction patterns of many crystals, each at one tilt</td>
+        <td>2&ndash;8&nbsp;&Aring;; at best below 2&nbsp;&Aring;</td>
+        <td>Growing large, flat, well-ordered sheets; missing cone</td></tr>
+    <tr><td><strong>Helical reconstruction</strong></td>
+        <td>A filament or tube with a regular rise and twist</td>
+        <td>Images of filaments, cut into overlapping segments</td>
+        <td>2&ndash;4&nbsp;&Aring;</td>
+        <td>Finding the right rise and twist; tubes of mixed width; bent filaments</td></tr>
+    <tr><td><strong>MicroED</strong></td>
+        <td>A three-dimensional crystal a few hundred nanometres thick</td>
+        <td>A movie of diffraction patterns while the crystal rotates</td>
+        <td>1&ndash;3&nbsp;&Aring;</td>
+        <td>Needs crystals; phases must come from elsewhere; multiple scattering in thick crystals</td></tr>
+  </table>
+
+  <p>A rough rule follows from the table. If the molecule can be purified and is large enough to
+  see, start with single particles: nothing has to be grown. If it lives only inside a cell, or no
+  two copies are alike, use tomography. If it insists on forming filaments, sheets or tiny crystals,
+  do not fight it: the order that spoils a single-particle grid is exactly what the methods of this
+  chapter feed on.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Where the primer ends</span>
+    <p>This is the last chapter of the visual primer. You have seen why electrons are used, how the
+    microscope shapes them, how an image forms, what the sample can bear, and how many weak pictures
+    become one strong map. Nothing in the in-depth course is new in kind: it is the same story with
+    the equations, the numbers and the practical procedures put back in.
+    <a href="../ch00-start-here/index.html">Start here</a> for a map of that course and the
+    notation it uses.</p>
+  </div>
+
+  <h2 id="p08-s9">Recap</h2>
+
+  <ul class="chk-list">
+    <li>A crystal is a motif convolved with a lattice. Its transform is the motif's transform
+    multiplied by the reciprocal lattice: a set of spots.</li>
+    <li>The positions of the spots describe the lattice, with distances inverted; their amplitudes
+    and phases describe the molecule.</li>
+    <li>Signal from every unit cell piles up on the spots while noise spreads over the whole
+    transform. Keeping only the spots is averaging over all unit cells.</li>
+    <li>An image gives amplitudes and phases but is spoilt by drift and shaped by the contrast
+    transfer function. A diffraction pattern gives cleaner amplitudes and no phases: the phase
+    problem.</li>
+    <li>A sheet one molecule thick has continuous lattice lines. Tilted crystals sample them at
+    different heights, and the limit of the stage leaves a missing cone.</li>
+    <li>A helix is a lattice rolled into a tube. One image holds views from all round the axis; its
+    transform is a set of layer lines, one over the pitch apart.</li>
+    <li>MicroED films the diffraction from a rotating crystal a few hundred nanometres thick, at a
+    total dose of about one electron per square &aring;ngstr&ouml;m. The Ewald sphere of an electron
+    is nearly flat, so rotation is what brings the lattice into view.</li>
+    <li>The sample chooses the method: separate particles, unique objects, sheets, filaments or
+    microcrystals.</li>
+  </ul>
+
+  <a class="deeper" href="../ch90-fourier-toolkit/index.html"><b>Go deeper &rarr;</b> The Fourier
+  toolkit gathers every result this chapter leaned on: convolution and its multiplication rule,
+  sampling and the comb, the shift theorem that makes diffraction blind to drift, and the
+  projection-slice theorem behind tilting. Chapter 8 then builds three-dimensional reconstruction on
+  top of them.</a>
+
+  <h2 id="p08-s10">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 7: &ldquo;2D Crystallography Intro and
+    Sample Prep&rdquo;, &ldquo;FT of a 2D Crystal&rdquo;, &ldquo;2D Crystallography Data Collection
+    and Reconstruction&rdquo;, &ldquo;Helical Tubes&rdquo; and &ldquo;Farewell&rdquo; (linked at the
+    top of this page).</li>
+    <li>M. C. Johnson, Y. M. Uddin, K. Neselu and I. Schmidt-Krey, &ldquo;2D Electron Crystallography
+    of Membrane Protein Single-, Double-, and Multi-Layered Ordered Arrays&rdquo;, chapter 10 of
+    T. Gonen and B. L. Nannenga (eds.), <em>CryoEM: Methods and Protocols</em>, Methods in Molecular
+    Biology 2215, Springer 2021: growing 2-D crystals and the outcomes of a crystallisation trial.</li>
+    <li>K.-Y. Chan, C. D. Truong, Y.-P. Poh and P.-L. Chiu, &ldquo;Sample Preparation and Data
+    Collection for Electron Crystallographic Studies on Membrane Protein Structures and
+    Lipid&ndash;Protein Interaction&rdquo;, chapter 11 of the same book: sugar embedding, and imaging
+    versus diffraction of 2-D crystals.</li>
+    <li>R. Righetto and H. Stahlberg, &ldquo;Single Particle Analysis for High-Resolution 2D Electron
+    Crystallography&rdquo;, chapter 12 of the same book: tilt strategy, the missing cone, unbending
+    and treating unit cells as single particles.</li>
+    <li>G. Bu and B. L. Nannenga, &ldquo;MicroED Sample Preparation and Data Collection For Protein
+    Crystals&rdquo;, chapter 13 of the same book: continuous rotation, exposure rate and frame
+    timing.</li>
+    <li>S. Weiss, S. Vergara, G. Lin and G. Calero, &ldquo;Detection of Microcrystals for
+    CryoEM&rdquo;, chapter 14 of the same book: finding nanocrystals in crystallisation drops.</li>
+    <li>J. Hattne, &ldquo;Low-Dose Data Collection and Radiation Damage in MicroED&rdquo;, chapter 15
+    of the same book: dose, the fading of high-resolution spots and the thickness limit.</li>
+    <li>M. J. de la Cruz, &ldquo;Automation of Continuous-Rotation Data Collection for
+    MicroED&rdquo;, chapter 16 of the same book.</li>
+    <li>C.-T. Zee, A. Saha, M. R. Sawaya and J. A. Rodriguez, &ldquo;Ab Initio Determination of
+    Peptide Structures by MicroED&rdquo;, chapter 17 of the same book: rotation rates, the flat
+    Ewald sphere and direct methods.</li>
+    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of F. F&ouml;rster and A. Briegel (eds.),
+    <em>Cryo-Electron Tomography</em>, Springer 2024: Bragg's law and diffraction in the back focal
+    plane.</li>
+    <li>Density shown in the widgets: rat TRPV1, EMDB entry EMD-65644, resampled to a 64-voxel
+    cube.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

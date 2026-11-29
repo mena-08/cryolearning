@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid preparation in practice — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch13">
+<main>
+<article class="chapter" id="ch13">
+  <div class="chapnum">Chapter 13</div>
+  <h1>Grid preparation in practice</h1>
+  <p class="standfirst">What glow discharge does to a support, what every blotting parameter
+  physically changes, why the ice is thinner in the middle of a hole, and the quantitative
+  reason almost every particle in your data set has visited the air&ndash;water interface. By the
+  end you will be able to derive the film thickness profile from surface tension alone, compute
+  how long a particle of given size takes to find the interface, and read preferred orientation
+  off a class distribution before it ruins a refinement.</p>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p><a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a> ended at a decision: the biochemistry passes, the
+    buffer is right, the concentration arithmetic works. This chapter is everything that happens
+    in the four seconds between the pipette and the liquid ethane. It is where most of the
+    irreproducibility in cryo-EM lives, and almost all of it is fluid mechanics and surface
+    chemistry rather than biology.</p>
+  </div>
+
+  <h2 id="ch13-s1">1. Glow discharge and plasma cleaning</h2>
+
+  <p>A grid taken out of its box is hydrophobic. Amorphous carbon and gold both adsorb a
+  monolayer of airborne hydrocarbon within minutes of exposure to room air, and a 3&nbsp;&micro;L
+  droplet placed on that surface beads up instead of spreading. Glow discharge is a low-pressure
+  plasma treatment that fixes this, and it does two chemically distinct things.</p>
+
+  <p><strong>It removes.</strong> Energetic ions and radicals (in air plasma, principally
+  atomic oxygen and O\(^{+}\)) etch adsorbed hydrocarbons to CO, CO\(_2\) and water, which are
+  pumped away. <strong>It adds.</strong> The same chemistry oxidises the exposed surface, leaving
+  carboxyl, carbonyl and hydroxyl groups which are polar and, at neutral pH, deprotonated and
+  therefore negatively charged. The result is a high-energy, wettable, negatively charged
+  surface.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; wetting, contact angle and the work of adhesion</div>
+    <div class="bd">
+      <p>A liquid drop resting on a flat solid meets it at a contact angle \(\theta\). Balancing
+      horizontal forces per unit length of the contact line gives Young's equation,</p>
+      \[ \gamma_{\mathrm{SV}} = \gamma_{\mathrm{SL}} + \gamma_{\mathrm{LV}}\cos\theta , \]
+      <p>with \(\gamma_{\mathrm{SV}}\), \(\gamma_{\mathrm{SL}}\) and \(\gamma_{\mathrm{LV}}\) the
+      solid&ndash;vapour, solid&ndash;liquid and liquid&ndash;vapour interfacial tensions
+      (J&middot;m\(^{-2}\), equivalently N&middot;m\(^{-1}\)). The <em>spreading coefficient</em>
+      is the free energy released per unit area when the liquid covers dry solid,</p>
+      \[ S = \gamma_{\mathrm{SV}} - \gamma_{\mathrm{SL}} - \gamma_{\mathrm{LV}}
+           = \gamma_{\mathrm{LV}}(\cos\theta - 1) \le 0 , \]
+      <p>which is zero only at \(\theta = 0\): complete wetting. Combining Young's equation with
+      the Dupr&eacute; definition of the work of adhesion
+      \(W_{\mathrm{adh}} = \gamma_{\mathrm{SV}}+\gamma_{\mathrm{LV}}-\gamma_{\mathrm{SL}}\) gives
+      the Young&ndash;Dupr&eacute; relation</p>
+      \[ W_{\mathrm{adh}} = \gamma_{\mathrm{LV}}\,(1+\cos\theta). \]
+      <p>Glow discharge does not change \(\gamma_{\mathrm{LV}}\) (that is a property of the
+      water, 72.8&nbsp;mN&middot;m\(^{-1}\) at 20&nbsp;&deg;C). It raises
+      \(\gamma_{\mathrm{SV}}\) by replacing a low-energy hydrocarbon surface with a high-energy
+      oxidised one, which lowers \(\theta\).</p>
+      <p><b>Why this matters inside a hole.</b> A liquid film spanning a circular aperture is held
+      by its pinned contact line. If the foil is not wetted, the film retracts to the rim and the
+      hole empties; this is the microscopic version of what you see as &ldquo;dry holes&rdquo; in
+      an atlas. Over-treatment is the opposite failure: an extremely high-energy surface pulls so
+      much liquid out of the hole into the surrounding meniscus that the film becomes too thin
+      and ruptures during the drain. There is therefore an optimum, not a monotonic
+      &ldquo;more is better&rdquo;.</p>
+      <p><b>Assumptions.</b> A flat, chemically homogeneous, rigid surface, and equilibrium.
+      Real foils are rough and patchy, so the measured advancing and receding angles differ
+      (contact-angle hysteresis), and the relevant angle during blotting is the
+      <em>receding</em> one.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.1 &mdash; What glow discharge buys, in joules per square metre</div>
+    <div class="bd">
+      <p><b>Problem.</b> An untreated carbon film has a water contact angle of 65&deg;; after
+      25&nbsp;s at 15&nbsp;mA in air it is 12&deg;. Compute the work of adhesion in both states
+      and the spreading coefficient, and say what changed about
+      \(\gamma_{\mathrm{SV}}-\gamma_{\mathrm{SL}}\).</p>
+      <p><b>Solution.</b> With \(\gamma_{\mathrm{LV}} = 72.8\ \mathrm{mN\,m^{-1}}\):
+      before, \(W_{\mathrm{adh}} = 72.8(1+\cos 65^\circ) = 72.8(1+0.423)
+      = 103.6\ \mathrm{mJ\,m^{-2}}\);
+      after, \(W_{\mathrm{adh}} = 72.8(1+\cos 12^\circ) = 72.8(1+0.978)
+      = 144.0\ \mathrm{mJ\,m^{-2}}\). The spreading coefficient goes from
+      \(72.8(0.423-1) = -42.0\) to \(72.8(0.978-1) = -1.6\ \mathrm{mJ\,m^{-2}}\), i.e. from far
+      from wetting to marginally short of it. From Young's equation,
+      \(\gamma_{\mathrm{SV}}-\gamma_{\mathrm{SL}} = \gamma_{\mathrm{LV}}\cos\theta\) rises from
+      30.8 to 71.2&nbsp;mJ&middot;m\(^{-2}\).</p>
+      <p><b>Answer.</b> A 39&nbsp;% increase in the work of adhesion and a 26-fold reduction in the
+      magnitude of the spreading coefficient. <b>Sanity check.</b> The change in
+      \(\gamma_{\mathrm{SV}}-\gamma_{\mathrm{SL}}\) is 40&nbsp;mJ&middot;m\(^{-2}\), which is of
+      the order of the surface energy of an organic monolayer
+      (20&ndash;50&nbsp;mJ&middot;m\(^{-2}\)) &mdash; consistent with the physical picture that
+      what was removed was one layer of hydrocarbon.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 13.2 &mdash; Two parameters that are not interchangeable</div>
+    <div class="bd">
+      <p>A laboratory reports its condition as &ldquo;15&nbsp;mA for 30&nbsp;s&rdquo;. A second
+      laboratory with a different unit cannot reproduce it, because the ion flux at the grid
+      depends on the chamber pressure, the electrode geometry and the gas, none of which is in
+      that specification. <strong>Current &times; time is a charge, not a dose at the specimen.</strong>
+      Within one instrument the product \(It\) is reproducible and roughly interchangeable
+      (15&nbsp;mA&nbsp;&times;&nbsp;30&nbsp;s behaves like 30&nbsp;mA&nbsp;&times;&nbsp;15&nbsp;s);
+      between instruments it is not. The only portable specification is an outcome &mdash; a
+      measured contact angle, or an empirically matched ice thickness.</p>
+      <p>The gas matters more than the current. <em>Air or oxygen</em> gives the oxidised,
+      negatively charged surface described above. <em>Amylamine</em> (or a residual-amine plasma)
+      deposits amine groups that are protonated at neutral pH, giving a <strong>positively</strong>
+      charged surface. For a protein with a low isoelectric point, which is negatively charged at
+      working pH, an air-glowed grid repels the particles out of the holes and an amylamine-glowed
+      one attracts them; the symptom is &ldquo;particles only on the carbon, never in the
+      holes&rdquo;, and the fix is a plasma chemistry change, not a longer blot.</p>
+      <p>Finally, the treatment <em>ages</em>. Hydrophobic recovery &mdash; re-adsorption of
+      airborne hydrocarbon and reorientation of surface groups &mdash; returns the contact angle
+      towards its original value over tens of minutes to a few hours. Use grids within about
+      15&nbsp;minutes, and treat &ldquo;I glow-discharged a box this morning&rdquo; as an
+      uncontrolled variable.</p>
+    </div>
+  </div>
+
+  <h2 id="ch13-s2">2. Grid anatomy and the choice of support</h2>
+
+  <p>A grid is two nested periodic structures: a metal mesh of 3.05&nbsp;mm diameter, and a
+  perforated foil suspended on it. Both have their own nomenclature.</p>
+
+  <div class="keyeq">
+    <span class="tag">Mesh pitch</span>
+    \[ p_{\mathrm{mesh}} = \frac{25400\ \mathrm{\mu m}}{\text{mesh number}} \]
+  </div>
+
+  <p>&ldquo;Mesh number&rdquo; is bars per linear inch, so a 300-mesh grid has a pitch of
+  \(25400/300 = 84.7\ \mathrm{\mu m}\). Subtracting a bar width of about 25&nbsp;&micro;m leaves a
+  square opening of roughly 60&nbsp;&micro;m on a side. The trade-off is simple: fewer, larger
+  squares give more imageable area but a less rigid, more thermally mobile foil; more, smaller
+  squares give stability at the cost of area. 300&nbsp;mesh is the usual compromise for
+  single-particle work, 200&nbsp;mesh for tomography where you need room for a lamella, and
+  400&nbsp;mesh for negative stain where rigidity matters and area does not.</p>
+
+  <p>The foil carries the holes. &ldquo;R1.2/1.3&rdquo; means circular holes
+  1.2&nbsp;&micro;m in diameter with 1.3&nbsp;&micro;m of foil between their edges, arranged on a
+  hexagonal lattice; the lattice pitch is therefore \(p = 1.2+1.3 = 2.5\ \mathrm{\mu m}\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 13.3 &mdash; How much of a grid can you actually image?</div>
+    <div class="bd">
+      <p><b>Problem.</b> For R1.2/1.3 and R2/1 foils on a 300-mesh grid, compute the open-area
+      fraction and the number of holes in one grid square.</p>
+      <p><b>Solution.</b> A hexagonal lattice of pitch \(p\) has one hole per primitive cell of
+      area \((\sqrt3/2)p^{2}\). For R1.2/1.3, \(p = 2.5\ \mathrm{\mu m}\), cell area
+      \(0.866\times6.25 = 5.413\ \mathrm{\mu m^{2}}\), hole area
+      \(\pi(0.6)^{2} = 1.131\ \mathrm{\mu m^{2}}\), open fraction
+      \(1.131/5.413 = 20.9\ \%\). For R2/1, \(p = 3.0\ \mathrm{\mu m}\), cell area
+      \(0.866\times 9 = 7.794\ \mathrm{\mu m^{2}}\), hole area \(\pi = 3.142\ \mathrm{\mu m^{2}}\),
+      open fraction \(40.3\ \%\). A 300-mesh square of usable side 60&nbsp;&micro;m has an area of
+      3600&nbsp;&micro;m\(^{2}\), giving \(3600/5.413 = 665\) holes for R1.2/1.3 and
+      \(3600/7.794 = 462\) holes for R2/1.</p>
+      <p><b>Answer.</b> R2/1 has twice the open area in half again as many holes.
+      <b>Sanity check and the consequence.</b> If one exposure covers 0.17&nbsp;&micro;m\(^{2}\),
+      an R1.2/1.3 hole holds about six non-overlapping exposures and an R2/1 hole about eighteen,
+      so the larger hole wins on raw throughput. It loses on ice: the thickness gradient across a
+      hole scales as the square of its radius (&sect;4 below), so a 2&nbsp;&micro;m hole has about
+      three times the centre-to-rim thickness variation of a 1.2&nbsp;&micro;m one. The field's
+      default of R1.2/1.3 is the resolution of exactly this trade.</p>
+    </div>
+  </div>
+
+  <h3>Copper, gold, and the cryo-cycling argument</h3>
+
+  <p>The most consequential materials choice in grid design is not chemical but mechanical. A
+  grid is assembled at room temperature and used at 80&nbsp;K, and the metal mesh and the foil
+  contract by different amounts.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; differential contraction, buckling and the all-gold grid</div>
+    <div class="bd">
+      <p>Let the mesh have linear thermal expansion coefficient \(\alpha_{\mathrm m}\) and the
+      foil \(\alpha_{\mathrm f}\), and let the cooling span be \(\Delta T\). Because the foil is
+      bonded to the mesh, the mesh imposes its own contraction on the foil. The foil ends up with
+      a compressive strain mismatch</p>
+      \[ \varepsilon = (\alpha_{\mathrm m}-\alpha_{\mathrm f})\,\Delta T . \]
+      <p>A thin strip of length \(L\) under a compressive strain \(\varepsilon\) and clamped at
+      both ends cannot shorten, so it buckles out of plane. Take the buckled shape as
+      \(w(x) = a\sin(\pi x/L)\). Its arc length exceeds \(L\) by</p>
+      \[ \Delta L = \int_0^{L}\!\left[\sqrt{1+(\mathrm dw/\mathrm dx)^{2}}-1\right]\mathrm dx
+         \approx \tfrac12\int_0^{L}\!\left(\frac{\mathrm dw}{\mathrm dx}\right)^{2}\!\mathrm dx
+         = \frac{\pi^{2}a^{2}}{4L}. \]
+      <p>Setting \(\Delta L = \varepsilon L\) and solving for the amplitude,</p>
+      \[ \boxed{\;a = \frac{2L}{\pi}\sqrt{\varepsilon}\;} \]
+      <p>Note the square root: the buckling amplitude is <em>not</em> proportional to the
+      mismatch, so halving the mismatch reduces the buckle by only 30&nbsp;%. The only way to
+      remove it is to make \(\varepsilon\) zero, which means making the foil and the mesh out of
+      the same material. That is the design of the all-gold grid (Russo &amp; Passmore, 2014),
+      where a gold foil sits on a gold mesh and the differential contraction is identically zero
+      by construction.</p>
+      <p><b>Why the reader should care.</b> A buckled film is a pre-stressed spring. When the
+      beam arrives it heats, charges and relaxes the film, and the stored strain releases as the
+      doming motion that dominates beam-induced motion in the first few electrons per square
+      &aring;ngstr&ouml;m (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>). Removing the pre-stress is why
+      all-gold supports reduce early-frame motion by roughly an order of magnitude.</p>
+      <p><b>Assumptions.</b> Constant \(\alpha\) over the whole temperature range (it falls
+      substantially below 150&nbsp;K, so the strains computed below are upper bounds), a single
+      half-wave buckling mode, an inextensible foil, and perfect clamping at the hole rim.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.4 &mdash; How far does the foil bow?</div>
+    <div class="bd">
+      <p><b>Problem.</b> Amorphous carbon on copper, cooled from 293&nbsp;K to 80&nbsp;K.
+      Take \(\alpha_{\mathrm{Cu}} = 16.5\times10^{-6}\ \mathrm{K^{-1}}\) and
+      \(\alpha_{\mathrm{a\text{-}C}} = 1.5\times10^{-6}\ \mathrm{K^{-1}}\). Compute the strain
+      mismatch and the buckling amplitude across a 1.2&nbsp;&micro;m hole, then across a
+      2&nbsp;&micro;m hole.</p>
+      <p><b>Solution.</b> \(\Delta T = 213\ \mathrm K\), so
+      \(\varepsilon = (16.5-1.5)\times10^{-6}\times213 = 3.20\times10^{-3}\), i.e. 0.32&nbsp;%.
+      Across \(L = 1.2\ \mathrm{\mu m}\) the excess length is
+      \(\varepsilon L = 3.8\ \mathrm{nm}\) and the amplitude is
+      \(a = (2\times1200/\pi)\sqrt{3.20\times10^{-3}} = 764\times0.0566 = 43\ \mathrm{nm}\).
+      Across \(L = 2\ \mathrm{\mu m}\), \(a = (2\times2000/\pi)(0.0566) = 72\ \mathrm{nm}\).</p>
+      <p><b>Answer.</b> 43&nbsp;nm of out-of-plane bowing over a 1.2&nbsp;&micro;m hole, 72&nbsp;nm
+      over a 2&nbsp;&micro;m one. <b>Sanity check.</b> Forty-three nanometres is comparable to the
+      ice thickness itself, and the in-plane displacement available if that buckle relaxes during
+      the exposure is of the same order as the excess length, 3.8&nbsp;nm &mdash; i.e. tens of
+      &aring;ngstr&ouml;ms, which is exactly the magnitude of the early-frame beam-induced motion
+      measured in <a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>. The model is crude but it lands on the right
+      number, which is why the all-gold argument is believed. Note also that an <em>a-C foil on a
+      gold mesh</em> gains almost nothing: \(\varepsilon\) only falls to
+      \(2.7\times10^{-3}\) and \(a\) to 40&nbsp;nm. It is the match between foil and mesh that
+      matters, not the use of gold as such.</p>
+    </div>
+  </div>
+
+  <table>
+    <caption>Table 13.1 &mdash; supports and what each is for.</caption>
+    <thead><tr><th>Support</th><th>Thickness</th><th>What it adds</th><th>What it costs</th>
+      <th>Use it when</th></tr></thead>
+    <tbody>
+      <tr><td>Holey amorphous carbon on Cu (Quantifoil, C-flat)</td><td class="num">~12 nm foil</td>
+          <td>Cheap, universal, well characterised</td>
+          <td>Thermal mismatch and doming; carbon charges under the beam</td>
+          <td>Default for screening and most projects</td></tr>
+      <tr><td>All-gold foil on gold mesh (UltrAuFoil)</td><td class="num">~50 nm foil</td>
+          <td>No differential contraction; much less beam-induced motion; conductive</td>
+          <td>Expensive; the thicker foil scatters more at the rim</td>
+          <td>Pushing for high resolution, or when motion is the limit</td></tr>
+      <tr><td>Continuous amorphous carbon over holes</td><td class="num">2&ndash;10 nm</td>
+          <td>Adsorbs and concentrates particles; removes them from one interface</td>
+          <td>Background noise and charging; the carbon surface now selects orientations</td>
+          <td>Low concentration, or severe interface damage</td></tr>
+      <tr><td>Graphene oxide</td><td class="num">~1&ndash;2 nm</td>
+          <td>Hydrophilic without treatment; very low background; cheap to apply</td>
+          <td>Patchy coverage, variable flake thickness, chemically heterogeneous</td>
+          <td>Low-concentration samples where the extra noise is acceptable</td></tr>
+      <tr><td>Graphene (single layer)</td><td class="num">0.335 nm</td>
+          <td>Lowest possible background; conductive; mechanically perfect</td>
+          <td>Hydrophobic as grown, so it must be functionalised; harder to make</td>
+          <td>Small particles where background is the limit; affinity capture</td></tr>
+      <tr><td>Lacey carbon</td><td>irregular</td><td>Very large open areas, variable hole sizes</td>
+          <td>No regular geometry, so automated targeting is harder</td>
+          <td>Tomography, fibres, and first-look screening</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="ch13-s3">3. The plunge-freeze cycle, parameter by parameter</h2>
+
+  <p>The standard cycle, on a Vitrobot-class instrument, is seven steps. Each has a parameter,
+  and each parameter changes one physical quantity.</p>
+
+  <ol>
+    <li><strong>Equilibrate the chamber</strong> at a set temperature (4&ndash;22&nbsp;&deg;C) and
+    relative humidity (95&ndash;100&nbsp;%).</li>
+    <li><strong>Mount the glow-discharged grid</strong> in the tweezers and raise it into the
+    chamber.</li>
+    <li><strong>Apply 3&ndash;4&nbsp;&micro;L</strong> of sample to the foil side.</li>
+    <li><strong>Wait</strong> (0&ndash;60&nbsp;s): the sample sits as a droplet on the grid.</li>
+    <li><strong>Blot</strong> (0.5&ndash;10&nbsp;s at a set &ldquo;force&rdquo;): filter paper
+    pads press against the grid and wick almost all the liquid away.</li>
+    <li><strong>Drain</strong> (0&ndash;2&nbsp;s): the pads withdraw and the remaining film
+    equilibrates and evaporates.</li>
+    <li><strong>Plunge</strong> into liquid ethane held near 93&nbsp;K.</li>
+  </ol>
+
+  <table>
+    <caption>Table 13.2 &mdash; what each parameter physically changes. The &ldquo;direction&rdquo;
+    column is the first-order effect on final ice thickness.</caption>
+    <thead><tr><th>Parameter</th><th>Physical quantity it sets</th><th>Direction</th>
+      <th>Second-order effect you must not forget</th></tr></thead>
+    <tbody>
+      <tr><td>Blot time</td><td>Volume of liquid removed by wicking while the paper is in
+          contact</td><td>Longer &rarr; thinner</td>
+          <td>Also lengthens interface exposure; past saturation of the paper there is no further
+          effect, so the response flattens</td></tr>
+      <tr><td>Blot force</td><td>Contact pressure, and hence contact area and capillary
+          suction</td><td>Higher &rarr; thinner</td>
+          <td>An arbitrary instrument unit, not a force in newtons; it also deforms the grid and
+          at high settings cracks the foil</td></tr>
+      <tr><td>Wait time (before blot)</td><td>Time the sample sits as a droplet</td>
+          <td>Negligible on thickness</td>
+          <td>This is interface exposure at the <em>droplet</em> surface, which is where
+          adsorption-driven denaturation begins (&sect;5)</td></tr>
+      <tr><td>Drain time (after blot)</td><td>Time for capillary equilibration and
+          evaporation</td><td>Longer &rarr; thinner</td>
+          <td>Below saturation it also <em>concentrates</em> the sample, because water leaves and
+          solute does not</td></tr>
+      <tr><td>Relative humidity</td><td>Evaporative flux</td>
+          <td>Lower &rarr; thinner, and much less reproducible</td>
+          <td>At 100&nbsp;% there is no evaporation at all, so thickness is set by the blot alone;
+          at 95&nbsp;% evaporation removes of order 10&nbsp;nm per second</td></tr>
+      <tr><td>Chamber temperature</td><td>Viscosity, vapour pressure, sample stability</td>
+          <td>Higher &rarr; thinner (lower viscosity, faster wicking)</td>
+          <td>Doubles the evaporation rate between 4 and 22&nbsp;&deg;C, and many complexes are
+          not stable at 22&nbsp;&deg;C</td></tr>
+      <tr><td>Ethane temperature</td><td>Heat-transfer coefficient at the grid</td>
+          <td>None</td>
+          <td>Too cold and the ethane freezes around the grid; too warm and the cooling rate
+          falls. Hold it just above its melting point, 90.4&nbsp;K</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the evaporative thinning rate</div>
+    <div class="bd">
+      <p>Water leaves the film by diffusion through a stagnant boundary layer of thickness
+      \(\delta\) into chamber air at relative humidity \(\mathrm{RH}\). The mass flux is</p>
+      \[ J = \frac{D_{\mathrm{wv}}}{\delta}\,c_{\mathrm{sat}}\,(1-\mathrm{RH})
+           \qquad \mathrm{kg\,m^{-2}s^{-1}} \]
+      <p>with \(D_{\mathrm{wv}} = 2.42\times10^{-5}\ \mathrm{m^{2}s^{-1}}\) the diffusivity of
+      water vapour in air at 20&nbsp;&deg;C and \(c_{\mathrm{sat}} = 17.3\ \mathrm{g\,m^{-3}}\)
+      the saturated vapour concentration at the same temperature. Dividing by the liquid density
+      gives the rate at which the film thins:</p>
+      \[ \frac{\mathrm dh}{\mathrm dt}\bigg|_{\mathrm{evap}}
+         = -\frac{D_{\mathrm{wv}}\,c_{\mathrm{sat}}}{\delta\,\rho_{\mathrm w}}\,(1-\mathrm{RH}). \]
+      <p>The one quantity you cannot look up is \(\delta\). In the still air of a blotting
+      chamber it is set by the size of the object, so \(\delta \sim 1\text{--}4\ \mathrm{mm}\) for
+      a 3&nbsp;mm grid in its tweezers. Taking \(\delta = 2\ \mathrm{mm}\) gives a mass-transfer
+      coefficient \(D_{\mathrm{wv}}/\delta = 1.21\times10^{-2}\ \mathrm{m\,s^{-1}}\) and</p>
+      \[ \frac{\mathrm dh}{\mathrm dt}\bigg|_{\mathrm{evap}}
+         \approx -210\,(1-\mathrm{RH})\ \mathrm{nm\,s^{-1}} . \]
+      <p><b>Assumptions.</b> Diffusion-limited, isothermal evaporation with no convection and no
+      evaporative cooling of the film (which would reduce the rate), and a uniform boundary layer.
+      The 1&ndash;4&nbsp;mm uncertainty in \(\delta\) makes this a factor-of-two estimate, which
+      is enough.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.5 &mdash; Why 95&nbsp;% humidity is not 100&nbsp;%</div>
+    <div class="bd">
+      <p><b>Problem.</b> A chamber at 20&nbsp;&deg;C is set to 95&nbsp;% RH instead of the
+      intended 100&nbsp;%. The post-blot drain is 2&nbsp;s. How much ice thickness does
+      evaporation remove, and by how much does the protein concentrate, if the film at the end of
+      the blot was 120&nbsp;nm?</p>
+      <p><b>Solution.</b> From the derivation,
+      \(|\mathrm dh/\mathrm dt| = 210\times0.05 = 10.5\ \mathrm{nm\,s^{-1}}\), so in 2&nbsp;s the
+      film loses 21&nbsp;nm and ends at \(120-21 = 99\ \mathrm{nm}\). The solute is not volatile,
+      so the number of particles per unit area is unchanged while the volume per unit area falls:
+      the concentration rises by \(120/99 = 1.21\), i.e. 21&nbsp;%. Salt and buffer concentrate by
+      the same factor.</p>
+      <p><b>Answer.</b> 21&nbsp;nm of ice and a 21&nbsp;% concentration increase from a
+      five-point humidity error. <b>Sanity check and the real lesson.</b> Twenty-one nanometres
+      out of 120 is an 18&nbsp;% thickness change, which is at the edge of what you would notice
+      between grids &mdash; and that is precisely the problem. A humidity sensor that is 5&nbsp;%
+      out produces grids that are <em>subtly</em> and irreproducibly different rather than
+      obviously wrong. Note also that the areal particle density \(\Sigma = nt\) of
+      <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a> is <em>unchanged</em> by evaporation: you lose thickness
+      and gain concentration in exactly compensating proportion. Evaporation improves your
+      contrast for free. What it costs you is reproducibility and a 21&nbsp;% higher salt
+      concentration.</p>
+    </div>
+  </div>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; why a thin film vitrifies when a droplet does not</div>
+    <div class="bd">
+      <p>Vitrification is not a cooling-rate threshold; it is a race between cooling and
+      nucleation, and the race is won or lost on <em>volume</em>. If the homogeneous nucleation
+      rate per unit volume at the worst temperature is \(J\) and the sample spends a time
+      \(t_{\mathrm d}\) in the dangerous band of supercooling, the expected number of critical
+      nuclei is</p>
+      \[ \langle N_{\mathrm{nuc}}\rangle = J\,V\,t_{\mathrm d}, \]
+      <p>and the probability of forming no ice at all is \(\exp(-\langle N\rangle)\) for a Poisson
+      process. With a cooling rate \(R\) and a dangerous band of width \(\Delta T \approx
+      40\ \mathrm K\) around the nucleation-rate maximum near 235&nbsp;K,
+      \(t_{\mathrm d} = \Delta T/R\), so</p>
+      \[ \langle N_{\mathrm{nuc}}\rangle = \frac{J\,V\,\Delta T}{R}. \]
+      <p>The volume enters linearly and the cooling rate only in the denominator: reducing the
+      volume by twelve orders of magnitude is worth far more than any achievable increase in
+      \(R\). That is the whole reason cryo-EM works with a mechanical plunger rather than a
+      high-pressure freezer.</p>
+      <p><b>Assumptions.</b> Homogeneous nucleation only (heterogeneous nucleation on the foil or
+      on contaminants is a separate and real risk), a single effective \(J\) and band width, and
+      no account of the glass transition itself. The peak homogeneous nucleation rate of
+      supercooled water is known only to an order of magnitude or two; the calculation below uses
+      \(J \sim 10^{18}\ \mathrm{m^{-3}s^{-1}}\) and the conclusion survives several decades of
+      error.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.6 &mdash; The margin by which a hole vitrifies</div>
+    <div class="bd">
+      <p><b>Problem.</b> Compare the expected number of ice nuclei in one R1.2/1.3 hole filled
+      with 50&nbsp;nm of water against a 1&nbsp;mm\(^3\) droplet, both cooled at
+      \(10^{5}\ \mathrm{K\,s^{-1}}\).</p>
+      <p><b>Solution.</b> Hole volume
+      \(V = \pi(0.6\ \mathrm{\mu m})^{2}\times 50\ \mathrm{nm}
+      = \pi(6\times10^{-7})^{2}(5\times10^{-8}) = 5.65\times10^{-20}\ \mathrm{m^{3}}\).
+      Time in the danger band \(t_{\mathrm d} = 40/10^{5} = 4\times10^{-4}\ \mathrm s\).
+      Then \(\langle N\rangle = 10^{18}\times5.65\times10^{-20}\times4\times10^{-4}
+      = 2.3\times10^{-5}\). For the droplet, \(V = 10^{-9}\ \mathrm{m^{3}}\) and
+      \(\langle N\rangle = 10^{18}\times10^{-9}\times4\times10^{-4} = 4\times10^{5}\).</p>
+      <p><b>Answer.</b> About one chance in forty thousand that a given hole nucleates, against
+      four hundred thousand nuclei in the droplet. <b>Sanity check.</b> The ratio is
+      \(1.8\times10^{10}\), which is just the volume ratio &mdash; as the formula says. Two
+      consequences follow. First, as argued in <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;4,
+      a chemical cryoprotectant is unnecessary for a plunge-frozen film, because the margin is
+      already ten thousandfold. Second, if you nevertheless see crystalline ice in your holes, it
+      is almost never a cooling-rate failure: it is hexagonal ice condensed from the atmosphere
+      during transfer, or devitrification from a warm transfer step, or heterogeneous nucleation
+      on a contaminated foil. The diagnostic is the diffraction pattern &mdash; sharp rings
+      from crystalline contamination versus the broad halo of vitreous ice &mdash; not the plunge
+      parameters.</p>
+    </div>
+  </div>
+
+  <p>The widget below animates the whole cycle with the film thickness and the cooling trajectory
+  computed from the relations above. Press play once to see the sequence, then pause and scrub
+  with the time slider; change the humidity and watch which <em>phase</em> of the curve responds.
+  That is the point of the animation: blot time and drain time act on different segments of the
+  same curve, and seeing which segment moves tells you which knob to turn.</p>
+
+  <div id="w13-plunge"></div>
+
+  <h2 id="ch13-s4">4. Thin-film physics: why the centre of a hole is thinner</h2>
+
+  <p>Ice is not uniform across a hole. It is reliably thinnest in the middle and thickest at the
+  rim, and the difference is tens of nanometres &mdash; a large fraction of the total. This has a
+  one-line explanation.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the thickness profile of a pinned free film</div>
+    <div class="bd">
+      <p>After the blotting paper withdraws, the liquid in a hole is a free film with two
+      air&ndash;water surfaces, pinned at the hole rim of radius \(R\). It is connected through
+      the foil's surface film to the much larger meniscus that sits against the grid bars, which
+      has a radius of curvature \(r_{\mathrm m}\) of order tens of microns. That meniscus is
+      concave, so the pressure in the liquid is below atmospheric by the Laplace amount</p>
+      \[ \Delta P = P_{\mathrm{atm}} - P_{\mathrm{film}} = \frac{2\gamma}{r_{\mathrm m}} . \]
+      <p>Once the film has equilibrated (which, as shown below, takes microseconds), the pressure
+      is uniform throughout, so each of the two surfaces must be a surface of constant mean
+      curvature. For a nearly flat film of local thickness \(h(r)\), the upper surface sits at
+      \(z = h/2\) and the Young&ndash;Laplace condition in the small-slope approximation reads</p>
+      \[ \Delta P = \gamma\,\nabla^{2}\!\left(\frac{h}{2}\right)
+                  = \frac{\gamma}{2}\,\nabla^{2}h
+         \quad\Longrightarrow\quad
+         \nabla^{2}h = \frac{2\Delta P}{\gamma} = \text{const}. \]
+      <p>In axisymmetric form \(\nabla^{2}h = h'' + h'/r\), whose regular solution with
+      \(h'(0)=0\) is a paraboloid:</p>
+      \[ h(r) = h(0) + \frac{\Delta P}{2\gamma}\,r^{2} . \]
+      <p>(Check: \(\nabla^{2}(Ar^{2}) = 4A\), so \(A = \Delta P/2\gamma\) as written.)
+      Substituting \(\Delta P = 2\gamma/r_{\mathrm m}\) gives \(A = 1/r_{\mathrm m}\), and
+      evaluating at the rim gives the result worth remembering:</p>
+      <div class="keyeq">
+        <span class="tag">Centre-to-rim thickness difference</span>
+        \[ h(R)-h(0) = \frac{R^{2}}{r_{\mathrm m}} \]
+      </div>
+      <p>The film is thinner in the middle, by an amount proportional to the <em>square</em> of
+      the hole radius and inversely proportional to the meniscus radius at the grid bar. Nothing
+      about blotting enters: this is pure surface tension, and it is why the shape is so
+      reproducible even when the absolute thickness is not.</p>
+      <p><b>Assumptions.</b> Small slopes, a single uniform pressure (valid after equilibration),
+      a pinned contact line at the rim, and no disjoining pressure &mdash; the last fails below
+      about 10&nbsp;nm, where van der Waals forces across a free water film become comparable to
+      the capillary term and the film becomes unstable to rupture.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.7 &mdash; How fast does the film reach that shape, and does the
+    hole keep draining?</div>
+    <div class="bd">
+      <p><b>Problem.</b> Estimate the capillary drainage timescale for a film of initial
+      thickness \(h_0 = 200\ \mathrm{nm}\) inside a hole of radius \(R = 0.6\ \mathrm{\mu m}\),
+      and compare it with the same calculation across a 300-mesh grid square
+      (\(R = 30\ \mathrm{\mu m}\)). Use the Reynolds drainage result for a film squeezed by a
+      pressure \(\Delta P\),</p>
+      \[ \frac{\mathrm dh}{\mathrm dt} = -\frac{2\,\Delta P\,h^{3}}{3\,\eta\,R^{2}},
+         \qquad\text{so}\qquad
+         h(t) = \frac{h_0}{\sqrt{1 + t/\tau}},\quad
+         \tau = \frac{3\eta R^{2}}{4\,\Delta P\,h_0^{2}} . \]
+      <p><b>Solution.</b> With \(\gamma = 0.072\ \mathrm{N\,m^{-1}}\),
+      \(\eta = 10^{-3}\ \mathrm{Pa\,s}\) and a meniscus radius
+      \(r_{\mathrm m} = 10\ \mathrm{\mu m}\), \(\Delta P = 2\gamma/r_{\mathrm m}
+      = 1.44\times10^{4}\ \mathrm{Pa}\). Inside the hole,
+      \[ \tau = \frac{3(10^{-3})(6\times10^{-7})^{2}}
+                     {4(1.44\times10^{4})(2\times10^{-7})^{2}}
+              = \frac{1.08\times10^{-15}}{2.30\times10^{-9}}
+              = 4.7\times10^{-7}\ \mathrm{s}. \]
+      Across a grid square, \(R\) is fifty times larger and the driving pressure is set by the
+      square's own meniscus, \(r_{\mathrm m} = 30\ \mathrm{\mu m}\), giving
+      \(\Delta P = 4.8\times10^{3}\ \mathrm{Pa}\) and
+      \(\tau = 3.5\times10^{-3}\ \mathrm{s}\).</p>
+      <p><b>Answer.</b> Half a microsecond inside a hole, and about 3.5&nbsp;ms across a square.
+      <b>Sanity check and the consequence.</b> \(\tau \propto R^{2}/\Delta P
+      \propto R^{2} r_{\mathrm m}\); here \(R\) rose by 50 and \(r_{\mathrm m}\) by 3, predicting
+      \(50^{2}\times3 = 7.5\times10^{3}\), and the computed ratio is
+      \(3.5\times10^{-3}/4.7\times10^{-7} = 7.5\times10^{3}\). The arithmetic is
+      self-consistent. The physical conclusion is important and slightly
+      counter-intuitive: on the one- to two-second timescale of a drain, every hole is already in
+      capillary equilibrium and is <em>not</em> still draining. The paraboloid of the previous
+      derivation has long since formed. Further thinning during the drain is therefore dominated
+      by <em>evaporation</em>, not by flow, which is why humidity control matters so much more
+      than drain time per se, and why &ldquo;blot longer to get thinner ice&rdquo; works through
+      how much liquid the paper removes while in contact rather than through continued
+      drainage.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 13.8 &mdash; Reading the gradient off an atlas</div>
+    <div class="bd">
+      <p>Two observations that the \(R^{2}/r_{\mathrm m}\) result explains at a glance.
+      <strong>(a) The hole-size effect.</strong> With a typical \(r_{\mathrm m}\) of
+      10&nbsp;&micro;m, an R1.2 hole has a centre-to-rim difference of
+      \((0.6)^{2}/10 = 36\ \mathrm{nm}\), while an R2 hole has \((1.0)^{2}/10 = 100\ \mathrm{nm}\).
+      On an R2 grid the particles at the hole centre sit in ice that may be thin enough to exclude
+      them altogether, while the rim is too thick to image &mdash; which is the familiar
+      &ldquo;only a doughnut of usable area&rdquo; appearance. On R0.6 foil the difference is
+      \(0.09/10 = 9\ \mathrm{nm}\) and the ice is essentially flat across the hole. This is the
+      strongest argument for small holes, and it is the reason HexAuFoil-class supports with
+      sub-micron holes give such uniform ice.
+      <strong>(b) The square-to-square gradient.</strong> \(r_{\mathrm m}\) is not a constant
+      across a grid: it is large where the blot left plenty of liquid and small where it did not.
+      A grid therefore has a thickness gradient on the millimetre scale, with a band of squares
+      at the right thickness between a thick region and a region of broken films. That gradient
+      is a feature, not a defect &mdash; screening an atlas is the act of finding the band, and a
+      grid that is uniformly one thickness gives you no choice if that thickness is wrong.</p>
+    </div>
+  </div>
+
+  <h2 id="ch13-s5">5. The air&ndash;water interface, quantitatively</h2>
+
+  <p>A 50&nbsp;nm film has an extraordinary surface-to-volume ratio: a cubic centimetre of water
+  spread that thin covers twenty square metres, and since the film has two faces it carries
+  forty square metres of interface. A protein in that film is never far from an
+  interface, and a hydrophobic surface patch that is marginally stable in bulk solution will
+  find it. The question is not whether this happens but how fast, and the answer is startling
+  enough that it reorganises how you think about every mitigation in &sect;6.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; mean first-passage time to the interface</div>
+    <div class="bd">
+      <p>Model the film as a slab of thickness \(L\) with absorbing boundaries at \(x = 0\) and
+      \(x = L\), and let a particle diffuse in \(x\) with coefficient \(D\). The mean
+      first-passage time \(T(x)\) from a starting position \(x\) satisfies the backward
+      equation</p>
+      \[ D\,\frac{\mathrm d^{2}T}{\mathrm dx^{2}} = -1, \qquad T(0)=T(L)=0 . \]
+      <p>Integrating twice and applying the boundary conditions,</p>
+      \[ T(x) = \frac{x\,(L-x)}{2D}, \]
+      <p>which peaks at the midplane with \(T_{\max} = L^{2}/8D\). Averaging over a uniform
+      starting distribution,</p>
+      \[ \langle T\rangle = \frac1L\int_0^{L} \frac{x(L-x)}{2D}\,\mathrm dx
+                          = \frac{1}{2DL}\left(\frac{L^{3}}{2}-\frac{L^{3}}{3}\right)
+                          = \frac{L^{2}}{12\,D}. \]
+      <div class="keyeq">
+        <span class="tag">Time to find the interface</span>
+        \[ \langle T\rangle = \frac{L^{2}}{12 D},\qquad
+           D = \frac{k_{\mathrm B}T}{6\pi\eta a} \]
+      </div>
+      <p>Substituting Stokes&ndash;Einstein makes the scaling explicit:
+      \(\langle T\rangle = \pi\eta a L^{2}/(2 k_{\mathrm B}T)\). The time is
+      <em>linear</em> in particle radius and <em>quadratic</em> in film thickness. A big particle
+      in thick ice is the safest case and a small one in thin ice the worst &mdash; which is
+      unfortunate, because thin ice is what you want for contrast.</p>
+      <p><b>Assumptions.</b> Free diffusion with no interaction potential near the interface
+      (real proteins see an attractive hydrophobic well that accelerates the last few
+      nanometres), perfectly absorbing boundaries (so this is the time to <em>first contact</em>,
+      not to irreversible adsorption), and no flow. The film is in fact draining and thinning
+      while this happens, which only shortens the time.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.9 &mdash; How many times does a particle hit the interface?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A particle of hydrodynamic radius 5&nbsp;nm in a 50&nbsp;nm film at
+      4&nbsp;&deg;C (\(\eta = 1.57\ \mathrm{mPa\,s}\)). Compute \(D\), the mean first-passage
+      time, and the number of interface encounters during a 3&nbsp;s blot-to-plunge interval and
+      during a 54&nbsp;ms one.</p>
+      <p><b>Solution.</b>
+      \(D = k_{\mathrm B}T/(6\pi\eta a)
+      = (1.381\times10^{-23}\times277)/(6\pi\times1.57\times10^{-3}\times5\times10^{-9})
+      = 3.82\times10^{-21}/1.48\times10^{-10}
+      = 2.58\times10^{-11}\ \mathrm{m^{2}s^{-1}} = 25.8\ \mathrm{\mu m^{2}s^{-1}}\).
+      Then
+      \(\langle T\rangle = L^{2}/12D = (5\times10^{-8})^{2}/(12\times2.58\times10^{-11})
+      = 2.5\times10^{-15}/3.10\times10^{-10} = 8.1\times10^{-6}\ \mathrm s\), i.e.
+      8.1&nbsp;&micro;s. In 3&nbsp;s that is \(3/8.1\times10^{-6} = 3.7\times10^{5}\) encounters;
+      in 54&nbsp;ms, \(6.7\times10^{3}\).</p>
+      <p><b>Answer.</b> Roughly four hundred thousand encounters on a conventional plunger, and
+      still nearly seven thousand on the fastest commercial device. <b>Sanity check.</b>
+      \(D = 26\ \mathrm{\mu m^{2}s^{-1}}\) for a 5&nbsp;nm particle at 4&nbsp;&deg;C is consistent
+      with tabulated values for a ~100&nbsp;kDa protein (about
+      \(45\ \mathrm{\mu m^{2}s^{-1}}\) at 20&nbsp;&deg;C, scaled by the viscosity and temperature
+      ratio \(1.57/1.00 \times 277/293 \approx 1.7\)). <b>The conclusion.</b> There is no plunging
+      speed that avoids the interface. Even a hypothetical 1&nbsp;ms device gives 120 encounters.
+      Speed cannot be the mechanism by which fast plungers help; whatever they do, they do it by
+      limiting the <em>accumulation</em> that follows contact, which is the subject of the next
+      calculation.</p>
+    </div>
+  </div>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; how long the interface takes to fill</div>
+    <div class="bd">
+      <p>If every arrival sticks, adsorption is diffusion-limited and the surface excess
+      \(\Gamma(t)\) (particles per unit area) follows the Ward&ndash;Tordai short-time result,
+      obtained by integrating the diffusive flux \(j = c_{\mathrm n}\sqrt{D/\pi t}\) onto a
+      perfect sink:</p>
+      \[ \Gamma(t) = \int_0^{t} c_{\mathrm n}\sqrt{\frac{D}{\pi t'}}\,\mathrm dt'
+                   = 2\,c_{\mathrm n}\sqrt{\frac{D t}{\pi}} , \]
+      <p>with \(c_{\mathrm n}\) the bulk number concentration. The interface jams when the
+      particles cover it; for discs of radius \(a\) at random sequential adsorption the jamming
+      coverage is \(\phi_{\mathrm J} \approx 0.547\), so</p>
+      \[ \Gamma_{\mathrm{mono}} = \frac{\phi_{\mathrm J}}{\pi a^{2}} . \]
+      <p>Setting \(\Gamma(t_{\mathrm{mono}}) = \Gamma_{\mathrm{mono}}\) and solving,</p>
+      <div class="keyeq">
+        <span class="tag">Diffusion-limited monolayer time</span>
+        \[ t_{\mathrm{mono}} = \frac{\pi}{D}
+           \left(\frac{\Gamma_{\mathrm{mono}}}{2\,c_{\mathrm n}}\right)^{2}
+           = \frac{\pi}{D}\left(\frac{\phi_{\mathrm J}}{2\pi a^{2} c_{\mathrm n}}\right)^{2}, \]
+      </div>
+      <p>and the fractional coverage before jamming is
+      \(\theta(t) = \Gamma(t)/\Gamma_{\mathrm{mono}} = \sqrt{t/t_{\mathrm{mono}}}\).
+      Two scalings matter. The coverage grows as \(\sqrt{t}\), so halving the time to plunge only
+      reduces the coverage by a factor \(\sqrt2\). And \(t_{\mathrm{mono}}\) goes as
+      \(c_{\mathrm n}^{-2}\), so a tenfold dilution buys a hundredfold delay.</p>
+      <p><b>Assumptions.</b> Unit sticking probability (so this is a lower bound on
+      \(t_{\mathrm{mono}}\) and an upper bound on coverage), no desorption, a semi-infinite
+      reservoir &mdash; which is badly violated in a 50&nbsp;nm film, where the reservoir is
+      depleted once the coverage approaches \(c_{\mathrm n}L\), so the real curve saturates at
+      \(\min(\Gamma_{\mathrm{mono}}, c_{\mathrm n}L/2)\) rather than continuing &mdash; and no
+      interaction between adsorbed particles.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.10 &mdash; The number that explains fast plungers</div>
+    <div class="bd">
+      <p><b>Problem.</b> Take the Example&nbsp;13.9 particle (\(a = 5\ \mathrm{nm}\),
+      \(D = 2.58\times10^{-11}\ \mathrm{m^{2}s^{-1}}\)) at 1&nbsp;mg&middot;mL\(^{-1}\) and
+      150&nbsp;kDa, so \(c_{\mathrm n} = 4.02\times10^{21}\ \mathrm{m^{-3}}\). How long does the
+      interface take to jam? What coverage has formed by 54&nbsp;ms, and what if you dilute
+      tenfold?</p>
+      <p><b>Solution.</b>
+      \(\Gamma_{\mathrm{mono}} = 0.547/(\pi\times(5\times10^{-9})^{2})
+      = 0.547/7.854\times10^{-17} = 6.97\times10^{15}\ \mathrm{m^{-2}}\).
+      Then
+      \[ t_{\mathrm{mono}} = \frac{\pi}{2.58\times10^{-11}}
+         \left(\frac{6.97\times10^{15}}{2\times4.02\times10^{21}}\right)^{2}
+         = 1.22\times10^{11}\times(8.67\times10^{-7})^{2}
+         = 1.22\times10^{11}\times7.52\times10^{-13} = 0.092\ \mathrm s. \]
+      Coverage at 54&nbsp;ms: \(\theta = \sqrt{0.054/0.092} = 0.77\). At 3&nbsp;s the interface is
+      long since jammed. At 0.1&nbsp;mg&middot;mL\(^{-1}\), \(t_{\mathrm{mono}}\) rises by
+      \(10^{2}\) to 9.2&nbsp;s, and \(\theta(54\ \mathrm{ms}) = \sqrt{0.054/9.2} = 0.08\).</p>
+      <p><b>Answer.</b> Ninety milliseconds to a jammed interface at working concentration.
+      <b>Sanity check.</b> An independent route: the areal density of the film itself is
+      \(c_{\mathrm n}L = 4.02\times10^{21}\times5\times10^{-8}
+      = 2.0\times10^{14}\ \mathrm{m^{-2}}\) in total, or
+      \(1.0\times10^{14}\ \mathrm{m^{-2}}\) per side if they divide equally. That is
+      2.9&nbsp;% of \(\Gamma_{\mathrm{mono}}\) in total and 1.4&nbsp;% per surface &mdash; so in
+      a film this thin the interfaces cannot in fact jam at all; they simply collect
+      <em>every</em> particle long before a monolayer could form. Both calculations agree on the conclusion and the second is the more honest one for
+      a 50&nbsp;nm film.</p>
+      <p><b>What this licenses you to say.</b> A Chameleon-class device plunging in 54&nbsp;ms
+      does not avoid the interface &mdash; Example&nbsp;13.9 showed thousands of encounters &mdash;
+      and it does not even avoid substantial coverage: at working concentration it arrives with
+      the interface roughly three-quarters filled. What it buys is the <em>time spent adsorbed</em>.
+      Denaturation at an interface is a slow unfolding and spreading process with a timescale of
+      order 0.1&ndash;10&nbsp;s; a particle that reaches the interface 30&nbsp;ms before
+      vitrification is adsorbed but has not had time to unfold, whereas one that arrives
+      3&nbsp;s before has. That is the honest mechanistic account, and it predicts correctly that
+      fast plunging helps some samples enormously and others not at all, depending entirely on
+      how fast that particular protein unfolds.</p>
+    </div>
+  </div>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>Every particle in your data set has visited the air&ndash;water interface, probably
+    thousands of times, and on a conventional plunger most of them are sitting <em>in</em> it
+    when the ethane arrives. The correct question is therefore never &ldquo;how do I keep my
+    protein away from the interface&rdquo; &mdash; you cannot &mdash; but &ldquo;what is at the
+    interface, and how long has my protein been there?&rdquo; Every mitigation in &sect;6 is an
+    answer to one or other of those two questions, and none is an answer to both.</p>
+  </div>
+
+  <p>The widget below computes the first-passage time and the coverage curve together, with the
+  blot-to-plunge times of the common devices marked. Move the particle radius and the
+  concentration and watch the two timescales separate or collide.</p>
+
+  <div id="w13-awi"></div>
+
+  <h2 id="ch13-s6">6. Mitigations, and the honest evidence for each</h2>
+
+  <table>
+    <caption>Table 13.3 &mdash; what each mitigation actually does, and how strong the evidence
+    is. &ldquo;Mechanism&rdquo; is classified by the two questions in the insight above.</caption>
+    <thead><tr><th>Mitigation</th><th>Mechanism</th><th>Evidence</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Surfactant (CHAPSO, fluorinated octyl maltoside, Tween-20, octyl glucoside near
+          the CMC)</td>
+          <td>Changes <em>what is at the interface</em>: the surfactant is smaller and diffuses
+          faster, so it occupies the interface first and the protein meets a surfactant layer
+          rather than bare air</td>
+          <td>Strong and reproducible for several systems; CHAPSO in particular has rescued
+          orientation distributions in published membrane-protein work (Chen et al., 2019). Not
+          universal</td>
+          <td>Can strip lipid or dissociate weak complexes; changes blotting behaviour and
+          usually makes the ice thinner; must be screened as a concentration series</td></tr>
+      <tr><td>Faster plunging (Spotiton / Chameleon, cryoWriter, VitroJet)</td>
+          <td>Changes <em>how long</em>: 50&ndash;200&nbsp;ms instead of 2&ndash;10&nbsp;s, so
+          adsorbed particles have less time to unfold</td>
+          <td>Real but sample-dependent, exactly as Example&nbsp;13.10 predicts. Dramatic for
+          fast-denaturing samples, negligible for robust ones</td>
+          <td>Specialised, expensive instruments; self-wicking nanowire grids; much smaller
+          sample volumes which is itself an advantage</td></tr>
+      <tr><td>Continuous support film (thin carbon, graphene oxide, graphene)</td>
+          <td>Changes <em>what is at the interface</em> by giving the particle a preferred solid
+          surface to adsorb to instead</td>
+          <td>Strong for the stated purpose. But note what it is: you have replaced one adsorbing
+          interface with another, and the orientation bias is now set by the film chemistry</td>
+          <td>Added background and charging; the particle is still adsorbed, just to something
+          else</td></tr>
+      <tr><td>Affinity grids (Ni-NTA lipid monolayer, streptavidin 2D crystal, antibody or
+          nanobody functionalised graphene)</td>
+          <td>Changes both: the particle is captured on a specific, known surface at a known
+          orientation, away from the air&ndash;water interface</td>
+          <td>Convincing in the laboratories that have developed them; adoption is limited by how
+          demanding the grids are to make</td>
+          <td>Significant preparation effort; the capture chemistry imposes its own orientation
+          bias, which may be better or worse than the one you had</td></tr>
+      <tr><td>Higher viscosity (glycerol, trehalose)</td>
+          <td>Changes <em>how long</em> by slowing \(D\): \(\langle T\rangle\) and
+          \(t_{\mathrm{mono}}\) both scale with \(\eta\)</td>
+          <td>Weak. Doubling the viscosity only doubles the timescale, which Example&nbsp;13.10
+          shows is far too small a factor to matter</td>
+          <td>Contrast and blotting penalties (<a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;4)
+          for almost no benefit</td></tr>
+      <tr><td>Lower concentration</td>
+          <td>Changes <em>how long</em>, strongly: \(t_{\mathrm{mono}} \propto
+          c_{\mathrm n}^{-2}\)</td>
+          <td>Quantitatively the most powerful single lever, and the one nobody can use, because
+          particle density falls linearly with the same \(c\)</td>
+          <td>Directly trades against the areal density calculation of
+          <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;1. This is the concentration paradox in
+          its sharpest form</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box example">
+    <div class="hd">Example 13.11 &mdash; Two mitigations tried in the right order</div>
+    <div class="bd">
+      <p>A 180&nbsp;kDa soluble enzyme gives good negative stain and good particle density in
+      cryo, but the 2D classes are smeared and only one view is present. The team tries three
+      things in sequence. <strong>First, a thinner blot</strong> &mdash; no change, which is
+      informative: if thinner ice did not change the outcome, the problem is not ice thickness.
+      <strong>Second, 8&nbsp;mM CHAPSO</strong> &mdash; the classes sharpen and a second view
+      appears at about 15&nbsp;% occupancy. This is the diagnostic result: the interface was the
+      problem, and occupying it with something else helped. <strong>Third, a graphene-oxide
+      support</strong> &mdash; the classes are sharp but now 90&nbsp;% of the particles are in a
+      single, different view. Also informative: the GO surface adsorbs the particle strongly on
+      one face. The team keeps the CHAPSO and adds a 30&deg; tilted collection
+      (&sect;7). The order mattered: the thin-blot test cost nothing and excluded a hypothesis,
+      and the GO test, although it &ldquo;failed&rdquo;, established that the particle has a
+      strongly preferred adsorption face which is useful to know.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>Do not read &ldquo;my particles are at the interface&rdquo; as &ldquo;my particles are
+    denatured&rdquo;. Cryo-electron tomography of single-particle grids (Noble et al., 2018, and
+    several studies since) shows that the great majority of particles in a typical film are
+    within a few nanometres of one of the two surfaces, in samples that nevertheless go on to
+    give 3&nbsp;&aring; structures. Adsorption is universal; damage is not. What adsorption
+    reliably <em>does</em> cause, even for undamaged particles, is orientation bias &mdash; which
+    is the subject of the next section, and is the more common failure mode by a wide
+    margin.</p>
+  </div>
+
+  <h2 id="ch13-s7">7. Preferred orientation</h2>
+
+  <p>A particle adsorbed to an interface is not randomly oriented. It presents the face whose
+  adsorption free energy is lowest, and if that preference is strong the data set contains one
+  projection direction and its in-plane rotations and almost nothing else. This is now the single
+  most common reason a cryo-EM project with good biochemistry fails to produce a map.</p>
+
+  <h3>Detecting it</h3>
+
+  <p>Three signatures, in increasing order of rigour.</p>
+  <ol>
+    <li><strong>2D class distribution.</strong> Several highly populated classes that are the
+    same projection at different in-plane angles, and one or two sparse classes at other
+    directions. This is case&nbsp;D of the triage widget in
+    <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;9. It is the earliest and cheapest signal, and
+    it is available before you have a 3D map at all.</li>
+    <li><strong>The orientation sphere.</strong> After a 3D refinement, plot the assigned Euler
+    angles on the unit sphere. Uniform coverage is a smooth distribution; preferred orientation
+    is one or more hot spots. The right way to read the plot is to ask what fraction of the
+    sphere is <em>empty</em>, because an empty region of directions is an empty region of Fourier
+    space.</li>
+    <li><strong>Quantitative measures.</strong> Naydenova and Russo (2017) define an
+    orientation-distribution efficiency \(E_{\mathrm{od}}\) derived from the Fourier-space
+    sampling that a given set of views produces; their cryoEF implementation uses it to predict
+    anisotropy before the refinement has converged. Tan et al. (2017) introduced the directional
+    FSC (3DFSC), which computes the FSC along many directions and reports a
+    <em>sphericity</em>; values close to 1 mean isotropic resolution, and the spread of the
+    directional FSC curves is a direct picture of the damage. Both are worth running as a
+    matter of routine; a single global FSC number hides the entire problem.</li>
+  </ol>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; from an orientation distribution to a Fourier sampling
+    function</div>
+    <div class="bd">
+      <p>The central-slice theorem (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>) says that a particle
+      imaged along the unit vector \(\hat{\mathbf u}\) contributes the central plane of Fourier
+      space perpendicular to \(\hat{\mathbf u}\). A point \(\mathbf k\) in Fourier space is
+      therefore measured by exactly those views whose direction lies in the great circle
+      perpendicular to \(\hat{\mathbf k}\):</p>
+      \[ W(\hat{\mathbf k}) \;=\; \oint_{\hat{\mathbf u}\cdot\hat{\mathbf k}=0}
+           p(\hat{\mathbf u})\ \mathrm d\ell , \]
+      <p>where \(p(\hat{\mathbf u})\) is the orientation distribution of the particles. Note the
+      structure of this: \(W\) depends only on the <em>direction</em> of \(\mathbf k\), not its
+      magnitude, so a non-uniform orientation distribution produces an anisotropy that is the
+      same at every resolution shell.</p>
+      <p>Parametrise the great circle. For
+      \(\hat{\mathbf k} = (\sin\beta, 0, \cos\beta)\), the perpendicular plane is spanned by
+      \(\hat{\mathbf e}_1 = (\cos\beta, 0, -\sin\beta)\) and
+      \(\hat{\mathbf e}_2 = (0,1,0)\), so
+      \(\hat{\mathbf u}(\psi) = \cos\psi\,\hat{\mathbf e}_1 + \sin\psi\,\hat{\mathbf e}_2\)
+      and</p>
+      \[ W(\beta) = \int_0^{2\pi} p\big(\hat{\mathbf u}(\psi)\big)\,\mathrm d\psi . \]
+      <p><strong>The empty-cone case.</strong> Suppose the particles adsorb with their symmetry
+      axis along \(z\) to within a spread, so \(p\) is non-zero only for polar angles
+      \(\theta_u \lesssim \theta_{\mathrm{sp}}\). The \(z\)-component of
+      \(\hat{\mathbf u}(\psi)\) is \(-\cos\psi\sin\beta\), so for \(\beta\) near zero
+      &mdash; that is, for \(\mathbf k\) along the adsorption axis &mdash; the great circle lies
+      entirely in the equatorial band and misses the populated polar cap altogether:
+      \(W(0) = 0\). <strong>A distribution concentrated at the poles leaves Fourier space empty
+      along the pole</strong>, which is the origin of the elongation along \(z\) that everyone
+      recognises in an anisotropic map.</p>
+      <p><strong>From sampling to transfer.</strong> A reconstruction can only recover what was
+      measured. With noise, the achievable transfer at direction \(\hat{\mathbf k}\) is the
+      Wiener form</p>
+      \[ T(\hat{\mathbf k}) = \frac{W(\hat{\mathbf k})}{W(\hat{\mathbf k})+\lambda}, \]
+      <p>with \(\lambda\) set by the noise level; \(T\to0\) wherever \(W\to0\) and no amount of
+      regularisation invents the missing information. The point spread function of the
+      reconstruction is the inverse transform of \(T\), and its elongation is what the widget
+      below computes.</p>
+      <p><b>A reference point.</b> For the single-axis missing wedge of cryo-ET
+      (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>), the same argument gives the classical Radermacher
+      elongation factor
+      \(e = \sqrt{(\alpha+\sin\alpha\cos\alpha)/(\alpha-\sin\alpha\cos\alpha)}\) with
+      \(\alpha\) the half-range in radians: 1.55 for \(\pm60^\circ\) and 2.12 for
+      \(\pm45^\circ\). The single-particle case is a missing <em>cone</em> rather than a wedge,
+      so the formula does not transfer, but the magnitudes are comparable and the 1.55 figure is
+      a useful mental yardstick.</p>
+      <p><b>Assumptions.</b> Perfect alignment, no symmetry (a point group of order \(C\)
+      multiplies the effective coverage and can fill a cone that would otherwise be empty),
+      uniform defocus and no per-particle B-factor variation.</p>
+    </div>
+  </div>
+
+  <div id="w13-orient"></div>
+
+  <div class="box worked">
+    <div class="hd">Example 13.12 &mdash; What tilting costs, and what it buys</div>
+    <div class="bd">
+      <p><b>Problem.</b> A data set has views confined to a band 20&deg; wide about one
+      direction. You propose to collect a second data set with the stage tilted to 30&deg; and a
+      third at 40&deg;. Quantify the three costs: defocus gradient across the field, effective
+      ice thickness, and the dose penalty implied by the extra thickness.</p>
+      <p><b>Solution.</b> <em>Defocus gradient.</em> Tilting by \(\alpha\) makes the specimen
+      height vary across the field as \(x\tan\alpha\). For a K3 at 1&nbsp;&aring;/px the long axis
+      is 5760&nbsp;px; taking the more conservative 4096&nbsp;px of usable width, the defocus
+      range is \(4096\,\mathrm{\mathring A}\times\tan 30^\circ = 4096\times0.577
+      = 2364\ \mathrm{\mathring A} = 0.24\ \mathrm{\mu m}\); at 40&deg;,
+      \(4096\times0.839 = 3437\ \mathrm{\mathring A} = 0.34\ \mathrm{\mu m}\).
+      <em>Thickness.</em> The path through the slab grows as \(1/\cos\alpha\): a factor 1.155 at
+      30&deg; and 1.305 at 40&deg;, so 60&nbsp;nm of ice behaves as 69&nbsp;nm and 78&nbsp;nm.
+      <em>Dose penalty.</em> With an inelastic mean free path of about 300&nbsp;nm at
+      300&nbsp;kV, the zero-loss fraction falls from \(e^{-60/300}=0.819\) to
+      \(e^{-69/300}=0.793\) and \(e^{-78/300}=0.771\) &mdash; i.e. you lose 3&nbsp;% and
+      6&nbsp;% of your usable electrons.</p>
+      <p><b>Answer.</b> At 30&deg; the real costs are a 0.24&nbsp;&micro;m defocus gradient that
+      must be handled per-particle, and a 3&nbsp;% signal loss. <b>Sanity check and the
+      judgement.</b> Both are small. Per-particle defocus refinement is standard in both RELION
+      and cryoSPARC and handles a 0.24&nbsp;&micro;m gradient without difficulty; a 3&nbsp;%
+      electron loss is negligible against the factor of several that anisotropy costs you in
+      interpretability. The genuine costs of tilting are the ones that do not appear in this
+      arithmetic: beam-induced motion is markedly worse on a tilted stage, particles move within
+      the thicker apparent ice, and the number of particles per exposure falls because the field
+      is foreshortened. The usual recipe &mdash; collect most of the data untilted and 20&ndash;40&nbsp;%
+      at 30&ndash;40&deg;, then merge &mdash; exists because it buys the missing directions while
+      keeping the bulk of the data at its best quality.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 13.13 &mdash; Four remedies, ranked by what they change</div>
+    <div class="bd">
+      <p><strong>Tilted collection</strong> does not change the particle's behaviour at all; it
+      rotates the whole restricted distribution relative to the beam, so the previously empty
+      cone is sampled. It always works geometrically, which is its great virtue, and it is the
+      only remedy that is guaranteed to.</p>
+      <p><strong>Surfactant</strong> changes what the particle adsorbs to, and therefore which
+      face it presents. It may broaden the distribution, or it may simply substitute one
+      preferred face for another. Cheap to test, worth testing first.</p>
+      <p><strong>A support film</strong> does the same thing with a solid surface, and in
+      practice usually <em>narrows</em> the distribution rather than broadening it, because a
+      solid surface selects more strongly than a fluid one. Useful when combined with tilting.</p>
+      <p><strong>Changing the particle</strong> &mdash; a bound Fab or nanobody, a fusion partner,
+      a surface-entropy mutation, a different detergent &mdash; alters the adsorption free-energy
+      landscape directly and is the only remedy that attacks the cause. It is also the slowest,
+      and it changes the thing you are trying to study.</p>
+      <p>What does <em>not</em> work is collecting more data. If \(W(\hat{\mathbf k}) = 0\) for a
+      cone of directions, then \(T = 0\) there regardless of particle number, and the only thing
+      that grows is your confidence in a map that is wrong in one direction.</p>
+    </div>
+  </div>
+
+  <h2 id="ch13-s8">8. Screening: a decision tree</h2>
+
+  <p>A screening session is a search over a two-dimensional space (blot parameters &times; grid
+  type) with a noisy objective function. The following order resolves the most likely causes
+  first.</p>
+
+  <table>
+    <caption>Table 13.4 &mdash; symptom, cause, and the next thing to change.</caption>
+    <thead><tr><th>What the atlas or hole image shows</th><th>Most likely cause</th>
+      <th>Change this next</th></tr></thead>
+    <tbody>
+      <tr><td>Most squares black; ice thick everywhere</td><td>Under-blotting, or a high-viscosity
+          buffer</td><td>Increase blot time by 1&nbsp;s, or blot force by 2 units; remove
+          glycerol</td></tr>
+      <tr><td>Most squares empty or broken films</td><td>Over-blotting, or excessive glow
+          discharge, or low humidity</td><td>Reduce blot time; halve the glow-discharge dose;
+          verify the humidity sensor</td></tr>
+      <tr><td>Holes dry, liquid only on the foil</td><td>Insufficient or wrong-polarity glow
+          discharge</td><td>Re-glow; if the protein is acidic, try an amine plasma</td></tr>
+      <tr><td>Good ice, no particles in holes, particles visible on the foil</td>
+          <td>Electrostatic exclusion, or adsorption to the support</td>
+          <td>Change plasma chemistry; add a low concentration of surfactant; raise the salt to
+          screen the charge</td></tr>
+      <tr><td>Particles only at the hole edge, clear centre</td>
+          <td>Ice at the centre is thinner than the particle</td>
+          <td>Shorter blot or smaller holes; this is the \(R^{2}/r_{\mathrm m}\) gradient in
+          action</td></tr>
+      <tr><td>Particle density falls steadily from grid to grid in one session</td>
+          <td>The sample is aggregating or adsorbing to the tube</td>
+          <td><a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;3; freeze from fresh aliquots</td></tr>
+      <tr><td>Crystalline (sharp-ringed) ice</td>
+          <td>Atmospheric contamination during transfer, or devitrification</td>
+          <td>Transfer protocol and dewar hygiene, not the plunge parameters
+          (Example&nbsp;13.6)</td></tr>
+      <tr><td>Good ice, good density, smeared 2D classes</td><td>Interface damage</td>
+          <td>&sect;6, in the order of Example&nbsp;13.11</td></tr>
+      <tr><td>Good ice, good density, sharp classes, one view</td><td>Preferred orientation</td>
+          <td>&sect;7: tilt first, because it always works; surfactant in parallel</td></tr>
+      <tr><td>Everything good, but the map will not go past 4&nbsp;&aring;</td>
+          <td>Beam-induced motion, often from foil doming</td>
+          <td>All-gold support (Example&nbsp;13.4); smaller holes; check
+          <a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a> motion traces</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Vary one thing per grid and write it down. A four-grid screen that changes blot time
+    alone across 3, 4, 5 and 6&nbsp;s tells you the direction of the gradient and costs one
+    session; a four-grid screen that changes blot time, force, humidity and grid type together
+    tells you nothing and costs the same. The exception is the very first screen of a new
+    sample, where a deliberately wide spread &mdash; two concentrations &times; two blot times
+    &mdash; is the fastest way to find out whether you are anywhere near the right regime.</p>
+  </div>
+
+  <h2 id="ch13-s9">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>Glow discharge raises the work of adhesion \(W_{\mathrm{adh}} = \gamma_{\mathrm{LV}}
+    (1+\cos\theta)\) by removing hydrocarbon and oxidising the surface; the gas sets the sign of
+    the surface charge, and the treatment ages over tens of minutes.</li>
+    <li>Differential thermal contraction buckles the foil with amplitude
+    \(a = (2L/\pi)\sqrt{\varepsilon}\) &mdash; about 43&nbsp;nm across a 1.2&nbsp;&micro;m hole for
+    carbon on copper. The square root is why only a matched foil-and-mesh material removes
+    it.</li>
+    <li>Thin films vitrify because of their <em>volume</em>, not their cooling rate:
+    \(\langle N_{\mathrm{nuc}}\rangle = JV\Delta T/R\) is of order \(10^{-5}\) for one hole, so
+    cryoprotectants are unnecessary and crystalline ice is almost always a contamination
+    problem.</li>
+    <li>Capillary equilibrium inside a hole is reached in microseconds, so the film shape is a
+    paraboloid with \(h(R)-h(0) = R^{2}/r_{\mathrm m}\); further thinning during the drain is
+    evaporation, at roughly \(210(1-\mathrm{RH})\) nm&middot;s\(^{-1}\).</li>
+    <li>A particle finds the interface in \(L^{2}/12D\) &mdash; about 8&nbsp;&micro;s for a
+    5&nbsp;nm particle in 50&nbsp;nm ice &mdash; so every particle visits it thousands of times
+    even on the fastest plunger. Fast plunging buys time-adsorbed, not avoidance.</li>
+    <li>An orientation distribution maps onto Fourier space through the great-circle integral
+    \(W(\hat{\mathbf k}) = \oint_{\hat{\mathbf u}\perp\hat{\mathbf k}} p\,\mathrm d\ell\); a
+    distribution concentrated at a pole leaves Fourier space empty along that pole, and no
+    quantity of extra particles fills it. Tilting does.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>You switch from R1.2/1.3 to R2/2 foil at the same blot settings. Predict two changes in
+      the images. <em>(answer: the open area per square rises slightly from 20.9&nbsp;% to
+      22.7&nbsp;% but the number of holes falls from 665 to 260, so targeting is easier and
+      throughput per hole higher; and the centre-to-rim thickness difference rises from
+      \((0.6)^2/r_{\mathrm m}\) to \((1.0)^2/r_{\mathrm m}\), i.e. by \(2.8\times\), so the ice
+      becomes much more strongly graded across each hole.)</em></li>
+      <li>Your humidity controller reads 98&nbsp;% but is actually at 93&nbsp;%. With a 3&nbsp;s
+      drain, by how much is your ice thinner than intended, and what happens to the salt
+      concentration? <em>(answer: the error in \(1-\mathrm{RH}\) is 0.05, so
+      \(210\times0.05\times3 = 32\ \mathrm{nm}\) of extra thinning. If the intended film was
+      100&nbsp;nm, the salt concentrates by \(100/68 = 1.47\), i.e. 47&nbsp;% &mdash; which may
+      matter more than the ice.)</em></li>
+      <li>A 1&nbsp;MDa complex of hydrodynamic radius 12&nbsp;nm sits in 100&nbsp;nm ice. How long
+      to reach the interface, and how does that compare with the 5&nbsp;nm particle of
+      Example&nbsp;13.9? <em>(answer: \(D\) falls by \(12/5 = 2.4\times\) to
+      \(1.08\times10^{-11}\ \mathrm{m^{2}s^{-1}}\), and \(L^{2}\) rises by 4, so
+      \(\langle T\rangle = (10^{-7})^{2}/(12\times1.08\times10^{-11}) = 7.7\times10^{-5}\ \mathrm s
+      = 77\ \mathrm{\mu s}\) &mdash; about ten times longer, but still 39&nbsp;000 encounters in
+      3&nbsp;s. Big particles in thick ice are safer, not safe.)</em></li>
+      <li>Someone proposes fixing preferred orientation by collecting five times more particles.
+      What do you say? <em>(answer: that the sampling function \(W(\hat{\mathbf k})\) is zero in
+      the missing cone regardless of particle number, so the transfer \(W/(W+\lambda)\) stays
+      zero there. More particles will lower the global FSC curve's noise and raise the quoted
+      resolution while leaving the map just as anisotropic &mdash; which is worse than useless,
+      because it increases confidence without increasing information. Run 3DFSC and look at the
+      sphericity.)</em></li>
+      <li>Why does adding 10&nbsp;% glycerol to slow diffusion not solve the air&ndash;water
+      interface problem? <em>(answer: both \(\langle T\rangle\) and \(t_{\mathrm{mono}}\) scale
+      linearly with viscosity, and 10&nbsp;% glycerol raises \(\eta\) by only about 30&nbsp;%.
+      Since the coverage grows as \(\sqrt{t}\), that is a 13&nbsp;% reduction in coverage at
+      fixed plunge time &mdash; set against the contrast and blotting penalties of
+      <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;4. Concentration, which enters
+      \(t_{\mathrm{mono}}\) quadratically, is the only lever with real leverage, and it is the
+      one you cannot pull.)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

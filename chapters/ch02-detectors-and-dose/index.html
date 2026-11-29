@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detectors and the dose problem — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch02">
+<main>
+<article class="chapter" id="ch02">
+  <div class="chapnum">Chapter 02</div>
+  <h1>Detectors and the dose problem</h1>
+  <p class="standfirst">By the end of this chapter you will be able to define MTF, NPS and DQE
+  precisely and derive the relation between them, explain from Landau statistics why counting
+  beats integrating, compute coincidence loss for any exposure rate, and convert fluently between
+  e&#8315;/&#8491;&#178;, e&#8315;/pixel and counts.</p>
+
+  <h2 id="ch02-s1">1. What has to happen between an electron and a number</h2>
+
+  <p>The detector is the one component of a cryo-electron microscope that changed enough, fast
+  enough, to create a scientific revolution. Between 2012 and 2015 the detective quantum
+  efficiency of a typical cryo-EM camera roughly tripled, the read noise went to zero, and the
+  output became a movie instead of a single frame. Everything that follows &mdash; motion
+  correction, dose weighting, per-particle refinement &mdash; was enabled by that change.</p>
+
+  <p>Three generations of hardware are worth distinguishing, because you will still meet data from
+  all three.</p>
+
+  <p><strong>Scintillator-coupled CCD.</strong> A 300&nbsp;keV electron strikes a phosphor or
+  single-crystal scintillator (YAG:Ce, P43), which converts it into a burst of a few hundred
+  visible photons. A fibre-optic plate or a lens relays those photons onto a cooled CCD. Each
+  conversion stage adds noise and, worse, lateral spread: the light burst is tens of micrometres
+  wide, so a single electron illuminates several pixels. The CCD itself contributes read noise of
+  5&ndash;15&nbsp;e&#8315; rms per pixel per readout and can only be read out in about a second.
+  The result is a detector with \(\mathrm{DQE}(0)\approx0.3\) that collapses to almost nothing at
+  Nyquist, and a camera that cannot record a movie.</p>
+
+  <p><strong>Monolithic active pixel sensors (MAPS) in integrating mode.</strong> Remove the
+  scintillator and let the electron pass directly through a thinned silicon sensor. A 300&nbsp;keV
+  electron traversing a 30&nbsp;&micro;m epitaxial layer deposits of order 10&nbsp;keV, liberating
+  roughly \(10^{4}/3.6 \approx 2500\) electron&ndash;hole pairs that are collected by the pixel
+  diodes. Removing the scintillator removes the optical spread and most of the conversion noise,
+  and CMOS readout is fast enough for movies. But the amount of charge deposited <em>per
+  electron</em> is random, and that randomness is itself a noise source (Section&nbsp;3).</p>
+
+  <p><strong>Direct detection in counting mode.</strong> Read the sensor so fast that at most one
+  electron lands on any given pixel in a frame. Then you can threshold, find the connected cluster
+  of pixels belonging to each event, and record a single count &mdash; discarding the amplitude
+  entirely. The randomness in deposited energy disappears, read noise disappears (it is below the
+  threshold), and if you also estimate the centroid of the cluster you can place the electron at
+  sub-pixel precision. This is what a K3, Falcon&nbsp;4 or Apollo does, and it is why
+  \(\mathrm{DQE}(0)\) is now close to 0.9.</p>
+
+  <div class="callout insight">
+    <span class="lbl">The idea in one line</span>
+    <p>An ideal detector would report exactly where each incident electron arrived and nothing
+    else. Every real detector fails in two distinguishable ways: it <em>blurs</em> (described by
+    the modulation transfer function) and it <em>adds noise</em> (described by the noise power
+    spectrum). Only the combination matters, and the combination is the detective quantum
+    efficiency.</p>
+  </div>
+
+  <h2 id="ch02-s2">2. MTF, NPS and DQE: definitions that mean something</h2>
+
+  <p>Fix the notation first, because half the confusion in this area is unit confusion.</p>
+
+  <table class="sym">
+    <caption>Table 2.1 &mdash; detector notation used in this chapter.</caption>
+    <thead><tr><th>Symbol</th><th>Meaning</th><th>Units</th></tr></thead>
+    <tbody>
+      <tr><td>\(D\)</td><td>Fluence, universally called &ldquo;dose&rdquo; in cryo-EM</td>
+          <td>e&#8315;/&#8491;&#178;</td></tr>
+      <tr><td>\(a\)</td><td>Pixel size referred to the specimen</td><td>&#8491;/pixel</td></tr>
+      <tr><td>\(p\)</td><td>Physical pixel pitch on the sensor</td><td>&micro;m</td></tr>
+      <tr><td>\(\bar N\)</td><td>Mean electrons per pixel, \(\bar N = D a^{2}\)</td><td>e&#8315;/pixel</td></tr>
+      <tr><td>\(\lambda\)</td><td>Mean electrons per pixel <em>per frame</em></td><td>e&#8315;/pixel/frame</td></tr>
+      <tr><td>\(g\)</td><td>Gain, mean detector output per incident electron</td><td>counts/e&#8315;</td></tr>
+      <tr><td>\(f\)</td><td>Spatial frequency on the sensor</td>
+          <td>cycles/pixel; Nyquist at \(f = 0.5\)</td></tr>
+      <tr><td>\(s(\mathbf r)\), \(S(f)\)</td><td>Single-electron response and its Fourier transform,
+          normalised to \(S(0)=1\)</td><td>&mdash;</td></tr>
+      <tr><td>\(\eta\)</td><td>Detection efficiency: fraction of incident electrons registered</td>
+          <td>dimensionless</td></tr>
+      <tr><td>\(F\)</td><td>Excess noise factor</td><td>dimensionless, \(\ge 1\)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.1 Modulation transfer function</h3>
+
+  <p>The <strong>point spread function</strong> \(s(\mathbf r)\) is the mean output image produced
+  by one electron arriving at the origin, normalised so that \(\int s\,\mathrm d^{2}r = 1\). The
+  <strong>modulation transfer function</strong> is the modulus of its normalised Fourier
+  transform:</p>
+
+  <div class="keyeq">
+    <span class="tag">Modulation transfer function</span>
+    \[ \mathrm{MTF}(f) \;=\; \frac{\left|\,\widetilde s(f)\,\right|}{\left|\,\widetilde s(0)\,\right|}
+      \;=\; |S(f)|, \qquad
+      \widetilde s(f) = \int s(\mathbf r)\,e^{-2\pi i f x}\,\mathrm d^{2}r \]
+  </div>
+
+  <p>Operationally, MTF says by what factor a sinusoidal modulation of the incident electron flux
+  at frequency \(f\) is attenuated on its way to the output image. It is measured either from the
+  <em>edge spread function</em> &mdash; image a sharp, opaque knife edge, differentiate the edge
+  profile to get the line spread function, Fourier transform &mdash; or from the noise spectrum of
+  a flat-field exposure, which for a counting detector is proportional to \(|S(f)|^{2}\).</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the MTF of a perfect square pixel</div>
+    <div class="bd">
+      <p>Suppose the detector is otherwise ideal: no charge spreading, no noise, every electron
+      counted. It still integrates over the pixel area, so the single-electron response is a box
+      of width \(p\),</p>
+      \[ s(x) = \frac{1}{p}\,\mathrm{rect}(x/p)
+         = \begin{cases} 1/p, & |x| &lt; p/2 \\ 0, & \text{otherwise.}\end{cases} \]
+      <p>Its Fourier transform is the familiar sinc,</p>
+      <div class="keyeq">
+        <span class="tag">Pixel-aperture MTF</span>
+        \[ \mathrm{MTF}_{\mathrm{pix}}(f) = \left|\frac{\sin(\pi f p)}{\pi f p}\right| \]
+      </div>
+      <p>At the Nyquist frequency \(f = 1/2p\) this is \(\sin(\pi/2)/(\pi/2) = 2/\pi = 0.637\),
+      and it reaches its first zero at \(f = 1/p\), i.e. at twice Nyquist. <em>Even a geometrically
+      perfect detector loses 36&nbsp;% of the contrast at its own Nyquist frequency, for no reason
+      other than that pixels have area.</em> Any additional charge spreading multiplies this
+      further; a Gaussian cloud of standard deviation \(\sigma\) contributes
+      \(\exp(-2\pi^{2}\sigma^{2}f^{2})\), and the combined model
+      \(S(f) = \mathrm{sinc}(\pi f p)\exp(-2\pi^{2}\sigma^{2}f^{2})\) reproduces the shape of real
+      direct-detector MTF curves with a single free parameter.</p>
+    </div>
+  </div>
+
+  <h3>2.2 Noise power spectrum</h3>
+
+  <p>The <strong>noise power spectrum</strong> of a flat-field exposure is the expectation of the
+  squared modulus of the Fourier transform of the deviation from the mean, per unit area:</p>
+
+  <div class="keyeq">
+    <span class="tag">Noise power spectrum and its normalised form</span>
+    \[ \mathrm{NPS}(f) = \frac{1}{A}\left\langle
+        \left| \int \big[o(\mathbf r) - \langle o\rangle\big]\,e^{-2\pi i f x}\,\mathrm d^{2}r
+        \right|^{2}\right\rangle ,
+      \qquad
+      \mathrm{NNPS}(f) = \frac{\mathrm{NPS}(f)}{\langle o\rangle^{2}} \]
+  </div>
+
+  <p>with \(o(\mathbf r)\) the output image, \(A\) the analysed area and \(\langle o\rangle\) the
+  mean output level. NPS has awkward units (counts\(^2\) &times; area); the normalised form NNPS
+  has units of area and is what detector papers plot. For pure Poisson noise with no blurring and
+  \(\bar N\) electrons per pixel, \(\mathrm{NNPS} = 1/\bar N\) per pixel &mdash; the shot-noise
+  floor.</p>
+
+  <h3>2.3 Detective quantum efficiency, derived</h3>
+
+  <p>DQE is defined as the squared ratio of output to input signal-to-noise ratio, frequency by
+  frequency:</p>
+
+  <div class="keyeq">
+    <span class="tag">Definition</span>
+    \[ \mathrm{DQE}(f) \;=\; \frac{\mathrm{SNR}^{2}_{\mathrm{out}}(f)}
+                                 {\mathrm{SNR}^{2}_{\mathrm{in}}(f)} \]
+  </div>
+
+  <p>It is the fraction of the incident electrons that the detector uses <em>effectively</em>: a
+  detector with \(\mathrm{DQE} = 0.5\) at some frequency gives you the same information at that
+  frequency as a perfect detector exposed to half the dose. Since dose is the master constraint of
+  cryo-EM (<a href="../ch00-start-here/index.html">Chapter&nbsp;0</a>), DQE converts directly into microscope time and into
+  achievable resolution.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; DQE from the statistics of a filtered Poisson process</div>
+    <div class="bd">
+      <p><b>Setup.</b> Electrons arrive at positions \(\mathbf r_j\) drawn from a Poisson process
+      of mean fluence \(\bar n(\mathbf r)\) per unit area. Each registered electron deposits a
+      response \(g_j\,s(\mathbf r - \mathbf r_j)\), where the gain \(g_j\) is itself a random
+      variable with mean \(\bar g\) and variance \(\sigma_g^{2}\) &mdash; for an integrating
+      detector it is the deposited energy, for a counting detector it is exactly 1. A fraction
+      \(1-\eta\) of electrons is missed altogether. The output before sampling is</p>
+      \[ o(\mathbf r) = \sum_j g_j\,s(\mathbf r - \mathbf r_j) + \text{read noise}. \]
+
+      <p><b>Signal.</b> Modulate the input, \(\bar n(\mathbf r) = \bar N\left[1 + \epsilon\cos
+      2\pi f x\right]\). Taking the expectation over arrival positions, the mean output is
+      \(\eta\bar N\bar g\left[1 + \epsilon\,|S(f)|\cos(2\pi f x + \varphi)\right]\). So the signal
+      amplitude at frequency \(f\) is \(\eta\bar N\bar g\,\epsilon\,|S(f)|\), and
+      \(\mathrm{MTF}(f) = |S(f)|\) as claimed.</p>
+
+      <p><b>Noise.</b> Campbell's theorem for a filtered compound Poisson process gives the noise
+      power directly: each event contributes independently, so the variances add and</p>
+      \[ \mathrm{NPS}(f) = \eta\bar N\left(\bar g^{2} + \sigma_g^{2}\right)|S(f)|^{2}
+                          + \sigma_r^{2}
+                        = \eta\bar N\bar g^{2}F\,|S(f)|^{2} + \sigma_r^{2}, \]
+      <p>where \(\sigma_r^{2}\) is the (white) read-noise variance per pixel and</p>
+      <div class="keyeq">
+        <span class="tag">Excess noise factor</span>
+        \[ F \;=\; 1 + \frac{\sigma_g^{2}}{\bar g^{2}}
+             \;=\; \frac{\langle g^{2}\rangle}{\langle g\rangle^{2}} \]
+      </div>
+
+      <p><b>Put them together.</b> With white Poisson input, \(\mathrm{SNR}^{2}_{\mathrm{in}}(f) =
+      (\epsilon\bar N)^{2}/\bar N = \epsilon^{2}\bar N\). Ignoring read noise for a moment,</p>
+      \[ \mathrm{DQE}(f)
+        = \frac{\left(\eta\bar N\bar g\epsilon|S|\right)^{2}/
+                \left(\eta\bar N\bar g^{2}F|S|^{2}\right)}{\epsilon^{2}\bar N}
+        = \frac{\eta}{F}. \]
+      <p>Notice what just happened: \(|S(f)|^{2}\) cancelled. <strong>Blurring alone does not cost
+      you DQE</strong>, because a detector that blurs the signal blurs the noise by exactly the
+      same filter &mdash; the operation is invertible and information-preserving. Everything that
+      actually destroys DQE is noise that is <em>not</em> filtered by \(S\).</p>
+
+      <p><b>Sampling, and why Nyquist is special.</b> The output is sampled on a grid of pitch
+      \(\Delta\). Sampling folds all noise power at \(f + m/\Delta\) into the measured band, while
+      the (band-limited) signal does not alias. Hence</p>
+
+      <div class="keyeq">
+        <span class="tag">DQE of a sampled detector</span>
+        \[ \mathrm{DQE}(f) \;=\;
+          \frac{\eta\,|S(f)|^{2}}
+               {\displaystyle F\!\!\sum_{m=-\infty}^{\infty}\!\!\left|S\!\left(f+\frac{m}{\Delta}\right)\right|^{2}
+                 \;+\; \dfrac{\sigma_r^{2}}{\bar N_{\mathrm{px}}\bar g^{2}} } \]
+      </div>
+
+      <p>At \(f = 1/2\Delta\), exactly at Nyquist, the \(m = 0\) and \(m = -1\) terms are
+      \(|S(1/2\Delta)|^{2}\) and \(|S(-1/2\Delta)|^{2}\), which are <em>equal</em>. The denominator
+      is therefore at least \(2|S(f)|^{2}F\), and</p>
+
+      <div class="callout insight">
+        <span class="lbl">The 50&nbsp;% rule at Nyquist</span>
+        <p>\(\mathrm{DQE}(f_{\mathrm{Nyq}}) \le \eta/(2F)\): <em>no sampled detector can exceed
+        50&nbsp;% DQE at its own Nyquist frequency</em>, however perfect its pixels, because
+        aliased noise from just above Nyquist is folded on top of the signal. This is not a
+        technology limitation, it is sampling theory. The only cures are to oversample (use a
+        smaller pixel at the specimen) or to sample the <em>events</em> on a finer grid than the
+        pixels &mdash; which is exactly what super-resolution counting does (Section&nbsp;5).</p>
+      </div>
+
+      <p>Finally, rewriting the general definition in terms of measured quantities gives the form
+      used in the detector literature:</p>
+      \[ \mathrm{DQE}(f) = \frac{\mathrm{MTF}^{2}(f)}{\bar N\;\mathrm{NNPS}(f)} , \]
+      <p>which is what you compute from a measured knife-edge MTF and a measured flat-field NNPS.
+      The two expressions are the same statement; the first tells you <em>why</em>, the second
+      tells you <em>how to measure it</em>.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 2.1 &mdash; DQE from a measured MTF and NNPS</div>
+    <div class="bd">
+      <p><b>Problem.</b> A flat field is exposed to \(\bar N = 25\) e&#8315;/pixel. At half
+      Nyquist the measured MTF is 0.55 and the measured normalised noise power is
+      \(\mathrm{NNPS} = 0.048\) pixel\(^{2}\). What is \(\mathrm{DQE}\) there? What would it be
+      if the detector were ideal apart from the blurring?</p>
+
+      <p><b>Solution.</b>
+      \(\mathrm{DQE} = \mathrm{MTF}^{2}/(\bar N\,\mathrm{NNPS})
+      = 0.55^{2}/(25\times0.048) = 0.3025/1.20 = 0.252\).</p>
+      <p>If the detector merely blurred and added nothing, the noise would be filtered by the same
+      \(S\), so \(\mathrm{NNPS} = \mathrm{MTF}^{2}/\bar N = 0.3025/25 = 0.0121\) and
+      \(\mathrm{DQE} = 1\). The measured NNPS is \(0.048/0.0121 = 4.0\) times the blurred-Poisson
+      floor, and that factor of four <em>is</em> the DQE loss.</p>
+
+      <p><b>Answer.</b> \(\mathrm{DQE}(\tfrac12 f_{\mathrm{Nyq}}) = 0.25\). <b>Sanity check.</b>
+      Values of 0.25 at half Nyquist are what a scintillator-coupled CCD gives; a counting direct
+      detector would be at 0.5&ndash;0.7 there. The arithmetic is consistent with a device whose
+      noise is dominated by something other than the incident shot noise.</p>
+    </div>
+  </div>
+
+  <h2 id="ch02-s3">3. Counting versus integrating: the Landau distribution</h2>
+
+  <p>The derivation above isolated the one quantity that caps DQE in a noiseless, perfectly
+  efficient detector: the excess noise factor \(F = 1 + \sigma_g^{2}/\bar g^{2}\). So: how random
+  <em>is</em> the charge deposited by a single 300&nbsp;keV electron in silicon?</p>
+
+  <p>Very. The energy loss of a fast charged particle in a thin absorber is not Gaussian; it
+  follows the <strong>Landau distribution</strong>, which is strongly asymmetric with a long
+  high-energy tail produced by rare, large-energy-transfer collisions (delta rays). The tail is so
+  heavy that the variance of the untruncated Landau distribution is formally infinite; in practice
+  it is cut off because energetic delta rays escape the thin sensor. The practical consequence is a
+  width comparable to the mean:</p>
+
+  \[ \frac{\sigma_g}{\bar g} \;\sim\; 0.5\text{--}1.0
+     \qquad\Longrightarrow\qquad F \;=\; 1 + \left(\frac{\sigma_g}{\bar g}\right)^{2}
+     \;\sim\; 1.3\text{--}2.0 . \]
+
+  <p>Add backscattering &mdash; a 300&nbsp;keV electron has a significant probability of scattering
+  back out of a thin sensor, depositing only part of its energy and sometimes re-entering
+  elsewhere &mdash; and measured values of \(F\) for direct detectors in integrating mode come out
+  around 2&ndash;2.5. Before any consideration of MTF or read noise, this caps
+  \(\mathrm{DQE}(0)\) at \(\eta/F \approx 0.4\).</p>
+
+  <div class="callout insight">
+    <span class="lbl">Why counting wins</span>
+    <p>Thresholding destroys the amplitude information, which sounds wasteful &mdash; but the
+    amplitude carries no information about <em>where</em> the electron landed, only noise. Setting
+    \(g_j \equiv 1\) makes \(\sigma_g = 0\) and \(F = 1\) exactly. The same operation puts the read
+    noise below threshold, so \(\sigma_r \to 0\) as well. Both of the two terms that destroy DQE
+    are eliminated in one step. That is the whole trick, and it is why DQE(0) jumped from about 0.4
+    to about 0.9 in a single hardware generation.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 2.2 &mdash; the DQE ceiling in integrating mode</div>
+    <div class="bd">
+      <p><b>Problem.</b> A direct detector has \(\eta = 0.95\), a Landau width
+      \(\sigma_g/\bar g = 1.0\), read noise equivalent to \(0.8\) e&#8315; rms per pixel per
+      frame, and is exposed to \(\bar N_{\mathrm{px}} = 4\) e&#8315;/pixel/frame. Compute
+      \(\mathrm{DQE}(0)\) in integrating mode and in counting mode.</p>
+
+      <p><b>Solution.</b> At zero frequency \(|S(0)| = 1\) and the aliases vanish (the pixel-box
+      sinc has zeros at every multiple of \(1/p\)), so the sampled-DQE formula reduces to</p>
+      \[ \mathrm{DQE}(0) = \frac{\eta}{F + \sigma_r^{2}/\bar N_{\mathrm{px}}} . \]
+      <p>Integrating: \(F = 1 + 1.0^{2} = 2.0\) and
+      \(\sigma_r^{2}/\bar N_{\mathrm{px}} = 0.8^{2}/4 = 0.16\), so
+      \(\mathrm{DQE}(0) = 0.95/2.16 = 0.44\).</p>
+      <p>Counting: \(F = 1\), \(\sigma_r \to 0\), so \(\mathrm{DQE}(0) = 0.95\) &mdash; reduced in
+      practice to 0.85&ndash;0.9 by coincidence loss and thresholding imperfections.</p>
+
+      <p><b>Answer.</b> 0.44 integrating versus \(\approx0.9\) counting: a factor of two in
+      effective dose. <b>Sanity check and the twist.</b> Run the same detector at
+      \(\bar N_{\mathrm{px}} = 0.5\) instead of 4 and the read-noise term becomes
+      \(0.64/0.5 = 1.28\), giving \(\mathrm{DQE}(0) = 0.95/3.28 = 0.29\). An integrating detector
+      gets <em>worse</em> as you fractionate the dose into more frames, because read noise is paid
+      per frame; a counting detector does not care. That is precisely why movie-mode cryo-EM only
+      became practical with counting detectors.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 2.3 &mdash; what killed film and the CCD</div>
+    <div class="bd">
+      <p>Photographic film actually had a respectable DQE &mdash; about 0.3&ndash;0.4 at low
+      frequency and, because its grain is a few micrometres and the plates are large, a usable MTF
+      out to high frequency. What killed it was not DQE but workflow: develop, dry, digitise on a
+      microdensitometer, and accept a single integrated exposure with no temporal information.</p>
+      <p>The scintillator CCD fixed the workflow and broke the physics. Its \(\mathrm{DQE}(0)\) of
+      roughly 0.3 is set by a large excess noise factor (the number of photons produced per
+      electron fluctuates, and so does the number of photoelectrons detected) and its MTF collapses
+      because the light burst spreads across many pixels. At Nyquist a CCD's DQE is a few per cent;
+      in practice people worked at 2&ndash;3 times oversampling to stay in the part of the band
+      where the camera still worked, throwing away field of view.</p>
+      <p>Both lost to the same argument: in a dose-limited experiment, the detector that uses the
+      largest fraction of the electrons wins, and it wins by the square root of that fraction in
+      resolution terms (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>).</p>
+    </div>
+  </div>
+
+  <p>The widget below evaluates the full sampled-DQE expression for a choice of detector model.
+  Switch between counting and integrating and watch the DQE curve drop by the excess noise factor;
+  drag the Landau width and watch it respond; turn on super-resolution and watch the Nyquist cap
+  move out of the way.</p>
+
+  <div id="w02-dqe"></div>
+
+  <h2 id="ch02-s4">4. Coincidence loss and the dose-rate ceiling</h2>
+
+  <p>Counting works only if you can tell the electrons apart. If two arrive on the same pixel
+  within one frame, the detector records one count, and the measurement is biased low. This is
+  <strong>coincidence loss</strong>, and it is the single operational constraint that sets how fast
+  you may illuminate the specimen.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; coincidence loss, its correction, and its noise penalty</div>
+    <div class="bd">
+      <p>Let \(\lambda\) be the mean number of incident electrons per pixel per frame. Arrivals are
+      Poisson, so the probability that a given pixel receives at least one electron is</p>
+      \[ p = \Pr[k \ge 1] = 1 - e^{-\lambda}. \]
+      <p>A binary counting detector records exactly this: the measured mean count per pixel per
+      frame is \(m = 1 - e^{-\lambda}\), not \(\lambda\). Hence the <strong>counting
+      efficiency</strong> and its inverse, the standard correction:</p>
+
+      <div class="keyeq">
+        <span class="tag">Coincidence loss and its correction</span>
+        \[ \frac{m}{\lambda} = \frac{1 - e^{-\lambda}}{\lambda},
+           \qquad\qquad
+           \hat\lambda = -\ln\!\left(1 - m\right) \]
+      </div>
+
+      <p>The correction restores the mean exactly, but it cannot restore the information. Over
+      \(n_f\) frames the total count is \(M \sim \mathrm{Binomial}(n_f, p)\), with
+      \(\mathrm{Var}[M] = n_f p(1-p)\). Propagating through
+      \(\hat\lambda = -\ln(1 - M/n_f)\) by the delta method,
+      \(\mathrm{d}\hat\lambda/\mathrm{d}(M/n_f) = 1/(1-p)\), so</p>
+      \[ \mathrm{Var}\!\left[\hat\lambda\right] = \frac{p(1-p)}{n_f(1-p)^{2}}
+        = \frac{p}{n_f(1-p)} = \frac{e^{\lambda}-1}{n_f}. \]
+      <p>The estimated total fluence is \(\hat N = n_f\hat\lambda\) with variance
+      \(n_f(e^{\lambda}-1)\), whereas an ideal counter would have variance \(n_f\lambda\). The
+      ratio is a pure multiplicative DQE penalty:</p>
+
+      <div class="keyeq">
+        <span class="tag">DQE penalty from coincidence loss</span>
+        \[ \frac{\mathrm{DQE}}{\mathrm{DQE}_{\lambda\to0}}
+          \;=\; \frac{\lambda}{e^{\lambda}-1} \]
+      </div>
+
+      <p>Expanding, \(\lambda/(e^{\lambda}-1) \approx 1 - \lambda/2\) for small \(\lambda\): you
+      lose about half a per cent of DQE for every 0.01&nbsp;e&#8315;/pixel/frame. The practical
+      rule follows immediately.</p>
+
+      <table>
+        <caption>Table 2.2 &mdash; coincidence loss against dose rate per pixel per frame, from the
+        formulas above. The last column is the multiplicative hit to DQE at all frequencies.</caption>
+        <thead><tr><th>\(\lambda\) (e&#8315;/px/frame)</th><th>measured \(m\)</th>
+          <th>counting loss \(1-m/\lambda\)</th><th>DQE factor \(\lambda/(e^\lambda-1)\)</th></tr></thead>
+        <tbody>
+          <tr><td class="num">0.01</td><td class="num">0.00995</td><td class="num">0.5 %</td><td class="num">0.995</td></tr>
+          <tr><td class="num">0.05</td><td class="num">0.0488</td><td class="num">2.5 %</td><td class="num">0.975</td></tr>
+          <tr><td class="num">0.10</td><td class="num">0.0952</td><td class="num">4.8 %</td><td class="num">0.951</td></tr>
+          <tr><td class="num">0.25</td><td class="num">0.221</td><td class="num">11.5 %</td><td class="num">0.880</td></tr>
+          <tr><td class="num">0.50</td><td class="num">0.393</td><td class="num">21.3 %</td><td class="num">0.771</td></tr>
+          <tr><td class="num">1.00</td><td class="num">0.632</td><td class="num">36.8 %</td><td class="num">0.582</td></tr>
+        </tbody>
+      </table>
+
+      <p><b>Assumptions and where they fail.</b> The model treats pixels as independent. A real
+      event illuminates a cluster of 2&ndash;9 pixels, so two electrons landing on
+      <em>neighbouring</em> pixels can also merge; the effective coincidence area is larger than
+      one pixel, typically 1.5&ndash;4 pixels, which moves the whole curve to lower \(\lambda\) by
+      that factor. Manufacturers' coincidence-loss corrections are calibrated empirically rather
+      than from this formula. Use \(\lambda \lesssim 0.1\) as the working ceiling and you are safe
+      under either model.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 2.4 &mdash; what frame rate does a K3 session need?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 300&nbsp;kV session uses a K3 at a calibrated pixel size of
+      \(a = 1.06\ \mathrm{\mathring{A}}\), a total dose of 40&nbsp;e&#8315;/&#8491;&#178; delivered
+      in a 2.0&nbsp;s exposure. The camera runs at 300&nbsp;frames&nbsp;s\(^{-1}\) internally and
+      saves 40 summed fractions. What is \(\lambda\), the coincidence loss and the DQE penalty? How
+      fast would the camera have to run to keep the loss under 1&nbsp;%?</p>
+
+      <p><b>Solution.</b> The exposure rate is \(40/2.0 = 20\
+      \mathrm{e^-\,\mathring{A}^{-2}\,s^{-1}}\). Per pixel that is
+      \(20 \times 1.06^{2} = 22.5\ \mathrm{e^-\,px^{-1}\,s^{-1}}\). At 300&nbsp;fps,</p>
+      \[ \lambda = \frac{22.5}{300} = 0.0749\ \mathrm{e^-/px/frame}. \]
+      <p>Counting loss \(= 1 - (1-e^{-0.0749})/0.0749 = 1 - 0.9638 = 3.6\,\%\); DQE penalty
+      \(= 0.0749/(e^{0.0749}-1) = 0.0749/0.0778 = 0.963\), i.e. a 3.7&nbsp;% hit at every
+      frequency. For 1&nbsp;% loss we need \(\lambda \approx 0.02\), hence
+      \(22.5/0.02 = 1125\ \mathrm{fps}\).</p>
+
+      <p><b>Answer.</b> \(\lambda = 0.075\), 3.6&nbsp;% counting loss, DQE &times; 0.963; about
+      1100&nbsp;fps would be needed for 1&nbsp;%. <b>Sanity check.</b> The K3's internal readout
+      runs at roughly 1500&nbsp;fps precisely so that this is not a problem &mdash; the fast frames
+      are counted and then summed into the 40 saved fractions. Note also that the 40 <em>saved</em>
+      fractions are irrelevant to coincidence loss: what matters is the rate at which the sensor is
+      <em>read</em>, not the rate at which files are written. This confuses people constantly.</p>
+    </div>
+  </div>
+
+  <div id="w02-count"></div>
+
+  <p>The widget below runs the same arithmetic as a movie. Press play and watch the sensor fill
+  up one read-out frame at a time. Three things are worth watching for. The individual frames
+  never look like anything &mdash; at \(\lambda = 0.05\) only about five pixels in a hundred are
+  lit, and a human being staring at one frame would swear the sensor was broken. The running sum
+  nevertheless resolves the particle somewhere around one to two electrons per pixel, because
+  the signal adds linearly while the noise adds in quadrature. And the measured
+  signal-to-noise ratio, which is computed from the accumulating image itself and not from any
+  formula, sits on the \(\sqrt{n}\) curve the whole way up. Then tick the coincidence box: the
+  sensor is now allowed to report at most one event per pixel per frame, the recorded fluence
+  bends below the true one, and the measured trace settles onto the lower curve by the factor
+  \(\lambda/(e^{\lambda}-1)\) derived above. Raise the exposure rate or drop the frame rate and
+  the gap becomes brutal.</p>
+
+  <div id="w02-fill"></div>
+
+  <h2 id="ch02-s5">5. Super-resolution, aliasing and Nyquist</h2>
+
+  <p>In counting mode the detector already knows which cluster of pixels belongs to each electron.
+  Computing the centroid of that cluster locates the electron to a fraction of a pixel, so the
+  events can be histogrammed onto a grid finer than the physical pixels &mdash; typically
+  \(2\times\) (K2, K3) or \(4\times\) (Falcon&nbsp;4 via EER). This is
+  <strong>super-resolution</strong>, and two things happen.</p>
+
+  <p><strong>Nyquist doubles.</strong> With a sampling pitch \(\Delta = p/2\), the new Nyquist is
+  \(1/p\) instead of \(1/2p\). You can now record frequencies that previously aliased.</p>
+
+  <p><strong>The pixel-aperture MTF disappears &mdash; and the aliasing cap with it.</strong> The
+  factor \(\mathrm{sinc}(\pi f p)\) in \(S(f)\) came from integrating over the pixel area; once you
+  estimate the position of the charge cloud's centre, that integration is undone. What remains is
+  the blur of the charge cloud itself (and the precision of the centroid estimate). More
+  importantly, at the <em>physical</em> Nyquist \(f = 1/2p\) the nearest alias of the
+  super-resolved grid is at \(f - 2/p\), where \(|S|\) is negligible. The factor-of-two penalty of
+  the 50&nbsp;% rule is gone.</p>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>Super-resolution does not give you free resolution. The DQE in the <em>new</em> band,
+    between the old and new Nyquist frequencies, is small (the charge-cloud MTF is already down to
+    0.1&ndash;0.2 there), and the file size doubles in each dimension. The real benefit is at and
+    just below the old Nyquist, where DQE can roughly double. The standard workflow is therefore
+    to collect in super-resolution, align the movie, and then Fourier-crop back to the physical
+    pixel size &mdash; keeping the anti-aliasing benefit and discarding the data volume. In RELION
+    and cryoSPARC this is the &ldquo;bin by 2 during motion correction&rdquo; option.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 2.5 &mdash; is super-resolution worth it here?</div>
+    <div class="bd">
+      <p><b>Problem.</b> You collect on a K3 at \(a = 0.53\ \mathrm{\mathring{A}}\)
+      super-resolution (\(1.06\ \mathrm{\mathring{A}}\) physical) and expect a 2.6&nbsp;&aring;
+      map. Is super-resolution buying you anything?</p>
+      <p><b>Solution.</b> Physical Nyquist is \(2a_{\mathrm{phys}} = 2.12\ \mathrm{\mathring{A}}\),
+      super-resolution Nyquist is \(1.06\ \mathrm{\mathring{A}}\). The target 2.6&nbsp;&aring; sits
+      at \(2.12/2.6 = 0.82\) of the <em>physical</em> Nyquist &mdash; deep in the region where the
+      50&nbsp;% aliasing cap bites. Super-resolution lifts the DQE there substantially. The band
+      between 2.12 and 1.06&nbsp;&aring; contributes nothing to a 2.6&nbsp;&aring; map.</p>
+      <p><b>Answer.</b> Yes, but only through the anti-aliasing effect near 2.1&nbsp;&aring;;
+      collect in super-resolution and Fourier-crop to 1.06&nbsp;&aring; after motion correction.
+      <b>Sanity check.</b> Had the target been 4&nbsp;&aring;, it would sit at \(0.53\) of physical
+      Nyquist, where DQE is already 0.6&ndash;0.7 and the aliasing cap is irrelevant &mdash; and
+      you would simply have collected at a larger pixel and covered more area per exposure.</p>
+    </div>
+  </div>
+
+  <h2 id="ch02-s6">6. Dose, fluence and counts: the conversions</h2>
+
+  <p>Cryo-EM says &ldquo;dose&rdquo; where a radiation physicist would say <em>fluence</em>: the
+  number of electrons per unit area at the specimen, in e&#8315;/&#8491;&#178;. (A real absorbed
+  dose in grays can be computed from it &mdash; 1&nbsp;e&#8315;/&#8491;&#178; at 300&nbsp;kV is of
+  order \(10^{6}\ \mathrm{Gy}\) in protein &mdash; and the number is so absurd that nobody uses
+  it.) Everything else follows from four relations.</p>
+
+  <div class="keyeq">
+    <span class="tag">The four conversions</span>
+    \[
+    \begin{aligned}
+    \bar N_{\text{px, total}} &amp;= D\,a^{2}
+      &amp;&amp;\text{electrons per pixel over the whole exposure}\\
+    \dot D &amp;= D/t_{\exp}
+      &amp;&amp;\text{exposure rate, e}^-\mathrm{\mathring{A}}^{-2}\mathrm{s}^{-1}\\
+    \lambda &amp;= \frac{\dot D\,a^{2}}{f_{\mathrm{read}}} = \frac{D\,a^{2}}{n_f}
+      &amp;&amp;\text{electrons per pixel per read-out frame}\\
+    \text{counts} &amp;= g\,\bar N_{\text{px}}
+      &amp;&amp;\text{with }g=1\text{ exactly in counting mode}
+    \end{aligned}
+    \]
+  </div>
+
+  <p>The third relation deserves emphasis: \(n_f\) is the number of <em>read-out</em> frames, not
+  the number of saved fractions. On a K3 reading at 1500&nbsp;fps and saving 40 fractions, the
+  coincidence calculation uses 1500&nbsp;fps; the dose-weighting calculation
+  (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>) uses the 40 fractions.</p>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>In counting mode gain is exactly one count per electron, so a counting micrograph's pixel
+    values <em>are</em> electron counts and you can read the dose straight off the mean pixel
+    value: \(D = \langle\text{counts}\rangle / a^{2}\). This is the fastest sanity check in all of
+    cryo-EM, and it catches a mis-set exposure rate in seconds. In super-resolution the mean count
+    per super-resolution pixel is four times smaller; divide by the super-resolution pixel area,
+    not the physical one. For integrating detectors you need the gain reference, and the numbers
+    in the file mean nothing on their own.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 2.6 &mdash; a complete unit conversion for one session</div>
+    <div class="bd">
+      <p><b>Problem.</b> Krios + Falcon&nbsp;4i, pixel size \(a = 0.95\ \mathrm{\mathring{A}}\),
+      total dose \(D = 45\ \mathrm{e^-/\mathring{A}^2}\), exposure time 4.0&nbsp;s, sensor read at
+      250&nbsp;fps, saved as 50 fractions. Compute the per-pixel dose, the exposure rate, the
+      per-pixel-per-frame rate, the dose per saved fraction, and check the counting regime.</p>
+
+      <p><b>Solution.</b></p>
+      <ul class="chk-list">
+        <li>Per pixel total: \(\bar N = D a^{2} = 45\times0.9025 = 40.6\ \mathrm{e^-/px}\). In
+        counting mode the mean pixel value in the summed micrograph should therefore be about 41.</li>
+        <li>Exposure rate: \(\dot D = 45/4.0 = 11.25\ \mathrm{e^-\,\mathring{A}^{-2}\,s^{-1}}\),
+        i.e. \(11.25\times0.9025 = 10.2\ \mathrm{e^-\,px^{-1}\,s^{-1}}\).</li>
+        <li>Per read-out frame: \(\lambda = 10.2/250 = 0.0406\ \mathrm{e^-/px/frame}\).</li>
+        <li>Coincidence loss: \(1 - (1-e^{-0.0406})/0.0406 = 2.0\,\%\); DQE factor
+        \(0.0406/(e^{0.0406}-1) = 0.980\).</li>
+        <li>Per saved fraction: \(45/50 = 0.90\ \mathrm{e^-/\mathring{A}^2}\) per fraction, or
+        \(0.81\ \mathrm{e^-/px}\) &mdash; so each saved fraction is overwhelmingly noise, as it
+        should be.</li>
+        <li>Nyquist: \(d_{\mathrm{Nyq}} = 2a = 1.90\ \mathrm{\mathring{A}}\).</li>
+      </ul>
+
+      <p><b>Answer.</b> Everything is consistent and comfortably inside the counting regime.
+      <b>Sanity check.</b> Had the operator instead used 1.0&nbsp;s exposure for the same dose, the
+      rate would be \(45\ \mathrm{e^-\,\mathring{A}^{-2}\,s^{-1}}\),
+      \(\lambda = 0.162\), 7.7&nbsp;% loss and a DQE factor of 0.921 &mdash; still usable but
+      wasteful, and the sort of thing that silently costs you 0.1&nbsp;&aring;.</p>
+    </div>
+  </div>
+
+  <div id="w02-dose"></div>
+
+  <h2 id="ch02-s7">7. Real detectors, real numbers, and the electron-event representation</h2>
+
+  <table>
+    <caption>Table 2.3 &mdash; representative published figures at 300&nbsp;kV. DQE values depend on
+    the measurement protocol (knife edge versus noise method, dose rate, thresholding settings) and
+    differ by several per cent between laboratories and firmware versions; treat them as
+    class-typical rather than exact. &ldquo;fps&rdquo; is the rate at which the sensor is read for
+    counting, not the rate at which fractions are saved.</caption>
+    <thead><tr><th>Detector</th><th>Pixel</th><th>Array</th><th>Counting fps</th>
+      <th>DQE(0)</th><th>DQE(&frac12; Nyq)</th><th>DQE(Nyq)</th></tr></thead>
+    <tbody>
+      <tr><td>Gatan K2 Summit</td><td class="num">5 µm</td><td class="num">3838 &times; 3710</td>
+          <td class="num">400</td><td class="num">0.80</td><td class="num">0.60</td><td class="num">0.25</td></tr>
+      <tr><td>Gatan K3 / K3 BioQuantum</td><td class="num">5 µm</td><td class="num">5760 &times; 4092</td>
+          <td class="num">~1500</td><td class="num">0.88</td><td class="num">0.65</td><td class="num">0.33</td></tr>
+      <tr><td>Thermo Falcon 3EC</td><td class="num">14 µm</td><td class="num">4096 &times; 4096</td>
+          <td class="num">40</td><td class="num">0.70</td><td class="num">0.50</td><td class="num">0.25</td></tr>
+      <tr><td>Thermo Falcon 4 / 4i</td><td class="num">14 µm</td><td class="num">4096 &times; 4096</td>
+          <td class="num">~250 (EER)</td><td class="num">0.88</td><td class="num">0.70</td><td class="num">0.40</td></tr>
+      <tr><td>Direct Electron Apollo</td><td class="num">8 µm</td><td class="num">4096 &times; 4096</td>
+          <td class="num">~2000 internal</td><td class="num">0.87</td><td class="num">0.65</td><td class="num">0.35</td></tr>
+      <tr><td>Direct Electron DE-64</td><td class="num">6.5 µm</td><td class="num">8192 &times; 8192</td>
+          <td class="num">~60</td><td class="num">0.72</td><td class="num">0.50</td><td class="num">0.28</td></tr>
+      <tr><td>Scintillator CCD (e.g. US4000)</td><td class="num">15 µm</td><td class="num">4096 &times; 4096</td>
+          <td>integrating only</td><td class="num">0.35</td><td class="num">0.10</td><td class="num">0.03</td></tr>
+    </tbody>
+  </table>
+
+  <p>Two structural points are worth extracting from that table. First, pixel <em>pitch</em> and
+  DQE are not independent: a Falcon's 14&nbsp;&micro;m pixels contain the charge cloud better
+  relative to their size than a K3's 5&nbsp;&micro;m pixels, which is why the Falcon has the better
+  MTF at its own Nyquist even though it has fewer, coarser pixels. Second, the K3's larger array
+  buys field of view, which at a fixed pixel size means more particles per exposure &mdash; a
+  throughput argument, not an image-quality one.</p>
+
+  <h3>7.1 Electron-event representation</h3>
+
+  <p>A Falcon&nbsp;4i reads its sensor about 250 times a second. Writing those frames out as images
+  is absurd: a five-second exposure is 1250 frames of \(4096^{2}\) pixels, 21&nbsp;GB even at one
+  byte per pixel, of which almost every byte is a zero. The <strong>electron-event
+  representation</strong> (EER) stores, instead, a run-length-encoded list of the electron events
+  themselves: for each event, the gap to the previous event in raster order plus a two-bit
+  sub-pixel coordinate in each direction (hence a \(4\times\) finer position grid). The file size
+  scales with the <em>number of electrons</em>, not with frames &times; pixels, and the encoding is
+  lossless.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 2.7 &mdash; how big is an EER movie?</div>
+    <div class="bd">
+      <p><b>Problem.</b> Falcon&nbsp;4i, \(4096^{2}\) pixels at \(a = 0.95\
+      \mathrm{\mathring{A}}\), total dose 45&nbsp;e&#8315;/&#8491;&#178;, read at 250&nbsp;fps for
+      4&nbsp;s. Compare the storage needed for (a) raw frames at full time resolution, (b) 50
+      pre-summed 16-bit fractions, (c) EER.</p>
+
+      <p><b>Solution.</b></p>
+      <ul class="chk-list">
+        <li>(a) \(1000\ \text{frames}\times4096^{2}\times1\ \mathrm{byte} = 1.68\times10^{10}
+        = 16.8\ \mathrm{GB}\).</li>
+        <li>(b) \(50\times4096^{2}\times2\ \mathrm{bytes} = 1.68\times10^{9} = 1.68\
+        \mathrm{GB}\).</li>
+        <li>(c) Total electrons \(= 4096^{2}\times D a^{2} = 1.678\times10^{7}\times40.6
+        = 6.8\times10^{8}\). At roughly 1.5&ndash;2 bytes per event after run-length encoding,
+        1.0&ndash;1.4&nbsp;GB.</li>
+      </ul>
+
+      <p><b>Answer.</b> EER is about the size of a 50-fraction 16-bit stack, but retains the full
+      250&nbsp;fps timing and \(4\times\) sub-pixel positions. <b>Why that matters.</b> You choose
+      the dose fractionation <em>at processing time</em>, not at collection time: if the motion
+      model later wants 80 fractions instead of 50, or if a dose-weighting scheme wants finer time
+      resolution at the start of the exposure, the information is still there. RELION, cryoSPARC
+      and Warp all read EER directly and take the fractionation and the super-resolution factor as
+      processing parameters. <b>Sanity check.</b> The compression ratio against (a) is
+      \(16.8/1.2 \approx 14\). It must be: the raw size is \(n_f N_{\mathrm{px}} =
+      N_{\mathrm{events}}/\lambda\) bytes and the encoded size is \(b\,N_{\mathrm{events}}\),
+      so the ratio is \(1/(\lambda b) = 1/(0.0406\times1.75) = 14\) &mdash; a sparse-event
+      encoding wins by the inverse of the per-frame occupancy \(\lambda\), discounted by the
+      \(b \approx 1.75\) bytes it spends per event. The bare \(1/\lambda = 25\) would be the
+      ratio only for a hypothetical one-byte-per-event encoding.</p>
+    </div>
+  </div>
+
+  <h2 id="ch02-s8">8. Shot noise and the SNR of one micrograph</h2>
+
+  <p>Everything above exists to serve one number: the signal-to-noise ratio of the image you
+  actually record. Electron arrivals are Poisson, so for \(\bar N\) electrons per pixel the noise
+  is \(\sqrt{\bar N}\) and the fractional noise is \(1/\sqrt{\bar N}\). If a feature modulates the
+  image intensity by a fraction \(C\) (the contrast), then</p>
+
+  <div class="keyeq">
+    <span class="tag">Per-pixel SNR of a micrograph</span>
+    \[ \mathrm{SNR}_{\mathrm{px}} \;=\; C\,\sqrt{\mathrm{DQE}\cdot\bar N}
+      \;=\; C\,\sqrt{\mathrm{DQE}\cdot D\,a^{2}} \]
+  </div>
+
+  <p>and averaging over \(n\) independent pixels (or \(n\) particles) improves it by
+  \(\sqrt n\). Note the two places the detector enters: directly through DQE, and indirectly
+  through \(a\), since a larger pixel collects more electrons per pixel but resolves less. The
+  product \(D a^{2}\) is the total information per pixel, and the trade is the central one in
+  designing a collection strategy.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 2.8 &mdash; can you see a ribosome in a single micrograph?</div>
+    <div class="bd">
+      <p><b>Problem.</b> \(D = 40\ \mathrm{e^-/\mathring{A}^2}\), \(a = 1.0\
+      \mathrm{\mathring{A}}\), \(\mathrm{DQE} = 0.8\) at low frequency, and a 250&nbsp;&aring;
+      ribosome imaged at 1.5&nbsp;&micro;m defocus gives a low-frequency image contrast of about
+      5&nbsp;%. Compute the per-pixel SNR and the SNR of the particle as a whole.</p>
+
+      <p><b>Solution.</b> \(\bar N = 40\times1.0^{2} = 40\ \mathrm{e^-/px}\), so</p>
+      \[ \mathrm{SNR}_{\mathrm{px}} = 0.05\sqrt{0.8\times40} = 0.05\times5.66 = 0.28 . \]
+      <p>The particle covers \(n = \pi(125)^{2} = 4.9\times10^{4}\) pixels, so</p>
+      \[ \mathrm{SNR}_{\mathrm{particle}} = 0.28\times\sqrt{4.9\times10^{4}}
+        = 0.28\times221 = 63 . \]
+
+      <p><b>Answer.</b> Per pixel the signal is a quarter of the noise &mdash; the raw micrograph
+      looks like pure noise, which it almost is. Integrated over the particle the SNR is about 60,
+      which is why you can see ribosomes by eye and why automated picking works at all.</p>
+
+      <p><b>Sanity check, and the point of Chapter&nbsp;9.</b> Repeat the calculation at
+      3&nbsp;&aring; resolution. There the relevant &ldquo;pixel&rdquo; is a 3&nbsp;&aring;
+      resolution element (9&nbsp;px, so \(\bar N = 360\)), but the contrast of the
+      3&nbsp;&aring; Fourier components of a protein in ice is of order \(10^{-3}\), not
+      \(5\times10^{-2}\), and the CTF and envelopes have attenuated it further. The per-particle
+      SNR at 3&nbsp;&aring; is therefore well below 1, and only averaging \(10^{4}\)&ndash;\(10^{5}\)
+      particles brings it above threshold. The \(\sqrt{n}\) in this example is the entire
+      justification for single-particle analysis, and
+      <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> makes it quantitative with the
+      Rosenthal&ndash;Henderson relation.</p>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p>Counting detectors output integers, and in counting mode the noise in a micrograph is
+    genuinely Poisson &mdash; which means the pixel variance should equal the pixel mean. Checking
+    \(\mathrm{Var}/\mathrm{mean} \approx 1\) on a region of plain ice is a quick, strong test that
+    gain normalisation, coincidence correction and the counting threshold are all behaving. A ratio
+    much above 1 usually means coincidence correction at too high a dose rate, or a gain reference
+    collected under different conditions.</p>
+  </div>
+
+  <h2 id="ch02-s9">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>\(\mathrm{MTF}(f)=|S(f)|\) is the Fourier transform of the single-electron response;
+    \(\mathrm{NNPS}\) is the noise power normalised by the squared mean; and
+    \(\mathrm{DQE}(f)=\mathrm{MTF}^{2}(f)/(\bar N\,\mathrm{NNPS}(f))\).</li>
+    <li>Blurring alone costs no DQE, because it filters signal and noise equally. What costs DQE is
+    unfiltered noise: the excess noise factor \(F\), read noise, and aliasing.</li>
+    <li>Aliasing caps DQE at \(\eta/2F\) at Nyquist for any detector sampled on its pixel grid.
+    Super-resolution counting removes the cap near the physical Nyquist.</li>
+    <li>Landau statistics of energy deposition give \(F\approx2\) in integrating mode, capping
+    \(\mathrm{DQE}(0)\) near 0.4; counting sets \(F=1\) and \(\sigma_r=0\) in one step.</li>
+    <li>Coincidence loss: \(m = 1-e^{-\lambda}\), corrected by \(\hat\lambda = -\ln(1-m)\), with a
+    DQE penalty \(\lambda/(e^{\lambda}-1)\). Keep \(\lambda\lesssim0.1\) e&#8315;/px/frame.</li>
+    <li>\(\bar N = Da^{2}\), \(\lambda = Da^{2}/n_f\) with \(n_f\) the number of <em>read-out</em>
+    frames, and in counting mode counts = electrons exactly.</li>
+    <li>\(\mathrm{SNR}_{\mathrm{px}} = C\sqrt{\mathrm{DQE}\,D a^{2}}\) is well below 1 for every
+    cryo-EM micrograph ever recorded.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>A detector blurs so badly that its MTF at Nyquist is 0.05, but adds no noise of its own
+      and counts every electron. What is its DQE at Nyquist? <em>(answer: about 0.5 &mdash; the
+      aliasing cap. Blur alone does not cost DQE; only the fold-over of noise from beyond Nyquist
+      does, and that costs exactly a factor of two there)</em></li>
+      <li>Your K3 reads at 1500&nbsp;fps and you save 40 fractions. You double the exposure rate.
+      Which of coincidence loss, dose weighting and beam-induced motion are affected?
+      <em>(answer: coincidence loss doubles in \(\lambda\); dose weighting is unchanged because the
+      total dose and the dose per fraction are unchanged; beam-induced motion generally gets
+      slightly worse at higher rates but for a different, specimen-charging reason &mdash;
+      Chapter&nbsp;7)</em></li>
+      <li>Why does an integrating detector's DQE fall when you fractionate into more frames, while
+      a counting detector's does not? <em>(answer: read noise is paid once per frame and its
+      contribution to the DQE denominator is \(\sigma_r^{2}/\bar N_{\mathrm{px}}\), which grows as
+      the per-frame dose falls; in counting mode the read noise is below threshold and
+      \(\sigma_r=0\))</em></li>
+      <li>A counting micrograph of plain ice has mean 38 counts and variance 55. Name two likely
+      causes. <em>(answer: excess variance means non-Poisson noise &mdash; most often a stale or
+      mismatched gain reference, or coincidence correction applied at a dose rate where the simple
+      model has broken down; ice-thickness gradients across the analysed region will also inflate
+      the variance)</em></li>
+      <li>You are offered the same sensor with 5&nbsp;&micro;m or 14&nbsp;&micro;m pixels at the
+      same magnification. Which has the better MTF at <em>its own</em> Nyquist, and which gives the
+      better map? <em>(answer: the 14&nbsp;&micro;m device, because the charge cloud is a smaller
+      fraction of a pixel; but &ldquo;its own Nyquist&rdquo; is at a coarser specimen resolution, so
+      at a fixed target resolution the comparison must be made at the same spatial frequency in
+      &#8491;\(^{-1}\), where the answer depends on the chosen magnification)</em></li>
+      <li>At \(a = 1.2\ \mathrm{\mathring{A}}\) and \(D = 50\ \mathrm{e^-/\mathring{A}^2}\)
+      delivered in 2.5&nbsp;s on a sensor read at 40&nbsp;fps, what is \(\lambda\) and is counting
+      viable? <em>(answer: \(\dot D = 20\), per pixel \(20\times1.44 = 28.8\
+      \mathrm{e^-\,px^{-1}s^{-1}}\), \(\lambda = 28.8/40 = 0.72\) &mdash; 29&nbsp;% counting loss
+      and a DQE factor of 0.68. Not viable; this is exactly why the Falcon&nbsp;3EC at 40&nbsp;fps
+      had to be run at much lower exposure rates than a K3)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

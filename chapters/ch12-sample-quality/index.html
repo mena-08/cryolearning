@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample quality and the road to cryo — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch12">
+<main>
+<article class="chapter" id="ch12">
+  <div class="chapnum">Chapter 12</div>
+  <h1>Sample quality and the road to cryo</h1>
+  <p class="standfirst">How to decide, from a size-exclusion trace, a melting curve and a grid of
+  negative-stain class averages, whether a preparation is worth a Krios session &mdash; and what to
+  change when it is not. By the end you will be able to compute the particle concentration your
+  hole geometry demands, quantify what every buffer additive costs you in contrast, and derive
+  why a heavy-atom stain gives an order of magnitude more contrast than vitreous ice.</p>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p>Chapters&nbsp;1&ndash;11 treated the specimen as given. This chapter and
+    <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a> are about producing it. Almost every failed cryo-EM project
+    fails here, not at the microscope, and the diagnostics in this chapter cost a few hours each
+    against the several thousand pounds a day of a 300&nbsp;kV session.</p>
+  </div>
+
+  <h2 id="ch12-s1">1. What &ldquo;cryo-ready&rdquo; means, quantitatively</h2>
+
+  <p>&ldquo;Cryo-ready&rdquo; is usually stated as a mood (&ldquo;the sample looks nice&rdquo;). It
+  is in fact four numbers: a particle areal density, a monodispersity, a stability margin and a
+  contrast. The first is pure arithmetic and is the right place to start, because it sets the
+  concentration which then drives everything else in this chapter.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; from milligrams per millilitre to particles per hole</div>
+    <div class="bd">
+      <p>Let the mass concentration be \(c\) (mg&middot;mL\(^{-1}\), equivalently g&middot;L\(^{-1}\))
+      and the molar mass \(M\) (g&middot;mol\(^{-1}\)). The number concentration is</p>
+      \[ n = \frac{c\,N_{\mathrm A}}{M} \]
+      <p>with \(N_{\mathrm A} = 6.022\times10^{23}\ \mathrm{mol^{-1}}\). Converting to the units
+      that matter at the grid, 1&nbsp;g&middot;L\(^{-1}\) of a 150&nbsp;kDa protein is
+      \(4.02\times10^{15}\ \mathrm{mL^{-1}} = 4.02\times10^{-6}\ \mathrm{nm^{-3}}\).</p>
+
+      <p>A vitrified film inside a circular foil hole of diameter \(d\) and uniform thickness
+      \(t\) holds a volume \(V = \pi d^{2} t/4\). If the particles stay in the bulk and do not
+      partition to the interfaces (they do &mdash; see <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a> &mdash;
+      but partitioning conserves their number), the expected count per hole is</p>
+      \[ N_{\mathrm{hole}} = n\,\frac{\pi d^{2} t}{4} = \frac{c N_{\mathrm A}}{M}\cdot\frac{\pi d^{2} t}{4} \]
+      <p>and the quantity you actually see in a micrograph, the <em>areal</em> density, is the
+      product of number concentration and thickness alone:</p>
+      \[ \Sigma = n\,t \qquad \text{(particles per unit area)} \]
+      <p>This is the single most useful relation in grid preparation: <strong>particle density in
+      the image is proportional to concentration times ice thickness</strong>, and the hole
+      diameter does not enter it. Thinning the ice to improve contrast costs you particles in
+      exact proportion.</p>
+      <p>Two derived quantities follow. The mean nearest-neighbour spacing of a random planar
+      point process of density \(\Sigma\) is \(\langle r\rangle = 1/(2\sqrt{\Sigma})\), and the
+      fractional area covered by particles of projected radius \(a\) is
+      \(\phi = \Sigma\,\pi a^{2}\). Picking becomes unreliable when \(\phi\) exceeds roughly
+      0.2&ndash;0.3, because boxes of side \(\sim 2\times\) the particle diameter &mdash; which the
+      CTF delocalisation of <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> forces on you &mdash; then always
+      contain a neighbour.</p>
+      <p><b>Assumptions.</b> Uniform thickness across the hole (false: see
+      <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>&nbsp;&sect;4, where the centre is tens of nanometres
+      thinner than the rim), no concentration change during blotting (false if the humidity is
+      below saturation), and no preferential adsorption to the foil or to the interfaces.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.1 &mdash; A 150&nbsp;kDa complex on R1.2/1.3 foil</div>
+    <div class="bd">
+      <p><b>Problem.</b> You have a 150&nbsp;kDa heterodimer at 1.0&nbsp;mg&middot;mL\(^{-1}\).
+      Grids are Quantifoil R1.2/1.3 and you are aiming for 50&nbsp;nm ice. How many particles
+      per hole, how many in a K3 field of view, and is that enough?</p>
+      <p><b>Solution.</b> Number concentration
+      \(n = (1.0/150000)\times 6.022\times10^{23} = 4.02\times10^{18}\ \mathrm{L^{-1}}
+      = 4.02\times10^{-6}\ \mathrm{nm^{-3}}\).
+      Hole area \(\pi(600\ \mathrm{nm})^{2} = 1.131\times10^{6}\ \mathrm{nm^{2}}\), so
+      \(V = 1.131\times10^{6}\times 50 = 5.66\times10^{7}\ \mathrm{nm^{3}}\) and
+      \(N_{\mathrm{hole}} = 4.02\times10^{-6}\times5.66\times10^{7} = 227\) particles.
+      Areal density \(\Sigma = n t = 4.02\times10^{-6}\times 50 =
+      2.01\times10^{-4}\ \mathrm{nm^{-2}} = 201\ \mathrm{\mu m^{-2}}\).
+      A K3 at 1&nbsp;&aring;/px covers \(5760\times2920\) pixels
+      \(= 0.576\times0.292\ \mathrm{\mu m} = 0.168\ \mathrm{\mu m^{2}}\), giving
+      \(201\times0.168 = 34\) particles per micrograph.</p>
+      <p><b>Answer.</b> 227 per hole, but only about 34 per exposure, because one exposure covers
+      a sixth of a hole. Mean spacing \(1/(2\sqrt{\Sigma}) = 35\ \mathrm{nm}\) centre-to-centre,
+      and with a 7&nbsp;nm particle the area coverage is only
+      \(201\times\pi(3.5)^{2}\times10^{-6} = 0.8\%\). That is sparse: you would need
+      \(10^{5}/34 \approx 3000\) micrographs for \(10^{5}\) particles. <b>Sanity check.</b>
+      Tripling the concentration to 3&nbsp;mg&middot;mL\(^{-1}\) gives 101 particles per exposure
+      and 1000 micrographs &mdash; a normal two-day session. The arithmetic says what every
+      practitioner knows: small proteins need several mg&middot;mL\(^{-1}\).</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.2 &mdash; The same arithmetic for a ribosome</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 2.5&nbsp;MDa ribosome at 1.0&nbsp;mg&middot;mL\(^{-1}\) (about
+      400&nbsp;nM) in 80&nbsp;nm ice, same foil. Compare with Example&nbsp;12.1.</p>
+      <p><b>Solution.</b> \(n = (1.0/2.5\times10^{6})\times6.022\times10^{23}
+      = 2.41\times10^{17}\ \mathrm{L^{-1}} = 2.41\times10^{-7}\ \mathrm{nm^{-3}}\).
+      With \(t = 80\ \mathrm{nm}\), \(\Sigma = 1.93\times10^{-5}\ \mathrm{nm^{-2}}
+      = 19\ \mathrm{\mu m^{-2}}\), i.e. \(N_{\mathrm{hole}} = 22\) and
+      three particles per K3 exposure.</p>
+      <p><b>Answer.</b> At equal <em>mass</em> concentration a ribosome gives seventeen times
+      fewer particles than a 150&nbsp;kDa complex, because number concentration scales as
+      \(1/M\). <b>Sanity check.</b> The partial compensation is that a ribosome needs far fewer
+      particles for a given resolution (Rosenthal&ndash;Henderson, <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>:
+      \(N \propto 1/M\) at fixed \(B\) and \(d\)), so the two effects largely cancel and the
+      required number of micrographs is similar. What does <em>not</em> cancel is that a ribosome
+      needs 80&nbsp;nm ice where the small complex is happy in 40&nbsp;nm, and thicker ice costs
+      you signal-to-noise through inelastic scattering (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>).</p>
+    </div>
+  </div>
+
+  <p>The calculator below does this arithmetic live, and &mdash; more usefully &mdash; draws the
+  resulting field of view so you can see what 200 and 2000 particles per square micron actually
+  look like. Move the concentration until the right-hand panel looks like a micrograph you would
+  be happy to pick from, then read off the concentration you must ask your biochemistry for.</p>
+
+  <div id="w12-conc"></div>
+
+  <table>
+    <caption>Table 12.1 &mdash; target areal densities. The &ldquo;good&rdquo; band is a convention
+    built around box size and picking reliability, not a physical limit.</caption>
+    <thead><tr><th>Regime</th><th>\(\Sigma\) (&micro;m\(^{-2}\))</th><th>Per K3 field
+    (0.168&nbsp;&micro;m\(^2\))</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Too sparse</td><td class="num">&lt; 150</td><td class="num">&lt; 25</td>
+          <td>Microscope time dominated by stage moves, not exposures</td></tr>
+      <tr><td>Workable</td><td class="num">150&ndash;600</td><td class="num">25&ndash;100</td>
+          <td>Comfortable; most published data sets sit here</td></tr>
+      <tr><td>Dense</td><td class="num">600&ndash;2000</td><td class="num">100&ndash;340</td>
+          <td>Efficient, but boxes overlap; needs careful picking and masking</td></tr>
+      <tr><td>Crowded</td><td class="num">&gt; 2000</td><td class="num">&gt; 340</td>
+          <td>Neighbour density biases alignment; often also an aggregation signal</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="ch12-s2">2. Reading the biophysics: SEC, light scattering and thermal stability</h2>
+
+  <p>Three cheap measurements predict most of what the microscope will show you. None of them is
+  conclusive on its own; together they are.</p>
+
+  <h3>Size-exclusion chromatography</h3>
+
+  <p>A size-exclusion column separates by hydrodynamic volume. The elution volume \(V_e\) is
+  converted to the dimensionless partition coefficient</p>
+
+  <div class="keyeq">
+    <span class="tag">Partition coefficient</span>
+    \[ K_{\mathrm{av}} = \frac{V_e - V_0}{V_t - V_0} \]
+  </div>
+
+  <p>where \(V_0\) is the void volume (the volume outside the beads, measured with blue dextran)
+  and \(V_t\) the total column volume. \(K_{\mathrm{av}}\) runs from 0 (excluded; elutes in the
+  void) to 1 (fully included). For globular standards \(K_{\mathrm{av}}\) is linear in
+  \(\log_{10} M\) over the column's fractionation range, which is how an apparent mass is
+  assigned.</p>
+
+  <p>Three features of the trace matter for cryo. <strong>Peak position</strong> gives the
+  apparent mass and therefore the oligomeric state &mdash; with the caveat below.
+  <strong>Peak symmetry</strong> is the monodispersity readout: a trailing edge means a
+  dissociating or interacting system, a leading shoulder means a higher oligomer in slow exchange.
+  <strong>Void peak area</strong> is the aggregate fraction, and because scattering and absorbance
+  both over-weight large species, a void peak that looks like 10&nbsp;% of the \(A_{280}\) can be
+  well under 1&nbsp;% of the moles.</p>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>SEC reports hydrodynamic volume, not mass. An elongated or flexible particle elutes early
+    and is routinely over-assigned by a factor of two &mdash; a 150&nbsp;kDa elongated dimer and a
+    300&nbsp;kDa globular tetramer are indistinguishable on the column. The only way to break the
+    degeneracy is to put a light-scattering detector in line (SEC-MALS gives the true molar mass
+    from the Rayleigh ratio, independent of shape) or to look at the particles. This is one of the
+    things negative stain is genuinely good for.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.3 &mdash; Reading a Superose 6 trace</div>
+    <div class="bd">
+      <p><b>Problem.</b> On a Superose&nbsp;6 Increase 10/300 column
+      (\(V_t = 24.0\ \mathrm{mL}\), \(V_0 = 8.0\ \mathrm{mL}\)) you ran two standards,
+      thyroglobulin (669&nbsp;kDa) at \(V_e = 11.4\ \mathrm{mL}\) and aldolase (158&nbsp;kDa) at
+      \(V_e = 13.9\ \mathrm{mL}\). Your construct, whose sequence mass is 148&nbsp;kDa, elutes at
+      \(V_e = 12.4\ \mathrm{mL}\). What is its apparent mass, and what does that tell you?</p>
+      <p><b>Solution.</b> Partition coefficients:
+      \(K_{\mathrm{av}}(\mathrm{thyro}) = (11.4-8.0)/16.0 = 0.213\),
+      \(K_{\mathrm{av}}(\mathrm{aldolase}) = (13.9-8.0)/16.0 = 0.369\),
+      \(K_{\mathrm{av}}(\mathrm{sample}) = (12.4-8.0)/16.0 = 0.275\).
+      The calibration slope is
+      \[ m = \frac{0.369-0.213}{\log_{10}158 - \log_{10}669}
+          = \frac{0.156}{2.199-2.825} = -0.249\ \text{per decade of } M/\mathrm{kDa}. \]
+      Interpolating from the thyroglobulin point,
+      \(\log_{10}(M_{\mathrm{app}}/\mathrm{kDa}) = 2.825 + (0.275-0.213)/(-0.249)
+      = 2.825 - 0.249 = 2.576\), so \(M_{\mathrm{app}} = 10^{2.576} = 377\ \mathrm{kDa}\).</p>
+      <p><b>Answer.</b> An apparent 377&nbsp;kDa for a 148&nbsp;kDa sequence &mdash; a ratio of
+      2.5. <b>Sanity check and interpretation.</b> The sample sits between the two standards, so
+      this is an interpolation rather than an extrapolation and the calibration is being used
+      where it is valid. But the ratio 2.5 is not an oligomeric state: it is consistent with a
+      compact trimer, with an elongated dimer (a prolate particle of axial ratio 3 elutes roughly
+      as twice its mass), or with a monomer carrying a 40&nbsp;kDa disordered extension that
+      doubles its hydrodynamic volume. SEC cannot separate these three. SEC-MALS would give the
+      true mass and settle the oligomer question; two hundred negative-stain particles
+      (&sect;7) would settle the shape question in an afternoon. Run both before you book a Krios.</p>
+    </div>
+  </div>
+
+  <h3>Dynamic light scattering</h3>
+
+  <p>DLS measures the intensity autocorrelation of scattered light, whose decay rate
+  \(\Gamma = D q^{2}\) (with \(q = 4\pi n_{\mathrm{ref}}\sin(\theta/2)/\lambda_{\mathrm{light}}\))
+  gives the translational diffusion coefficient, and hence the hydrodynamic radius through
+  Stokes&ndash;Einstein:</p>
+
+  <div class="keyeq">
+    <span class="tag">Stokes&ndash;Einstein</span>
+    \[ D = \frac{k_{\mathrm B}T}{6\pi\eta a_{\mathrm h}} \]
+  </div>
+
+  <p>This same equation reappears twice more in these two chapters: in &sect;3 below as the
+  collision rate that drives aggregation, and in <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>&nbsp;&sect;5 as
+  the time a particle takes to find the air&ndash;water interface. It is the most load-bearing
+  formula in sample preparation.</p>
+
+  <p>The number to read off a DLS run is not \(a_{\mathrm h}\) but the polydispersity index, the
+  squared coefficient of variation of the size distribution. PDI&nbsp;&lt;&nbsp;0.1 is
+  monodisperse and a good cryo prospect; 0.1&ndash;0.2 is tolerable; above 0.25 the sample is
+  heterogeneous or aggregating. Remember that scattered intensity goes as the sixth power of
+  radius for particles small compared with the wavelength, so a 1&nbsp;% number fraction of
+  10&times;-radius aggregate contributes \(10^{6}\times0.01 = 10^{4}\) times the intensity of the
+  monomer population &mdash; DLS is a superbly sensitive aggregate detector and a poor mass
+  spectrometer.</p>
+
+  <h3>Thermal stability</h3>
+
+  <p>A melting temperature is a proxy for conformational robustness, and the <em>shift</em> in
+  \(T_m\) across a buffer screen is the cheapest route to a better sample. Nano-differential
+  scanning fluorimetry (nanoDSF) follows the 350/330&nbsp;nm tryptophan fluorescence ratio; the
+  older Thermofluor assay follows SYPRO Orange binding to exposed hydrophobic surface.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the two-state melting curve and what \(\Delta T_m\) buys you</div>
+    <div class="bd">
+      <p>Take a reversible two-state equilibrium \(\mathrm{N}\rightleftharpoons\mathrm{U}\) with
+      equilibrium constant \(K(T) = [\mathrm U]/[\mathrm N]\) and unfolded fraction
+      \(f_{\mathrm U} = K/(1+K)\). The van 't Hoff relation,</p>
+      \[ \frac{\mathrm d \ln K}{\mathrm d(1/T)} = -\frac{\Delta H_{\mathrm{vH}}}{R}, \]
+      <p>integrated from the midpoint \(T_m\) (where \(K=1\), \(\ln K = 0\)) gives</p>
+      \[ \ln K(T) = -\frac{\Delta H_{\mathrm{vH}}}{R}\left(\frac{1}{T}-\frac{1}{T_m}\right)
+         \quad\Longrightarrow\quad
+         f_{\mathrm U}(T) = \left[1+\exp\!\left(\frac{\Delta H_{\mathrm{vH}}}{R}
+         \left(\frac1T-\frac1{T_m}\right)\right)\right]^{-1}. \]
+      <p>Differentiating at \(T = T_m\), the slope of the transition is
+      \(\mathrm df_{\mathrm U}/\mathrm dT = \Delta H_{\mathrm{vH}}/(4RT_m^{2})\), so the
+      transition width (the reciprocal of that slope) is
+      \(\Delta T \approx 4RT_m^{2}/\Delta H_{\mathrm{vH}}\). A sharp transition means a large
+      \(\Delta H_{\mathrm{vH}}\) and therefore a cooperative, well-folded domain; a broad or
+      multi-step transition means independently melting domains or a mixture &mdash; which is
+      exactly the heterogeneity that destroys a 3D classification.</p>
+      <p><b>Why a buffer shift matters.</b> At the preparation temperature \(T_0\) (277&nbsp;K on
+      ice) the unfolded fraction is \(f_{\mathrm U}(T_0)\), which for
+      \(T_m - T_0 \gtrsim 20\ \mathrm{K}\) is negligible. What a \(+5\ \mathrm K\) shift in
+      \(T_m\) really buys is not a lower \(f_{\mathrm U}\) at the bench but a lower rate of the
+      irreversible step that follows unfolding, and a larger margin against the local
+      destabilisation imposed by the air&ndash;water interface
+      (<a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>). Empirically a ligand or buffer that raises \(T_m\) by
+      more than about 3&nbsp;K is worth carrying into grid preparation; one that lowers it is worth
+      abandoning.</p>
+      <p><b>Assumptions.</b> Two states, reversibility (usually false for the aggregating proteins
+      you care about, so \(T_m\) is an apparent, scan-rate dependent quantity), and
+      \(\Delta C_p = 0\) over the transition. None of these invalidates \(\Delta T_m\) as a
+      <em>comparative</em> screen, which is all it is used for.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 12.4 &mdash; A buffer screen that changed the project</div>
+    <div class="bd">
+      <p>A 230&nbsp;kDa ATPase melts at 42&nbsp;&deg;C in 20&nbsp;mM HEPES pH&nbsp;7.5,
+      150&nbsp;mM NaCl, with a broad two-step transition. A 96-condition nanoDSF screen finds
+      \(T_m = 51\ \mathrm{^\circ C}\) in 20&nbsp;mM Tris pH&nbsp;8.0, 300&nbsp;mM NaCl, 2&nbsp;mM
+      MgCl\(_2\), 1&nbsp;mM ADP, and the transition becomes single and sharp. The SEC peak in the
+      new buffer is symmetric with no void peak. The interpretation is specific: the nucleotide is
+      a structural ligand, the second melting step in the original buffer was the apo nucleotide-binding
+      domain, and the sample was previously a mixture of two conformers. The cryo consequence is
+      that 3D classification will now find one class instead of three underpopulated ones.
+      The cost is that 300&nbsp;mM NaCl reduces contrast (&sect;4) and the ADP fixes the enzyme in
+      one state &mdash; which is a scientific choice, not a technical one.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 12.5 &mdash; When good biophysics still fails at the grid</div>
+    <div class="bd">
+      <p>A 90&nbsp;kDa soluble enzyme gives a textbook symmetric SEC peak, PDI&nbsp;=&nbsp;0.05 by
+      DLS, \(T_m = 58\ \mathrm{^\circ C}\), and beautiful negative-stain class averages. On cryo
+      grids it gives only top views and the 2D classes are smeared. Nothing in the solution
+      measurements was wrong: all three report on the <em>bulk</em> solution, and the particle
+      spends its last seconds before vitrification at an interface that none of them samples. This
+      is the systematic blind spot of solution biophysics, and the reason
+      <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a> exists. The correct reading of this result is not
+      &ldquo;the biophysics lied&rdquo; but &ldquo;the biochemistry is finished; the problem is now
+      the grid&rdquo;.</p>
+    </div>
+  </div>
+
+  <h2 id="ch12-s3">3. The concentration paradox</h2>
+
+  <p>Section&nbsp;1 said you need several mg&middot;mL\(^{-1}\). Everything that damages a protein
+  in solution gets worse as the concentration rises. The two requirements are in direct conflict,
+  and understanding the <em>scaling</em> of each tells you where the compromise sits.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; collision rate, the stability ratio, and why concentration
+    is not the whole story</div>
+    <div class="bd">
+      <p>Smoluchowski's result for diffusion-limited coagulation of identical spheres of radius
+      \(a\): two particles react when their centres approach \(2a\), and the steady-state flux of
+      particles onto one target is \(J = 4\pi (2a)(2D) n\), where the factor \(2D\) is the
+      relative diffusion coefficient of the pair. Substituting \(D = k_{\mathrm B}T/(6\pi\eta a)\)
+      the radius cancels exactly:</p>
+      \[ k_{\mathrm{diff}} = 16\pi a D = \frac{16\pi a k_{\mathrm B}T}{6\pi \eta a}
+         = \frac{8 k_{\mathrm B}T}{3\eta}. \]
+      <p>At 4&nbsp;&deg;C (\(T = 277\ \mathrm K\), \(\eta = 1.57\ \mathrm{mPa\,s}\)),
+      \(k_{\mathrm{diff}} = 8(1.381\times10^{-23})(277)/(3\times1.57\times10^{-3})
+      = 6.5\times10^{-18}\ \mathrm{m^{3}s^{-1}}\). Note what has happened: <strong>the
+      diffusion-limited collision rate constant does not depend on particle size</strong>, only on
+      temperature and viscosity.</p>
+      <p>Real proteins do not stick on every collision. Write the sticking probability as
+      \(1/W\), where \(W\) is the Fuchs stability ratio &mdash; the factor by which the
+      electrostatic and hydration repulsion between two approaching proteins slows coagulation
+      below the diffusion limit. The second-order loss of monomer
+      \(\mathrm dn/\mathrm dt = -k_{\mathrm{diff}} n^{2}/W\) has half-life</p>
+      \[ t_{1/2} = \frac{W}{k_{\mathrm{diff}}\, n_0}. \]
+      <p>The concentration enters linearly. <strong>Halving the concentration doubles the shelf
+      life; changing the buffer so that \(W\) rises by a factor of ten multiplies it by
+      ten.</strong> That asymmetry is why buffer optimisation beats dilution.</p>
+      <p><b>Assumptions.</b> Spherical particles, no hydrodynamic interaction correction, a
+      collision-limited rather than reaction-limited pathway, and an irreversible first step.
+      Real protein aggregation is often nucleated and therefore has a lag phase this model has
+      no room for.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.6 &mdash; How often does a protein molecule collide?</div>
+    <div class="bd">
+      <p><b>Problem.</b> At 1&nbsp;mg&middot;mL\(^{-1}\) and 150&nbsp;kDa on ice, how often does a
+      given molecule collide with another? If the sample is stable for a week, what is \(W\)?</p>
+      <p><b>Solution.</b> \(n_0 = 4.02\times10^{21}\ \mathrm{m^{-3}}\) (Example&nbsp;12.1 in SI
+      units). Collision frequency per molecule
+      \(= k_{\mathrm{diff}} n_0 = 6.5\times10^{-18}\times4.02\times10^{21}
+      = 2.6\times10^{4}\ \mathrm{s^{-1}}\): one collision every 38&nbsp;&micro;s.
+      The diffusion-limited half-life would be
+      \(t_{1/2} = 1/(k_{\mathrm{diff}}n_0) = 38\ \mathrm{\mu s}\).
+      Observed stability of one week is \(6.05\times10^{5}\ \mathrm s\), so
+      \(W = t_{1/2}k_{\mathrm{diff}}n_0 = 6.05\times10^{5}\times2.6\times10^{4}
+      = 1.6\times10^{10}\).</p>
+      <p><b>Answer.</b> About \(2.6\times10^{4}\) collisions per second per molecule, and a
+      stability ratio of order \(10^{10}\). <b>Sanity check and the lesson.</b> A stable protein
+      survives ten billion collisions before one of them sticks. Aggregation is therefore not
+      controlled by how often molecules meet &mdash; that is fixed by temperature and viscosity
+      &mdash; but entirely by what happens when they do. A buffer change that shifts the surface
+      charge or adds an osmolyte alters \(W\) by orders of magnitude; dropping the concentration
+      twofold alters \(t_{1/2}\) by two.</p>
+    </div>
+  </div>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>The concentration paradox is asymmetric in a way that tells you what to do. Particle
+    density in the image is <em>linear</em> in \(c\) (&sect;1). Bulk aggregation is
+    <em>quadratic</em> in \(c\). Interface loading, which turns out to be the dominant damage
+    mechanism, goes as \(\sqrt{c}\) in its early phase and saturates
+    (<a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>&nbsp;&sect;5). So raising the concentration is the
+    cheapest way to get particles and the most expensive way to get aggregates &mdash; and the
+    useful window is set not by the bulk solution but by how fast the interface fills.</p>
+  </div>
+
+  <h2 id="ch12-s4">4. Buffer: what every additive costs you</h2>
+
+  <p>Image contrast in vitreous ice comes from the difference between the particle's scattering
+  density and the solvent's. In the weak-phase treatment of <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> the
+  recorded modulation is proportional to \(\sigma\,\Delta V_0\,t\), with \(\sigma\) the interaction
+  parameter, \(t\) the particle thickness and \(\Delta V_0\) the difference in mean inner
+  potential between particle and solvent. Mean inner potential tracks mass density closely for
+  low-\(Z\) matter, so to good accuracy</p>
+
+  <div class="keyeq">
+    <span class="tag">Contrast scales with the density difference</span>
+    \[ \text{contrast} \;\propto\; \Delta\rho = \rho_{\mathrm{protein}} - \rho_{\mathrm{solvent}},
+       \qquad \rho_{\mathrm{protein}} \approx 1.35,\quad
+       \rho_{\mathrm{vitreous\ ice}} \approx 0.93\ \mathrm{g\,cm^{-3}}. \]
+  </div>
+
+  <p>Every solute you add raises \(\rho_{\mathrm{solvent}}\) and eats into the 0.42&nbsp;g&middot;cm\(^{-3}\)
+  you started with. Because signal-to-noise enters the Rosenthal&ndash;Henderson particle count
+  quadratically (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>), a fractional contrast loss \(\epsilon\)
+  multiplies the number of particles you need by \((1-\epsilon)^{-2}\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 12.7 &mdash; What glycerol costs</div>
+    <div class="bd">
+      <p><b>Problem.</b> Your protein is stored in 10&nbsp;% (v/v) glycerol. Glycerol has
+      \(\rho = 1.261\ \mathrm{g\,cm^{-3}}\). Estimate the contrast penalty and the extra particles
+      required. Then do 20&nbsp;%.</p>
+      <p><b>Solution.</b> Treating the vitrified solvent as an ideal volume mixture,
+      \(\rho_{\mathrm s} = (1-\phi)\rho_{\mathrm{ice}} + \phi\rho_{\mathrm{gly}}\). At
+      \(\phi = 0.10\): \(\rho_{\mathrm s} = 0.9\times0.93 + 0.1\times1.261 = 0.963\), so
+      \(\Delta\rho = 1.35-0.963 = 0.387\) against 0.420 with no glycerol. Contrast ratio
+      \(0.387/0.420 = 0.921\), i.e. a 7.9&nbsp;% loss, and the particle count multiplies by
+      \((0.921)^{-2} = 1.18\). At \(\phi = 0.20\): \(\rho_{\mathrm s} = 0.996\),
+      \(\Delta\rho = 0.354\), ratio 0.842, particle count \(\times 1.41\).</p>
+      <p><b>Answer.</b> 10&nbsp;% glycerol costs about 8&nbsp;% of your contrast and 18&nbsp;% more
+      particles; 20&nbsp;% costs 16&nbsp;% of contrast and 41&nbsp;% more particles.
+      <b>Sanity check and the other half of the story.</b> An 18&nbsp;% increase in particle count
+      is not, on its own, a reason to remove glycerol. The real objections are mechanical: 20&nbsp;%
+      glycerol roughly doubles the viscosity, so the blotting paper removes far less liquid for a
+      given blot time and the ice comes out thick and variable; and glycerol depresses the water
+      activity enough that the film evaporates and concentrates differently. Against that,
+      doubling the viscosity halves the diffusion coefficient and therefore doubles the time the
+      particle takes to find the interface (<a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>&nbsp;&sect;5), which
+      is a genuine benefit. The practical rule &mdash; reduce glycerol below about 5&nbsp;% if you
+      can, do not agonise if you cannot &mdash; is the resultant of these three effects, not of the
+      contrast term alone.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.8 &mdash; Detergent above the CMC: counting the empty micelles</div>
+    <div class="bd">
+      <p><b>Problem.</b> A membrane protein is purified in 0.03&nbsp;% (w/v) n-dodecyl-&beta;-D-maltoside
+      (DDM; \(M = 510.6\ \mathrm{g\,mol^{-1}}\), CMC \(= 0.17\ \mathrm{mM}\), aggregation number
+      \(N_{\mathrm{agg}} \approx 110\)). The protein is at 1&nbsp;mg&middot;mL\(^{-1}\) and
+      150&nbsp;kDa. How many empty micelles are there per protein particle?</p>
+      <p><b>Solution.</b> Total DDM
+      \(= 0.03\ \mathrm{g}/100\ \mathrm{mL} = 0.3\ \mathrm{g\,L^{-1}}
+      = 0.3/510.6 = 5.88\times10^{-4}\ \mathrm{M} = 0.588\ \mathrm{mM} = 3.5\times\mathrm{CMC}\).
+      Above the CMC the monomer concentration is pinned at the CMC, so the micellised detergent is
+      \(0.588-0.170 = 0.418\ \mathrm{mM}\) and the micelle concentration is
+      \(0.418/110 = 3.80\ \mathrm{\mu M} = 2.29\times10^{15}\ \mathrm{mL^{-1}}\).
+      The protein is at \(4.02\times10^{15}\ \mathrm{mL^{-1}}\) (Example&nbsp;12.1).</p>
+      <p><b>Answer.</b> 0.57 empty micelles per protein molecule. A DDM micelle is about
+      5&ndash;6&nbsp;nm across with roughly 56&nbsp;kDa of mass &mdash; indistinguishable at low
+      resolution from a small protein. <b>Sanity check.</b> At 2&times;&nbsp;CMC
+      (0.0174&nbsp;%) the micelle count falls to \(9.3\times10^{14}\ \mathrm{mL^{-1}}\),
+      0.23 per particle; at 0.05&nbsp;% it rises to 1.1 per particle, so your picked set would be
+      half junk before you started. This is the quantitative reason for the standard advice to
+      exchange into the lowest detergent concentration that keeps the protein soluble, typically
+      1.5&ndash;3&times; CMC, immediately before freezing.</p>
+    </div>
+  </div>
+
+  <table>
+    <caption>Table 12.2 &mdash; buffer components and their cost at the grid. Contrast penalties
+    are computed from the ideal-mixture density model of Example&nbsp;12.7 and are indicative.</caption>
+    <thead><tr><th>Component</th><th>Why it is there</th><th>What it costs</th>
+    <th>Working advice</th></tr></thead>
+    <tbody>
+      <tr><td>Glycerol 5&ndash;20&nbsp;%</td><td>Cryoprotection in the freezer; stabilises against
+          aggregation</td><td>4&ndash;16&nbsp;% contrast; large viscosity rise; thick, variable
+          ice</td><td>Dialyse or SEC it out; &le;&nbsp;5&nbsp;% if it must stay</td></tr>
+      <tr><td>Sucrose, trehalose</td><td>Osmolyte stabilisation</td>
+          <td>Same density penalty as glycerol, plus they do not vitrify cleanly at high
+          concentration</td><td>Avoid for cryo; fine for negative stain</td></tr>
+      <tr><td>NaCl 150&ndash;500&nbsp;mM</td><td>Solubility, \(W\) in &sect;3</td>
+          <td>500&nbsp;mM adds ~2.9&nbsp;% w/v solute: a few per cent of contrast, and a higher
+          inelastic background</td><td>Keep as low as solubility allows; 100&ndash;200&nbsp;mM
+          typical</td></tr>
+      <tr><td>Detergent above CMC</td><td>Membrane-protein solubility</td>
+          <td>Empty micelles that look like particles (Example&nbsp;12.8); surface activity
+          changes blotting</td><td>1.5&ndash;3&times; CMC, exchanged fresh</td></tr>
+      <tr><td>Reducing agent (DTT, TCEP)</td><td>Prevents disulfide crosslinking</td>
+          <td>Negligible contrast cost; DTT oxidises and can cause radiolytic
+          bubbling at high concentration</td><td>1&nbsp;mM TCEP is a good default</td></tr>
+      <tr><td>Phosphate buffer</td><td>Physiological</td>
+          <td>None for cryo &mdash; but it precipitates instantly with uranyl stains
+          (&sect;7)</td><td>Use HEPES or Tris if negative stain is planned</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall &mdash; the cryoprotectant myth</span>
+    <p>Glycerol, sucrose and ethylene glycol are cryoprotectants <em>for bulk freezing</em>, where
+    they suppress ice nucleation in volumes of microlitres and upwards. A 50&nbsp;nm film in a
+    foil hole does not need them: as <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>&nbsp;&sect;3 shows, the
+    expected number of critical nuclei formed in a hole's worth of water during the plunge is of
+    order \(10^{-5}\), so pure buffer vitrifies with enormous margin. Adding a cryoprotectant to a
+    plunge-frozen film buys nothing against devitrification and costs contrast and blotting
+    control. Keep glycerol if it stabilises your protein &mdash; not because it protects the
+    ice.</p>
+  </div>
+
+  <h2 id="ch12-s5">5. Membrane proteins: what the belt does to the particle</h2>
+
+  <p>A membrane protein arrives at the grid wearing something. Each wrapper changes three
+  separate things: the <em>mass and diameter</em> of the object you are aligning, the
+  <em>contrast</em> it presents against ice, and the <em>disorder</em> of the part of that object
+  that is not the protein. The third matters most and is the least discussed.</p>
+
+  <p>Densities are the quickest way in. Protein is 1.35&nbsp;g&middot;cm\(^{-3}\); a detergent or
+  lipid alkyl-chain region is about 0.95&ndash;1.0; vitreous ice is 0.93. So a detergent micelle has
+  almost no contrast against ice at all &mdash; \(\Delta\rho \approx 0.03\) against 0.42 for
+  protein. It is not invisible, however, because it displaces water over a large volume and
+  because its headgroup shell is denser. The practical consequence is that a micelle contributes a
+  weak, broad, <em>low-resolution</em> density that is strong enough to dominate the initial
+  alignment of a small membrane protein and too disordered to contribute any high-resolution
+  signal.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the alignable-mass penalty of a disordered belt</div>
+    <div class="bd">
+      <p>Alignment accuracy in <a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a> is set by the signal available
+      in the resolution band being used. Split the particle's projected scattering density into an
+      ordered part \(O\) (the protein, which is the same in every copy once aligned) and a
+      disordered part \(B\) (the belt, which differs from copy to copy). Averaging \(N\) aligned
+      copies, the ordered part adds coherently as \(N\langle O\rangle\) while the disordered part
+      adds incoherently, contributing variance rather than signal. The per-particle
+      signal-to-noise ratio in the alignment is therefore</p>
+      \[ \mathrm{SNR}_{\mathrm{align}} \;\propto\;
+         \frac{\langle O\rangle^{2}}{\mathrm{Var}(B) + \sigma_{\mathrm{shot}}^{2}} \]
+      <p>so the belt enters the <em>denominator</em>. A belt that carries 40&nbsp;% of the
+      particle's projected density but is randomly configured does not help you align; it
+      actively raises the noise floor. This is why a 60&nbsp;kDa transmembrane domain in a
+      detergent micelle is one of the hardest objects in the field while a 60&nbsp;kDa soluble
+      protein is merely difficult.</p>
+      <p>Define the <em>alignable mass</em> \(M_{\mathrm{eff}}\) as the mass of the ordered part
+      weighted by its contrast. For a protein of mass \(M_{\mathrm P}\) with an extramembrane
+      (soluble) fraction \(f\) and a belt of mass \(M_{\mathrm B}\) and relative contrast
+      \(\kappa = \Delta\rho_{\mathrm B}/\Delta\rho_{\mathrm P}\),</p>
+      \[ M_{\mathrm{eff}} \approx M_{\mathrm P}\Big(f + (1-f)\,\eta_{\mathrm{ord}}\Big),
+         \qquad
+         \text{noise contribution} \propto \kappa^{2} M_{\mathrm B}^{2}\,(1-\eta_{\mathrm B}), \]
+      <p>with \(\eta\) the ordered fractions. The design goal of every alternative to detergent is
+      to raise \(\eta_{\mathrm B}\): a nanodisc belt is a <em>protein</em> scaffold and is
+      partially ordered, so it both contributes contrast (\(\kappa \approx 1\) for the MSP belt)
+      and can be aligned on. That is the whole argument in one line.</p>
+    </div>
+  </div>
+
+  <table>
+    <caption>Table 12.3 &mdash; membrane-protein wrappers. Diameters and masses are typical; the
+    &ldquo;appearance&rdquo; column describes the 2D class average.</caption>
+    <thead><tr><th>Wrapper</th><th>Added mass / size</th><th>Contrast vs ice</th>
+      <th>Appearance in 2D</th><th>Alignability</th></tr></thead>
+    <tbody>
+      <tr><td>Detergent micelle (DDM, LMNG, GDN)</td>
+          <td>~40&ndash;80&nbsp;kDa; 5&ndash;7&nbsp;nm belt</td>
+          <td>Very low (\(\Delta\rho\approx0.03\text{--}0.07\))</td>
+          <td>Fuzzy grey halo with no internal feature; often the only thing visible in the first
+          2D round</td>
+          <td>Poor: disordered, variable in size, and it delipidates the protein</td></tr>
+      <tr><td>Nanodisc (MSP1D1, MSP1E3D1, saposin)</td>
+          <td>2&times;22&ndash;32&nbsp;kDa belt + 120&ndash;250 lipids; 9.7&ndash;12.9&nbsp;nm
+          disc</td>
+          <td>Belt is protein, so high; lipid core low</td>
+          <td>A distinct rim with a darker ring: the belt is visible and often resolved as a
+          double density</td>
+          <td>Good: the rim is a real, alignable feature and defines the membrane plane</td></tr>
+      <tr><td>Amphipol (A8-35)</td><td>~30&ndash;60&nbsp;kDa polymer; conforms to the protein</td>
+          <td>Low to moderate</td>
+          <td>Smooth, slightly denser than a micelle, no internal structure</td>
+          <td>Moderate: more stable than detergent, still disordered; trapped irreversibly</td></tr>
+      <tr><td>SMALP / DIBMA (styrene-maleic acid)</td>
+          <td>Polymer belt, 9&ndash;15&nbsp;nm disc, keeps native lipid</td>
+          <td>Low; polymer is not very dense</td>
+          <td>Variable disc size is the characteristic signature &mdash; the 2D classes differ in
+          diameter</td>
+          <td>Poor to moderate: native lipid is the scientific attraction, size heterogeneity the
+          cost</td></tr>
+      <tr><td>Peptidisc, salipro</td><td>Small peptide belt, tight</td><td>Moderate</td>
+          <td>Compact; minimal halo</td><td>Moderate to good; less mature than nanodiscs</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box worked">
+    <div class="hd">Example 12.9 &mdash; How much of a small receptor is micelle?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 100&nbsp;kDa transmembrane receptor has a transmembrane region of
+      35&nbsp;kDa and an extracellular domain of 65&nbsp;kDa, and sits in a DDM micelle of
+      56&nbsp;kDa. Compare the projected scattering contributions of protein and micelle, and
+      comment on the alignability.</p>
+      <p><b>Solution.</b> Work in units of mass&nbsp;&times;&nbsp;relative contrast. Protein:
+      \(100\ \mathrm{kDa}\times\kappa_{\mathrm P}\) where
+      \(\kappa_{\mathrm P} = \Delta\rho_{\mathrm P}/\Delta\rho_{\mathrm P} = 1\), so 100 units.
+      Micelle: taking the alkyl core at \(\rho = 0.97\) and allowing for the denser maltoside
+      headgroups, the volume-averaged micelle density is about
+      \(1.02\ \mathrm{g\,cm^{-3}}\), so \(\Delta\rho_{\mathrm B} = 1.02-0.93 = 0.09\) and
+      \(\kappa_{\mathrm B} = 0.09/0.42 = 0.21\). Micelle contribution
+      \(= 56\times0.21 = 12\) units. So the micelle is about
+      \(12/(100+12) = 11\ \%\) of the total projected density.</p>
+      <p><b>Answer.</b> The micelle contributes roughly a tenth of the contrast but nearly a third
+      of the mass and a third of the diameter. <b>Sanity check and interpretation.</b> Eleven per
+      cent sounds harmless, and at high resolution it is &mdash; the micelle has no signal beyond
+      about 10&nbsp;&aring;. The damage is at the low frequencies that drive the first alignment
+      rounds, where the micelle is a 6&nbsp;nm feature of variable size and shape attached to a
+      3.5&nbsp;nm transmembrane helix bundle. The practical consequence is standard and worth
+      stating as a rule: <em>for a membrane protein, the alignable object is the extramembrane
+      domain</em>. A 100&nbsp;kDa receptor with a 65&nbsp;kDa extracellular domain is a tractable
+      target; the same receptor with a 10&nbsp;kDa extracellular domain is not, which is why
+      fiducial fusions &mdash; a bound Fab, a legobody, a BRIL&ndash;anti-BRIL module &mdash; are
+      standard practice rather than a confession of weakness.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 12.10 &mdash; Reading the wrapper off the 2D classes</div>
+    <div class="bd">
+      <p>Three data sets on the same transporter. <strong>(a)</strong> In DDM the 2D classes show
+      a featureless ellipse about 9&nbsp;nm across with a slightly darker centre; the class
+      averages are blurred and the angular distribution is dominated by one view. Diagnosis: the
+      micelle is being aligned, not the protein. <strong>(b)</strong> In MSP1D1 nanodiscs the
+      classes show a sharp 10&nbsp;nm disc with a clear double-walled rim and, in side views,
+      the characteristic flat lipid bilayer bounded by two belt densities, with the protein
+      protruding. Diagnosis: good &mdash; the belt is an alignment anchor and the membrane normal
+      is defined. <strong>(c)</strong> In SMALPs the classes sort by <em>diameter</em>: three
+      classes at 9, 11 and 14&nbsp;nm, all with the same protein inside. Diagnosis: the polymer
+      disc size is heterogeneous. This is not a failure of the protein and it does not prevent a
+      structure, but it means every 3D class will be contaminated by disc-size variation and the
+      map will have a weak, smeared belt. In each case the wrapper is diagnosable from the class
+      averages alone, before any 3D work.</p>
+    </div>
+  </div>
+
+  <h2 id="ch12-s6">6. Crosslinking and GraFix</h2>
+
+  <p>Glutaraldehyde is a five-carbon dialdehyde that reacts with primary amines &mdash; lysine
+  side chains and the N-terminus &mdash; to form Schiff bases which, in the oligomeric forms that
+  dominate aqueous glutaraldehyde, are stabilised by conjugation into effectively irreversible
+  crosslinks. The span is a few &aring;ngstr&ouml;ms to a couple of nanometres depending on the
+  oligomer, and the reaction runs on a timescale of minutes at 4&nbsp;&deg;C.</p>
+
+  <p>Crosslinking a complex in a tube at working concentration is almost always a mistake, and
+  the reason is a scaling argument identical to the one in &sect;3.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; why gradient fixation works and bulk fixation does not</div>
+    <div class="bd">
+      <p>Consider a complex with \(L\) reactive lysines. An <em>intramolecular</em> crosslink
+      requires one activated lysine to find a partner on the same particle; its rate is
+      first-order in particle concentration, \(R_{\mathrm{intra}} = k_1 n\). An
+      <em>intermolecular</em> crosslink requires two particles to meet while one carries an
+      activated group; that rate is second-order, \(R_{\mathrm{inter}} = k_2 n^{2}\). The ratio
+      is</p>
+      \[ \frac{R_{\mathrm{inter}}}{R_{\mathrm{intra}}} = \frac{k_2}{k_1}\,n . \]
+      <p>Everything follows. At fixed total crosslinking extent the fraction of unwanted
+      particle&ndash;particle crosslinks is <em>linear in concentration</em>. Fixing at
+      1&nbsp;mg&middot;mL\(^{-1}\) gives ten times more dimer-of-complex than fixing at
+      0.1&nbsp;mg&middot;mL\(^{-1}\), for the same degree of internal stabilisation.</p>
+      <p>GraFix (Kastner et al., 2008) exploits this by running the fixation <em>inside</em> a
+      10&ndash;30&nbsp;% glycerol density gradient during ultracentrifugation. Three things happen
+      at once. First, the particle is continuously separated from its neighbours, so the local
+      \(n\) seen by a correctly sedimenting complex is small and falling. Second, any
+      particle&ndash;particle crosslink that does form sediments faster and is physically removed
+      from the monomer band. Third, the glutaraldehyde concentration increases down the gradient,
+      so the complex experiences a ramp from essentially zero to ~0.1&nbsp;% over hours rather
+      than a step. The combination means the ratio above is held small throughout, and the
+      harvested fraction is both fixed and monodisperse.</p>
+      <p><b>What the derivation does not say.</b> It says nothing about whether the fixed
+      conformation is the native one. Crosslinking is fast compared with nothing in particular; if
+      the complex interconverts between states on a timescale slower than the fixation, you
+      capture whatever distribution existed, but if it interconverts faster you capture a
+      population biased towards whichever state has the most accessible lysine pairs. There is no
+      way to detect this from the map.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 12.11 &mdash; A legitimate use and an illegitimate one</div>
+    <div class="bd">
+      <p><strong>Legitimate.</strong> A 700&nbsp;kDa transcription complex assembled from six
+      purified components with a \(K_d\) of ~100&nbsp;nM for the weakest subunit. At the
+      300&nbsp;nM working concentration needed for grids, roughly a quarter of the complex is
+      dissociated at equilibrium, and the dilution that occurs in the thin film plus the enormous
+      surface-to-volume ratio of the film pushes it further. GraFix traps the assembled state at
+      the concentration where it is assembled, and the 2D classes change from &ldquo;core plus
+      smear&rdquo; to a complete particle. Here crosslinking is solving a thermodynamic problem
+      that cannot be solved any other way.</p>
+      <p><strong>Illegitimate.</strong> A construct that gives a polydisperse SEC trace, a void
+      peak, and negative-stain fields full of ragged clumps. GraFix produces a clean band and
+      2D classes that look like a particle. What has actually happened is that the gradient
+      separated out one size class of aggregate and fixed it. The map that follows is a map of a
+      reproducible aggregate. The distinguishing test is simple and should be routine: <em>does
+      the uncrosslinked sample, examined at the same concentration, show the same particle?</em>
+      If crosslinking changes what the particle <em>is</em> rather than how long it survives, you
+      are covering something up.</p>
+    </div>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Three rules that keep crosslinking honest. (1) Always process an uncrosslinked control to
+    2D classes, even if you never take it further. (2) Quench with 20&ndash;100&nbsp;mM Tris or
+    glycine before the glycerol is removed, or the reaction continues while you concentrate.
+    (3) Remember the glycerol: a GraFix fraction is 10&ndash;30&nbsp;% glycerol and must be
+    dialysed or buffer-exchanged before freezing, both for contrast (Example&nbsp;12.7) and for
+    blotting. A sample that needs GraFix needs an extra half-day, not an extra hour.</p>
+  </div>
+
+  <h2 id="ch12-s7">7. Negative stain: where the contrast comes from</h2>
+
+  <p>Negative staining embeds the specimen in a dried film of a heavy-metal salt. The stain fills
+  the space the protein does not occupy, so the image is a cast of the particle's envelope. The
+  contrast mechanism is completely different from cryo: it is <em>amplitude</em> contrast from
+  electrons scattered outside the objective aperture, not phase contrast, and it is therefore
+  present at zero defocus and at low spatial frequency where the CTF of
+  <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> gives you nothing.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; aperture contrast and the heavy-atom advantage</div>
+    <div class="bd">
+      <p>Start from the screened-Rutherford (Wentzel) elastic cross section in the first Born
+      approximation,</p>
+      \[ \frac{\mathrm d\sigma}{\mathrm d\Omega}
+         = \frac{4\gamma^{2}Z^{2}}{a_0^{2}\,(q^{2}+q_0^{2})^{2}}, \qquad
+         q = \frac{4\pi\sin(\theta/2)}{\lambda}\approx\frac{2\pi\theta}{\lambda}, \qquad
+         q_0 = \frac{Z^{1/3}}{a_0}, \]
+      <p>where \(Z\) is the atomic number, \(a_0 = 0.529\ \mathrm{\mathring A}\) the Bohr radius,
+      \(\gamma\) the relativistic factor and \(q_0^{-1} = a_0 Z^{-1/3}\) the Thomas&ndash;Fermi
+      screening length. For small angles \(2\pi\sin\theta\,\mathrm d\theta = \lambda^{2}q\,\mathrm dq/(2\pi)\),
+      so the cross section for scattering <em>beyond</em> the objective aperture semi-angle
+      \(\theta_{\mathrm{ap}}\) is</p>
+      \[ \sigma(&gt;\theta_{\mathrm{ap}})
+         = \int_{q_{\mathrm{ap}}}^{\infty}
+           \frac{4\gamma^{2}Z^{2}}{a_0^{2}(q^{2}+q_0^{2})^{2}}\,
+           \frac{\lambda^{2} q\,\mathrm dq}{2\pi}
+         = \frac{\gamma^{2}Z^{2}\lambda^{2}}
+                {\pi a_0^{2}\left(q_{\mathrm{ap}}^{2}+q_0^{2}\right)} . \]
+      <p>Two limits are worth noting. With no aperture (\(q_{\mathrm{ap}}\to0\)) this reduces to
+      \(\sigma_{\mathrm{tot}} = \gamma^{2}Z^{4/3}\lambda^{2}/\pi\), the familiar
+      \(Z^{4/3}\) scaling of the total elastic cross section. With a real aperture, and for heavy
+      atoms where \(q_0^{2}\gg q_{\mathrm{ap}}^{2}\), the cross section scales as
+      \(Z^{2}/q_0^{2} = Z^{4/3}a_0^{2}\) again &mdash; but for light atoms, where
+      \(q_{\mathrm{ap}}^{2}\) is comparable to \(q_0^{2}\), the aperture suppresses the cross
+      section further. <strong>The aperture therefore amplifies the heavy-atom advantage beyond
+      the \(Z^{4/3}\) of the total cross section.</strong></p>
+      <p>Now the image. A specimen column containing species \(i\) at number density \(n_i\) over
+      a path length \(t\) transmits, into the aperture, a fraction
+      \(\exp\!\left(-t\sum_i n_i\sigma_i\right)\). Two neighbouring columns &mdash; one through
+      the particle, one through the surrounding medium &mdash; give a recorded contrast</p>
+      \[ C = \frac{I_{\mathrm{medium}} - I_{\mathrm{particle}}}{I_{\mathrm{medium}}}
+           = 1 - \exp\!\big[-\Delta(n\sigma)\,t\big],
+        \qquad \Delta(n\sigma) = (n\sigma)_{\mathrm{medium}} - (n\sigma)_{\mathrm{particle}}, \]
+      <p>which for small arguments is simply \(C \approx \Delta(n\sigma)\,t\). Everything now
+      reduces to evaluating \(n\sigma\) for protein, for vitreous ice and for a dried stain
+      film.</p>
+      <p><b>Assumptions.</b> First Born approximation (good for light atoms at 300&nbsp;kV,
+      marginal for uranium, where the true cross section is somewhat below the Born value);
+      single scattering; Thomas&ndash;Fermi screening with a single parameter per element; and no
+      account of the inelastic channel, which adds roughly \(20/Z\) times the elastic cross
+      section and therefore matters for the light elements and not for the stain. Expect the
+      absolute numbers below to be right to perhaps 20&nbsp;%, and the <em>ratios</em> &mdash; which
+      is what the argument needs &mdash; to be better than that.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.12 &mdash; Stain versus ice, in numbers</div>
+    <div class="bd">
+      <p><b>Problem.</b> At 300&nbsp;kV (\(\lambda = 0.0197\ \mathrm{\mathring A}\),
+      \(\gamma = 1.587\)) with a 10&nbsp;mrad objective aperture, compute \(n\sigma\) for protein,
+      for vitreous ice and for a dried uranyl acetate film, and hence the amplitude contrast of a
+      100&nbsp;&aring;-thick particle in each medium.</p>
+      <p><b>Solution.</b> \(q_{\mathrm{ap}} = 2\pi(0.010)/0.0197 = 3.19\ \mathrm{\mathring A^{-1}}\),
+      so \(q_{\mathrm{ap}}^{2} = 10.2\). The prefactor
+      \(\gamma^{2}\lambda^{2}/(\pi a_0^{2}) = 1.110\times10^{-3}\), giving
+      \(\sigma(&gt;\theta_{\mathrm{ap}}) = 1.110\times10^{-3}Z^{2}/(10.2+q_0^{2})\)
+      in &aring;ngstr&ouml;m squared. Element by element:
+      \(\sigma_{\mathrm H} = 8.07\times10^{-5}\),
+      \(\sigma_{\mathrm C} = 1.82\times10^{-3}\),
+      \(\sigma_{\mathrm N} = 2.34\times10^{-3}\),
+      \(\sigma_{\mathrm O} = 2.90\times10^{-3}\),
+      \(\sigma_{\mathrm S} = 8.65\times10^{-3}\),
+      \(\sigma_{\mathrm U} = 1.132\times10^{-1}\ \mathrm{\mathring A^{2}}\).
+      Uranium alone is 62 times carbon.</p>
+      <p>For <em>protein</em> take the standard atomic composition
+      H\(_{0.50}\)C\(_{0.30}\)N\(_{0.09}\)O\(_{0.10}\)S\(_{0.01}\) (mean 7.29&nbsp;Da per atom), so
+      at \(1.35\ \mathrm{g\,cm^{-3}}\) the atom density is
+      \(n = 0.1116\ \mathrm{\mathring A^{-3}}\) and the composition-weighted mean cross section is
+      \(1.173\times10^{-3}\ \mathrm{\mathring A^{2}}\):
+      \((n\sigma)_{\mathrm{protein}} = 1.308\times10^{-4}\ \mathrm{\mathring A^{-1}}\)
+      (mean free path 764&nbsp;nm).
+      For <em>vitreous ice</em> at \(0.93\ \mathrm{g\,cm^{-3}}\),
+      \(n_{\mathrm{H_2O}} = 0.0311\ \mathrm{\mathring A^{-3}}\),
+      \(\sigma_{\mathrm{H_2O}} = 3.06\times10^{-3}\), so
+      \((n\sigma)_{\mathrm{ice}} = 9.53\times10^{-5}\ \mathrm{\mathring A^{-1}}\) (1050&nbsp;nm).
+      For <em>uranyl acetate dihydrate</em>, UO\(_2\)(CH\(_3\)COO)\(_2\)&middot;2H\(_2\)O,
+      \(M = 424.2\), \(\rho = 2.89\ \mathrm{g\,cm^{-3}}\), formula-unit density
+      \(4.10\times10^{-3}\ \mathrm{\mathring A^{-3}}\) and
+      \(\sigma_{\mathrm{fu}} = 1.445\times10^{-1}\ \mathrm{\mathring A^{2}}\):
+      \((n\sigma)_{\mathrm{stain}} = 5.93\times10^{-4}\ \mathrm{\mathring A^{-1}}\)
+      (169&nbsp;nm).</p>
+      <p>Contrast of a 100&nbsp;&aring; particle:</p>
+      \[ \begin{aligned}
+         \text{in ice:}\quad &amp; \Delta(n\sigma) = 1.308\times10^{-4}-9.53\times10^{-5}
+            = 3.56\times10^{-5}\ \mathrm{\mathring A^{-1}}
+            \;\Rightarrow\; C = 0.36\ \%\\
+         \text{in stain:}\quad &amp; \Delta(n\sigma) = 5.93\times10^{-4}-1.308\times10^{-4}
+            = 4.62\times10^{-4}\ \mathrm{\mathring A^{-1}}
+            \;\Rightarrow\; C = 4.5\ \%
+         \end{aligned} \]
+      <p><b>Answer.</b> Thirteen times more amplitude contrast in stain than in ice.
+      <b>Sanity check and the real comparison.</b> The 0.36&nbsp;% figure for ice is not a
+      prediction that cryo images are useless &mdash; it is a demonstration that cryo-EM
+      <em>cannot work on amplitude contrast</em>, which is exactly why
+      <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> exists. The phase shift of the same particle is
+      \(\Delta\phi = \sigma_{\mathrm{int}}\Delta V_0 t
+      = (6.53\times10^{-4})(3.0\ \mathrm V)(100\ \mathrm{\mathring A}) = 0.196\ \mathrm{rad}\),
+      giving up to \(2\Delta\phi = 39\ \%\) modulation where the CTF reaches unity &mdash; but only
+      in a narrow band of spatial frequencies, only at substantial defocus, and with a dose
+      ceiling of \(\sim 40\ \mathrm{e^-/\mathring A^{2}}\). The stain's 4.5&nbsp;% is available at
+      every frequency, at any defocus, and at a dose you may raise by an order of magnitude
+      because a dried uranium salt film has no high-resolution information left to protect. Since
+      \(\mathrm{SNR}\propto C\sqrt{D}\), a 13&times; contrast advantage with a 10&times; dose
+      advantage is a 40&times; signal-to-noise advantage per particle. <em>That</em> is why you can
+      see single particles by eye in stain and cannot in cryo.</p>
+    </div>
+  </div>
+
+  <p>The widget below computes exactly this comparison from the cross sections above, applied to
+  a real deposited density map, so you can see the two contrast mechanisms side by side and move
+  the parameters that control them. Note in particular what happens to the cryo panel as you
+  take the defocus towards zero, and what happens to the stain panel as the stain layer becomes
+  thinner than the particle.</p>
+
+  <div id="w12-stain"></div>
+
+  <table>
+    <caption>Table 12.4 &mdash; common negative stains, with \(n\sigma\) computed by the model of
+    Example&nbsp;12.12 at 300&nbsp;kV and a 10&nbsp;mrad aperture. Dried-film densities are
+    estimates; the contrast column is for a 100&nbsp;&aring; particle fully embedded.</caption>
+    <thead><tr><th>Stain</th><th>pH</th><th>\(n\sigma\) (&aring;\(^{-1}\))</th>
+      <th>Contrast</th><th>Grain</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Uranyl acetate, 1&ndash;2&nbsp;%</td><td class="num">4.2&ndash;4.5</td>
+          <td class="num">\(5.9\times10^{-4}\)</td><td class="num">4.5&nbsp;%</td>
+          <td class="num">~10&ndash;20&nbsp;&aring;</td>
+          <td>The default. Also fixes the specimen. Low pH is a real constraint.</td></tr>
+      <tr><td>Uranyl formate, 0.7&ndash;2&nbsp;%</td><td class="num">4.2&ndash;4.5</td>
+          <td class="num">\(6.7\times10^{-4}\)</td><td class="num">5.3&nbsp;%</td>
+          <td class="num">~5&ndash;10&nbsp;&aring;</td>
+          <td>Finest grain, best for sub-nanometre stain work; photosensitive, make fresh daily.</td></tr>
+      <tr><td>Methylamine tungstate (NanoW)</td><td class="num">6.5&ndash;7.5</td>
+          <td class="num">~\(9.5\times10^{-4}\)</td><td class="num">~7.9&nbsp;%</td>
+          <td class="num">~10&nbsp;&aring;</td>
+          <td>Neutral pH; the right choice when uranyl precipitates your sample.</td></tr>
+      <tr><td>Ammonium molybdate, 1&ndash;2&nbsp;%</td><td class="num">6.5&ndash;7.0</td>
+          <td class="num">\(4.3\times10^{-4}\)</td><td class="num">3.0&nbsp;%</td>
+          <td class="num">~10&nbsp;&aring;</td>
+          <td>Gentlest, least contrast; good for fragile membrane assemblies.</td></tr>
+      <tr><td>Phosphotungstic acid, 1&nbsp;%</td><td class="num">6&ndash;8</td>
+          <td class="num">\(6.6\times10^{-4}\)</td><td class="num">5.1&nbsp;%</td>
+          <td class="num">~15&nbsp;&aring;</td>
+          <td>High contrast but frequently disrupts membranes and lipid assemblies.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="ch12-s8">8. Doing it, and reading the result</h2>
+
+  <h3>The protocol, with the reason for each step</h3>
+
+  <ol>
+    <li><strong>Glow-discharge</strong> a continuous-carbon grid (typically 400 mesh,
+    carbon-on-copper), 15&nbsp;mA for 30&nbsp;s in air. This makes the carbon hydrophilic so the
+    droplet spreads, and gives it a negative surface charge
+    (<a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>&nbsp;&sect;1). Use within an hour.</li>
+    <li><strong>Apply 3&ndash;4&nbsp;&micro;L</strong> of sample at 10&ndash;50&nbsp;&micro;g&middot;mL\(^{-1}\)
+    &mdash; between twenty and a hundred times more dilute than a cryo grid, because adsorption to
+    a continuous surface concentrates the particles from the whole droplet into a monolayer.
+    Adsorb 30&ndash;60&nbsp;s.</li>
+    <li><strong>Blot</strong> from the edge with filter paper.</li>
+    <li><strong>Wash twice</strong> with water or stain-compatible buffer, blotting between. This
+    removes buffer salts, glycerol and detergent, all of which produce stain artefacts.
+    Phosphate must be removed completely before a uranyl stain touches the grid.</li>
+    <li><strong>Stain twice</strong>: a quick first application that is blotted off immediately,
+    then a 30&nbsp;s application that is blotted to a thin film.</li>
+    <li><strong>Air-dry</strong> completely before loading, or the stain will outgas in the
+    column.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>Uranyl ions precipitate with phosphate, and the precipitate is a dense microcrystalline
+    mess that looks superficially like particles. If your protein is in PBS, buffer-exchange
+    before staining or use methylamine tungstate. The same applies, less dramatically, to
+    carbonate and to high concentrations of citrate or EDTA. Uranyl stains also carry an
+    intrinsic pH constraint: below about pH&nbsp;3.5 the uranyl is soluble but many proteins are
+    not; above about pH&nbsp;5 the uranyl hydrolyses and precipitates. There is no uranyl stain at
+    pH&nbsp;7.</p>
+  </div>
+
+  <h3>What the image shows</h3>
+
+  <p>In the <em>recorded</em> intensity, the stain scatters strongly and the protein does not, so
+  the particle is <strong>bright on a dark background</strong>. Most software and most figures
+  display negative stain inverted, so that particles appear dark, to match the convention used for
+  cryo. Know which convention your display is using before you interpret a density; it is a
+  surprisingly common source of confusion when someone tries to compare a stain class average
+  with a cryo one.</p>
+
+  <table>
+    <caption>Table 12.5 &mdash; reading a negative-stain field.</caption>
+    <thead><tr><th>What you see</th><th>What it is</th><th>What to change</th></tr></thead>
+    <tbody>
+      <tr><td>Even mid-grey background; particles with a crisp bright core and a dark rim;
+          clear separation</td><td>Correct stain thickness</td><td>Nothing &mdash; collect</td></tr>
+      <tr><td>Very dark field, particles barely visible, strong grain</td>
+          <td>Stain too thick (not blotted enough)</td><td>Blot harder, shorter final stain</td></tr>
+      <tr><td>Pale field, particles dark rather than bright, fine decoration on the particle
+          surface</td><td><em>Positive</em> staining: too little stain, so the metal binds
+          directly to the protein</td><td>More stain, less blotting; check the pH</td></tr>
+      <tr><td>Angular, high-contrast objects with straight edges</td>
+          <td>Crystalline stain &mdash; uranyl microcrystals or uranyl phosphate</td>
+          <td>Filter or make fresh stain; remove phosphate</td></tr>
+      <tr><td>Particles clustered along carbon folds and edges</td>
+          <td>Drying artefact; the stain receded and dragged particles</td>
+          <td>Blot from the side, dry faster, lower concentration</td></tr>
+      <tr><td>Uniform ragged clumps of ill-defined size</td><td>Aggregation</td>
+          <td>Go back to &sect;2&ndash;&sect;4; this is a biochemistry problem</td></tr>
+      <tr><td>Particles present but all the same view</td>
+          <td>Preferred orientation <em>on carbon</em></td>
+          <td>Note it, but do not over-read it &mdash; see below</td></tr>
+      <tr><td>Particles with a bright halo and a flattened, angular outline</td>
+          <td>Flattening during drying</td><td>Expected; limits what shape information you can
+          trust</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight &mdash; what negative stain can and cannot tell you</span>
+    <p><strong>It can tell you:</strong> whether the preparation is monodisperse; the approximate
+    size and gross shape of the particle, and therefore whether the SEC mass assignment is
+    believable; whether there is more than one species; whether the complex survives dilution to
+    grid concentration; a low-resolution (20&ndash;25&nbsp;&aring;) initial model good enough to
+    seed a cryo refinement; and whether 2D classification finds consistent, interpretable
+    classes.</p>
+    <p><strong>It cannot tell you:</strong> whether the particle survives the <em>air&ndash;water
+    interface of a thin aqueous film</em> &mdash; the stain grid presents a carbon surface in a
+    receding droplet, which is a completely different interface; the orientation distribution you
+    will get in vitreous ice, because adsorption to glow-discharged carbon is governed by surface
+    charge patches that do not act in a free film; whether high-resolution structure is intact,
+    since the stain grain of 5&ndash;20&nbsp;&aring; is a hard ceiling and the particle interior is
+    never imaged at all; the true dimensions, because dehydration flattens particles in the
+    beam direction by tens of per cent; or what concentration you will need for cryo, since the
+    stain protocol runs 20&ndash;100&times; more dilute.</p>
+    <p>The honest summary: negative stain is a <em>biochemistry</em> assay with excellent
+    signal-to-noise, not a preview of your cryo grid.</p>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 12.13 &mdash; Two stain results and what each actually licenses</div>
+    <div class="bd">
+      <p><strong>(a) Clean stain, failed cryo.</strong> Monodisperse fields, eight well-resolved
+      2D classes covering a range of views, a convincing 22&nbsp;&aring; initial model. On cryo
+      the particles are present at the right density but the 2D classes are smeared blobs.
+      Diagnosis: the biochemistry is fine and the particle is being damaged or oriented by the
+      air&ndash;water interface. The correct next move is <a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>
+      &mdash; surfactant, support film, faster plunging &mdash; not another round of purification.
+      The stain result is what licenses that conclusion: without it you could not exclude the
+      biochemistry.</p>
+      <p><strong>(b) Poor stain, successful cryo.</strong> A large, fragile membrane assembly in
+      nanodiscs gives ragged, inconsistent stain images with apparent aggregation. On cryo the
+      same preparation gives beautiful fields. Diagnosis: the sample was destroyed by the stain,
+      not by the biochemistry &mdash; low-pH uranyl on a lipid-containing particle, plus adsorption
+      to hydrophobic carbon, plus drying. Lipid-containing and detergent-containing samples are
+      the standard case where stain under-reports quality. A negative stain result is strong
+      evidence when positive and weak evidence when negative.</p>
+    </div>
+  </div>
+
+  <h2 id="ch12-s9">9. The decision gate</h2>
+
+  <p>At some point you must decide whether to spend a session. The following triage puts the
+  measurements of this chapter in the order that minimises wasted effort: each test is cheaper
+  than the one after it and can veto it.</p>
+
+  <table>
+    <caption>Table 12.6 &mdash; the triage, in order. &ldquo;Stop&rdquo; means fix the
+    biochemistry before going further.</caption>
+    <thead><tr><th>#</th><th>Test</th><th>Pass criterion</th><th>If it fails</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>SDS-PAGE / mass photometry</td>
+          <td>Expected stoichiometry, no degradation ladder</td>
+          <td>Stop. Construct or protease problem.</td></tr>
+      <tr><td class="num">2</td><td>Analytical SEC</td>
+          <td>Symmetric peak, void fraction &lt; ~5&nbsp;% of \(A_{280}\)</td>
+          <td>Stop. Screen buffers by nanoDSF (&sect;2), then repeat.</td></tr>
+      <tr><td class="num">3</td><td>nanoDSF</td><td>Single sharp transition;
+          \(T_m\) at least ~20&nbsp;K above 4&nbsp;&deg;C</td>
+          <td>Screen additives; a \(+3\ \mathrm K\) shift is worth taking.</td></tr>
+      <tr><td class="num">4</td><td>Negative stain, 2D classes</td>
+          <td>Consistent classes, recognisable particle, &gt; 2 distinct views</td>
+          <td>Stop unless the sample is lipid-containing (Example&nbsp;12.13b).</td></tr>
+      <tr><td class="num">5</td><td>Concentration arithmetic (&sect;1)</td>
+          <td>Achievable \(c\) gives \(\Sigma = 150\text{--}600\ \mathrm{\mu m^{-2}}\)</td>
+          <td>Concentrate, or accept thicker ice, or use a support film.</td></tr>
+      <tr><td class="num">6</td><td>Buffer audit (&sect;4)</td>
+          <td>&le;&nbsp;5&nbsp;% glycerol, &le;&nbsp;200&nbsp;mM salt, detergent &le;&nbsp;3&times; CMC</td>
+          <td>Buffer-exchange on the day. This is an afternoon, not a project.</td></tr>
+      <tr><td class="num">7</td><td>Cryo screening session (2&ndash;4&nbsp;h)</td>
+          <td>Particles in the holes, recognisable 2D classes</td>
+          <td><a href="../ch13-grid-preparation/index.html">Chapter&nbsp;13</a>: this is now a grid problem.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Step&nbsp;4 is the one that takes judgement, and the widget below is practice at it. Each
+  panel is a synthesised 2D class average computed from projections, CTF and shot noise with the
+  pathology named in the key; score each one yourself before revealing the diagnosis.</p>
+
+  <div id="w12-triage"></div>
+
+  <div class="box worked">
+    <div class="hd">Example 12.14 &mdash; A full triage, carried through</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 310&nbsp;kDa four-subunit complex. SEC: main peak symmetric, void peak
+      8&nbsp;% of \(A_{280}\). nanoDSF: \(T_m = 46\ \mathrm{^\circ C}\), single transition. Stock
+      is 0.6&nbsp;mg&middot;mL\(^{-1}\) in 20&nbsp;mM HEPES pH&nbsp;7.5, 200&nbsp;mM NaCl,
+      10&nbsp;% glycerol, 0.5&nbsp;mM TCEP. Negative stain gives consistent triangular particles
+      about 14&nbsp;nm across in three distinct views. Target: R1.2/1.3 foil, 60&nbsp;nm ice.
+      Decide.</p>
+      <p><b>Solution.</b> Step&nbsp;2: an 8&nbsp;% void peak by absorbance is above the 5&nbsp;%
+      flag, but recall from &sect;2 that absorbance over-weights large species; if the aggregate is
+      ten times the monomer radius, 8&nbsp;% of the absorbance is well under 1&nbsp;% of the
+      particles. Not a veto, but collect from the trailing half of the peak. Step&nbsp;3:
+      \(T_m = 46\ \mathrm{^\circ C}\) is 42&nbsp;K above the bench temperature &mdash; comfortable.
+      Step&nbsp;4: three views and a consistent shape &mdash; pass, and the 14&nbsp;nm triangle is
+      consistent with 310&nbsp;kDa (a 310&nbsp;kDa globular protein has a volume of
+      \(310000\times1.21\ \mathrm{\mathring A^{3}/Da} = 3.75\times10^{5}\ \mathrm{\mathring A^{3}}\),
+      i.e. an equivalent sphere of diameter 89&nbsp;&aring; &mdash; a 140&nbsp;&aring; triangular
+      particle is a plausible non-globular arrangement of that volume). Step&nbsp;5:
+      \(n = (0.6/310000)\times6.022\times10^{23} = 1.17\times10^{18}\ \mathrm{L^{-1}}
+      = 1.17\times10^{-6}\ \mathrm{nm^{-3}}\);
+      \(\Sigma = 1.17\times10^{-6}\times60 = 7.0\times10^{-5}\ \mathrm{nm^{-2}}
+      = 70\ \mathrm{\mu m^{-2}}\) &mdash; a factor of two to three below the workable band, i.e.
+      about 12 particles per K3 exposure. Step&nbsp;6: 10&nbsp;% glycerol costs 8&nbsp;% contrast
+      and makes blotting unreliable.</p>
+      <p><b>Answer and action.</b> The biochemistry passes; the <em>formulation</em> does not.
+      Concentrate to 1.5&ndash;2&nbsp;mg&middot;mL\(^{-1}\) while buffer-exchanging into the same
+      buffer without glycerol and with 150&nbsp;mM NaCl, on the morning of freezing, using the
+      trailing half of the SEC peak. That gives
+      \(\Sigma \approx 175\text{--}230\ \mathrm{\mu m^{-2}}\), inside the workable band, with the
+      contrast penalty removed. Freeze a concentration series across the grid box
+      (0.75, 1.5, 3&nbsp;mg&middot;mL\(^{-1}\)) rather than betting on one number.
+      <b>Sanity check.</b> At 2&nbsp;mg&middot;mL\(^{-1}\) and 310&nbsp;kDa, the bulk collision
+      half-life at \(W = 10^{10}\) is \(W/(k_{\mathrm{diff}}n_0)\) with
+      \(n_0 = 3.9\times10^{21}\ \mathrm{m^{-3}}\), i.e. about four days &mdash; long compared with
+      the few hours between concentration and plunging, so concentrating is safe.</p>
+    </div>
+  </div>
+
+  <h2 id="ch12-s10">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>Particle density in a micrograph is \(\Sigma = n t\): concentration times ice thickness.
+    The hole diameter does not enter. Thinning the ice costs particles in exact proportion.</li>
+    <li>Collision rate in solution is fixed by temperature and viscosity alone
+    (\(k_{\mathrm{diff}} = 8k_{\mathrm B}T/3\eta\), independent of size); aggregation is controlled
+    by the stability ratio \(W\), which buffer changes move by orders of magnitude and dilution
+    moves linearly.</li>
+    <li>Every solute raises the solvent density and eats the 0.42&nbsp;g&middot;cm\(^{-3}\) of
+    contrast you start with; the particle count penalty is the square of the contrast loss.</li>
+    <li>A disordered belt enters the alignment signal-to-noise in the denominator. For membrane
+    proteins the alignable object is the extramembrane domain, which is why fiducial fusions are
+    normal practice.</li>
+    <li>GraFix works because intermolecular crosslinking is second-order in concentration while
+    intramolecular is first-order; its legitimacy test is whether the uncrosslinked sample shows
+    the same particle.</li>
+    <li>Negative stain gives roughly thirteen times the amplitude contrast of a protein in ice,
+    at any defocus and any frequency, and tolerates a far higher dose &mdash; a ~40&times; per-particle
+    signal-to-noise advantage. It reports on your biochemistry, not on your future cryo grid.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>You have 2&nbsp;mg&middot;mL\(^{-1}\) of a 65&nbsp;kDa protein and want
+      300&nbsp;particles&nbsp;&micro;m\(^{-2}\). What ice thickness does that imply, and is it
+      sensible? <em>(answer: \(n = 1.85\times10^{-5}\ \mathrm{nm^{-3}}\), so
+      \(t = \Sigma/n = 3\times10^{-4}/1.85\times10^{-5} = 16\ \mathrm{nm}\) &mdash; thinner than
+      the 6.5&nbsp;nm particle is wide is impossible, and 16&nbsp;nm is borderline. Either accept a
+      lower density or raise the concentration; a small protein in thin ice is intrinsically
+      sparse.)</em></li>
+      <li>Two buffers give the same \(T_m\), but one has 300&nbsp;mM NaCl and the other
+      100&nbsp;mM plus 5&nbsp;% glycerol. Which do you freeze in?
+      <em>(answer: neither is obviously better on contrast &mdash; 300&nbsp;mM NaCl adds ~1.8&nbsp;%
+      w/v of solute, 5&nbsp;% glycerol adds a density increment worth ~4&nbsp;% of contrast. The
+      deciding factor is blotting: glycerol raises the viscosity and makes ice thickness
+      irreproducible, so take the salt. If solubility permits, make a third buffer at
+      150&nbsp;mM NaCl with no glycerol.)</em></li>
+      <li>A collaborator reports that crosslinking &ldquo;fixed&rdquo; their polydisperse sample
+      and the 2D classes now look great. What one experiment do you ask for?
+      <em>(answer: 2D classes from the uncrosslinked sample at the same concentration and on the
+      same grid type. If the particle only exists after crosslinking, it is a reproducible
+      aggregate, not a complex.)</em></li>
+      <li>Why is negative stain contrast insensitive to defocus while cryo contrast is not?
+      <em>(answer: stain contrast is amplitude contrast &mdash; electrons removed by the objective
+      aperture &mdash; which is a \(\cos\)-like transfer with a non-zero value at zero defocus and
+      at low frequency. Cryo contrast is phase contrast, which requires the aberration function
+      \(\chi\) to rotate the scattered wave into the imaginary axis, and vanishes at zero defocus
+      and zero \(C_s\) apart from the few per cent of intrinsic amplitude contrast.)</em></li>
+      <li>Your stain images show clean monodisperse particles but only one view. Does that predict
+      preferred orientation in cryo? <em>(answer: no. Adsorption to glow-discharged carbon is
+      driven by surface-charge complementarity with the support; adsorption at a free
+      air&ndash;water interface is driven by hydrophobic patch exposure. They often select
+      different faces, and either can be the restrictive one. Stain orientation bias is
+      information about carbon, not about ice.)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How an image forms — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p04">
+<main>
+<article class="chapter" id="p04">
+  <div class="chapnum">Visual primer &middot; P4</div>
+  <h1>How an image forms</h1>
+  <p class="standfirst">A protein frozen in ice is almost perfectly transparent to electrons. It
+  blocks nothing; it only nudges the electron wave slightly out of step. This chapter shows how a
+  microscope turns that invisible nudge into a picture, why the picture is deliberately taken out
+  of focus, and what the &ldquo;contrast transfer function&rdquo; that everyone talks about
+  actually is.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>say what can happen to an electron in the sample, and which outcome carries the image;</li>
+      <li>explain why an in-focus image of a thin biological sample shows almost nothing;</li>
+      <li>use arrows on a clock face to predict whether two waves reinforce, cancel, or ignore each other;</li>
+      <li>describe how the objective lens sorts the scattered wave by angle, and why fine detail travels at high angle;</li>
+      <li>read a contrast transfer function and a set of Thon rings, and choose a defocus;</li>
+      <li>explain what envelopes are and how CTF correction puts the image right.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/gmZ-vzB5lyI">Amplitude and phase contrast<small>G. Jensen &middot; Part 3 &middot; 51 min</small></a></li>
+    <li><a href="https://youtu.be/YXIvVCoHbp4">Wave propagation and phase shifts<small>G. Jensen &middot; Part 3 &middot; 30 min</small></a></li>
+    <li><a href="https://youtu.be/mPynoF2j6zc">The contrast transfer function<small>G. Jensen &middot; Part 3 &middot; 33 min</small></a></li>
+    <li><a href="https://youtu.be/izLp5vpoFyQ">Defocus and its effects<small>G. Jensen &middot; Part 3 &middot; 21 min</small></a></li>
+    <li><a href="https://youtu.be/joNEW0Nb2no">Envelopes<small>G. Jensen &middot; Part 3 &middot; 16 min</small></a></li>
+    <li><a href="https://youtu.be/GYDLhg49UQA">CTF correction<small>G. Jensen &middot; Part 3 &middot; 31 min</small></a></li>
+  </ul>
+
+  <h2 id="p04-s1">1. Three things can happen to an electron</h2>
+
+  <p class="lead">Start with the electron as a particle. On its way through the sample it meets
+  atoms, and one of three things happens.</p>
+
+  <ul>
+    <li><strong>Nothing.</strong> It passes between the atoms and carries straight on. In a thin
+    sample this is the fate of most electrons.</li>
+    <li><strong>Elastic scattering.</strong> It is pulled sideways by the positive charge of an
+    atomic nucleus and leaves in a new direction with all of its energy. These electrons carry the
+    information about where the atoms are.</li>
+    <li><strong>Inelastic scattering.</strong> It collides with one of the sample's own electrons
+    and gives up some energy. That energy breaks chemical bonds: this is radiation damage. The
+    electron, now slightly slower, is focused in the wrong place and only adds fog.</li>
+  </ul>
+
+  <div id="wp04-fates"></div>
+
+  <p>Two lessons are already visible. The sample must be <strong>thin</strong>: in a slab a few
+  hundred nanometres thick most electrons have lost energy, and many have been scattered more than
+  once, which scrambles the record of where they went. And the useful events are the rarer ones:
+  for every two electrons that scatter elastically in ice, about three scatter inelastically and
+  do damage.</p>
+
+  <h2 id="p04-s2">2. The puzzle: nothing is blocked</h2>
+
+  <p>The obvious way to make a picture is by shadow. A dense object throws electrons out of the
+  beam, at angles so high that they miss the lens or are stopped by the objective aperture, so
+  fewer electrons arrive behind it and it looks dark. This is <strong>amplitude contrast</strong>,
+  and it is how a gold bead or a heavy-metal stain shows up.</p>
+
+  <p>Protein and ice, though, are made of the same light atoms at nearly the same density. Protein
+  removes barely more electrons than the water it displaces. If shadows were all we had, an
+  unstained protein in ice would be a faint smudge worth less than a tenth of the signal we
+  actually get. The rest comes from somewhere else, and to find it we have to stop thinking of the
+  electron as a particle.</p>
+
+  <h2 id="p04-s3">3. Think in waves: the sample dents the wavefront</h2>
+
+  <p>Each electron arrives at the sample as a broad, flat wave: picture the long straight crests of
+  ocean swell approaching a beach. Inside matter the wave travels a little differently than in
+  vacuum, and the more matter it crosses, the further its crests get <em>out of step</em> with the
+  parts of the wave that passed through less. The wave that leaves the sample is as tall as the
+  wave that entered, but its crests are no longer straight. They carry a faint imprint of the
+  sample, written as a shift of the crests rather than as a shadow.</p>
+
+  <p>The amount by which a wave is out of step is its <strong>phase</strong>, measured as an angle:
+  360&deg; is one whole wavelength. A sample that changes only the phase is called a
+  <strong>phase object</strong>, and a frozen protein is a weak one. A wave passing through the wall
+  of an apoferritin molecule is shifted by about 5&deg; relative to a wave passing through ice
+  alone.</p>
+
+  <div id="wp04-phaseobject"></div>
+
+  <div class="bigidea">
+    <span class="lbl">The problem in one sentence</span>
+    <p>A detector counts electrons, and the number it counts depends only on the height of the
+    wave, never on its phase. The sample changed only the phase. A perfect, in-focus microscope
+    would therefore record a perfectly blank picture.</p>
+  </div>
+
+  <h2 id="p04-s4">4. When does a small wave show? Arrows on a clock</h2>
+
+  <p>To see how phase can be turned into something a detector notices, split the dented wave into
+  two parts: the original flat wave, as if the sample were not there, plus a small extra wave that
+  the sample added. The first is the <strong>unscattered</strong> wave; the second is the
+  <strong>scattered</strong> wave. What the detector sees is their sum.</p>
+
+  <p>A convenient way to add waves is to draw each as an arrow. The length of the arrow is the
+  height of the wave, and its direction, like the hand of a clock, is its phase. To add two waves
+  you put the arrows tip to tail. The detector responds to the <em>length</em> of the total arrow,
+  squared.</p>
+
+  <div id="wp04-phasor"></div>
+
+  <p>The last step of that sequence is the heart of the matter. Scattering by a weak phase object
+  always produces a scattered wave a quarter of a cycle, 90&deg;, out of step with the unscattered
+  wave. And 90&deg; is exactly the case in which a small arrow changes the length of a large one
+  least. The information is there, but it is pointing in the one direction the detector cannot
+  see.</p>
+
+  <p>The remedy is clear in principle: <strong>turn the small arrow by another quarter
+  cycle</strong>, so that it lines up with the large one. Everything else in this chapter is about
+  how the microscope does that, and what it costs.</p>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">A scattered wave one-tenth the height of the unscattered wave arrives exactly 90&deg; out of step with it. By how much does the number of electrons detected change?</p>
+    <button>By about 20 %.</button>
+    <button>By about 10 %.</button>
+    <button>By about 1 %.</button>
+    <p class="why">Tip to tail at a right angle, the total arrow has length
+    &radic;(1&sup2; + 0.1&sup2;) = 1.005, and the detector responds to the square of that, 1.01: a
+    1&nbsp;% change. Lined up instead, the same small wave would change the count by about
+    20&nbsp;%.</p>
+  </div>
+
+  <h2 id="p04-s5">5. Let the wave travel: contrast appears out of focus</h2>
+
+  <p>The simplest way to turn the arrow needs no extra hardware. Just let the dented wave travel on
+  for a while before recording it.</p>
+
+  <p>A dent in a wavefront does not stay put. As the wave moves forward, each part of it spreads
+  sideways and overlaps with its neighbours, and where the overlapping parts are in step the wave
+  grows, where they are out of step it shrinks. A wave that left the sample with a perfectly even
+  height develops bright and dark fringes a short distance downstream. Those fringes are something
+  a detector can count.</p>
+
+  <p>The picture below is not a sketch. It is the electron wave from a row of real protein
+  density, calculated exactly. The line across the middle is the plane of the sample. Each row
+  shows the brightness a detector would record if the microscope were focused on that plane
+  instead of on the sample. Below the middle line is the wave as it really travels on down the
+  column. Above the line the lens is focused on a plane the wave has not reached yet; what it
+  records there is the same spreading run backwards, with dark and light exchanged.</p>
+
+  <div id="wp04-propagate"></div>
+
+  <p>Focusing the microscope on a plane a little away from the sample is called
+  <strong>defocus</strong>. Nothing is moved; the current in the objective lens is changed
+  slightly. Cryo-EM images are taken with the lens weakened, which puts the plane in focus about a
+  micrometre <em>above</em> the sample. This is <strong>underfocus</strong>, and on this side protein
+  appears dark against lighter ice. It is why every cryo-EM image is deliberately out of focus,
+  and why &ldquo;defocus&rdquo; is the first number quoted for any data set.</p>
+
+  <div class="callout note">
+    <span class="lbl">Look again at the fringes</span>
+    <p>Close to focus, only the sharp edges show. Further away the broad shape of the protein
+    appears, but the fine fringes multiply and overlap. Defocus does not treat all sizes of detail
+    alike. To say exactly how, we need one more idea: the lens sorts the wave by angle.</p>
+  </div>
+
+  <h2 id="p04-s6">6. The lens sorts the wave by angle</h2>
+
+  <p>Consider scatterers arranged with a regular spacing, like atoms along a helix or the two
+  walls of a membrane. Each sends out circular ripples. In most directions the ripples from
+  neighbouring scatterers arrive out of step and cancel. In a few special directions they arrive
+  exactly one wavelength apart and reinforce. The rule for that direction is simple: the
+  <strong>closer</strong> the scatterers, the <strong>larger</strong> the angle.</p>
+
+  <p>A real protein contains every spacing at once, so it scatters into every angle at once: large
+  features such as the overall outline send the wave off at tiny angles, fine features such as
+  side chains send it off at larger ones. Scattering, in other words, physically performs the
+  Fourier transform of <a href="../p03-waves-and-fourier/index.html">chapter&nbsp;P3</a>: it
+  separates the sample into its component spacings and sends each in its own direction.</p>
+
+  <p>The objective lens then does two things in succession. First, it brings everything travelling
+  in the same direction to the same point, in a plane a few millimetres below the lens called the
+  <strong>back focal plane</strong>. In that plane each spacing in the sample has become a spot,
+  and the pattern of spots is the diffraction pattern. Second, as the waves travel on from those
+  spots they spread out, overlap, and at the image plane rebuild a magnified copy of the
+  sample.</p>
+
+  <div id="wp04-abbe"></div>
+
+  <div class="callout insight">
+    <span class="lbl">Why this matters</span>
+    <p>Between the sample and the image, every size of detail travels its own route through the
+    lens: coarse detail close to the axis, fine detail further out. Whatever the lens does
+    differently to different routes, it does differently to different sizes of detail.</p>
+  </div>
+
+  <h2 id="p04-s7">7. Each angle gets its own turn of the arrow</h2>
+
+  <p>A scattered wave that leaves the sample at an angle does not travel the same distance to the
+  detector as the unscattered wave that goes straight down the axis. When the microscope is out of
+  focus, the route at an angle is longer, and the steeper the angle, the more it is longer by.
+  Extra distance means extra phase: a route that is a quarter of a wavelength longer turns the
+  scattered arrow by a further quarter cycle. With a wavelength of two picometres, it does not take
+  much.</p>
+
+  <p>So follow the scattered arrow as we move from coarse detail to fine. It starts at 90&deg;,
+  invisible. A little further out it has been turned towards the unscattered arrow and begins to
+  show. At one particular spacing it has turned a full extra quarter cycle and shows completely. Go
+  further and it turns past: at 180&deg; extra it is invisible again, and beyond that it shows
+  again but with dark and light exchanged. Plot how much of each spacing reaches the image, and
+  you have drawn the contrast transfer function.</p>
+
+  <div id="wp04-build"></div>
+
+  <div class="bigidea">
+    <span class="lbl">The contrast transfer function</span>
+    <p>The CTF is a list that says, for every size of detail in the sample, how much of it reaches
+    the image and whether it arrives the right way round. It swings between full, nothing and
+    inverted, faster and faster towards fine detail, and the defocus sets where the swings fall.</p>
+  </div>
+
+  <div class="callout analogy">
+    <span class="lbl">An analogy from the lectures</span>
+    <p>Grant Jensen compares the microscope to a badly miked orchestra. The cellos have a
+    microphone and come through at full volume. The violins have none and are not heard at all.
+    The basses are wired backwards, so their sound is subtracted instead of added. Every
+    instrument is playing; the recording simply does not treat them alike.</p>
+  </div>
+
+  <p>For reference, the route difference has two parts: one from defocus, which you choose, and one
+  from the spherical aberration of the lens, which is built in. Written in terms of the spatial
+  frequency \(k\) (one over the spacing), the extra phase is</p>
+
+  <div class="keyeq">
+    <span class="tag">The only equation in this chapter</span>
+    \[ \chi(k) \;=\; \pi\lambda k^{2}\left(\tfrac12 C_s\lambda^{2}k^{2} - \Delta f\right),
+       \qquad \text{contrast transferred} = -\sin\chi(k) , \]
+  </div>
+
+  <p>where \(\lambda\) is the electron wavelength, \(\Delta f\) the defocus and \(C_s\) the
+  spherical aberration coefficient of the objective lens. You will not need to work with it here;
+  it is the curve you have just drawn.</p>
+
+  <h2 id="p04-s8">8. What the CTF does to a picture</h2>
+
+  <p>Now apply that curve to a whole image. Below is a simulated patch of a cryo-EM micrograph:
+  apoferritin molecules in a film of ice, at a realistic electron dose. Three views of the same
+  exposure are shown: the picture itself, its power spectrum (the strength of each spatial
+  frequency, with coarse detail at the centre and fine detail at the edge), and the CTF.</p>
+
+  <div id="wp04-ctf"></div>
+
+  <p>Three things are worth finding for yourself.</p>
+  <ul>
+    <li><strong>Close to focus the molecules vanish.</strong> The CTF starts at nearly zero, so the
+    coarse detail that tells your eye &ldquo;there is a particle here&rdquo; is not transferred.
+    The fine detail is all present, buried in noise.</li>
+    <li><strong>Far from focus the molecules stand out</strong>, each with a bright halo. But the
+    CTF now swings so quickly that fine detail is chopped into many narrow bands of alternating
+    sign.</li>
+    <li><strong>The power spectrum shows the CTF directly.</strong> The dark rings are the
+    spacings at which nothing was transferred. They are called <strong>Thon rings</strong>, and
+    measuring where they fall is how the true defocus of every micrograph is found. If the rings
+    are oval, the lens is focusing more strongly in one direction than the other: astigmatism.</li>
+  </ul>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Single-particle data are collected at a range of defocus values, typically from about 0.8 to
+    2.5&nbsp;&micro;m. Near the low end the fine detail is best preserved; near the high end the
+    particles are easiest to find and align. Tomography of cells uses 3 to 6&nbsp;&micro;m, because
+    there the first need is to see anything at all.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You double the defocus. What happens to the Thon rings?</p>
+    <button>They spread outward: the first dark ring moves to finer detail.</button>
+    <button>They crowd inward: the first dark ring moves to coarser detail, and there are more rings.</button>
+    <button>Nothing; the rings depend only on the accelerating voltage.</button>
+    <p class="why">More defocus means more extra path at every angle, so each scattered arrow
+    reaches its first full turn at a smaller angle, that is, at coarser detail. The whole pattern
+    contracts toward the centre and more rings fit inside the same picture.</p>
+  </div>
+
+  <h3>A phase plate: turning the other arrow</h3>
+
+  <p>Defocus turns the <em>scattered</em> arrows, each by a different amount. The alternative is to
+  leave them alone and turn the <em>unscattered</em> arrow by 90&deg; instead. In the back focal
+  plane the unscattered wave is a single spot on the axis, so a device placed there can shift it
+  without touching anything else. This is a <strong>phase plate</strong>. With it, even the coarsest
+  detail is transferred at full strength in focus. Tick the box in the widget above to see the
+  difference. Phase plates work, but they have proved hard to keep stable, and most data are still
+  collected with defocus alone.</p>
+
+  <h2 id="p04-s9">9. Why the rings fade: envelopes</h2>
+
+  <p>In a real power spectrum the Thon rings do not go on for ever. They fade toward the edge, and
+  beyond some point there is only noise. Nothing in the curve of section&nbsp;7 explains that.</p>
+
+  <p>The explanation is that an image is built from many electrons, and they are not perfectly
+  alike. Electrons with slightly different energies are focused at slightly different heights, so
+  each one experiences a slightly different defocus and therefore a slightly different CTF. For
+  coarse detail the curves agree and nothing is lost. For fine detail, where the CTF swings fast,
+  one electron's peak falls on another's trough, and in the sum they cancel.</p>
+
+  <div id="wp04-envelope"></div>
+
+  <p>The smooth curve that describes this fading is called an <strong>envelope</strong>. The one
+  above comes from the spread of energies in the beam (temporal coherence, from
+  <a href="../p02-inside-the-microscope/index.html#p02-s2">chapter&nbsp;P2</a>). A second comes
+  from the size of the source: electrons arriving from slightly different directions lay down
+  slightly shifted images. Movement of the sample during the exposure and the blur of the detector
+  add envelopes of their own. Multiplied together, they set the finest detail a given microscope
+  can deliver, however good the sample.</p>
+
+  <h2 id="p04-s10">10. Putting it right: CTF correction</h2>
+
+  <p>A raw micrograph is therefore not a faithful picture. Some sizes of detail are inverted, some
+  are weakened, some are missing. All three faults can be repaired in the computer, because the
+  CTF is known once the defocus has been measured from the Thon rings.</p>
+
+  <div id="wp04-correct"></div>
+
+  <p>This is the reason a data set is never collected at a single defocus. Every micrograph has
+  holes in what it recorded, but the holes fall in different places, and thousands of micrographs
+  together leave none.</p>
+
+  <h2 id="p04-s11">Recap</h2>
+
+  <ul class="chk-list">
+    <li>Most electrons cross a thin sample untouched. Elastic scattering carries the image;
+    inelastic scattering damages the sample and adds fog.</li>
+    <li>Protein in ice is a weak phase object: it shifts the phase of the electron wave by a few
+    degrees and blocks almost nothing.</li>
+    <li>The scattered wave is 90&deg; out of step with the unscattered wave, which is exactly the
+    relationship a detector cannot see. In focus, the image is blank.</li>
+    <li>Letting the wave travel, by defocusing, gives each scattered wave an extra phase shift that
+    grows with scattering angle, and so with fineness of detail.</li>
+    <li>The objective lens sorts the scattered wave by angle: the back focal plane holds the
+    Fourier transform of the sample.</li>
+    <li>The contrast transfer function says how much of each spatial frequency reaches the image.
+    It oscillates between full, zero and inverted; its zeros appear as Thon rings.</li>
+    <li>More defocus gives more contrast for coarse detail and faster oscillation for fine detail.</li>
+    <li>Envelopes, from electrons that are not perfectly alike, fade the fine detail.</li>
+    <li>CTF correction flips the inverted bands, combines images at different defocus to fill the
+    zeros, and rescales what is left.</li>
+  </ul>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Why can a single micrograph never contain all of the information about the sample?</p>
+    <button>At the zeros of its CTF nothing was transferred, and no processing can recover what was never recorded.</button>
+    <button>Because the detector has too few pixels.</button>
+    <button>Because phase flipping destroys the fine detail.</button>
+    <p class="why">Flipping restores the sign of what was recorded, but at a zero nothing was
+    recorded. Only another image, taken at a defocus whose zeros fall elsewhere, can supply those
+    spatial frequencies.</p>
+  </div>
+
+  <a class="deeper" href="../ch06-ctf/index.html"><b>Go deeper &rarr;</b> Chapter 6 derives the
+  aberration function and the CTF with amplitude contrast, gives the envelope functions in closed
+  form, and covers Thon-ring fitting, astigmatism, Wiener filtering and the CTF of a tilted
+  specimen.</a>
+  <a class="deeper" href="../ch04-phase-object/index.html"><b>Go deeper &rarr;</b> Chapter 4 treats
+  the scattering itself: cross sections, mean free paths, the projected potential and how weak a
+  &ldquo;weak phase object&rdquo; really is. Chapter 5 follows the wave through thick samples,
+  where one scattering event is no longer the whole story.</a>
+
+  <h2 id="p04-s12">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 3: &ldquo;Image formation&rdquo; (the
+    six lectures linked at the top of this page). The arrow construction of section&nbsp;7 follows
+    the lecture on the contrast transfer function.</li>
+    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of F. F&ouml;rster and A. Briegel (eds.),
+    <em>Cryo-Electron Tomography</em>, Springer 2024: electron&ndash;specimen interactions, Fresnel
+    and Fraunhofer diffraction, the contrast transfer function and phase plates.</li>
+    <li>Density shown in the widgets is deposited EMDB data; the accession code is given in each
+    readout.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-particle analysis: from particles to a 3D map — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch08">
+<main>
+<article class="chapter" id="ch08">
+  <div class="chapnum">Chapter 08</div>
+  <h1>Single-particle analysis: from particles to a 3D map</h1>
+  <p class="standfirst">How a few thousand micrographs of randomly oriented molecules become a
+  three-dimensional Coulomb potential map: picking, boxing, the central-slice theorem,
+  marginalised maximum-likelihood refinement, symmetry, heterogeneity and the final weighted
+  Fourier inversion. By the end you should be able to read a RELION or cryoSPARC job log and know
+  which equation every number in it belongs to.</p>
+
+  <h2 id="ch08-s1">1. The problem, stated precisely</h2>
+
+  <p>Let \(V(\mathbf r)\) be the electrostatic (Coulomb) potential of one copy of the molecule,
+  defined in its own body frame, with \(\mathbf r\) in &aring;ngstr&ouml;ms. A micrograph contains
+  many copies, each in an unknown orientation \(R_i \in SO(3)\) and at an unknown position. After
+  boxing out copy \(i\) we have an image \(X_i(\mathbf r)\) of \(n\times n\) pixels. Under the
+  weak-phase approximation of <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> and the imaging model of
+  <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>, the forward model is</p>
+
+  <div class="keyeq">
+    <span class="tag">The single-particle image formation model</span>
+    \[ X_i(\mathbf k) \;=\; \mathrm{CTF}_i(\mathbf k)\;
+       \big[\mathcal{P}_{R_i} V\big](\mathbf k)\; e^{-2\pi i\,\mathbf k\cdot \mathbf t_i}
+       \;+\; N_i(\mathbf k), \qquad
+       N_i(\mathbf k)\sim \mathcal{CN}\!\big(0,\sigma^2(|\mathbf k|)\big) \tag{8.1} \]
+  </div>
+
+  <p>Here \(\mathcal{P}_{R}\) is the projection operator &mdash; integrate \(V\) along the beam
+  direction after rotating the molecule by \(R\) &mdash; \(\mathbf t_i\) is a 2D translation in
+  &aring;ngstr&ouml;ms, and \(N_i\) is additive complex Gaussian noise whose variance depends only
+  on \(|\mathbf k|\). Five numbers per particle are unknown: three Euler angles
+  \((\phi,\theta,\psi)\) and two shifts \((t_x,t_y)\). The job of single-particle analysis (SPA)
+  is to estimate \(V\) when those five numbers are unknown for every one of \(10^5\)&ndash;\(10^7\)
+  particles, each of which has a per-pixel signal-to-noise ratio of order \(0.01\).</p>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>Equation (8.1) is linear in \(V\) and horribly non-linear in the pose
+    \((R_i,\mathbf t_i)\). Every algorithm in this chapter is a different way of dealing with that
+    asymmetry: either <em>estimate</em> the pose and then solve a linear problem (projection
+    matching), or <em>integrate the pose out</em> and solve a linear problem for the posterior
+    mean (maximum-likelihood refinement). The second is strictly better when the per-image
+    signal-to-noise ratio is low, which in cryo-EM it always is.</p>
+  </div>
+
+  <h2 id="ch08-s2">2. Particle picking</h2>
+
+  <h3>2.1 Blob and Laplacian-of-Gaussian detection</h3>
+
+  <p>The cheapest detector treats a particle as a disc of roughly known diameter and looks for
+  local extrema of a scale-normalised Laplacian-of-Gaussian (LoG) filter,</p>
+
+  \[ \mathcal{L}_\sigma(\mathbf r) \;=\; \sigma^{2}\,\nabla^{2} G_\sigma * I, \qquad
+     G_\sigma(\mathbf r)=\frac{1}{2\pi\sigma^{2}}e^{-|\mathbf r|^{2}/2\sigma^{2}} . \]
+
+  <p>The factor \(\sigma^{2}\) makes the response comparable across scales (in 2D the unnormalised
+  LoG response of a fixed feature decays as \(\sigma^{-2}\)). For an ideal disc of radius \(a\) the
+  scale-normalised response at the disc centre is maximal at
+  \(\sigma_{\star} = a/\sqrt{2}\), which is the relation RELION's <code>relion_autopick --LoG</code>
+  uses to convert the diameter range you type into a range of filter scales. The LoG is a
+  band-pass filter: it suppresses the slowly varying ice-thickness background and the
+  pixel-to-pixel shot noise simultaneously, which is exactly what you want from a first pass.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 8.1 &mdash; Which LoG scale finds a 140 &#8491; particle?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A globular complex is roughly 140&nbsp;&#8491; across. Micrographs are
+      sampled at \(a_{\mathrm{px}} = 1.06\ \mathrm{\mathring{A}/px}\) but, as usual, autopicking
+      runs on micrographs downsampled by a factor of 4. What LoG \(\sigma\) should the picker use,
+      in pixels of the downsampled image, and what is the effective low-pass of that filter?</p>
+      <p><b>Solution.</b> The particle radius is \(a = 70\ \mathrm{\mathring{A}}\), so
+      \(\sigma_\star = 70/\sqrt2 = 49.5\ \mathrm{\mathring{A}}\). The downsampled pixel is
+      \(4\times1.06 = 4.24\ \mathrm{\mathring{A}}\), so
+      \(\sigma_\star = 49.5/4.24 = 11.7\) px. The Gaussian has a Fourier half-width
+      \(k_{1/e} = 1/(2\pi\sigma) = 1/(2\pi\times 49.5) = 3.2\times10^{-3}\ \mathrm{\mathring{A}^{-1}}\),
+      i.e. a spatial scale of about 310&nbsp;&#8491;. The band-pass peak of the LoG sits near
+      \(k = 1/(2\pi\sigma)\cdot\sqrt2 \approx 4.5\times10^{-3}\ \mathrm{\mathring{A}^{-1}}\),
+      roughly 220&nbsp;&#8491;.</p>
+      <p><b>Answer.</b> \(\sigma \approx 12\) px on the 4&times;-binned micrograph.
+      <b>Sanity check.</b> The filter is matched to structures of a few hundred
+      &aring;ngstr&ouml;ms, which is the right order for a 140&nbsp;&#8491; particle seen through
+      its CTF-blurred, defocus-delocalised halo &mdash; and far coarser than the 3&nbsp;&#8491;
+      information we eventually want. Picking never uses high-resolution information, which is
+      precisely why it can be done on heavily binned data.</p>
+    </div>
+  </div>
+
+  <h3>2.2 Template matching and the bias it introduces</h3>
+
+  <p>Template matching cross-correlates the micrograph with a bank of CTF-modulated reference
+  projections \(T_j\), and reports local maxima of the <em>locally normalised</em> cross
+  correlation</p>
+
+  \[ \mathrm{NCC}_j(\mathbf r) \;=\;
+     \frac{\sum_{\mathbf u} \big[I(\mathbf r+\mathbf u)-\bar I(\mathbf r)\big] T_j(\mathbf u)}
+          {\sqrt{\sum_{\mathbf u}\big[I(\mathbf r+\mathbf u)-\bar I(\mathbf r)\big]^{2}}\;
+           \sqrt{\sum_{\mathbf u} T_j^{2}(\mathbf u)}} . \]
+
+  <p>The local mean \(\bar I\) and local variance must be computed over the same mask as the
+  template, which is why fast implementations evaluate them with running sums or with an FFT of a
+  mask function (Roseman, 2003). Normalisation matters enormously: without it, thick ice, carbon
+  edges and ethane contamination &mdash; all high-variance &mdash; win every competition.</p>
+
+  <p>The problem with template matching is <em>reference bias</em>. The maximum over \(M\)
+  candidate templates and poses of a correlation coefficient computed on \(n\) effectively
+  independent Fourier samples is not zero even for pure noise. For zero-mean Gaussian noise the
+  single-trial correlation is approximately \(\mathcal N(0, 1/n)\), and the expected maximum over
+  \(M\) independent trials is</p>
+
+  <div class="keyeq">
+    <span class="tag">Expected spurious correlation from a template search</span>
+    \[ \langle c_{\max}\rangle \;\approx\; \sqrt{\frac{2\ln M}{n}} \tag{8.2} \]
+  </div>
+
+  <p>so picking from a field containing no particles at all still returns boxes whose
+  noise happens to resemble the template, and averaging those boxes reproduces the template. This
+  is the "Einstein from noise" phenomenon (Henderson, 2013; van Heel, 2013), and we will meet it
+  again as the central validation problem of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>. Mitigations:
+  low-pass the templates to 20&nbsp;&#8491; or worse so that they carry no high-resolution
+  information to imprint; use templates generated from a different data set or from a
+  featureless shape; and never, ever quote a resolution from a map whose particles were picked
+  and refined with the same high-resolution reference.</p>
+
+  <div class="box example">
+    <div class="hd">Example 8.2 &mdash; Reference bias you can see</div>
+    <div class="bd">
+      <p>Take a micrograph of empty vitreous ice. Template-match it with a 2D projection of
+      &beta;-galactosidase low-pass filtered to 10&nbsp;&#8491;, keep the top 2000 hits, and average
+      them. The average looks like a soft, noisy &beta;-galactosidase. Now rerun the gold-standard
+      refinement on those 2000 "particles" and you will obtain an FSC curve that rises above 0.143
+      somewhere around 10&nbsp;&#8491; &mdash; precisely the frequency to which the template was
+      filtered, and no further. The two diagnostics that catch this are (i) the resolution ceiling
+      coinciding exactly with the template filter, and (ii) the 2D class averages showing no
+      features that were not already in the template. In production, the practical rule is that a
+      map must survive re-picking with a <em>different</em> method (LoG or a neural picker) before
+      it is believed.</p>
+    </div>
+  </div>
+
+  <h3>2.3 Neural pickers</h3>
+
+  <p>crYOLO (Wagner et al., 2019) adapts the single-shot YOLO object detector: the micrograph is
+  divided into a grid, and a convolutional network predicts, per cell, a particle probability and a
+  box offset. It is trained on a few hundred manually boxed particles, or used through a "general"
+  model trained across many public data sets. Because it is a discriminative detector rather than a
+  correlation with a structural template, it imprints far less high-resolution bias &mdash; it
+  cannot, since it emits coordinates, not an image.</p>
+
+  <p>Topaz (Bepler et al., 2019) addresses the awkward statistical fact that your training labels
+  are <em>positive-unlabeled</em>: you clicked on 500 particles, but the thousands of unclicked
+  locations are not negatives, they are unlabeled, and most of them are particles. Topaz therefore
+  minimises a positive-unlabeled risk in which the unlabeled set is modelled as a mixture with an
+  assumed positive class prior \(\pi\) (the expected fraction of the unlabeled regions that are
+  really particles). Getting \(\pi\) badly wrong is the single most common Topaz failure mode: too
+  small and you pick almost nothing, too large and you pick ice.</p>
+
+  <h3>2.4 What false positives actually cost</h3>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the effective particle number under contamination</div>
+    <div class="bd">
+      <p>Suppose a fraction \(f\) of the \(N\) boxes contain junk that carries no signal correlated
+      with \(V\), but carries noise of the same variance as a real particle. After alignment and
+      averaging, the coherent signal amplitude in a Fourier component is proportional to the number
+      of <em>real</em> particles, \((1-f)N\), while the noise amplitude grows as \(\sqrt{N}\)
+      because all \(N\) boxes contribute independent noise. The amplitude signal-to-noise ratio of
+      the average is therefore</p>
+      \[ \mathrm{SNR}_{\mathrm{amp}} \;\propto\; \frac{(1-f)N}{\sqrt N} \;=\; (1-f)\sqrt N
+         \;=\; \sqrt{N_{\mathrm{eff}}}, \qquad
+         \boxed{\,N_{\mathrm{eff}} = (1-f)^{2} N\,} \]
+      <p>The quadratic is the point. It assumes the junk is <em>incoherent</em>; in practice junk
+      is aligned to the reference by the same algorithm that aligns the particles, so part of it
+      becomes coherent with the reference and the damage is worse than \((1-f)^2\) &mdash; this is
+      reference bias operating inside the refinement rather than at the picking stage.</p>
+    </div>
+  </div>
+
+  <p>A 30&nbsp;% junk fraction therefore throws away 51&nbsp;% of your microscope time. This is
+  why 2D classification exists as a dedicated cleaning step rather than being folded into the 3D
+  refinement.</p>
+
+  <h2 id="ch08-s3">3. Extraction, normalisation and box size</h2>
+
+  <p>Extraction cuts an \(n\times n\) box centred on each coordinate. Two things then have to be
+  decided: how the box is normalised, and how large \(n\) must be.</p>
+
+  <h3>3.1 Normalisation</h3>
+
+  <p>The likelihood in (8.1) assumes a known noise variance \(\sigma^2(k)\) shared across particles.
+  Micrographs differ in ice thickness, illumination and total dose, so raw boxes do not share a
+  noise level. The standard fix (RELION's default, and cryoSPARC's) is <em>background
+  normalisation</em>: compute the mean \(\mu_{\mathrm{bg}}\) and standard deviation
+  \(s_{\mathrm{bg}}\) of the pixels <em>outside</em> a circle of the particle diameter, then set</p>
+
+  \[ X \leftarrow \frac{X-\mu_{\mathrm{bg}}}{s_{\mathrm{bg}}} , \]
+
+  <p>so that every box has zero-mean, unit-variance background. A linear ramp is usually fitted and
+  removed at the same time, to kill the gradient caused by a tilted or wedge-shaped ice film. Note
+  what this does <em>not</em> do: it does not equalise the noise <em>spectrum</em>, only its total
+  power. The frequency dependence \(\sigma^2(k)\) is estimated separately and updated each
+  iteration from the residuals.</p>
+
+  <h3>3.2 Box size and CTF delocalisation</h3>
+
+  <p>A defocused image is not local. The CTF spreads the information belonging to a point in the
+  object over a disc in the image, and the radius of that disc grows with spatial frequency. The
+  displacement of the information at frequency \(k\) is the group delay of the aberration phase.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the delocalisation radius and the required box margin</div>
+    <div class="bd">
+      <p>The transfer function carries a phase \(\chi(k)=\pi\lambda k^{2}\big(\tfrac12 C_s\lambda^{2}k^{2}-\Delta f\big)\)
+      (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>; underfocus positive, \(k\) in
+      \(\mathrm{\mathring A^{-1}}\), \(\lambda\) and \(\Delta f\) in \(\mathrm{\mathring A}\),
+      \(C_s\) converted to \(\mathrm{\mathring A}\)). Write the image as a superposition of
+      Fourier components \(e^{2\pi i \mathbf k\cdot\mathbf r + i\chi(k)}\). A wave packet centred
+      on frequency \(\mathbf k\) has its stationary-phase point where the total phase gradient with
+      respect to \(\mathbf k\) vanishes:</p>
+      \[ \nabla_{\mathbf k}\big[2\pi \mathbf k\cdot\mathbf r+\chi(k)\big]=0
+         \;\Longrightarrow\;
+         \mathbf r = -\frac{1}{2\pi}\nabla_{\mathbf k}\chi . \]
+      <p>Differentiating \(\chi\),</p>
+      \[ \frac{\mathrm d\chi}{\mathrm dk}
+         = 2\pi\lambda k\big(C_s\lambda^{2}k^{2}-\Delta f\big),
+         \qquad\text{so}\qquad
+         r_{\mathrm{del}}(k) = \lambda k\,\big|C_s\lambda^{2}k^{2}-\Delta f\big| . \]
+      <p>Because \(C_s\lambda^2k^2 \ll \Delta f\) for ordinary cryo-EM defoci, this reduces to the
+      form everyone uses,</p>
+      \[ \boxed{\; r_{\mathrm{del}}(k) \;\approx\; \lambda\,\Delta f\,k \;} \]
+      <p>Information at \(k\) is displaced by up to \(r_{\mathrm{del}}\) in any direction, so to
+      retain all of it for a particle of diameter \(D\) the box must satisfy</p>
+      \[ n\,a_{\mathrm{px}} \;\ge\; D + 2\lambda\,\Delta f\,k_{\max},
+         \qquad k_{\max}=1/d_{\mathrm{target}} . \]
+      <p><em>Assumptions.</em> Stationary phase (valid when \(\chi\) varies rapidly, i.e. away from
+      \(k=0\)); no astigmatism (astigmatism makes \(r_{\mathrm{del}}\) direction-dependent, with
+      \(\Delta f\) replaced by the larger of the two principal defoci); and a flat specimen.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 8.3 &mdash; Box size for a ribosome at 2 &micro;m defocus</div>
+    <div class="bd">
+      <p><b>Problem.</b> 300&nbsp;kV (\(\lambda = 0.0197\ \mathrm{\mathring A}\)),
+      \(C_s = 2.7\ \mathrm{mm}\), pixel size \(a_{\mathrm{px}} = 1.00\ \mathrm{\mathring A}\),
+      \(\Delta f = 2.0\ \mathrm{\mu m} = 2\times10^{4}\ \mathrm{\mathring A}\). The particle is a
+      70S ribosome, \(D \approx 250\ \mathrm{\mathring A}\), and the target resolution is
+      3&nbsp;&#8491;. What box size?</p>
+      <p><b>Solution.</b> At \(k_{\max}=1/3 = 0.333\ \mathrm{\mathring A^{-1}}\),</p>
+      \[ r_{\mathrm{del}} = \lambda\Delta f k_{\max}
+         = 0.0197\times 2\times10^{4}\times 0.333 = 131\ \mathrm{\mathring A}. \]
+      <p>Check the term we dropped: \(C_s\lambda^{2}k^{2} = 2.7\times10^{7}\times(0.0197)^{2}\times(0.333)^{2}
+      = 1.16\times10^{3}\ \mathrm{\mathring A}\), which is 5.8&nbsp;% of \(\Delta f\) &mdash;
+      negligible, as promised. The required box is</p>
+      \[ n \ge \frac{250 + 2(131)}{1.00} = 512\ \text{px}. \]
+      <p><b>Answer.</b> 512&nbsp;px, which happens to be a convenient highly composite number.
+      <b>Sanity check.</b> At 1&nbsp;&micro;m defocus the margin halves to 66&nbsp;&#8491; and a
+      384&nbsp;px box suffices; at 3&nbsp;&micro;m you would need 640&nbsp;px. The scaling with
+      \(\Delta f\) is the reason high-resolution projects collect at
+      0.5&ndash;1.5&nbsp;&micro;m rather than the 2&ndash;3&nbsp;&micro;m that makes particles
+      easy to see.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 8.4 &mdash; What a box that is too small actually does</div>
+    <div class="bd">
+      <p>Three separate failures, in increasing order of subtlety. (i) <em>Truncation.</em> The
+      delocalised high-frequency rings are cut off, so the high-frequency amplitudes are simply
+      missing &mdash; the map looks as though it has an extra B-factor. (ii) <em>Wrap-around.</em>
+      All refinement is done with FFTs, which treat the box as periodic; a delocalised ring that
+      leaves the right edge re-enters at the left and lands on top of the particle as a structured
+      artefact that is <em>correlated between particles with similar defocus</em>, so it survives
+      averaging. (iii) <em>Neighbour contamination.</em> A tight box clips neighbouring particles
+      in half; those crescents are high-contrast, align reproducibly, and show up as a ring of
+      density around the map. The cure for all three is a generous extraction box with a soft
+      circular mask applied only at the <em>refinement</em> stage, and the conventional compromise
+      is to extract at \(D + 2r_{\mathrm{del}}\) but to re-box (not re-extract) smaller once
+      defocus is known to be low.</p>
+    </div>
+  </div>
+
+  <h2 id="ch08-s4">4. The projection-slice theorem</h2>
+
+  <p>Everything that makes 3D reconstruction tractable follows from one identity.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the central-slice theorem in three dimensions</div>
+    <div class="bd">
+      <p>Let \(V:\mathbb R^{3}\to\mathbb R\) be the object and \(R\in SO(3)\) a rotation. Define
+      the projection along the laboratory \(z\) axis of the rotated object,</p>
+      \[ p_R(x,y) \;=\; \int_{-\infty}^{\infty} V\!\big(R^{\mathsf T}(x,y,z)^{\mathsf T}\big)\,\mathrm dz . \]
+      <p>Its 2D Fourier transform at \(\mathbf k_{2}=(k_x,k_y)\) is</p>
+      \[ P_R(k_x,k_y)=\iint p_R(x,y)\,e^{-2\pi i(k_xx+k_yy)}\,\mathrm dx\,\mathrm dy
+        =\iiint V\!\big(R^{\mathsf T}\mathbf r\big)\,
+          e^{-2\pi i\,(k_x,k_y,0)\cdot\mathbf r}\,\mathrm d^{3}r , \]
+      <p>where we used the fact that the integrand does not depend on \(z\) in the exponent, so the
+      \(z\) integral and the 2D transform combine into a single 3D integral with the third
+      frequency component set to zero. Substitute \(\mathbf r' = R^{\mathsf T}\mathbf r\). A
+      rotation has unit Jacobian, \(\mathrm d^3 r = \mathrm d^3 r'\), and preserves inner products,
+      \((k_x,k_y,0)\cdot\mathbf r = \big(R^{\mathsf T}(k_x,k_y,0)^{\mathsf T}\big)\cdot\mathbf r'\).
+      Therefore</p>
+      \[ P_R(k_x,k_y) \;=\; \iiint V(\mathbf r')\,
+         e^{-2\pi i\,\left[R^{\mathsf T}(k_x,k_y,0)^{\mathsf T}\right]\cdot\mathbf r'}\mathrm d^{3}r'
+         \;=\; \widehat V\!\big(R^{\mathsf T}(k_x,k_y,0)^{\mathsf T}\big). \]
+      <p>The set \(\{R^{\mathsf T}(k_x,k_y,0)^{\mathsf T}\}\) is the plane through the origin whose
+      normal is the projection direction \(R^{\mathsf T}\hat z\). Hence the result.</p>
+    </div>
+  </div>
+
+  <div class="keyeq">
+    <span class="tag">Projection-slice (central-slice) theorem</span>
+    \[ \mathcal F_{2}\big\{\mathcal P_R V\big\}
+       \;=\; \widehat V\big|_{\text{plane through the origin}\;\perp\;R^{\mathsf T}\hat z} \tag{8.3} \]
+  </div>
+
+  <p>Three consequences, each of which organises a later section.</p>
+
+  <ul class="chk-list">
+    <li><strong>3D reconstruction is Fourier-space interpolation, not inversion.</strong> Each
+    particle, once its orientation is known, donates a plane of measured values of
+    \(\widehat V\). Reconstruction is the bookkeeping problem of pasting those planes onto a
+    Cartesian grid and dividing by how many times each grid point was hit.</li>
+    <li><strong>Every slice passes through the origin.</strong> Low frequencies are measured by
+    every particle; high frequencies only by the few whose slice happens to pass nearby. The
+    sampling density therefore falls off with \(|\mathbf k|\), and must be compensated &mdash; this
+    is the Fourier-space origin of the ramp filter in weighted back-projection
+    (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>).</li>
+    <li><strong>A missing set of orientations is a missing region of \(\widehat V\).</strong>
+    Preferred orientation in SPA and the missing wedge in tomography are the same disease.</li>
+  </ul>
+
+  <div id="w08-slice"></div>
+
+  <h3>4.1 How many views? The Crowther criterion</h3>
+
+  <p>An object of finite diameter \(D\) has a Fourier transform whose finest structure has
+  correlation length \(1/D\) &mdash; sampling \(\widehat V\) more finely than that gains nothing.
+  Adjacent central slices separated by an angle \(\Delta\theta\) are a distance \(k\,\Delta\theta\)
+  apart at radius \(k\). Demanding \(k\Delta\theta \le 1/D\) at \(k = 1/d\) gives
+  \(\Delta\theta \le d/D\), and covering the \(\pi\) radians of distinct projection directions
+  requires</p>
+
+  <div class="keyeq">
+    <span class="tag">Crowther criterion</span>
+    \[ N_{\mathrm{views}} \;\ge\; \frac{\pi D}{d} \tag{8.4} \]
+  </div>
+
+  <p>This is a <em>geometric</em> minimum, not a statistical one: it says how many distinct
+  directions you need to avoid gaps, and says nothing about noise. In SPA the statistical
+  requirement (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>) exceeds it by three to four orders of magnitude.
+  In cryo-ET, where the number of views is a hard experimental choice, the Crowther criterion is
+  the binding constraint.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 8.5 &mdash; Crowther for a ribosome, and why SPA never notices it</div>
+    <div class="bd">
+      <p><b>Problem.</b> \(D = 250\ \mathrm{\mathring A}\), target \(d = 3\ \mathrm{\mathring A}\).
+      How many distinct views are geometrically required, and how does that compare with the number
+      of particles actually used?</p>
+      <p><b>Solution.</b> \(N = \pi D/d = \pi\times 250/3 = 262\) views. A typical published 70S
+      map uses \(2\times10^{5}\) particles in \(\sim\!10^{5}\) distinguishable orientations.</p>
+      <p><b>Answer.</b> 262 views; SPA supplies roughly 400&times; more.
+      <b>Sanity check.</b> Apply (8.4) to a 61-tilt tomogram of the same object:
+      \(N_{\mathrm{views}} = 61\) gives \(d = \pi\times 250/61 = 12.9\ \mathrm{\mathring A}\)
+      &mdash; which is about the resolution of a raw tomogram of a ribosome, so the criterion is
+      doing honest work there. In SPA it is never the limit; radiation damage is.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 8.6 &mdash; Half a million particles and still no map</div>
+    <div class="bd">
+      <p>Influenza haemagglutinin, and many other elongated or amphipathic complexes, adsorb to the
+      air&ndash;water interface in a single preferred orientation. You collect 600&nbsp;000
+      particles; the 2D classes look superb; the 3D map is smeared in one direction and the FSC
+      claims 3.1&nbsp;&#8491;. What happened is that the central slices all lie in (or close to) a
+      single pencil of planes, so a cone of \(\widehat V\) is never measured. The FSC does not
+      notice, because both half-sets have exactly the same hole &mdash; they are consistently wrong.
+      The diagnostics are the angular distribution plot, the 3DFSC/sphericity measure
+      (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>), and the shape of the point spread function obtained by
+      back-projecting a delta function through the measured orientation distribution. The cures are
+      experimental: tilted data collection (typically 30&ndash;40&deg;, Tan et al., 2017), a
+      detergent or fluorinated surfactant, graphene-oxide or carbon support, or a different
+      buffer. No amount of extra particles in the same orientation helps.</p>
+    </div>
+  </div>
+
+  <p>Press play on the widget below and the particles are inserted one at a time, each donating
+  its own central plane. Watch how front-loaded the gain is: the first ten orientations each carve
+  a visible dark stripe across the coverage map and push the measured-shell curve outwards by a
+  large step, while the two-hundredth changes almost nothing. Then switch the distribution to
+  "preferred" and play it again &mdash; the curve stalls within the first twenty particles and
+  stays stalled, which is the whole argument for tilted collection in one picture.</p>
+
+  <div id="w08-cover"></div>
+
+  <h2 id="ch08-s5">5. 2D classification</h2>
+
+  <h3>5.1 The generative model</h3>
+
+  <p>Drop the third dimension from (8.1). A 2D class-average model says every particle image is one
+  of \(K\) unknown 2D templates \(A_k\), rotated in plane by \(\psi\), shifted by \(\mathbf t\),
+  multiplied by its own CTF, and buried in noise:</p>
+
+  \[ X_i(\mathbf k) \;=\; \mathrm{CTF}_i(\mathbf k)\,
+      \big[\,T_{\mathbf t_i} R_{\psi_i} A_{k_i}\big](\mathbf k) + N_i(\mathbf k) . \]
+
+  <p>The latent variables per image are the class label \(k_i\in\{1\ldots K\}\), the in-plane angle
+  \(\psi_i\) and the shift \(\mathbf t_i\): a discrete label and a 3-dimensional continuous pose.
+  Nobody estimates these point-wise. Instead you write the marginal likelihood of the data with the
+  latents integrated out,</p>
+
+  <div class="keyeq">
+    <span class="tag">Marginal likelihood for 2D classification</span>
+    \[ \mathcal L(\Theta)=\prod_{i=1}^{N}\;\sum_{k=1}^{K}\pi_k
+       \int\!\mathrm d\psi\!\int\!\mathrm d^{2}t\;
+       p(\psi)\,p(\mathbf t)\;
+       \prod_{\mathbf k}\frac{1}{2\pi\sigma^{2}(k)}
+       \exp\!\left[-\frac{\big|X_i(\mathbf k)-\mathrm{CTF}_i(\mathbf k)\,
+       [T_{\mathbf t}R_\psi A_k](\mathbf k)\big|^{2}}{2\sigma^{2}(k)}\right] \tag{8.5} \]
+  </div>
+
+  <p>with \(\pi_k\) the class populations and \(p(\mathbf t)\) usually a Gaussian prior of width a
+  few pixels centred on the picked coordinate.</p>
+
+  <h3>5.2 Expectation&ndash;maximisation</h3>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the EM updates, and why the M-step is a Wiener filter</div>
+    <div class="bd">
+      <p><b>E-step.</b> By Bayes' theorem the posterior probability that image \(i\) belongs to
+      class \(k\) with pose \(\theta=(\psi,\mathbf t)\) is</p>
+      \[ \Gamma_{ik\theta}\;=\;
+         \frac{\pi_k\,p(\theta)\,\exp\!\big[-\tfrac12\|X_i-\mathrm{CTF}_i\,\mathcal T_\theta A_k\|^{2}_{\sigma}\big]}
+              {\sum_{k'}\pi_{k'}\!\int\!\mathrm d\theta'\,p(\theta')\,
+               \exp\!\big[-\tfrac12\|X_i-\mathrm{CTF}_i\,\mathcal T_{\theta'} A_{k'}\|^{2}_{\sigma}\big]},
+         \qquad \|u\|^{2}_{\sigma}\equiv\sum_{\mathbf k}\frac{|u(\mathbf k)|^{2}}{\sigma^{2}(k)} . \]
+      <p>Note that the squared distance expands as
+      \(\|X\|^2 - 2\,\mathrm{Re}\langle X,\mathrm{CTF}\,\mathcal T_\theta A\rangle_\sigma
+      + \|\mathrm{CTF}\,\mathcal T_\theta A\|^2\); only the middle term depends on \(\theta\)
+      through a cross-correlation, which is why the whole pose search can be done with FFTs.</p>
+      <p><b>M-step.</b> Maximise the expected complete-data log-likelihood with respect to
+      \(A_k(\mathbf k)\). Each Fourier component decouples, and setting the derivative to zero
+      gives a weighted least-squares solution</p>
+      \[ A_k(\mathbf k)\;=\;
+         \frac{\displaystyle\sum_i\int\!\mathrm d\theta\;\Gamma_{ik\theta}\;
+               \mathrm{CTF}_i^{*}(\mathbf k)\,\big[\mathcal T_\theta^{-1}X_i\big](\mathbf k)}
+              {\displaystyle\sum_i\int\!\mathrm d\theta\;\Gamma_{ik\theta}\;
+               \big|\mathrm{CTF}_i(\mathbf k)\big|^{2}\;+\;\frac{\sigma^{2}(k)}{\tau_k^{2}(k)}} \]
+      <p>The numerator is a CTF-weighted, pose-corrected sum of the data; the denominator is the
+      accumulated CTF power plus a regularisation term. If we had used a flat (improper) prior the
+      second term in the denominator would be absent and the estimate would blow up wherever the
+      CTF has a zero &mdash; exactly the division-by-zero that makes naive CTF correction useless.
+      Adding a Gaussian prior \(A_k(\mathbf k)\sim\mathcal{CN}(0,\tau_k^{2}(k))\) on the class
+      average produces the \(\sigma^{2}/\tau^{2}=1/\mathrm{SSNR}\) term, and the update is
+      literally the Wiener filter for the deconvolution problem. The class populations update as
+      \(\pi_k = \tfrac1N\sum_i\int\mathrm d\theta\,\Gamma_{ik\theta}\), and the noise spectrum from
+      the residuals. Each iteration is guaranteed not to decrease (8.5); it is <em>not</em>
+      guaranteed to find the global maximum.</p>
+    </div>
+  </div>
+
+  <p>Two practical consequences of the marginalisation. First, a particle that is genuinely
+  ambiguous between two classes contributes to both, weighted &mdash; it does not have to be
+  assigned, and so it cannot corrupt a class by being assigned wrongly. Second, at low SNR the
+  posterior over \(\psi\) is broad, and the class average is correspondingly blurred: the algorithm
+  advertises its own uncertainty rather than hiding it, which is exactly the behaviour a
+  hard-assignment projection-matching scheme lacks.</p>
+
+  <p>Press play below to run the expectation&ndash;maximisation loop. Iteration 0 shows the
+  starting point &mdash; three raw particles chosen at random and smoothed &mdash; and what to
+  watch for is the order in which structure appears: the overall size and the strongest density
+  separate in the first one or two iterations, the distinguishing features of the three molecules
+  by about iteration three, and everything after that is refinement of detail. The purity curve on
+  the right rises in the same steps.</p>
+
+  <div id="w08-class2d"></div>
+
+  <div class="box worked">
+    <div class="hd">Example 8.7 &mdash; How many particles per class before secondary structure appears?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A single particle image has a spectral SNR of about
+      \(\mathrm{SSNR}_1 \approx 0.005\) at \(k = 1/10\ \mathrm{\mathring A^{-1}}\) (a reasonable
+      number for a 300&nbsp;kDa complex at 40&nbsp;e&#8315;/&#8491;&#178;). How many particles must a
+      2D class contain for that frequency &mdash; where &alpha;-helices appear as rods &mdash; to
+      be recovered with \(\mathrm{SSNR}=4\)?</p>
+      <p><b>Solution.</b> Averaging \(M\) aligned particles multiplies the spectral SNR by \(M\),
+      so \(M = 4/0.005 = 800\).</p>
+      <p><b>Answer.</b> Around 800 particles per class. <b>Sanity check.</b> This is precisely why
+      the field's folklore says "a few hundred particles per class to see helices, a few thousand
+      to see them crisply", and why running 2D classification with \(K=200\) classes on a
+      50&nbsp;000-particle set (250 per class) gives mushy averages while \(K=50\) (1000 per
+      class) does not. Note also that this estimate ignores alignment error: if the in-plane angle
+      is uncertain by \(\delta\psi\), information beyond \(k \sim 1/(\pi D\,\delta\psi)\) is
+      averaged away regardless of \(M\).</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 8.8 &mdash; Reading class averages</div>
+    <div class="bd">
+      <p><b>A good class</b> has a flat, featureless background right up to a sharp particle
+      boundary; internal detail at a scale clearly finer than the particle; a population of
+      hundreds to thousands; and, across the whole set, a range of distinct-looking views. <b>A bad
+      class</b> comes in recognisable species. (i) <em>Blurred ring</em>: the particle is round and
+      the in-plane angle is unidentifiable; harmless if the particle really is round, fatal if it
+      means the alignment failed. (ii) <em>Everything looks the same</em>: preferred orientation
+      (Example 8.6), or the classification collapsed because \(K\) is too small.
+      (iii) <em>Sharp edges and straight lines</em>: carbon film edges or crystalline ice.
+      (iv) <em>A class with 3 particles and beautiful detail</em>: over-fitting of noise; set a
+      minimum class population. (v) <em>Classes that differ only in defocus</em>: the CTF was not
+      corrected, or the phase-flip sign is wrong. Crucially, 2D classes are <em>not</em> a
+      resolution measure &mdash; a class average can look sharp at 8&nbsp;&#8491; while the 3D map
+      stalls, because 2D alignment only has to be consistent within a class.</p>
+    </div>
+  </div>
+
+  <h2 id="ch08-s6">6. Orientation assignment: projection matching and the 5D search</h2>
+
+  <p>In 3D the latent pose is five-dimensional: \((\phi,\theta)\) choosing a point on the sphere of
+  projection directions, \(\psi\) the in-plane rotation, and \((t_x,t_y)\) the shift. Classical
+  projection matching (Penczek et al., 1994) is hard-assignment EM: generate reference projections
+  on a quasi-uniform grid of directions, cross-correlate each particle against all of them, keep
+  the best, reconstruct, repeat.</p>
+
+  <h3>6.1 The size of the search</h3>
+
+  <p>A quasi-uniform grid with angular step \(\Delta\) (in degrees) has
+  \(N_{\mathrm{dir}} \approx 4\pi/(\Delta_{\mathrm{rad}})^{2} = 41\,253/\Delta^{2}\) directions
+  on the full sphere, \(N_\psi = 360/\Delta\) in-plane angles, and, for a shift search of
+  \(\pm r\) pixels in steps of \(s\), \(N_t = (2r/s+1)^{2}\) translations.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 8.9 &mdash; The cost of a brute-force 5D search</div>
+    <div class="bd">
+      <p><b>Problem.</b> \(\Delta = 1.8^\circ\), shifts \(\pm5\) px in 1&nbsp;px steps,
+      \(N = 300\,000\) particles, box 256&nbsp;px. Count the pose evaluations and estimate the
+      arithmetic if each is a full \(256^{2}\) inner product.</p>
+      <p><b>Solution.</b> \(N_{\mathrm{dir}} = 41\,253/1.8^{2} = 12\,733\);
+      \(N_\psi = 360/1.8 = 200\); \(N_t = 11^{2} = 121\). Poses per particle
+      \(= 12\,733\times200\times121 = 3.08\times10^{8}\). Times \(300\,000\) particles is
+      \(9.2\times10^{13}\) pose evaluations, each \(\sim\!6.6\times10^{4}\) multiply&ndash;adds:
+      \(6\times10^{18}\) flops per iteration.</p>
+      <p><b>Answer.</b> About \(6\) exaflop per iteration &mdash; roughly a GPU-century.
+      <b>Sanity check.</b> Real refinements take minutes to hours, so the practical algorithms must
+      be buying 8&ndash;10 orders of magnitude. They do, and the next subsection says how.</p>
+    </div>
+  </div>
+
+  <h3>6.2 Where the eight orders of magnitude come from</h3>
+
+  <ol>
+    <li><strong>FFT-based evaluation of \(\psi\) and \(\mathbf t\) (\(\sim\!10^{3}\)).</strong> For
+    a fixed projection direction, the cross-correlation at <em>all</em> shifts is one inverse FFT,
+    and in polar coordinates the correlation at all in-plane angles is one 1D FFT per ring. The
+    cost of \(N_\psi N_t\) poses collapses from \(2.4\times10^{4}\) inner products to a handful of
+    transforms.</li>
+    <li><strong>Multi-resolution / coarse-to-fine (\(\sim\!10^{2}\)).</strong> Evaluate at
+    \(\Delta = 7.5^{\circ}\) on images low-passed to 20&nbsp;&#8491;, which costs
+    \((7.5/1.8)^{2}\times(20/3)^{2}\approx 770\) times less per pose; then refine only around the
+    survivors. RELION's "adaptive oversampling" does exactly this, keeping the set of orientations
+    that carries 99.9&nbsp;% of the posterior mass and subdividing only those.</li>
+    <li><strong>Branch and bound (\(\sim\!10^{1}\)&ndash;\(10^{2}\)).</strong> cryoSPARC
+    (Punjani et al., 2017) computes, for a whole <em>region</em> of pose space, a rigorous upper
+    bound on the attainable likelihood from a low-resolution evaluation, and discards the region
+    whole if the bound falls below the best value found so far. Because the bound tightens as the
+    resolution of the evaluation is raised, the search behaves like a logarithmic rather than a
+    linear scan of pose space.</li>
+    <li><strong>Importance sampling (\(\sim\!10^{1}\)).</strong> After the first iteration the
+    posterior over orientations is sharply peaked; subsequent iterations only sample where the
+    previous posterior had mass.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p><em>Local search is not a free lunch.</em> Restricting the orientation search to a few
+    degrees around the current estimate (RELION's <code>--sigma_ang</code>, cryoSPARC's local
+    refinement) is correct and fast once the poses are right, and catastrophic when they are not:
+    a particle trapped in a wrong local optimum can never escape, and a systematically wrong
+    sub-population will quietly build its own consistent, high-FSC, wrong map. The standard
+    protection is to do at least one global search from a low-pass-filtered (and therefore
+    uninformative) reference, and to check that the resolution does not <em>fall</em> when you
+    restart globally.</p>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 8.10 &mdash; The hand problem</div>
+    <div class="bd">
+      <p>Projection data alone cannot distinguish a structure from its mirror image: if
+      \(V'(\mathbf r)=V(-\mathbf r)\) then every projection of \(V'\) is a projection of \(V\)
+      from the antipodal direction. Refinement is therefore perfectly happy to converge to the
+      wrong hand, and the map will look like a correct map with left-handed &alpha;-helices. The
+      hand is fixed either by prior knowledge (build a model and see which hand gives sensible
+      stereochemistry, usually unambiguous beyond about 4&nbsp;&#8491;), by a tilt-pair
+      validation experiment, or &mdash; in <em>ab initio</em> reconstruction from a single
+      stochastic gradient run &mdash; simply by flipping the volume and checking the model fit.
+      Note that this ambiguity is distinct from the one in Example 8.6: there you are missing
+      information, here you have all of it and cannot interpret it.</p>
+    </div>
+  </div>
+
+  <h2 id="ch08-s7">7. Regularised likelihood refinement</h2>
+
+  <p>RELION (Scheres, 2012) applies the machinery of section 5 to the 3D problem, with one
+  important addition: the prior on the map is not fixed but <em>learned from the data at every
+  iteration</em>. Write \(\Theta = \{V, \sigma^{2}(k), \tau^{2}(k), \pi\}\). The objective is the
+  posterior</p>
+
+  <div class="keyeq">
+    <span class="tag">Regularised-likelihood (MAP) objective</span>
+    \[ \widehat\Theta=\arg\max_{\Theta}\;
+       \left[\sum_{i=1}^{N}\ln\!\int_{SE(3)}\!\!\mathrm d\theta\;p(\theta)\,
+       p\big(X_i\mid V,\theta,\sigma^{2}\big)
+       \;+\;\sum_{\mathbf k}\ln p\big(V(\mathbf k)\mid \tau^{2}\big)\right] \tag{8.6} \]
+  </div>
+
+  <p>with the prior \(p(V(\mathbf k)) = \mathcal{CN}\big(0,\tau^{2}(|\mathbf k|)\big)\) &mdash; a
+  statement that the map is <em>smooth</em>, i.e. that its power spectrum falls off. The EM update
+  for the map is the 3D version of the M-step above, with the pose-corrected central-slice
+  insertion in the numerator:</p>
+
+  <div class="keyeq">
+    <span class="tag">The RELION map update &mdash; a 3D Wiener filter</span>
+    \[ V^{(n+1)}(\mathbf k)\;=\;
+       \frac{\displaystyle\sum_{i}\int\!\mathrm d\theta\;\Gamma^{(n)}_{i\theta}\;
+             \mathrm{CTF}_{i}^{*}\;\big[\text{slice of }X_i\text{ at pose }\theta\big](\mathbf k)}
+            {\displaystyle\sum_{i}\int\!\mathrm d\theta\;\Gamma^{(n)}_{i\theta}\;
+             |\mathrm{CTF}_{i}|^{2}\;+\;\dfrac{1}{\mathrm{SSNR}(|\mathbf k|)}} \tag{8.7} \]
+  </div>
+
+  <p>The regularisation term is \(\sigma^{2}/\tau^{2} = 1/\mathrm{SSNR}\), and here is the elegant
+  part: the spectral signal-to-noise ratio is not a tuning parameter. It is measured, each
+  iteration, from the Fourier shell correlation between the two independently refined half-maps
+  (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>):</p>
+
+  \[ \mathrm{SSNR}_{\mathrm{half}}(k) = \frac{\mathrm{FSC}(k)}{1-\mathrm{FSC}(k)} . \]
+
+  <p>So the algorithm low-pass filters its own reference to exactly the resolution it has actually
+  achieved, automatically, with no user-chosen filter. Where the FSC is near 1 the denominator is
+  dominated by the CTF term and the data speak; where the FSC has fallen to zero,
+  \(1/\mathrm{SSNR}\to\infty\) and the update returns zero &mdash; the reference carries no
+  information beyond the current resolution and therefore cannot imprint any. This single
+  mechanism is what makes modern refinement so much more robust against over-fitting than the
+  hand-tuned low-pass filters of the 2000s.</p>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p>The integral in (8.6) is over \(SE(3)\) restricted to the relevant 5 dimensions (the sixth,
+    translation along the beam, is unobservable in the projection approximation). In code it is a
+    weighted sum over a discrete orientation set; the "integration" is a sum with the healpix
+    solid-angle weights.</p>
+  </div>
+
+  <h3>7.1 Stochastic gradient descent for <em>ab initio</em> models</h3>
+
+  <p>EM needs a starting model, and a bad one biases the result. cryoSPARC's <em>ab initio</em>
+  reconstruction instead minimises the negative of (8.6) directly by stochastic gradient descent on
+  \(V\): at each step a minibatch of a few hundred particles is drawn, the marginalised likelihood
+  gradient \(\nabla_V\) is evaluated on that minibatch only, and \(V\) is updated with momentum.
+  The noise injected by minibatching lets the optimiser escape the shallow local maxima that trap
+  full-batch EM, and the resolution of the evaluation is annealed from very low (say
+  30&nbsp;&#8491;) upward. Starting from a random low-resolution volume, it typically produces a
+  recognisable 8&ndash;15&nbsp;&#8491; map in minutes, which is then handed to EM refinement. The
+  cost is that SGD gives a point estimate with no automatic regularisation, so the result should
+  always be treated as a <em>starting</em> model and low-pass filtered before use.</p>
+
+  <h2 id="ch08-s8">8. Symmetry</h2>
+
+  <p>If the complex has point-group symmetry \(G\) of order \(|G|\), then
+  \(V(g\mathbf r) = V(\mathbf r)\) for all \(g\in G\), and each particle image constrains
+  \(|G|\) symmetry-related slices at once. Two separate benefits follow.</p>
+
+  <table>
+    <caption>Table 8.1 &mdash; point groups used in single-particle EM. "Orientation ASU" is the
+    fraction of \(SO(3)\) that must be searched.</caption>
+    <thead><tr><th>Group</th><th>Order \(|G|\)</th><th>Examples</th><th>Orientation ASU</th></tr></thead>
+    <tbody>
+      <tr><td>\(C_1\)</td><td class="num">1</td><td>Ribosome, most asymmetric machines</td><td class="num">1</td></tr>
+      <tr><td>\(C_n\)</td><td class="num">n</td><td>Ion channels (\(C_4\)), GroEL ring (\(C_7\))</td><td class="num">1/n</td></tr>
+      <tr><td>\(D_n\)</td><td class="num">2n</td><td>&beta;-galactosidase (\(D_2\)), GroEL (\(D_7\))</td><td class="num">1/2n</td></tr>
+      <tr><td>\(T\)</td><td class="num">12</td><td>Some small viral capsids, encapsulins</td><td class="num">1/12</td></tr>
+      <tr><td>\(O\)</td><td class="num">24</td><td>Apoferritin (432)</td><td class="num">1/24</td></tr>
+      <tr><td>\(I\)</td><td class="num">60</td><td>Icosahedral viruses, AAV, HBV capsid</td><td class="num">1/60</td></tr>
+      <tr><td>Helical</td><td>&mdash;</td><td>Amyloid, actin, microtubules</td><td>rise + twist</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Speed.</strong> Only the orientation asymmetric unit needs searching, so the pose
+  search is \(|G|\) times cheaper. <strong>Statistics.</strong> \(N\) particles of a complex with
+  symmetry \(|G|\) provide \(|G|N\) measurements of the asymmetric unit, so the effective particle
+  number is \(N_{\mathrm{eff}} = |G|\,N\). Through the Rosenthal&ndash;Henderson relation
+  (derived in <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>), \(\ln N_{\mathrm{eff}} = \text{const} + B/(2d^{2})\),
+  this converts directly into resolution.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 8.11 &mdash; What symmetry buys, in &aring;ngstr&ouml;ms</div>
+    <div class="bd">
+      <p><b>Problem.</b> A data set of 50&nbsp;000 particles with \(B = 90\ \mathrm{\mathring A^{2}}\)
+      reaches 3.40&nbsp;&#8491; when refined in \(C_1\). What resolution would the same data reach
+      if the complex were \(D_2\) (order 4), and what if it were apoferritin-like \(O\) (order 24)?</p>
+      <p><b>Solution.</b> From \(\ln N_{\mathrm{eff}} = c + B/(2d^{2})\),</p>
+      \[ \frac{1}{d_2^{2}} = \frac{1}{d_1^{2}} + \frac{2\ln|G|}{B}. \]
+      <p>With \(1/d_1^{2} = 1/3.40^{2} = 0.0865\ \mathrm{\mathring A^{-2}}\):</p>
+      <p>\(D_2\): \(2\ln4/90 = 2(1.386)/90 = 0.0308\); \(1/d_2^{2} = 0.1173\),
+      \(d_2 = 2.92\ \mathrm{\mathring A}\).</p>
+      <p>\(O\): \(2\ln24/90 = 2(3.178)/90 = 0.0706\); \(1/d_2^{2} = 0.1571\),
+      \(d_2 = 2.52\ \mathrm{\mathring A}\).</p>
+      <p><b>Answer.</b> 2.92&nbsp;&#8491; for \(D_2\), 2.52&nbsp;&#8491; for \(O\).
+      <b>Sanity check.</b> The gain is logarithmic, not linear: a 24-fold increase in data buys
+      only 0.9&nbsp;&#8491;. That is the whole reason high-symmetry specimens such as apoferritin
+      reach 1.2&nbsp;&#8491; from modest data sets while asymmetric complexes of the same mass
+      need millions of particles &mdash; and also the reason that chasing the last
+      0.2&nbsp;&#8491; by collecting more data is almost always a bad use of microscope time.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 8.12 &mdash; Pseudo-symmetry traps</div>
+    <div class="bd">
+      <p><em>The portal vertex.</em> A tailed bacteriophage capsid is icosahedral everywhere except
+      at one vertex, which carries a 12-fold portal. Refine in \(I\) and the portal is averaged
+      with eleven copies of the capsid pentamer into an uninterpretable blur; the rest of the map
+      is beautiful. The fix is symmetry expansion followed by focused classification on the
+      vertex (section 9).</p>
+      <p><em>The pseudo-\(C_2\) dimer.</em> A homodimer that binds one ligand per dimer is
+      structurally \(C_2\) in the apo state and \(C_1\) when bound. Imposing \(C_2\) halves the
+      apparent particle number needed and gives a crisp map with half-occupancy ligand density at
+      both sites, which is a physically meaningless average of two real states. The diagnostic is
+      that the ligand density is weak and has a lower local resolution than the protein around it
+      &mdash; always suspicious.</p>
+      <p><em>Symmetry mismatch.</em> A \(C_6\) ring sitting on a \(C_5\) ring (ATP synthase,
+      some secretion systems) has overall \(C_1\) symmetry. Imposing either component's symmetry
+      destroys the other. The practical workflow for all three is: refine in \(C_1\) first, look at
+      the map, and only then decide what symmetry the <em>molecule</em> has, rather than what the
+      database entry claims.</p>
+    </div>
+  </div>
+
+  <h2 id="ch08-s9">9. Heterogeneity</h2>
+
+  <p>Equation (8.1) assumes every particle is a copy of the same \(V\). They are not. Compositional
+  heterogeneity (a subunit present or absent) is discrete; conformational heterogeneity is often
+  continuous. The methods differ in what they assume.</p>
+
+  <h3>9.1 3D classification</h3>
+
+  <p>The direct generalisation: replace \(V\) by \(\{V_1\ldots V_K\}\) and add the class index to
+  the marginalisation in (8.6). Nothing else changes; the update (8.7) is applied per class with
+  the class posterior as an extra weight. The practical questions are how to choose \(K\) and how
+  many particles each class needs. Since the resolution of a class scales through
+  \(\ln(N/K)\), splitting into \(K\) classes costs \(B\ln K/2\) in \(1/d^{2}\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 8.13 &mdash; The price of classification</div>
+    <div class="bd">
+      <p><b>Problem.</b> 400&nbsp;000 particles refine to 3.0&nbsp;&#8491; in \(C_1\) with
+      \(B = 110\ \mathrm{\mathring A^{2}}\). You suspect four conformational states in equal
+      proportions. What resolution should you expect per class, and how many particles would you
+      need to get all four classes back to 3.0&nbsp;&#8491;?</p>
+      <p><b>Solution.</b> Each class has \(10^{5}\) particles.
+      \(1/d^{2} = 1/9 - 2\ln4/110 = 0.1111 - 0.0252 = 0.0859\), so
+      \(d = 3.41\ \mathrm{\mathring A}\). To restore 3.0&nbsp;&#8491; per class you need
+      \(10^{5}\to 4\times10^{5}\) per class, i.e. \(1.6\times10^{6}\) particles in total &mdash;
+      four times the data.</p>
+      <p><b>Answer.</b> About 3.4&nbsp;&#8491; per class; 1.6 million particles to avoid the loss.
+      <b>Sanity check.</b> The scaling is simply "resolution depends on particles per class, not
+      particles", which is why papers that report six states at 3.5&nbsp;&#8491; are usually built
+      on data sets of several million particles. Note the asymmetry: if the states are
+      <em>unequally</em> populated, the rare state is the one that limits the paper.</p>
+    </div>
+  </div>
+
+  <h3>9.2 Masked and focused classification</h3>
+
+  <p>Most of a complex is usually rigid and identical across states; only a domain moves. Including
+  the rigid part in the classification likelihood wastes the discriminating power, because the
+  (large) rigid signal dominates the squared-difference term and all classes look alike. Focused
+  classification restricts the likelihood to a soft mask \(m(\mathbf r)\) around the region of
+  interest:</p>
+
+  \[ \|X_i-\mathrm{CTF}_i\,\mathcal P_\theta V_k\|^{2}_{\sigma}
+     \;\longrightarrow\;
+     \big\|\,m\cdot\big(X_i - \mathrm{CTF}_i\,\mathcal P_\theta V_k\big)\big\|^{2}_{\sigma} . \]
+
+  <p>Because the mask is applied in real space on the <em>projection</em>, the rigid density
+  outside the mask that still overlaps it in projection must be removed first &mdash; this is
+  <em>signal subtraction</em>: compute \(X_i^{\mathrm{sub}} = X_i - \mathrm{CTF}_i\,
+  \mathcal P_{\theta_i}\big[(1-m_{3\mathrm D})V\big]\) using the current consensus map and poses,
+  then classify the subtracted particles. The assumption, and it is a real one, is that the
+  consensus map and poses are accurate enough that the subtraction leaves no systematic residual.</p>
+
+  <h3>9.3 Multi-body refinement</h3>
+
+  <p>If the complex is \(n\) rigid bodies connected by flexible linkers, multi-body refinement
+  (Nakane et al., 2018) refines a separate pose \((R_b,\mathbf t_b)\) for each body \(b\), with
+  each body's particle images produced by subtracting all other bodies. Afterwards, the
+  \(6(n-1)\) relative-pose parameters for every particle form a cloud on which principal component
+  analysis is run; the leading eigenvectors are the dominant modes of motion, and particles can be
+  binned along an eigenvector and reconstructed to make a movie. The assumptions are strong:
+  rigid bodies, known partition into bodies, and a Gaussian prior on the relative rotations.</p>
+
+  <h3>9.4 Continuous latent-variable methods</h3>
+
+  <p>Three families, with genuinely different assumptions. Knowing which assumption your motion
+  violates is the whole skill.</p>
+
+  <table>
+    <caption>Table 8.2 &mdash; continuous heterogeneity methods and what they assume.</caption>
+    <thead><tr><th>Method</th><th>Model</th><th>Assumes</th><th>Fails when</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>3DVA (cryoSPARC; Punjani &amp; Fleet, 2021)</td>
+        <td>\(V_z(\mathbf r)=V_0(\mathbf r)+\sum_{j=1}^{m} z_j U_j(\mathbf r)\) &mdash; a linear
+        subspace fitted by probabilistic PCA in density space</td>
+        <td>Density varies <em>linearly</em> with the latent coordinate</td>
+        <td>Large rigid-body motions: a shifted density is not a linear function of the shift, so a
+        swinging domain appears as a pair of ghost densities that fade in and out</td>
+      </tr>
+      <tr>
+        <td>cryoDRGN (Zhong et al., 2021)</td>
+        <td>A variational autoencoder whose decoder is a coordinate MLP
+        \(\widehat V_\theta(\mathbf k; z)\) evaluated on the central slice implied by the known
+        pose</td>
+        <td>Poses are known and fixed; all heterogeneity is captured by a low-dimensional \(z\);
+        the decoder is expressive enough</td>
+        <td>Poses are wrong (pose errors get absorbed into \(z\) and look like conformational
+        change); the latent space is over-interpreted as a free-energy landscape when its metric is
+        arbitrary</td>
+      </tr>
+      <tr>
+        <td>3DFlex (Punjani &amp; Fleet, 2023)</td>
+        <td>A single canonical density warped by a smooth deformation field
+        \(\mathbf u_z(\mathbf r)\) parameterised by \(z\)</td>
+        <td>Motion is a continuous deformation that <em>conserves density</em>; the flow field is
+        smooth</td>
+        <td>Compositional change (a subunit appears) &mdash; there is no deformation that creates
+        mass, so the model distorts the rest of the structure instead</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box example">
+    <div class="hd">Example 8.14 &mdash; Choosing the right tool for three kinds of motion</div>
+    <div class="bd">
+      <p><em>A ligand that is sometimes bound.</em> Purely compositional, two states. Use focused
+      3D classification with a mask on the binding site and signal subtraction. 3DFlex is the wrong
+      tool (density is not conserved); 3DVA will produce a component that simply fades the ligand
+      in and out, which is correct but is just a two-class problem in disguise.</p>
+      <p><em>A ribosome with a rotating small subunit.</em> Two rigid bodies, continuous rotation
+      of up to 10&deg;. Multi-body refinement is ideal and will also give you the amplitude
+      distribution of the rotation. 3DVA will need several components to describe one rotation
+      because rotation is nonlinear in density space.</p>
+      <p><em>A breathing, globally flexible transporter.</em> Continuous, density-conserving,
+      not decomposable into rigid bodies. 3DFlex or cryoDRGN. Validate either by reconstructing
+      conventional maps from particles binned along the latent coordinate and checking that those
+      independent, model-free maps show the same motion &mdash; a neural decoder can interpolate
+      smoothly between states it has never seen, so a smooth latent trajectory is not by itself
+      evidence of a smooth physical motion.</p>
+    </div>
+  </div>
+
+  <h2 id="ch08-s10">10. Reconstruction and sharpening</h2>
+
+  <h3>10.1 Fourier inversion with a sampling-density weight</h3>
+
+  <p>Given poses, the reconstruction is the weighted sum of central slices implied by (8.7). Two
+  practical schemes exist for getting the slice values onto the Cartesian grid.</p>
+
+  <p><strong>Nearest-neighbour / trilinear insertion.</strong> Each measured slice sample is added
+  into the nearest grid point (or spread over the eight neighbours with trilinear weights), and a
+  parallel array accumulates the weights. This is fast and is what RELION does, with the important
+  refinement that the accumulated weight array is the denominator of (8.7), so sampling density and
+  CTF weighting are handled by the same bookkeeping.</p>
+
+  <p><strong>Gridding.</strong> Convolve each sample with a smooth, compactly supported kernel
+  \(w\) (a Kaiser&ndash;Bessel window) before insertion, then divide the final real-space volume by
+  the inverse transform of the kernel to undo the convolution. Gridding costs more but removes the
+  interpolation artefacts that nearest-neighbour insertion scatters through the volume.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; why the sampling density falls as \(1/k\), and the ramp filter</div>
+    <div class="bd">
+      <p>Consider \(N\) central slices with uniformly distributed normals. Count how many measured
+      samples fall in a thin spherical shell of radius \(k\) and thickness \(\delta k = 1\) voxel.
+      Each slice intersects the shell in a ring of circumference \(2\pi k\), and the samples along
+      that ring are spaced one voxel apart, so each slice contributes \(2\pi k\) samples. Total
+      samples in the shell:</p>
+      \[ n_{\mathrm{samp}}(k) = 2\pi k N . \]
+      <p>The shell contains \(4\pi k^{2}\) voxels. The mean number of measurements per voxel is
+      therefore</p>
+      \[ W(k) \;=\; \frac{2\pi k N}{4\pi k^{2}} \;=\; \frac{N}{2k}\;\propto\; \frac{1}{k} . \]
+      <p>Low frequencies are over-sampled by exactly the factor by which high frequencies are
+      under-sampled. If you simply added the slices and did not divide by \(W\), the reconstruction
+      would be the true object convolved with a \(1/k\) filter &mdash; a blurred blob. Dividing by
+      \(W(k)\) is multiplying by \(|k|\): this <em>is</em> the ramp filter of filtered
+      back-projection, derived here as a bookkeeping correction rather than pulled from the Radon
+      inversion formula. In SPA the division is done exactly, voxel by voxel, because the real
+      orientation distribution is never uniform; in tomography the analytic \(|k|\) form is
+      normally used (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>).</p>
+    </div>
+  </div>
+
+  <h3>10.2 Sharpening</h3>
+
+  <p>The reconstructed amplitudes fall off much faster than the true structure factors, because of
+  radiation damage, residual beam-induced motion, alignment error, detector MTF and conformational
+  fuzziness. All of these are lumped into a single Gaussian envelope and corrected by multiplying
+  the amplitudes by \(\exp(+Bk^{2}/4)\) with \(B&lt;0\) by convention (a "sharpening B-factor" is
+  usually quoted as a negative number, e.g. \(-120\ \mathrm{\mathring A^{2}}\)):</p>
+
+  <div class="keyeq">
+    <span class="tag">Post-processing filter</span>
+    \[ V_{\mathrm{sharp}}(\mathbf k)=V(\mathbf k)\;
+       \underbrace{\exp\!\Big(\tfrac{|B|k^{2}}{4}\Big)}_{\text{sharpen}}\;
+       \underbrace{C_{\mathrm{ref}}(k)}_{\text{FSC weighting}}\;
+       \underbrace{L(k)}_{\text{low-pass at }d_{\mathrm{FSC}}}\;
+       \underbrace{\mathrm{MTF}^{-1}(k)}_{\text{detector}} \tag{8.8} \]
+  </div>
+
+  <p>The \(B\) is estimated from the Guinier plot of the map itself; that estimation, the
+  figure-of-merit weighting \(C_{\mathrm{ref}}\) and the ways all of this goes wrong are the
+  subject of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 8.15 &mdash; How violent is sharpening?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A map is sharpened with \(B = -130\ \mathrm{\mathring A^{2}}\) and
+      low-passed at 2.8&nbsp;&#8491;. By what factor are the amplitudes at 8&nbsp;&#8491;,
+      4&nbsp;&#8491; and 2.8&nbsp;&#8491; multiplied?</p>
+      <p><b>Solution.</b> The factor is \(\exp(|B|k^{2}/4) = \exp(32.5\,k^{2})\) with
+      \(k = 1/d\).</p>
+      <p>\(d=8\): \(k^{2}=0.0156\), factor \(=\exp(0.508)=1.66\).<br>
+         \(d=4\): \(k^{2}=0.0625\), factor \(=\exp(2.03)=7.6\).<br>
+         \(d=2.8\): \(k^{2}=0.1276\), factor \(=\exp(4.15)=63.4\).</p>
+      <p><b>Answer.</b> 1.7&times;, 7.6&times; and 63&times; respectively.
+      <b>Sanity check.</b> The amplification at the resolution limit is enormous, which is why the
+      low-pass filter \(L(k)\) and the FSC weighting \(C_{\mathrm{ref}}\) are not optional
+      cosmetics: without them, the \(63\times\) boost lands on a frequency band where the FSC is
+      0.143, i.e. where the signal-to-noise ratio of the half-maps is 1:6. The product
+      \(C_{\mathrm{ref}}\exp(|B|k^2/4)\) is what actually gets applied, and it peaks and then
+      turns over &mdash; sharpening never amplifies a band in which there is no signal, provided
+      you use the full equation (8.8) rather than the exponential alone.</p>
+    </div>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>A healthy RELION 3D auto-refine log shows, per iteration: the current angular sampling
+    (7.5&deg; &rarr; 3.7&deg; &rarr; 1.8&deg; &rarr; 0.9&deg; &hellip;), the current resolution from
+    the gold-standard FSC, and the "estimated accuracy of rotations/translations". When the angular
+    accuracy stops improving, refinement has converged and further iterations only cost time. If
+    the resolution improves while the angular accuracy does not, be suspicious: you may be
+    watching mask-induced correlation rather than real signal.</p>
+  </div>
+
+  <h2 id="ch08-s11">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>The forward model is linear in the map and non-linear in five pose parameters per particle;
+    every algorithm is a strategy for handling that split.</li>
+    <li>Picking bias is real: a template imprints itself on noise with correlation
+    \(\sqrt{2\ln M/n}\), and junk costs you \(N_{\mathrm{eff}}=(1-f)^{2}N\).</li>
+    <li>Box size must exceed the particle diameter by \(2\lambda\Delta f k_{\max}\) &mdash; CTF
+    delocalisation, not the particle, sets the box.</li>
+    <li>The central-slice theorem turns 3D reconstruction into Fourier-space interpolation; the
+    sampling density falls as \(1/k\), which is the ramp filter.</li>
+    <li>Marginalised maximum likelihood (EM) beats hard assignment at low SNR; RELION's prior is
+    the measured FSC, so the reference is automatically filtered to the achieved resolution.</li>
+    <li>Symmetry multiplies the effective particle number by \(|G|\), but resolution gains only as
+    \(\ln|G|\).</li>
+    <li>Continuous heterogeneity methods differ in their assumptions &mdash; linearity (3DVA),
+    known poses plus a learned decoder (cryoDRGN), density-conserving deformation (3DFlex) &mdash;
+    and each fails in a characteristic way.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>At 200&nbsp;kV (\(\lambda = 0.0251\ \mathrm{\mathring A}\)) and
+      \(\Delta f = 1.2\ \mathrm{\mu m}\), what box (in &#8491;) does a 180&nbsp;&#8491; particle
+      need for 3.5&nbsp;&#8491; information? <em>(answer:
+      \(r_{\mathrm{del}} = 0.0251\times1.2\times10^{4}/3.5 = 86\ \mathrm{\mathring A}\); box
+      \(\ge 180+172 = 352\ \mathrm{\mathring A}\))</em></li>
+      <li>Why does a central slice always pass through the Fourier-space origin, and what physical
+      quantity does the origin value represent? <em>(answer: the slice is the transform of a
+      projection, and the DC term of any projection is the total projected potential &mdash; the
+      same number for every orientation, which is why all slices must agree at \(\mathbf k=0\))</em></li>
+      <li>You impose \(C_3\) on a complex that is really \(C_1\), and the resolution improves from
+      3.6 to 3.3&nbsp;&#8491;. Is this evidence that the complex is \(C_3\)? <em>(answer: no.
+      Imposing symmetry always improves the FSC, because it averages three copies of the noise as
+      well as the signal and both half-maps are symmetrised identically. The test is whether the
+      \(C_1\) map shows three equivalent copies before symmetry is applied, and whether symmetry
+      expansion plus focused classification finds genuine differences)</em></li>
+      <li>In (8.7), what happens to the update at a frequency where
+      \(\sum_i|\mathrm{CTF}_i|^{2}\) is small because every particle happened to have the same
+      defocus? <em>(answer: the denominator is dominated by \(1/\mathrm{SSNR}\) and the update is
+      driven to zero &mdash; the Wiener filter correctly refuses to invert a frequency that was
+      never measured. This is why a defocus range is collected rather than a single defocus)</em></li>
+      <li>A 2D class average of 1200 particles looks sharper than the 3D map projected in the same
+      direction. Give two reasons that are not "the 3D refinement failed". <em>(answer: (i) the 2D
+      average only has to be internally consistent, so it absorbs a conformational spread that the
+      3D map must resolve; (ii) 2D classification applies its own regularisation and the class
+      average is a Wiener-filtered estimate with a different effective B-factor from the
+      post-processed 3D map)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

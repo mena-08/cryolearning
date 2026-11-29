@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cryo-EM &amp; Cryo-ET — an interactive course</title>
+<meta name="description" content="Learn cryo-electron microscopy and tomography from the ground up: an animated visual primer, then an in-depth course with derivations, worked numbers and interactive widgets.">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body data-page="home">
+<main class="home">
+  <section class="hero">
+    <div class="hero-text">
+      <div class="chapnum">An interactive course</div>
+      <h1>Cryo-EM &amp; Cryo-ET,<br>from the first electron to the final map</h1>
+      <p class="standfirst">How does an electron microscope work? Why are its pictures taken out
+      of focus? How do a million noisy images become an atomic model? Start with pictures that
+      move, then go as deep as you like.</p>
+      <div class="hero-cta">
+        <a class="cta primary" id="cta-primer" href="chapters/p01-why-electrons/index.html">Start the visual primer &rarr;</a>
+        <a class="cta" href="chapters/ch00-start-here/index.html">Go to the in-depth course</a>
+      </div>
+      <p class="hero-progress" id="home-progress"></p>
+    </div>
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="how">
+    <div><b>1 &middot; See it</b><span>The visual primer explains each idea with an animation or something to drag. Almost no equations.</span></div>
+    <div><b>2 &middot; Derive it</b><span>The in-depth chapters cover the same ground with the physics written out and real instrument numbers.</span></div>
+    <div><b>3 &middot; Watch and read</b><span>Every primer chapter links the matching lectures and book chapters. <a href="resources/index.html">Books &amp; lectures</a></span></div>
+  </section>
+
+  <div id="home-parts"></div>
+
+  <p class="sitefoot">All text and drawings are original to this site. The primer follows the arc of
+  Grant Jensen's lecture series <em>Getting Started in Cryo-EM</em>; density shown in the
+  interactives is deposited EMDB data. Your progress ticks are stored only in this browser.</p>
+</main>
+
+<script src="assets/js/course.js"></script>
+<script src="assets/js/cx.js"></script>
+<script src="assets/js/cxs.js"></script>
+<script src="assets/js/shell.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>

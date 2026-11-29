@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resolution, noise and validation — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch09">
+<main>
+<article class="chapter" id="ch09">
+  <div class="chapnum">Chapter 09</div>
+  <h1>Resolution, noise and validation</h1>
+  <p class="standfirst">What the number on the front of a cryo-EM paper actually measures, where
+  it comes from, how it is inflated and how it is checked. By the end you should be able to
+  derive the 0.143 threshold rather than quote it, estimate from two data points how many
+  particles a target resolution needs, and name the specific failure that each validation test
+  was invented to catch.</p>
+
+  <h2 id="ch09-s1">1. Signal-to-noise ratio: four definitions, used interchangeably</h2>
+
+  <p>"SNR" in electron microscopy means at least four different things, and a surprising number of
+  arguments in the literature are really disagreements about which one is meant. Fix them now.</p>
+
+  <table class="sym">
+    <caption>Table 9.1 &mdash; signal-to-noise definitions used in this course.</caption>
+    <thead><tr><th>Symbol</th><th>Definition</th><th>Where it appears</th></tr></thead>
+    <tbody>
+      <tr><td>\(\alpha\)</td>
+          <td>Real-space power ratio \(\mathrm{var}(S)/\mathrm{var}(N)\) over the particle area</td>
+          <td>"A particle image has SNR 0.05"</td></tr>
+      <tr><td>\(\mathrm{SSNR}(k)\)</td>
+          <td>Spectral SNR, \(\langle|S(\mathbf k)|^{2}\rangle / \langle|N(\mathbf k)|^{2}\rangle\)
+              in a shell at \(|\mathbf k|=k\)</td>
+          <td>The Wiener filter of <a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>; FSC thresholds</td></tr>
+      <tr><td>\(\mathrm{SNR}_{\mathrm{det}}\)</td>
+          <td>Amplitude detection ratio \(\Delta n/\sqrt{n}\) for a feature of \(n\) counts</td>
+          <td>The Rose criterion; "can I see it?"</td></tr>
+      <tr><td>\(\mathrm{DQE}(k)\)</td>
+          <td>\(\mathrm{SNR}^{2}_{\mathrm{out}}/\mathrm{SNR}^{2}_{\mathrm{in}}\) for the detector</td>
+          <td><a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>; enters everything downstream as a prefactor</td></tr>
+    </tbody>
+  </table>
+
+  <p>A useful bridge between the first two is Frank and Al-Ali's (1975) result: the cross
+  correlation coefficient between two noisy images of the same object, each with real-space SNR
+  \(\alpha\), is</p>
+
+  <div class="keyeq">
+    <span class="tag">Correlation of two independently noisy copies</span>
+    \[ \mathrm{CCC} \;=\; \frac{\alpha}{1+\alpha} \tag{9.1} \]
+  </div>
+
+  <p>Keep this in your head. The Fourier shell correlation, derived in section 4, is exactly the
+  same expression applied per resolution shell &mdash; and that is not a coincidence, it is the
+  same calculation.</p>
+
+  <h2 id="ch09-s2">2. The Rose criterion: how much dose to see a thing</h2>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; dose required to detect a feature of given size and contrast</div>
+    <div class="bd">
+      <p>Illuminate a specimen with a fluence (dose) \(D\) in \(\mathrm{e^-/\mathring A^{2}}\).
+      Over a feature of area \(A\) (in \(\mathrm{\mathring A^{2}}\)) the expected number of
+      detected electrons is \(n = D A\) &mdash; multiply by the detective quantum efficiency if you
+      want to be honest about the detector. Define the feature's <em>contrast</em> as the
+      fractional change in transmitted intensity it produces,</p>
+      \[ C = \frac{|n_{\mathrm{feature}}-n_{\mathrm{background}}|}{n_{\mathrm{background}}} . \]
+      <p>The signal, in electrons, is \(\Delta n = C\,n = C D A\). The noise is Poisson shot noise
+      on the counts in that same area, \(\sqrt{n} = \sqrt{DA}\) (strictly, measuring the feature
+      against a background estimated from a large surrounding region adds a factor
+      \(\sqrt{1+A/A_{\mathrm{bg}}}\to 1\)). Hence</p>
+      \[ \mathrm{SNR}_{\mathrm{det}} = \frac{CDA}{\sqrt{DA}} = C\sqrt{DA}
+         = \frac{C\,d}{2}\sqrt{\pi D} \quad\text{for a disc of diameter } d. \]
+      <p>Rose's criterion is that a feature is reliably detectable by eye when
+      \(\mathrm{SNR}_{\mathrm{det}} \ge k_{\mathrm R}\) with \(k_{\mathrm R}\approx 5\) (values from
+      3 to 5 are quoted; 5 corresponds to roughly a one-in-\(10^{6}\) false-alarm rate per
+      resolution element, which is what you need when a micrograph contains \(10^{6}\) of them).
+      Inverting,</p>
+      \[ \boxed{\;D_{\min} \;=\; \frac{k_{\mathrm R}^{2}}{C^{2}A}
+         \;=\; \frac{4k_{\mathrm R}^{2}}{\pi C^{2} d^{2}}\;} \]
+      <p><em>Assumptions.</em> Poisson statistics (true for a counting detector with
+      \(\mathrm{DQE}\to1\)); the observer applies a matched filter of exactly the feature's size
+      (a human eye does this approximately well); the background is known; and the contrast \(C\)
+      is independent of dose, which it is not once radiation damage sets in.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 9.1 &mdash; Seeing a particle in a raw micrograph</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 300&nbsp;kDa complex is roughly a 70&nbsp;&#8491; sphere. In
+      100&nbsp;nm of vitreous ice at 2&nbsp;&micro;m defocus its phase contrast gives about
+      \(C=0.05\). What dose do you need to see it at \(k_{\mathrm R}=5\)?</p>
+      <p><b>Solution.</b> \(A = \pi d^{2}/4 = \pi(70)^{2}/4 = 3848\ \mathrm{\mathring A^{2}}\).</p>
+      \[ D_{\min}=\frac{25}{(0.05)^{2}\times 3848}=\frac{25}{9.62}=2.6\ \mathrm{e^-/\mathring A^{2}} . \]
+      <p><b>Answer.</b> About \(2.6\ \mathrm{e^-/\mathring A^{2}}\).
+      <b>Sanity check.</b> This is well below the 40&nbsp;\(\mathrm{e^-/\mathring A^{2}}\) you
+      actually collect, which is why particles of this size are visible by eye in a motion-corrected
+      micrograph &mdash; just. It is also why the same particles are <em>invisible</em> in a single
+      movie frame of \(1\ \mathrm{e^-/\mathring A^{2}}\), and why people who complain they "cannot
+      see anything" in the raw frames are not doing anything wrong.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 9.2 &mdash; Why you will never see an &alpha;-helix in one image</div>
+    <div class="bd">
+      <p><b>Problem.</b> Repeat for an &alpha;-helix seen end-on: \(d = 10\ \mathrm{\mathring A}\),
+      and because the helix is a small density difference inside protein rather than protein
+      against ice, \(C \approx 0.02\).</p>
+      <p><b>Solution.</b> \(A = \pi(10)^{2}/4 = 78.5\ \mathrm{\mathring A^{2}}\), so</p>
+      \[ D_{\min}=\frac{25}{(0.02)^{2}\times 78.5}=\frac{25}{0.0314}
+         = 8.0\times10^{2}\ \mathrm{e^-/\mathring A^{2}} . \]
+      <p><b>Answer.</b> \(800\ \mathrm{e^-/\mathring A^{2}}\) &mdash; about twenty times the dose
+      at which the specimen is destroyed. <b>Sanity check.</b> The ratio
+      \(800/2.6 \approx 310\) is roughly \((70/10)^{2}\times(0.05/0.02)^{2} = 49\times 6.25 = 306\);
+      the quadratic dependence on both size and contrast is doing all the work. This single
+      calculation is the entire justification for averaging: if you cannot afford the dose to see a
+      feature once, you must see it \(N\) times at low dose, and \(N\approx D_{\min}/D_{\mathrm{used}}\)
+      gives \(800/40 = 20\) &mdash; so twenty particles would suffice for a helix, were it not for
+      the fact that you must <em>also</em> determine the five alignment parameters from the same
+      noisy data, which is what costs the other four orders of magnitude.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 9.3 &mdash; Three things the Rose criterion explains at a glance</div>
+    <div class="bd">
+      <p>(i) <em>Why defocus helps.</em> \(C\) is roughly proportional to the CTF amplitude at the
+      spatial frequency of the feature; raising defocus raises the low-frequency CTF and therefore
+      \(C\), and \(D_{\min}\propto C^{-2}\). Doubling the contrast quarters the dose needed to
+      <em>see</em> the particle &mdash; which is why picking is done on high-defocus or
+      heavily low-pass-filtered images even when the data are collected at low defocus.</p>
+      <p>(ii) <em>Why thick ice is fatal twice over.</em> Thick ice adds inelastically scattered
+      electrons that contribute noise but no useful signal, lowering the effective \(C\) and
+      raising the background \(n\) simultaneously.</p>
+      <p>(iii) <em>Why a 50 kDa protein is hard.</em> Mass scales as \(d^{3}\) and
+      \(D_{\min}\propto d^{-2}\), so going from 300&nbsp;kDa to 50&nbsp;kDa shrinks \(d\) by
+      \(6^{1/3}=1.82\) and raises the dose needed to see it by \(1.82^{2}=3.3\times\) &mdash; past
+      the point where a single particle is visible, which is why small particles must be picked by
+      template or neural methods rather than by eye, with all the bias that entails
+      (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>).</p>
+    </div>
+  </div>
+
+  <div id="w09-rose"></div>
+
+  <h2 id="ch09-s3">3. Dose-limited resolution</h2>
+
+  <p><a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a> introduced the critical exposure \(N_c(k)\): the fluence
+  at which the Fourier <em>amplitude</em> at spatial frequency \(k\) has decayed to \(1/e\) of its
+  undamaged value, so that after exposure \(x\),</p>
+
+  \[ a(k,x) = a_0(k)\,\exp\!\big[-x/(2N_c(k))\big] , \qquad
+     N_c(k) = 0.245\,k^{-1.665}+2.81 \;\;\mathrm{e^-/\mathring A^{2}} \]
+
+  <p>(Grant &amp; Grigorieff, 2015, with \(k\) in \(\mathrm{\mathring A^{-1}}\); the factor of 2
+  in the exponent is because \(N_c\) is defined on intensity and we are writing amplitude). The
+  question is then: what total exposure extracts the most information at a given \(k\)?</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the optimal exposure is 2.5 critical doses</div>
+    <div class="bd">
+      <p>Fractionate the exposure into infinitesimal slices. The signal amplitude accumulated by
+      simply summing the frames up to total dose \(D\) is</p>
+      \[ S(D)=\int_0^{D} e^{-x/2N_c}\,\mathrm dx = 2N_c\left(1-e^{-D/2N_c}\right), \]
+      <p>while the shot noise accumulated over the same exposure grows as \(\sqrt D\). Hence</p>
+      \[ \mathrm{SNR}(D)\;\propto\; \frac{2N_c\left(1-e^{-u}\right)}{\sqrt{2N_c u}}
+         \;\propto\; \frac{1-e^{-u}}{\sqrt u}, \qquad u\equiv \frac{D}{2N_c}. \]
+      <p>Differentiate and set to zero:</p>
+      \[ \frac{\mathrm d}{\mathrm du}\frac{1-e^{-u}}{\sqrt u}=0
+         \;\Longrightarrow\; 2u\,e^{-u}=1-e^{-u}
+         \;\Longrightarrow\; (2u+1)e^{-u}=1 . \]
+      <p>The non-trivial root is \(u^{\star}=1.2564\), so</p>
+      \[ \boxed{\;D_{\mathrm{opt}}(k) = 2u^{\star}N_c(k) = 2.51\,N_c(k)\;} \]
+      <p>a result familiar from Baker &amp; Rubinstein's analysis of exposure weighting. Beyond
+      \(D_{\mathrm{opt}}\) the unweighted sum actively <em>loses</em> signal-to-noise, because the
+      extra frames add noise and no amplitude.</p>
+      <p><b>With dose weighting you can do better.</b> Weight each infinitesimal frame by its own
+      expected amplitude, \(w(x)\propto e^{-x/2N_c}\) &mdash; the matched filter. Then</p>
+      \[ \mathrm{SNR}^{2}_{\mathrm{matched}}(D)=\int_0^{D}e^{-x/N_c}\mathrm dx
+         = N_c\left(1-e^{-D/N_c}\right)\;\xrightarrow[D\to\infty]{}\;N_c(k), \]
+      <p>which is monotonically increasing in \(D\) and saturates. This is the whole argument for
+      dose weighting: with it, collecting more dose never hurts any frequency, so you can afford
+      the large total exposure that low-frequency contrast and particle alignment need.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 9.4 &mdash; Optimal exposure at three resolutions</div>
+    <div class="bd">
+      <p><b>Problem.</b> Compute \(N_c\) and \(D_{\mathrm{opt}}\) at 10, 4 and 2&nbsp;&#8491;.</p>
+      <p><b>Solution.</b> \(N_c = 0.245k^{-1.665}+2.81\).</p>
+      <p>\(d=10\): \(k=0.1\), \(k^{-1.665}=10^{1.665}=46.2\), \(N_c = 11.3+2.81 = 14.1\),
+      \(D_{\mathrm{opt}}=35.4\ \mathrm{e^-/\mathring A^{2}}\).<br>
+      \(d=4\): \(k=0.25\), \(k^{-1.665}=4^{1.665}=10.05\), \(N_c = 2.46+2.81=5.27\),
+      \(D_{\mathrm{opt}}=13.2\).<br>
+      \(d=2\): \(k=0.5\), \(2^{1.665}=3.17\), \(N_c=0.78+2.81=3.59\),
+      \(D_{\mathrm{opt}}=9.0\).</p>
+      <p><b>Answer.</b> 35, 13 and 9&nbsp;\(\mathrm{e^-/\mathring A^{2}}\) respectively.
+      <b>Sanity check.</b> The standard 40&nbsp;\(\mathrm{e^-/\mathring A^{2}}\) total exposure is
+      close to optimal for the low-resolution information that drives alignment, and roughly
+      4&times; too much for 2&nbsp;&#8491; information &mdash; which is exactly why dose weighting
+      exists and why the first 10&nbsp;\(\mathrm{e^-/\mathring A^{2}}\) of a movie carry almost all
+      the high-resolution signal.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 9.5 &mdash; What dose weighting is worth, in particles</div>
+    <div class="bd">
+      <p><b>Problem.</b> At 3&nbsp;&#8491;, with a total exposure of
+      \(40\ \mathrm{e^-/\mathring A^{2}}\), compare the amplitude SNR of (a) an unweighted frame
+      sum and (b) an optimally dose-weighted sum. Express the difference as an equivalent factor
+      in particle number.</p>
+      <p><b>Solution.</b> At \(k=1/3\): \(3^{1.665}=6.23\), \(N_c = 0.245\times6.23+2.81 = 4.34\).
+      With \(u = D/2N_c = 40/8.68 = 4.61\):</p>
+      \[ \mathrm{SNR}_{\mathrm{sum}} = \frac{2N_c(1-e^{-u})}{\sqrt D}
+         = \frac{8.68\times 0.990}{6.325}=1.359, \qquad
+         \mathrm{SNR}_{\mathrm{matched}} = \sqrt{N_c(1-e^{-D/N_c})}=\sqrt{4.34}=2.083 . \]
+      <p>The amplitude ratio is \(2.083/1.359 = 1.53\); since SSNR grows linearly with particle
+      number and as the square of amplitude, this is worth a factor
+      \(1.53^{2}=2.35\) in particles.</p>
+      <p><b>Answer.</b> Dose weighting at 3&nbsp;&#8491; is worth about 2.3&times; the data.
+      <b>Sanity check.</b> At 10&nbsp;&#8491;, \(N_c = 14.1\), \(u = 1.42\):
+      \(\mathrm{SNR}_{\mathrm{sum}} = 28.2\times0.758/6.325 = 3.38\) versus
+      \(\sqrt{14.1(1-e^{-2.84})}=\sqrt{13.3}=3.65\), a ratio of only 1.08 &mdash; worth 1.17&times;
+      in particles. Dose weighting buys almost nothing at low resolution and a great deal at high
+      resolution, which is exactly the frequency dependence you would expect from
+      \(N_c(k)\).</p>
+    </div>
+  </div>
+
+  <h2 id="ch09-s4">4. The Fourier shell correlation</h2>
+
+  <p>Split the particle set into two halves, reconstruct each independently, and compare the two
+  maps shell by shell in Fourier space. With \(F_1,F_2\) the two transforms and \(\mathcal S_k\)
+  the set of voxels in the shell at radius \(k\),</p>
+
+  <div class="keyeq">
+    <span class="tag">Fourier shell correlation</span>
+    \[ \mathrm{FSC}(k)=
+       \frac{\displaystyle\sum_{\mathbf k\in\mathcal S_k}\mathrm{Re}\!\left[F_1(\mathbf k)F_2^{*}(\mathbf k)\right]}
+            {\sqrt{\displaystyle\sum_{\mathbf k\in\mathcal S_k}|F_1(\mathbf k)|^{2}
+             \sum_{\mathbf k\in\mathcal S_k}|F_2(\mathbf k)|^{2}}} \tag{9.2} \]
+  </div>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the expected FSC of signal plus independent noise</div>
+    <div class="bd">
+      <p>Let each half-map be the true transform plus independent zero-mean noise,
+      \(F_1 = S + N_1\), \(F_2 = S + N_2\), with
+      \(\langle|S|^{2}\rangle = P_s(k)\), \(\langle|N_1|^{2}\rangle=\langle|N_2|^{2}\rangle=P_n(k)\),
+      and \(\langle S N_j^{*}\rangle = \langle N_1 N_2^{*}\rangle = 0\). Then</p>
+      \[ \left\langle \sum F_1F_2^{*}\right\rangle
+         = \sum\Big(\langle|S|^{2}\rangle + \langle SN_2^{*}\rangle
+           + \langle N_1 S^{*}\rangle + \langle N_1N_2^{*}\rangle\Big)
+         = n_k P_s , \]
+      \[ \left\langle \sum|F_j|^{2}\right\rangle = n_k\,(P_s+P_n), \]
+      <p>with \(n_k\) the number of voxels in the shell. Substituting into (9.2),</p>
+      \[ \boxed{\;\langle\mathrm{FSC}(k)\rangle \;=\;
+         \frac{P_s}{P_s+P_n} \;=\; \frac{\mathrm{SSNR}_{1/2}(k)}{1+\mathrm{SSNR}_{1/2}(k)}
+         \quad\Longleftrightarrow\quad
+         \mathrm{SSNR}_{1/2}(k)=\frac{\mathrm{FSC}(k)}{1-\mathrm{FSC}(k)}\;} \]
+      <p>where \(\mathrm{SSNR}_{1/2}\) is the spectral SNR of <em>one half-map</em>. Note the
+      identical form to equation (9.1): the FSC is a cross correlation coefficient computed per
+      shell, nothing more.</p>
+      <p><em>The noise floor.</em> For pure noise the numerator is a sum of \(n_k\) independent
+      zero-mean terms, so \(\mathrm{FSC}\) fluctuates with standard deviation
+      \(\approx 1/\sqrt{n_k}\). A shell of 30&nbsp;000 voxels therefore has a floor of about
+      \(\pm 0.006\), and a shell of 300 voxels about \(\pm 0.06\). This is the origin of the
+      \(3\sigma\) and \(5\sigma\) criteria, and the reason FSC curves are noisy at low
+      resolution and smooth at high resolution.</p>
+      <p><em>Assumptions, and when they fail.</em> The derivation needs \(N_1\) and \(N_2\) to be
+      independent. They are not if the two half-maps were aligned against a common reference
+      (section 6), if the same mask was applied to both (section 6), or if the particles in the
+      two halves are not independent &mdash; for example if both halves contain particles from the
+      same micrograph with the same beam-induced motion, or symmetry-related copies of the same
+      physical object.</p>
+    </div>
+  </div>
+
+  <h3>4.1 From the half-maps to the full map</h3>
+
+  <p>The reported map is the average of the two halves, \(F=(F_1+F_2)/2\), whose noise power is
+  \(P_n/2\). Two useful consequences follow immediately.</p>
+
+  \[ \mathrm{SSNR}_{\mathrm{full}}(k)=\frac{P_s}{P_n/2}=\frac{2\,\mathrm{FSC}}{1-\mathrm{FSC}},
+     \qquad
+     C_{\mathrm{ref}}(k) \equiv \mathrm{corr}\big(F,\;S\big)
+       = \sqrt{\frac{P_s}{P_s+P_n/2}}=\sqrt{\frac{2\,\mathrm{FSC}}{1+\mathrm{FSC}}} \tag{9.3} \]
+
+  <p>\(C_{\mathrm{ref}}\) is the correlation between the map you publish and the (unknown) truth.
+  It is also the optimal amplitude weighting to apply when sharpening &mdash; the "figure of merit"
+  factor in equation (8.8).</p>
+
+  <h2 id="ch09-s5">5. Where the thresholds come from</h2>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; why 0.143</div>
+    <div class="bd">
+      <p>Rosenthal &amp; Henderson (2003) chose the threshold so that the <em>full</em> map
+      correlates with the truth at exactly 0.5, by analogy with the crystallographic figure of
+      merit. Set \(C_{\mathrm{ref}}=1/2\) in (9.3):</p>
+      \[ \frac{2\,\mathrm{FSC}}{1+\mathrm{FSC}}=\frac14
+         \;\Longrightarrow\; 8\,\mathrm{FSC}=1+\mathrm{FSC}
+         \;\Longrightarrow\; \mathrm{FSC}=\frac17=0.1429 . \]
+      <p>So the famous 0.143 is \(1/7\), exactly. At that point</p>
+      \[ \mathrm{SSNR}_{1/2}=\frac{1/7}{6/7}=\frac16=0.167,\qquad
+         \mathrm{SSNR}_{\mathrm{full}}=\frac13=0.333 . \]
+      <p>Read that again: at the quoted resolution of a published map, the signal power is one
+      third of the noise power. The map at its resolution limit is <em>mostly noise</em>; what
+      makes it interpretable is that the error is incoherent and the features are extended.</p>
+    </div>
+  </div>
+
+  <table>
+    <caption>Table 9.2 &mdash; FSC thresholds and what they correspond to. \(n_k\) is the number of
+    voxels in the shell.</caption>
+    <thead><tr><th>Threshold</th><th>\(\mathrm{SSNR}_{1/2}\)</th><th>\(C_{\mathrm{ref}}\)</th>
+      <th>Origin</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0.143</td><td class="num">0.167</td><td class="num">0.50</td>
+          <td>Rosenthal &amp; Henderson (2003); requires truly independent half-sets</td></tr>
+      <tr><td class="num">0.5</td><td class="num">1.00</td><td class="num">0.82</td>
+          <td>Pre-gold-standard convention; conservative, absorbs the correlation introduced by a
+              shared reference</td></tr>
+      <tr><td>\(\dfrac{0.2071+1.9102/\sqrt{n_k}}{1.2071+0.9102/\sqrt{n_k}}\)</td>
+          <td>varies</td><td>varies</td>
+          <td>Half-bit criterion (van Heel &amp; Schatz, 2005): the shell at which 1/2 bit of
+              information per voxel has been collected</td></tr>
+      <tr><td>\(3/\sqrt{n_k/2}\) (3&sigma;)</td><td>&mdash;</td><td>&mdash;</td>
+          <td>Pure significance test against the noise floor; says the correlation is non-zero,
+              not that it is useful</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box worked">
+    <div class="hd">Example 9.6 &mdash; The half-bit threshold at two resolutions</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 256&nbsp;px box at 1.0&nbsp;&#8491;/px. Evaluate the half-bit threshold
+      in the shell at 5&nbsp;&#8491; and in the shell at 40&nbsp;&#8491;.</p>
+      <p><b>Solution.</b> The shell radius in voxels is \(r = k\,N a = N a/d\).</p>
+      <p>At \(d=5\): \(r = 256/5 = 51.2\), so \(n_k \approx 4\pi r^{2} = 3.29\times10^{4}\),
+      \(\sqrt{n_k}=181\).</p>
+      \[ T=\frac{0.2071+1.9102/181}{1.2071+0.9102/181}=\frac{0.2176}{1.2121}=0.180 . \]
+      <p>At \(d=40\): \(r=6.4\), \(n_k\approx 515\), \(\sqrt{n_k}=22.7\),</p>
+      \[ T=\frac{0.2071+0.0842}{1.2071+0.0401}=\frac{0.2913}{1.2472}=0.234 . \]
+      <p><b>Answer.</b> 0.18 at 5&nbsp;&#8491;, 0.23 at 40&nbsp;&#8491;.
+      <b>Sanity check.</b> The curve asymptotes to \(0.2071/1.2071 = 0.1716\) for large shells, so
+      at high resolution the half-bit criterion is only slightly stricter than 0.143 and the two
+      almost never disagree by more than a few per cent in reported resolution. Its real advantage
+      is at low resolution and in small boxes, where a fixed threshold is statistically
+      meaningless. Its disadvantage is that it rewards making the box bigger, which is why
+      it is now rarely used as the headline number.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 9.7 &mdash; Why 0.5 was used, and why it was abandoned</div>
+    <div class="bd">
+      <p>Before 2012, the two half-maps in an FSC calculation were typically produced by splitting
+      the particles <em>after</em> a refinement in which both halves had been aligned against the
+      same reference. The alignment step correlates the noise in the two halves, so the measured
+      FSC is inflated &mdash; by an amount nobody could compute. The response was to use a
+      deliberately conservative threshold: 0.5 corresponds to
+      \(\mathrm{SSNR}_{1/2}=1\) and \(C_{\mathrm{ref}}=0.82\), a map that is genuinely good at the
+      quoted resolution. It worked as a defensive measure and it systematically under-reported
+      good maps. Once gold-standard refinement made the half-sets genuinely independent, the
+      inflation vanished and the conservative threshold was no longer needed; 0.143 is the
+      statistically correct choice <em>given</em> independence, and is worthless without it. The
+      lesson generalises: a threshold is a statement about a null model, and changing the pipeline
+      changes the null model.</p>
+    </div>
+  </div>
+
+  <div id="w09-fsc"></div>
+
+  <p>The second widget sweeps the one parameter that matters most and animates the consequence.
+  Press play and keep both halves of the figure in view at once: the measured FSC lifts bodily as
+  particles are added, its 0.143 crossing slides outwards, and the density panel beside it &mdash;
+  the deposited TRPV1 map EMD-65644, band-limited to exactly the resolution the crossing has
+  reached &mdash; sharpens in step. What to watch for is how unevenly the gain is spread. At the
+  default settings the first decade of particles moves the crossing from 7.3 to 4.5&nbsp;&#8491;
+  and transforms the map; the last decade, from 100&nbsp;000 to a million, moves it only from 3.0
+  to 2.5&nbsp;&#8491; and changes the map barely at all,
+  because the crossing advances as \(\Delta(1/d^2) = 2\ln 10 / B\) rather than as \(d\)
+  itself. That single observation is the Rosenthal&ndash;Henderson relation of Section&nbsp;7
+  before it is written down.</p>
+
+  <div id="w09-grow"></div>
+
+  <h2 id="ch09-s6">6. Gold-standard refinement, overfitting and Einstein from noise</h2>
+
+  <p>Gold-standard refinement (Scheres &amp; Chen, 2012; Henderson et al., 2012) splits the
+  particles into two halves <em>before</em> the first alignment and keeps them apart for the whole
+  refinement: two references, two orientation searches, two reconstructions, with the only
+  communication between them being the FSC-derived resolution used to low-pass the references.
+  Everything else in this section is a story about what happens when that discipline is broken.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; how much FSC a shared reference manufactures</div>
+    <div class="bd">
+      <p>Consider a shell with \(n_k\) independent Fourier samples and suppose the data there are
+      pure noise. Aligning an image to a reference means choosing, from \(M\) candidate poses, the
+      one maximising the correlation with the reference. From section 2.2 of
+      <a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>, the expected maximum of \(M\) draws of a correlation
+      with standard deviation \(1/\sqrt{n_k}\) is</p>
+      \[ \langle c_{\max}\rangle \approx \sqrt{\frac{2\ln M}{n_k}} . \]
+      <p>Each aligned image therefore carries a component along the reference of relative amplitude
+      \(c_{\max}\). Averaging \(A\) such images, the reference-aligned component survives
+      (it is coherent) while the rest averages down as \(1/\sqrt A\). The surviving coherent
+      fraction of the average's power is</p>
+      \[ \mathrm{SSNR}_{\mathrm{fake}} \approx A\,c_{\max}^{2} = \frac{2A\ln M}{n_k},
+         \qquad
+         \mathrm{FSC}_{\mathrm{fake}} \approx \frac{\mathrm{SSNR}_{\mathrm{fake}}}
+                                                    {1+\mathrm{SSNR}_{\mathrm{fake}}} . \]
+      <p>With \(A = 10^{5}\) particles per half-set, \(M = 10^{6}\) poses and a shell of
+      \(n_k = 3\times10^{4}\) voxels, \(\mathrm{SSNR}_{\mathrm{fake}} = 2(10^{5})(13.8)/(3\times10^{4}) = 92\),
+      i.e. \(\mathrm{FSC}_{\mathrm{fake}}\approx 0.99\). You can manufacture an FSC of essentially
+      1.0 out of nothing. The three protective factors are visible in the formula: fewer particles,
+      fewer poses searched, and larger shells (bigger boxes) all reduce it &mdash; but none of them
+      removes it. Only independence of the two half-sets does, because then the two fake signals
+      are aligned to <em>different</em> references and are mutually uncorrelated.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 9.8 &mdash; Einstein from noise, and its modern descendants</div>
+    <div class="bd">
+      <p>The canonical demonstration (Shatsky et al., 2009; Henderson, 2013; van Heel, 2013):
+      take a picture of Albert Einstein, low-pass it, use it as a template to pick 1000 boxes from
+      pure Gaussian noise, align and average them. Einstein reappears. Nothing was faked and no
+      bug was involved &mdash; the selection and alignment steps simply projected the noise onto
+      the template.</p>
+      <p>Three descendants you will meet in practice. (i) <em>Mask correlation.</em> Apply the
+      same tight mask to both half-maps before computing the FSC. The mask's own sharp edges are
+      identical in both, and the convolution of the mask transform with the map transform
+      correlates the two half-maps at high frequency; the FSC rises and the resolution
+      "improves" by half an &aring;ngstr&ouml;m every time you tighten the mask.
+      (ii) <em>Over-tight solvent masks in classification.</em> A mask drawn around a density that
+      is not really there will produce classes containing it. (iii) <em>Neural post-processing.</em>
+      A network trained on good maps will insert plausible side chains into a 4&nbsp;&#8491; map,
+      and the result will look like a 3&nbsp;&#8491; map and score well on any metric that measures
+      map-likeness rather than data-consistency.</p>
+    </div>
+  </div>
+
+  <h3>6.1 Phase randomisation and high-resolution noise substitution</h3>
+
+  <p>Chen et al. (2013) turned the mask problem into a measurement. Take the raw particles, Fourier
+  transform them, and <em>randomise all phases beyond a frequency \(k_r\)</em> chosen below the
+  current resolution estimate. Rerun the entire refinement, masking and FSC calculation on the
+  randomised data. Beyond \(k_r\) the randomised data contain no real signal, so any FSC the
+  pipeline reports there is manufactured by the pipeline. The corrected curve is</p>
+
+  <div class="keyeq">
+    <span class="tag">Phase-randomisation-corrected FSC</span>
+    \[ \mathrm{FSC}_{\mathrm{true}}(k)=
+       \frac{\mathrm{FSC}_{\mathrm{obs}}(k)-\mathrm{FSC}_{\mathrm{rand}}(k)}
+            {1-\mathrm{FSC}_{\mathrm{rand}}(k)}\qquad (k&gt;k_r) \tag{9.4} \]
+  </div>
+
+  <p>This is what RELION's post-processing prints as the "corrected" FSC, and what the "high
+  resolution noise substitution" line in a cryoSPARC log refers to. Note the structure of (9.4):
+  it is the standard correction for a correlation that has a known spurious floor, and it reduces
+  to \(\mathrm{FSC}_{\mathrm{obs}}\) when the floor is zero.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 9.9 &mdash; Correcting a mask-inflated FSC</div>
+    <div class="bd">
+      <p><b>Problem.</b> At \(d=3.2\ \mathrm{\mathring A}\), the masked FSC reads 0.31 and the
+      phase-randomised control, randomised beyond 8&nbsp;&#8491;, reads 0.18 at the same shell.
+      What is the corrected value, and what does it do to the reported resolution if the corrected
+      curve crosses 0.143 at 3.6&nbsp;&#8491;?</p>
+      <p><b>Solution.</b></p>
+      \[ \mathrm{FSC}_{\mathrm{true}}=\frac{0.31-0.18}{1-0.18}=\frac{0.13}{0.82}=0.159 . \]
+      <p>Still above 0.143, so 3.2&nbsp;&#8491; is (just) supported at that shell &mdash; but the
+      corrected curve as a whole crosses the threshold at 3.6&nbsp;&#8491;, so 3.6 is the honest
+      number.</p>
+      <p><b>Answer.</b> Corrected FSC 0.159; reported resolution 3.6&nbsp;&#8491;, not 3.2.
+      <b>Sanity check.</b> A randomised-control FSC of 0.18 at 3.2&nbsp;&#8491; is a large mask
+      artefact &mdash; healthy data sets show
+      \(\mathrm{FSC}_{\mathrm{rand}} &lt; 0.05\) through the whole range. If your correction is
+      changing the answer by 0.4&nbsp;&#8491;, the right response is to soften the mask (a
+      6&ndash;10&nbsp;&#8491; cosine edge and 3&ndash;5&nbsp;&#8491; of extension) rather than to
+      publish the corrected number.</p>
+    </div>
+  </div>
+
+  <h2 id="ch09-s7">7. The Rosenthal&ndash;Henderson B-factor plot</h2>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; ln N versus 1/d&sup2;</div>
+    <div class="bd">
+      <p>Model every loss of high-resolution amplitude &mdash; radiation damage, residual motion,
+      alignment error, detector MTF, conformational spread &mdash; by a single Gaussian envelope on
+      amplitude, \(\exp(-Bk^{2}/4)\), so the <em>power</em> falls as \(\exp(-Bk^{2}/2)\). One
+      asymmetric unit of one particle then contributes spectral signal power
+      \(P_1(k)=P_0(k)\exp(-Bk^{2}/2)\) against noise power \(P_n(k)\). Averaging \(N\) independent
+      asymmetric units adds signal coherently and noise incoherently, so</p>
+      \[ \mathrm{SSNR}(k) = N\,\frac{P_0(k)}{P_n(k)}\,e^{-Bk^{2}/2}. \]
+      <p>"Reaching resolution \(d\)" means the SSNR at \(k=1/d\) equals a fixed criterion value
+      \(\mathrm{SSNR}^{\star}\) (one third, for the 0.143 threshold). Setting
+      \(\mathrm{SSNR}(1/d)=\mathrm{SSNR}^{\star}\) and taking logarithms,</p>
+      \[ \ln N = \underbrace{\ln\frac{\mathrm{SSNR}^{\star}P_n}{P_0}}_{\text{intercept }c}
+                 \;+\;\frac{B}{2}\cdot\frac{1}{d^{2}} . \]
+      <div class="keyeq">
+        <span class="tag">Rosenthal&ndash;Henderson relation</span>
+        \[ \ln N = c + \frac{B}{2}\,\frac{1}{d^{2}}
+           \qquad\Longrightarrow\qquad \text{slope of }\ln N\text{ vs }1/d^{2} = B/2 \tag{9.5} \]
+      </div>
+      <p><em>Assumptions.</em> A single Gaussian envelope (real envelopes are products of several
+      different functional forms, and the combined curve is only approximately Gaussian over a
+      limited range); \(P_0/P_n\) independent of \(N\) (fails if adding more data means adding
+      worse data, which it usually does); and independence of the \(N\) units (fails for
+      symmetry-related copies at very high symmetry, and for particles from the same hole).</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 9.10 &mdash; Fitting B and predicting the particle count</div>
+    <div class="bd">
+      <p><b>Problem.</b> Refining random subsets of a data set gives 3.40&nbsp;&#8491; from
+      20&nbsp;000 particles and 2.90&nbsp;&#8491; from 80&nbsp;000. Find \(B\), then predict how
+      many particles are needed for 2.50&nbsp;&#8491;.</p>
+      <p><b>Solution.</b></p>
+      \[ \frac{1}{3.40^{2}}=0.08651,\qquad \frac{1}{2.90^{2}}=0.11891,\qquad
+         \Delta\!\left(\frac{1}{d^{2}}\right)=0.03240\ \mathrm{\mathring A^{-2}} \]
+      \[ \text{slope}=\frac{\ln(80\,000/20\,000)}{0.03240}=\frac{1.3863}{0.03240}=42.8
+         \;\Longrightarrow\; B = 2\times42.8 = 86\ \mathrm{\mathring A^{2}} . \]
+      <p>For \(d=2.50\): \(1/d^{2}=0.1600\), so
+      \(\Delta(1/d^{2})=0.1600-0.11891=0.04109\) above the 80&nbsp;000-particle point, and</p>
+      \[ \ln N = \ln(80\,000)+42.8\times0.04109 = 11.290+1.758=13.048
+         \;\Longrightarrow\; N = 4.6\times10^{5} . \]
+      <p><b>Answer.</b> \(B \approx 86\ \mathrm{\mathring A^{2}}\); about 460&nbsp;000 particles for
+      2.5&nbsp;&#8491;. <b>Sanity check.</b> \(B=86\ \mathrm{\mathring A^{2}}\) is a good but not
+      exceptional data set (the best published values are 30&ndash;60; 100&ndash;200 is routine;
+      above 300 something is wrong). Going from 2.90 to 2.50&nbsp;&#8491; costs 5.8&times; the
+      data for a 14&nbsp;% improvement in resolution &mdash; the brutal exponential of equation
+      (9.5), and the reason that the honest response to "we need 0.3&nbsp;&#8491; more" is usually
+      to improve the specimen rather than to collect for another week.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 9.11 &mdash; Reading a curved Rosenthal&ndash;Henderson plot</div>
+    <div class="bd">
+      <p>Equation (9.5) predicts a straight line. Real plots curve, and the direction of the
+      curvature is diagnostic. <em>Flattening at high \(N\)</em> (resolution stops improving) means
+      something other than counting statistics has become limiting: conformational heterogeneity,
+      a bad pixel size calibration, uncorrected higher-order aberrations, or simply that you have
+      hit the Nyquist frequency. <em>Steepening at high \(N\)</em> &mdash; resolution improving
+      faster than the line &mdash; usually means the larger subsets allowed better
+      <em>alignment</em>, so the effective \(B\) itself fell; this is common between 10\(^4\) and
+      10\(^5\) particles and is the reason B-factors quoted from small subsets are pessimistic.
+      <em>Scatter of more than a factor of two in \(N\)</em> at fixed \(d\) usually means the
+      subsets were not random (for example, split by micrograph, so they differ in ice thickness).
+      The practical protocol is to use at least four subset sizes spanning a decade, each refined
+      independently from the same starting model.</p>
+    </div>
+  </div>
+
+  <div id="w09-rh"></div>
+
+  <h2 id="ch09-s8">8. Local and directional resolution</h2>
+
+  <p>A single FSC curve is an average over the whole map and over all directions. Both averages
+  hide things that matter.</p>
+
+  <h3>8.1 Local resolution</h3>
+
+  <p>The standard estimator slides a soft window of side \(w\) (typically
+  20&ndash;30&nbsp;&#8491;) over the two half-maps and computes an FSC inside each window
+  (<code>blocres</code> in Bsoft; RELION's own local-resolution job). ResMap
+  (Kucukelbir et al., 2014) instead performs, at every voxel, a likelihood-ratio test for the
+  presence of a sinusoidal signal of a given wavelength against a local noise model, and reports
+  the finest wavelength that passes. Both face the same tension: a small window localises well but
+  contains few voxels, so the FSC estimate has a floor of \(1/\sqrt{n_k}\) that is no longer
+  negligible, and it cannot report any resolution coarser than \(w\).</p>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>Local resolution maps are routinely over-interpreted. Colour a map by local resolution and
+    the core will always look better than the periphery, partly because the core really is better
+    ordered and partly because the windowed FSC is biased upward wherever the local signal power is
+    high. A local-resolution difference of 0.2&nbsp;&#8491; between two regions of similar density
+    is not a measurement. A difference between a 2.8&nbsp;&#8491; core and a 5&nbsp;&#8491;
+    peripheral domain is.</p>
+  </div>
+
+  <h3>8.2 Directional resolution and anisotropy</h3>
+
+  <p>If the orientation distribution is non-uniform (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>, Example
+  8.6), the resolution depends on direction. The 3DFSC method (Tan et al., 2017) computes the FSC
+  within a cone of half-angle \(\sim\!20^{\circ}\) about every direction, producing a
+  resolution-versus-direction surface. Two summary numbers are in common use:</p>
+
+  <ul class="chk-list">
+    <li><strong>Sphericity</strong>, the Wadell sphericity \(\psi = \pi^{1/3}(6V)^{2/3}/A\) of the
+    iso-surface of the 3D FSC at the chosen threshold, where \(V\) and \(A\) are its volume and
+    area. \(\psi = 1\) is perfectly isotropic; values below about 0.9 indicate noticeable
+    anisotropy, and below 0.8 the single reported resolution number is actively misleading.</li>
+    <li><strong>Orientation efficiency</strong> \(E_{\mathrm{od}}\) (Naydenova &amp; Russo, 2017),
+    computed from the distribution of views alone, before any reconstruction. \(E=1\) for a uniform
+    distribution, \(E=0\) for a single direction; below about 0.5 the reconstruction will be
+    visibly anisotropic.</li>
+  </ul>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Anisotropy is the one defect that the global FSC is structurally incapable of detecting,
+    because both half-maps have the <em>same</em> missing cone. Always look at the angular
+    distribution plot and at least one of sphericity or \(E_{\mathrm{od}}\). A map with a
+    2.9&nbsp;&#8491; global FSC and a sphericity of 0.72 is not a 2.9&nbsp;&#8491; map; it is a
+    2.6&nbsp;&#8491; map in one direction and a 4&nbsp;&#8491; map in another.</p>
+  </div>
+
+  <h2 id="ch09-s9">9. Sharpening and the Guinier plot</h2>
+
+  <p>Plot \(\ln\langle|F(k)|\rangle\) against \(k^{2}\) &mdash; the Guinier plot, borrowed from
+  small-angle scattering. For a protein, the true rotationally averaged amplitude is roughly
+  constant above about \(1/10\ \mathrm{\mathring A^{-1}}\) (this is an empirical fact about protein
+  structure factors, not a theorem), so any slope the map shows in that range is the envelope:</p>
+
+  \[ \ln|F_{\mathrm{obs}}(k)| = \ln|F_{\mathrm{true}}(k)| - \frac{B}{4}k^{2}
+     \;\approx\; \text{const} - \frac{B}{4}k^{2}
+     \qquad \big(k &gt; 1/10\ \mathrm{\mathring A^{-1}}\big) . \]
+
+  <p>Fit a straight line over the band from \(1/10\ \mathrm{\mathring A^{-1}}\) to the FSC
+  resolution limit, take \(B = -4\times\text{slope}\), and apply \(\exp(+Bk^{2}/4)\) together with
+  the \(C_{\mathrm{ref}}\) weighting and low-pass filter of equation (8.8).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 9.12 &mdash; Estimating B from a Guinier plot</div>
+    <div class="bd">
+      <p><b>Problem.</b> On the Guinier plot of a map resolved to 3.0&nbsp;&#8491;,
+      \(\ln|F|\) falls from 8.40 at \(k^{2}=0.01\ \mathrm{\mathring A^{-2}}\) (10&nbsp;&#8491;) to
+      5.28 at \(k^{2}=0.1111\ \mathrm{\mathring A^{-2}}\) (3&nbsp;&#8491;). Find \(B\), and the
+      amplitude boost applied at 3.0&nbsp;&#8491;.</p>
+      <p><b>Solution.</b></p>
+      \[ \text{slope}=\frac{5.28-8.40}{0.1111-0.0100}=\frac{-3.12}{0.1011}=-30.9
+         \;\Longrightarrow\; B = 4\times30.9 = 123\ \mathrm{\mathring A^{2}} . \]
+      <p>The boost at 3.0&nbsp;&#8491; is \(\exp(Bk^{2}/4)=\exp(123\times0.1111/4)=\exp(3.42)=30.6\).</p>
+      <p><b>Answer.</b> \(B \approx 123\ \mathrm{\mathring A^{2}}\); a 31&times; amplitude boost at
+      the resolution limit. <b>Sanity check.</b> The sharpening B-factor estimated from the map
+      and the Rosenthal&ndash;Henderson B-factor estimated from the particle-number scaling measure
+      related but not identical things &mdash; the Guinier B describes the amplitude falloff of
+      <em>this</em> reconstruction, the R&ndash;H B describes how the resolution responds to more
+      data. They usually agree to within a factor of about 1.5, and a large disagreement means the
+      Guinier fitting range was wrong.</p>
+    </div>
+  </div>
+
+  <div class="box example">
+    <div class="hd">Example 9.13 &mdash; Four ways sharpening goes wrong</div>
+    <div class="bd">
+      <p>(i) <em>Fitting below 10&nbsp;&#8491;.</em> The low-frequency amplitudes are dominated by
+      the overall shape of the molecule and by solvent, not by atomic structure, and they are much
+      larger; including them in the fit produces a far too steep slope and a wildly
+      over-sharpened map. (ii) <em>Fitting beyond the resolution limit.</em> There the amplitudes
+      are noise, which is flat, so the slope is underestimated. (iii) <em>Sharpening a map with
+      strong local-resolution variation.</em> A single \(B\) chosen for the 2.6&nbsp;&#8491; core
+      will shatter the 4.5&nbsp;&#8491; periphery into disconnected blobs that look like side
+      chains and are not. LocScale (Jakobi et al., 2017) and local sharpening address this by
+      estimating \(B\) locally, at the cost of using a model as a reference.
+      (iv) <em>Confusing sharpening with resolution.</em> A heavily sharpened 3.5&nbsp;&#8491; map
+      has crisp, fragmented density that superficially resembles a 2.8&nbsp;&#8491; map. The FSC
+      is unchanged by sharpening &mdash; it is a correlation, and scaling both half-maps by the
+      same function leaves it exactly invariant. That invariance is a feature: it means you cannot
+      improve your resolution by sharpening, only your figures.</p>
+    </div>
+  </div>
+
+  <h2 id="ch09-s10">10. Map&ndash;model validation</h2>
+
+  <p>The FSC validates the map against itself. It says nothing about whether the atomic model built
+  into that map is right. A separate set of tests exists for that, and they follow the same
+  cross-validation logic used in crystallography.</p>
+
+  <h3>10.1 FSC between model and map</h3>
+
+  <p>Compute structure factors from the refined model (atoms convolved with electron scattering
+  factors, plus an overall B), and correlate them with the map shell by shell. Because the model is
+  noise-free, the appropriate threshold is <strong>0.5</strong>, not 0.143: a model-map FSC of 0.5
+  means the model explains the map to the same degree that the full map correlates with truth at
+  the 0.143 point.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 9.14 &mdash; Checking that the model-map FSC and the half-map FSC agree</div>
+    <div class="bd">
+      <p><b>Problem.</b> A deposited map has \(\mathrm{FSC}_{1/2}=0.143\) at 3.10&nbsp;&#8491;.
+      The model&ndash;map FSC crosses 0.5 at 3.45&nbsp;&#8491;. Is the model as good as the data,
+      and by how much is it short?</p>
+      <p><b>Solution.</b> A perfect, noise-free model would reproduce the map up to the map's own
+      error, giving \(\mathrm{FSC}_{\mathrm{model}}=C_{\mathrm{ref}}=\sqrt{2\mathrm{FSC}/(1+\mathrm{FSC})}\),
+      which equals 0.5 exactly where \(\mathrm{FSC}_{1/2}=0.143\) &mdash; that is, at
+      3.10&nbsp;&#8491;. The model falls short. Convert the gap into an effective coordinate error
+      using the same Gaussian envelope logic: if the model's errors act like an extra B-factor
+      \(B_{\mathrm{err}}\) on the model structure factors, then
+      \(\exp(-B_{\mathrm{err}}k^{2}/4)\) must reduce the correlation from the value it would have
+      at 3.45&nbsp;&#8491; to 0.5. Taking the crude estimate that the correlation loss is a factor
+      \(\exp[-B_{\mathrm{err}}(1/3.45^{2}-1/3.10^{2})/4]\)&hellip; it is simpler and more honest to
+      report the gap itself.</p>
+      <p><b>Answer.</b> The model is about 0.35&nbsp;&#8491; worse than the map supports, a typical
+      and acceptable shortfall. <b>Sanity check.</b> If the model&ndash;map FSC crossed 0.5 at a
+      <em>better</em> resolution than the half-map FSC crosses 0.143, you would have a problem: a
+      model cannot legitimately explain a map better than the map agrees with itself, so the
+      excess would mean the model had been over-refined into the noise.</p>
+    </div>
+  </div>
+
+  <h3>10.2 Cross-validation: FSC-work and FSC-free</h3>
+
+  <p>The decisive test (Brown et al., 2015; Amunts et al., 2014) is the direct analogue of
+  \(R_{\mathrm{free}}\). Refine the atomic model against <em>half-map 1 only</em>. Then compute two
+  curves: \(\mathrm{FSC}_{\mathrm{work}}\) against half-map 1 (the data it saw) and
+  \(\mathrm{FSC}_{\mathrm{free}}\) against half-map 2 (data it never saw). If the model is
+  genuinely explaining signal, the two curves coincide. If the refinement has been fitting noise,
+  \(\mathrm{FSC}_{\mathrm{work}}\) rises above \(\mathrm{FSC}_{\mathrm{free}}\), and the size of
+  the gap measures the over-fitting directly.</p>
+
+  <h3>10.3 Metrics that do not need the data twice</h3>
+
+  <p><strong>EMRinger</strong> (Barad et al., 2015) exploits the fact that side-chain \(\chi_1\)
+  dihedral angles are strongly rotameric. For every residue it samples the density on a ring
+  traced by the \(\gamma\) atom as \(\chi_1\) is rotated, finds the peak, and asks whether the peak
+  sits at a rotameric angle. A correctly built model in a map that genuinely resolves side chains
+  produces peaks concentrated at rotameric values; a model fitted to noise, or a map that does not
+  resolve side chains, produces a flat distribution. The score is backbone-independent and is
+  therefore sensitive to exactly the thing a global FSC cannot see. Scores above roughly 1 are
+  considered acceptable for a model near 3&nbsp;&#8491;.</p>
+
+  <p><strong>Q-score</strong> (Pintilie et al., 2020) is per-atom: it correlates the radial profile
+  of density around each atom with the profile a well-resolved atom should have (a Gaussian of
+  fixed width), out to a short radius. \(Q\to1\) means the density around that atom looks exactly
+  as it should; low \(Q\) means the atom is in weak, smeared or absent density. Because the
+  expected \(Q\) itself depends on resolution, the authors supply an empirical expected-\(Q\)
+  line against which the measured mean \(Q\) is compared; a model sitting well below that line is
+  either mis-built or placed in a map that is worse than claimed.</p>
+
+  <h3>10.4 What "resolution" does and does not mean</h3>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>A reported cryo-EM resolution is <em>the spatial frequency at which a particular correlation
+    coefficient between two half-maps crosses a conventional threshold</em>. That is all it is.
+    It is <strong>not</strong>: the finest spacing of two resolvable points (that would be a
+    point-spread-function statement); a guarantee that any particular part of the map is that
+    good (that is local resolution); a statement about any direction other than the average
+    (that is 3DFSC); evidence that the model is correct (that is cross-validation); or comparable
+    to a crystallographic resolution, which is the extent of the <em>measured data</em> rather than
+    a quality measure of a map. Two maps quoted at 3.0&nbsp;&#8491; can differ enormously in
+    interpretability, and the quantities that predict interpretability &mdash; local resolution
+    distribution, sphericity, EMRinger, mean \(Q\) &mdash; are all reported separately and are all
+    worth more than the headline number.</p>
+  </div>
+
+  <h2 id="ch09-s11">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>The Rose criterion \(D_{\min}=k_{\mathrm R}^{2}/(C^{2}A)\) explains, with one formula, why
+    big high-contrast particles are visible and small low-contrast features are not.</li>
+    <li>Dose weighting changes the optimum from "stop at \(2.51 N_c\)" to "collect as much as you
+    like and weight", and is worth roughly a factor of two in particles at 3&nbsp;&#8491;.</li>
+    <li>\(\mathrm{FSC}=\mathrm{SSNR}_{1/2}/(1+\mathrm{SSNR}_{1/2})\); the 0.143 threshold is
+    exactly \(1/7\), chosen so the full map correlates with truth at 0.5, where
+    \(\mathrm{SSNR}_{\mathrm{full}}=1/3\).</li>
+    <li>Alignment against a shared reference manufactures FSC in proportion to
+    \(A\ln M/n_k\); only genuinely independent half-sets remove it, and phase randomisation
+    measures what is left.</li>
+    <li>\(\ln N = c + (B/2)/d^{2}\): the slope of the Rosenthal&ndash;Henderson plot is \(B/2\),
+    and resolution improves only logarithmically with data.</li>
+    <li>The global FSC is blind to local variation and structurally blind to anisotropy; check
+    local resolution and sphericity separately.</li>
+    <li>Sharpening leaves the FSC exactly invariant. Map&ndash;model agreement is validated at
+    FSC 0.5, and over-fitting is detected by the work/free gap.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>A half-map FSC reads 0.30 at 4&nbsp;&#8491;. What is the SSNR of the published (full) map
+      there, and how well does it correlate with the truth? <em>(answer:
+      \(\mathrm{SSNR}_{\mathrm{full}}=2(0.3)/0.7=0.857\);
+      \(C_{\mathrm{ref}}=\sqrt{2(0.3)/1.3}=0.68\))</em></li>
+      <li>You tighten the solvent mask and the reported resolution improves from 3.4 to
+      3.1&nbsp;&#8491;. What single control tells you whether to believe it? <em>(answer: the
+      phase-randomised FSC. If \(\mathrm{FSC}_{\mathrm{rand}}\) also rises in that band, the gain
+      is mask correlation; equation (9.4) removes it)</em></li>
+      <li>Two data sets both reach 3.0&nbsp;&#8491;, one with \(10^{4}\) and one with \(10^{6}\)
+      particles. Which has the better B-factor, and roughly by how much? <em>(answer: the smaller
+      one. If both share the same intercept, \(\Delta\ln N = \ln 100 = 4.6 = (\Delta B/2)(1/9)\),
+      so the larger data set's \(B\) is about \(83\ \mathrm{\mathring A^{2}}\) worse)</em></li>
+      <li>Why does sharpening not change the FSC? <em>(answer: both half-maps are multiplied by the
+      same real function \(g(k)\); the numerator of (9.2) picks up \(g^{2}\) and the denominator
+      picks up \(\sqrt{g^{2}\cdot g^{2}}=g^{2}\), which cancel exactly)</em></li>
+      <li>A referee says your 2.8&nbsp;&#8491; map "cannot be 2.8&nbsp;&#8491; because the side
+      chains of the flexible loop are not visible". What is wrong with the objection, and what
+      would you supply? <em>(answer: the global FSC is an average; the loop is at a worse local
+      resolution. Supply a local-resolution map, the local FSC of a masked region containing the
+      loop, and the per-residue Q-scores)</em></li>
+      <li>You have 120&nbsp;000 particles at 3.2&nbsp;&#8491; and \(B=140\ \mathrm{\mathring A^{2}}\).
+      Is 2.8&nbsp;&#8491; reachable by collecting twice as much data? <em>(answer:
+      \(\Delta(1/d^{2})=1/7.84-1/10.24=0.1276-0.0977=0.0299\); needed
+      \(\Delta\ln N = (140/2)(0.0299)=2.09\), i.e. 8.1&times; the data, not 2&times;. Doubling
+      gets you to \(\Delta\ln N = 0.69 \Rightarrow \Delta(1/d^{2})=0.0099\Rightarrow\) 3.05&nbsp;&#8491;)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

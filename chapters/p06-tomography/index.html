@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tomography: 3-D from tilted views — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p06">
+<main>
+<article class="chapter" id="p06">
+  <div class="chapnum">Visual primer &middot; P6</div>
+  <h1>Tomography: 3-D from tilted views</h1>
+  <p class="standfirst">An electron micrograph is flat. Everything the beam passed through is piled
+  into one picture, with no record of what was above and what was below. Tomography undoes the
+  piling: tilt the sample, take a picture at every angle, and compute the one three-dimensional
+  object that explains them all. This chapter builds that idea from a single picture to a cell
+  full of molecules, and shows where it runs out.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>explain why a single TEM picture cannot tell what is in front from what is behind;</li>
+      <li>say what one view contributes to Fourier space, and why tilting fills it line by line;</li>
+      <li>describe how a tilt series is recorded and why the low tilts are taken first;</li>
+      <li>explain back-projection, and why the views must be weighted before they are added;</li>
+      <li>predict what the missing wedge does to a tomogram: which features stretch and which vanish;</li>
+      <li>say what gold beads are for, and how template matching and subtomogram averaging turn a
+      noisy tomogram into a structure.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/_Ngybc0Rjo0">3-D reconstruction<small>G. Jensen &middot; Part 4 &middot; 11 min</small></a></li>
+    <li><a href="https://youtu.be/tOnijBqdJ1E">Tomography<small>G. Jensen &middot; Part 5 &middot; 23 min</small></a></li>
+    <li><a href="https://youtu.be/WHiVBQy2i-w">Data collection and reconstruction<small>G. Jensen &middot; Part 5 &middot; 40 min</small></a></li>
+    <li><a href="https://youtu.be/pZr4fagyp84">Identifying objects of interest<small>G. Jensen &middot; Part 5 &middot; 24 min</small></a></li>
+    <li><a href="https://youtu.be/PHbqQKqJWbc">Limitations<small>G. Jensen &middot; Part 5 &middot; 29 min</small></a></li>
+    <li><a href="https://youtu.be/96bWLdetKMs">Parameters and handedness<small>G. Jensen &middot; Part 5 &middot; 12 min</small></a></li>
+  </ul>
+
+  <h2 id="p06-s1">1. A picture is a pile, not a slice</h2>
+
+  <p class="lead">A 300&nbsp;keV electron goes straight through a thin sample. On the way it is
+  affected by all the matter along its path, and the detector records only the total. Two
+  ribosomes stacked one above the other land on the same pixels. A micrograph is therefore not a
+  photograph of a surface and not a slice through the sample. It is the whole depth of the
+  sample, pressed flat along the beam.</p>
+
+  <p>The widget below shows this with real density. Object&nbsp;A is a ribosome. Object&nbsp;B is
+  the same ribosome reflected top to bottom, as in a mirror lying flat beneath it, so that what
+  was at the top is now at the bottom. Seen from the side they are clearly different. Seen by the
+  beam, at zero tilt, they give exactly the same picture.</p>
+
+  <div id="wp06-projection"></div>
+
+  <p>A picture made by adding up along one direction is called a <strong>projection</strong>. A
+  hospital X-ray is a projection too: ribs, lungs and heart all lie on top of each other on the
+  film. The way out is the same in both cases. Look again from another direction. Things at
+  different heights then slide sideways by different amounts, as nearby and distant objects do
+  when you close one eye and then the other. In the widget, the two pictures separate as soon as
+  the stage tilts.</p>
+
+  <div class="callout analogy">
+    <span class="lbl">An analogy</span>
+    <p>A chest X-ray is one projection. A CT scanner takes X-ray projections from all the way round
+    the patient and computes slices from them. Electron tomography is a CT scan in which the
+    patient is tilted instead of the scanner. The word comes from the Greek <em>tomos</em>, a
+    slice.</p>
+  </div>
+
+  <p>There are two ways to get many views of a biological object. If you have thousands of
+  identical copies, each lying in the ice at a different angle, one picture already contains
+  every view: that is single-particle analysis, the subject of
+  <a href="../p07-single-particles/index.html">chapter&nbsp;P7</a>. If the object is one of a
+  kind, such as a particular cell or a mitochondrion, there is only one way: turn that one
+  object in the beam. The set of pictures is a <strong>tilt series</strong>, and the
+  three-dimensional map computed from it is a <strong>tomogram</strong>.</p>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>One picture gives the sum along the beam and nothing about depth. Depth appears only when
+    pictures taken from different directions are compared. Tomography is that comparison, done by
+    computer, for every point of the sample at once.</p>
+  </div>
+
+  <h2 id="p06-s2">2. Each view measures one slice of Fourier space</h2>
+
+  <p>How much does one view tell us about the object? There is an exact answer, and it is easiest
+  to see in Fourier space. <a href="../p03-waves-and-fourier/index.html">Chapter&nbsp;P3</a> showed
+  that any picture can be built from stripe patterns of different spacings and directions, and
+  that its Fourier transform is the list of how much of each pattern it contains: coarse stripes
+  near the centre, fine stripes far out, and the direction from the centre gives the direction
+  across the stripes.</p>
+
+  <p>Now think about what adding up along the beam does to one such stripe pattern. If the
+  stripes run along the beam, every beam path stays on a crest or in a trough, and the pattern
+  survives unchanged. If the stripes are crossed by the beam, each path runs through crests and
+  troughs alike, and they cancel. So a projection keeps exactly those stripe patterns that do
+  not vary along the beam, and loses all others. In Fourier space the survivors lie on a single
+  straight line through the centre, at right angles to the beam.</p>
+
+  <p>From here to the end of section&nbsp;6 we work with a flat, two-dimensional object and its
+  one-dimensional projections. Everything that matters shows up, and your browser can compute
+  all of it for real. Think of the object as one thin cut through a cell, seen along the tilt
+  axis.</p>
+
+  <div id="wp06-slice"></div>
+
+  <p>This is the <strong>projection-slice theorem</strong>, also called the central-section
+  theorem: the Fourier transform of a projection is a slice through the centre of the Fourier
+  transform of the object. For a real, three-dimensional sample the transform of the object fills
+  a volume, and each picture gives one flat plane through its centre. A tilt series gives a fan
+  of planes, all hinged on the tilt axis like the pages of an open book.</p>
+
+  <p>Two things in the widget are worth remembering, because the next three sections come out of
+  them.</p>
+  <ul>
+    <li><strong>The spokes crowd together at the centre.</strong> Coarse detail is measured by
+    every view, fine detail by few. Section&nbsp;4 shows what that does to a reconstruction.</li>
+    <li><strong>Between the spokes nothing is measured.</strong> Near the centre neighbouring
+    spokes touch. Further out they spread apart and leave gaps, and if some directions cannot be
+    reached at all, a whole wedge stays empty. That is section&nbsp;5.</li>
+  </ul>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">You record one picture of a cell with the beam straight down. Which part of the cell's three-dimensional Fourier transform have you measured?</p>
+    <button>All of it, but only at low resolution.</button>
+    <button>A single line running along the beam direction.</button>
+    <button>One flat plane through the centre, at right angles to the beam.</button>
+    <p class="why">Adding up along the beam keeps only the stripe patterns that do not change along
+    the beam. Those are exactly the ones on the plane through the centre of Fourier space that is
+    perpendicular to the beam. Everything off that plane, which is all the information about
+    depth, is absent from one picture, at every resolution.</p>
+  </div>
+
+  <h2 id="p06-s3">3. Collecting a tilt series</h2>
+
+  <p>At the microscope the recipe is short. Find the place you want, tilt the stage by two or
+  three degrees, take a picture, and repeat from about &minus;60&deg; to +60&deg;. With
+  3&deg; steps that makes 41 pictures of the same spot. Three things make it harder than it
+  sounds.</p>
+
+  <ul>
+    <li><strong>The dose is rationed.</strong> A frozen sample tolerates roughly 100 to
+    120&nbsp;electrons per square &aring;ngstr&ouml;m in total before the beam has destroyed its
+    fine detail (<a href="../p05-samples-and-dose/index.html#p05-s8">chapter&nbsp;P5</a>). That budget
+    has to be shared among all the pictures: about 3&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup>
+    each, where a single-particle exposure gets 40 to 60. Every picture of a tilt series is far
+    noisier than a single-particle micrograph.</li>
+    <li><strong>A tilted slab is a thicker slab.</strong> The path of the beam through a flat
+    sample grows as the thickness divided by the cosine of the tilt angle. At 60&deg; it has
+    doubled.</li>
+    <li><strong>The sample wanders.</strong> No stage tilts about a perfect axis, so the target
+    drifts sideways and out of focus as the stage turns. The software keeps it centred by
+    shifting the beam, and it measures focus and position on a neighbouring patch a few
+    micrometres along the tilt axis, so that the target itself is exposed only for the pictures
+    that count.</li>
+  </ul>
+
+  <div id="wp06-tiltseries"></div>
+
+  <p>The simulated pictures in this chapter are idealised in one respect: a pixel is simply
+  darker where more matter lay along the beam. Real pictures get their contrast from defocus
+  (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>), which changes how well each
+  size of detail is recorded but not the geometry described here.</p>
+
+  <p>The order in which the tilts are taken matters because the sample is being damaged while you
+  record. The first picture sees a pristine sample; the last sees one that has absorbed the whole
+  budget. The best views are the low tilts, where the path through the ice is shortest. The
+  <strong>dose-symmetric</strong> scheme therefore starts at 0&deg; and works outward, alternating
+  sides, so that the best views are also the least damaged. It is the standard choice whenever
+  high resolution is the goal.</p>
+
+  <div class="callout practice">
+    <span class="lbl">Typical settings for cryo-tomography of cells</span>
+    <p>Tilt range &plusmn;60&deg;, sometimes a little more. Increment 2&deg; or 3&deg;. Total dose
+    100 to 120&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup>, divided among the tilts.
+    Dose-symmetric order. An energy filter (<a href="../p02-inside-the-microscope/index.html#p02-s7">chapter&nbsp;P2</a>)
+    to remove the electrons that lost energy in the thick sample. A few micrometres of defocus,
+    because contrast matters more than the finest detail when you first need to see what is
+    there.</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">Why does a dose-symmetric tilt series start at 0&deg; and work outward, instead of sweeping from &minus;60&deg; to +60&deg;?</p>
+    <button>The low tilts are the best views, with the shortest path through the sample, so they are recorded before the beam has damaged it.</button>
+    <button>The stage is mechanically more accurate when it alternates sides.</button>
+    <button>It reduces the missing wedge.</button>
+    <p class="why">The sample collects damage with every picture. At low tilt the beam crosses
+    the least material, so those pictures carry the best signal; taking them first means the
+    best signal is recorded from the least damaged sample. The order does not change which
+    angles are measured, so the missing wedge is the same. Alternating sides is in fact harder
+    on the stage, not easier.</p>
+  </div>
+
+  <h2 id="p06-s4">4. Back-projection: smearing the views back</h2>
+
+  <p>Now the computation. One view tells you how much matter lay along each beam path, but not
+  where along the path it was. The honest thing to do with that knowledge is to spread the
+  measured amount evenly along the whole path. Do this for every pixel of the view and you have
+  smeared the view back through the volume, along the direction it was taken from. This is
+  <strong>back-projection</strong>.</p>
+
+  <p>One smeared view is just stripes. But smear a second view back from its own direction and
+  add it, and the stripes cross. Add a third, and only some of the crossings are hit again. Where
+  the object really is, every view puts density; everywhere else the stripes meet only by chance.
+  With enough views the true positions rise far above the rest.</p>
+
+  <div id="wp06-backproject"></div>
+
+  <p>The simple sum gives the right shapes, but wrapped in fog: every dot is surrounded by a halo
+  that fades only slowly with distance. Section&nbsp;2 already showed why. All the spokes pass
+  through the centre of Fourier space, so the coarse detail of the object is added once for every
+  view while the finest detail is added about once in total. The sum is the object with its
+  coarse detail hugely over-counted, and that is what a blur is.</p>
+
+  <p>The cure is to correct the count before smearing. Each view is filtered so that its
+  coarse detail is turned down and its fine detail turned up, in proportion to the distance from
+  the centre of Fourier space. Because the correction rises in a straight line it is called a
+  ramp filter, and the method is <strong>weighted back-projection</strong>. It is the standard
+  way to compute a tomogram.</p>
+
+  <div class="callout note">
+    <span class="lbl">The price of the ramp</span>
+    <p>Turning up fine detail also turns up fine-grained noise, and a tilt series has plenty. A
+    raw weighted tomogram looks grainy for this reason. Tomograms made for looking at are
+    therefore smoothed afterwards, or computed by an iterative method (SIRT is the usual name)
+    that builds up the coarse detail first and is stopped before the noise comes in. For
+    measuring and averaging, the plain weighted reconstruction is kept.</p>
+  </div>
+
+  <a class="deeper" href="../ch10-cryo-et-tilt-series/index.html#ch10-s5"><b>Go deeper &rarr;</b>
+  Chapter 10 derives the ramp filter from the projection-slice theorem, and shows why an
+  iterative reconstruction stopped early is the same thing as a weighted back-projection with
+  a low-pass filter.</a>
+
+  <h2 id="p06-s5">5. The missing wedge</h2>
+
+  <p>In the last widget the views went all the way round. A real stage cannot do that. Beyond
+  about 60&deg; to 70&deg; the slab is too thick for the beam, and the grid and its holder start
+  to block the way. So the views between the highest tilt and 90&deg;, on both sides, are never
+  taken. In Fourier space their spokes are absent, and what is left empty has the shape of a
+  wedge, centred on the direction of the beam. It is called the <strong>missing wedge</strong>.</p>
+
+  <div id="wp06-wedge"></div>
+
+  <p>The widget shows the three things the missing wedge does to every tomogram.</p>
+  <ul>
+    <li><strong>Everything is stretched along the beam.</strong> A round dot becomes a short
+    spindle. With views to &plusmn;60&deg; the stretch is about 1.5 times; the resolution of a
+    tomogram is always worse along the beam than across it.</li>
+    <li><strong>Flat things that face the beam disappear.</strong> A membrane, or a filament,
+    lying at right angles to the beam has all its information inside the wedge. In the cartoon
+    cell the top and bottom of the outer membrane fade away while its sides stay sharp, and the
+    filament lying flat vanishes while the one standing upright survives.</li>
+    <li><strong>The damage hides in the usual view.</strong> Tomograms are normally shown as
+    slices seen from the direction of the beam, and in those slices the stretch runs towards
+    you and cannot be seen. Cut the tomogram the other way, as in the widget, and it is
+    obvious.</li>
+  </ul>
+
+  <div class="callout warn">
+    <span class="lbl">Absent from the tomogram is not absent from the cell</span>
+    <p>A bacterium in a tomogram often seems to have no membrane across its top and bottom. The
+    membrane was there. The views that would have shown it were the ones the stage could not
+    reach. Before you conclude that something is missing, ask which way it faces.</p>
+  </div>
+
+  <p>The <em>increment</em> slider shows a second, separate limit. Even inside the measured
+  region the spokes are a finite angle apart, and the gaps between them widen towards fine
+  detail. How far out the spokes still touch depends on the size of the object, because the
+  transform of a small object is smooth and can be filled in between the spokes, while that of
+  a large object cannot.</p>
+
+  <div class="callout note">
+    <span class="lbl">The Crowther limit</span>
+    <p>For an object of size \(D\) recorded in \(N\) evenly spaced views over a half turn, detail
+    is fully sampled down to a size \(d = \pi D / N\). The same thing in terms of the tilt
+    increment: \(d\) equals \(D\) times the increment measured in radians. With 3&deg; steps a
+    200&nbsp;nm slab is completely sampled only to about 10&nbsp;nm, but a 25&nbsp;nm ribosome
+    cut out of it to 1.3&nbsp;nm. Finer steps help, but each picture then gets a smaller share
+    of the dose, becomes noisier and is harder to line up. Two to three degrees is the usual
+    compromise.</p>
+  </div>
+
+  <h2 id="p06-s6">6. Lining the pictures up</h2>
+
+  <p>Back-projection assumes that we know exactly how each picture sits relative to the others.
+  We do not. The stage is a mechanical device that is good to a fraction of a micrometre, and
+  the detail we want is a thousand times finer. From one tilt to the next the picture arrives
+  shifted by an unknown amount, and slightly turned and magnified as well. Before anything can
+  be reconstructed the series has to be <strong>aligned</strong>.</p>
+
+  <p>The classic solution is to put markers in the sample. Gold beads about 10&nbsp;nm across are
+  mixed in before freezing. They show up as sharp black dots in every picture, and each one must
+  move across the pictures along a path that simple geometry fixes. Whatever does not fit those
+  paths is the error of the stage.</p>
+
+  <div id="wp06-align"></div>
+
+  <p>The beads used this way are called <strong>fiducial markers</strong>. Alignment programs
+  follow a few dozen of them through the series and solve for everything at once: where each bead
+  sits in three dimensions, and the shift, rotation, magnification and true tilt angle of every
+  picture.</p>
+
+  <p>Some samples cannot take beads. A lamella, the thin window cut out of a frozen cell with an
+  ion beam (<a href="../p05-samples-and-dose/index.html#p05-s7">chapter&nbsp;P5</a>), has no beads
+  inside it. Then the pictures are aligned on their own content. The usual method is
+  <strong>patch tracking</strong>: each picture is divided into a grid of patches, and every
+  patch is followed from one tilt to the next by cross-correlation, so that the texture of the
+  cell itself plays the part of the beads. It is less precise than gold, but good enough to make
+  the tomogram, and the molecules found in it can refine the alignment later.</p>
+
+  <h2 id="p06-s7">7. Finding the molecules: template matching</h2>
+
+  <p>A tomogram of a cell is a crowded, grainy, three-dimensional picture. Some things in it are
+  recognised at a glance from their shape: membranes, microtubules (two parallel lines 25&nbsp;nm
+  apart), ribosomes (dense blobs of 25 to 30&nbsp;nm). A fluorescent label, imaged in a light
+  microscope before the electron microscope, can show where in the cell to look. But finding
+  every copy of one kind of molecule by eye, among tens of thousands of others, is hopeless.</p>
+
+  <p>If the shape of the molecule is already known, the computer can do the search. Take the
+  known structure, blur it to the resolution of the tomogram, and slide it over every position.
+  At each position, turn it through every orientation and ask how well it matches the density
+  underneath. The measure of the match is the cross-correlation met in
+  <a href="../p03-waves-and-fourier/index.html#p03-s8">chapter&nbsp;P3</a>. Positions where the score
+  peaks are candidates. This is <strong>template matching</strong>. The widget does it in two
+  dimensions, on a slice.</p>
+
+  <div id="wp06-match"></div>
+
+  <p>Play with the threshold and the dose, and three lessons of real template matching appear.
+  A strict threshold misses true copies; a loose one lets in false alarms; there is rarely a
+  setting that does neither. Dense things that are not the target, above all membranes and gold
+  beads, score well against almost any template. And the method works best for large, dense,
+  distinctive molecules. Ribosomes, at over three million daltons, are found reliably. Complexes of
+  a few hundred thousand daltons are, for now, at the edge of what can be located at all.</p>
+
+  <h2 id="p06-s8">8. Averaging the copies: subtomogram averaging</h2>
+
+  <p>Each ribosome found in the tomogram is a poor picture of a ribosome: buried in noise, and
+  stretched along the beam by the missing wedge. But there are thousands of them, and they are
+  all the same molecule. Cut a small box out of the tomogram around each one. These boxes are
+  <strong>subtomograms</strong>. Rotate and shift them until they all lie the same way, and
+  average them.</p>
+
+  <p>The average gains twice. The first gain is the familiar one: the molecule is the same in
+  every box and adds up, the noise is different in every box and partly cancels. The second
+  gain belongs to tomography alone. The missing wedge always points along the beam, but the
+  molecules lie in the cell at all angles. Once every copy has been turned into the same
+  orientation, each one's wedge points somewhere else, and what one copy lacks another
+  supplies.</p>
+
+  <div id="wp06-average"></div>
+
+  <div class="bigidea">
+    <span class="lbl">Two products from one experiment</span>
+    <p>A tomogram shows where everything is, at a resolution of a few nanometres. The average of
+    thousands of copies cut from tomograms shows what one molecule looks like, at a resolution
+    that can reach a few &aring;ngstr&ouml;ms, and it is free of the missing wedge. Putting the
+    average back at every position where a copy was found gives both at once: structures, in
+    place, in the cell.</p>
+  </div>
+
+  <p>The ribosome density used in this chapter's widgets was obtained in just this way, by
+  averaging ribosomes found inside yeast cells. Two cautions belong with the method. If all the
+  copies lie the same way up, as proteins in a flat membrane do, their wedges coincide and the
+  average stays stretched: tick the box in the widget. And the molecules must really be
+  identical. Sorting the subtomograms into classes before averaging is as much a part of the
+  work here as it is in single-particle analysis.</p>
+
+  <a class="deeper" href="../ch11-subtomogram-averaging/index.html"><b>Go deeper &rarr;</b>
+  Chapter 11 covers the statistics of template matching, how the missing wedge of each
+  subtomogram is accounted for during alignment, and why modern programs return to the original
+  tilt pictures for the final refinement.</a>
+
+  <h2 id="p06-s9">9. What limits a tomogram</h2>
+
+  <p>Every limit met in this chapter, in one place.</p>
+
+  <table>
+    <tr><th>Limit</th><th>Where it comes from</th><th>What is done about it</th></tr>
+    <tr><td><strong>Thickness</strong></td>
+        <td>At 300&nbsp;kV an electron travels about 350&nbsp;nm through ice, on average, before
+        it loses energy. Tilting to 60&deg; doubles the path.</td>
+        <td>Keep the sample at 100 to 200&nbsp;nm. Cells are thinned to a lamella with an ion
+        beam (<a href="../p05-samples-and-dose/index.html#p05-s7">chapter&nbsp;P5</a>). Use an energy
+        filter.</td></tr>
+    <tr><td><strong>Dose</strong></td>
+        <td>About 100 to 120&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup> for the whole series,
+        so about 3 for each picture.</td>
+        <td>Dose-symmetric order. Accept a noisy tomogram, and recover the signal by averaging
+        copies.</td></tr>
+    <tr><td><strong>Missing wedge</strong></td>
+        <td>The stage stops near &plusmn;60&deg;. A third of Fourier space is never measured.</td>
+        <td>Nothing, for a single object. Averaging copies that lie at different angles fills
+        it.</td></tr>
+    <tr><td><strong>Tilt increment</strong></td>
+        <td>Gaps between the measured directions (the Crowther limit).</td>
+        <td>2&deg; to 3&deg; steps. The limit is far less strict for a small box around one
+        molecule.</td></tr>
+    <tr><td><strong>Alignment</strong></td>
+        <td>Any error in lining up the pictures blurs the tomogram by the same amount.</td>
+        <td>Gold beads or patch tracking; later, refinement against the molecules
+        themselves.</td></tr>
+    <tr><td><strong>Defocus</strong></td>
+        <td>The large defocus that makes cells visible also scrambles fine detail
+        (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>).</td>
+        <td>Measure the defocus of every tilt picture and correct for it.</td></tr>
+  </table>
+
+  <p>Put together, these limits give two very different numbers. A <strong>raw tomogram</strong>
+  of a cell is interpretable to a few nanometres, typically 2 to 4: enough to trace membranes
+  and filaments and to recognise large complexes by their outline. A <strong>subtomogram
+  average</strong> of a few thousand to a few hundred thousand copies routinely goes below one
+  nanometre, and the best cases, ribosomes and virus coats among them, have reached 3 to
+  4&nbsp;&Aring;, where the chain of a protein can be followed.</p>
+
+  <h3>Handedness: is the tomogram a mirror image?</h3>
+
+  <p>Biological molecules have a hand. An &alpha;-helix is right-handed, and its mirror image
+  does not exist in nature. Go back to the first widget of this chapter. Object&nbsp;B there was
+  the mirror image of object&nbsp;A, and a single picture could not tell them apart. The readout
+  says something stronger: the mirrored object at tilt +&theta; gives exactly the picture that
+  the original gives at &minus;&theta;. A whole tilt series therefore fits two objects equally well:
+  the true one with the tilt angles as recorded, and its mirror image with every angle
+  reversed.</p>
+
+  <p>The data cannot choose between them. The choice is made by the bookkeeping: which way the
+  stage counts as positive, how much the lenses have turned the image on its way down the column,
+  whether the pictures are stored as seen from above or from below, and how the reconstruction
+  and display programs interpret all of that. Get one of these conventions wrong and the
+  tomogram comes out mirrored, with left-handed helices, and nothing in the picture looks
+  wrong. Laboratories guard against this by fixing their conventions and then testing them on
+  something of known hand: a familiar structure such as the ribosome, or a purpose-made
+  standard such as gold particles arranged in a helix on a DNA scaffold and mixed into the
+  sample.</p>
+
+  <h2 id="p06-s10">Recap</h2>
+
+  <ul class="chk-list">
+    <li>A TEM picture is a projection: everything along the beam is added up, so one picture
+    carries no information about depth.</li>
+    <li>The Fourier transform of a projection is a slice through the centre of the object's
+    Fourier transform, at right angles to the beam. Tilting the sample turns the slice, and a
+    tilt series fills Fourier space like the spokes of a wheel.</li>
+    <li>A tilt series is about 41 pictures from &minus;60&deg; to +60&deg;, sharing a total dose
+    of 100 to 120&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup>. Low tilts are taken first, while
+    the sample is fresh.</li>
+    <li>Back-projection smears each view back along its beam direction and adds them. A ramp
+    filter is needed first, because coarse detail is measured by every view and fine detail by
+    few.</li>
+    <li>The views that the stage cannot reach leave a missing wedge. It stretches everything
+    along the beam and hides flat features that face the beam.</li>
+    <li>The pictures of a series must be lined up to within the resolution you hope for, with
+    gold beads or by tracking patches of the image.</li>
+    <li>Template matching finds copies of a known molecule in a tomogram. Averaging the copies
+    removes noise and fills the wedge, and takes the resolution from nanometres to
+    &aring;ngstr&ouml;ms.</li>
+    <li>A tomogram can come out mirrored if a convention is wrong. Check the hand against
+    something known.</li>
+  </ul>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">You average 5000 subtomograms of a membrane protein. All of them come from flat patches of membrane lying at right angles to the beam. Compared with one subtomogram, the average is</p>
+    <button>no better, because all copies carry the same errors.</button>
+    <button>much less noisy and free of the missing wedge.</button>
+    <button>much less noisy, but still stretched along the beam.</button>
+    <p class="why">Averaging always lowers the noise, because the noise differs from copy to
+    copy. The wedge is filled only if the copies lie at different angles to the beam. Here they
+    all lie the same way, so every copy lacks the same part of Fourier space and the average
+    lacks it too. Collecting from curved membranes, or from vesicles, where the protein faces in
+    many directions, solves the problem.</p>
+  </div>
+
+  <a class="deeper" href="../ch10-cryo-et-tilt-series/index.html"><b>Go deeper &rarr;</b> Chapter 10
+  treats the tilt series quantitatively: dose schemes and what each tilt contributes, the
+  alignment model that is actually solved, weighted back-projection and SIRT, the geometry of
+  the missing wedge, and the contrast transfer function of a tilted sample.</a>
+
+  <a class="deeper" href="../ch16-cryo-et-pipeline/index.html"><b>Go deeper &rarr;</b> Chapter 16
+  walks through a complete cryo-tomography project, from finding the target by fluorescence and
+  milling the lamella to alignment, reconstruction, picking and subtomogram averaging, with the
+  checks to make at every stage.</a>
+
+  <h2 id="p06-s11">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 4, &ldquo;3-D reconstruction&rdquo;,
+    and Part 5, &ldquo;Tomography&rdquo;, &ldquo;Tomography data collection and
+    reconstruction&rdquo;, &ldquo;Identifying objects of interest&rdquo;,
+    &ldquo;Limitations&rdquo; and &ldquo;Parameters and handedness&rdquo; (the six lectures linked
+    at the top of this page).</li>
+    <li>A. S. Frangakis, &ldquo;Principles of Tomographic Reconstruction&rdquo;, chapter 2 of
+    F. F&ouml;rster and A. Briegel (eds.), <em>Cryo-Electron Tomography</em>, Springer 2024:
+    projection, the central-section theorem, weighted back-projection, iterative methods, and the
+    effects of the missing wedge, of alignment errors and of angular sampling.</li>
+    <li>W. J. H. Hagen, &ldquo;Automated Cryo Electron Tomography Data Collection&rdquo;,
+    chapter 7 of the same book: tilt schemes, the dose-symmetric order, tracking, focusing and
+    fiducial markers.</li>
+    <li>B. Turo&#328;ov&aacute; and W. Wan, &ldquo;Subtomogram Averaging&rdquo;, chapter 8 of the
+    same book: particle picking, template matching, alignment, the missing wedge in averaging,
+    and classification.</li>
+    <li>A. Martinez-Sanchez and V. Lu&#269;i&#263;, &ldquo;Detection and Interpretation of Cellular
+    Structures in Tomograms: Segmentation, Localization and Spatial Pattern Analysis&rdquo;,
+    chapter 11 of the same book.</li>
+    <li>D. Serwas and K. M. Davies, &ldquo;Getting Started with In Situ Cryo-Electron
+    Tomography&rdquo;, chapter 1, and M. Kaplan et al., &ldquo;In Situ Imaging and Structure
+    Determination of Biomolecular Complexes Using Electron Cryo-Tomography&rdquo;, chapter 4 of
+    T. Gonen and B. L. Nannenga (eds.), <em>CryoEM: Methods and Protocols</em>, Springer 2021:
+    working settings for tilt range, increment, dose and gold fiducials.</li>
+    <li>R. A. Crowther, D. J. DeRosier and A. Klug, &ldquo;The reconstruction of a
+    three-dimensional structure from projections and its application to electron
+    microscopy&rdquo;, <em>Proceedings of the Royal Society A</em> 317 (1970) 319&ndash;340: the
+    origin of the sampling limit of section&nbsp;5.</li>
+    <li>W. J. H. Hagen, W. Wan and J. A. G. Briggs, &ldquo;Implementation of a cryo-electron
+    tomography tilt-scheme optimized for high resolution subtomogram averaging&rdquo;,
+    <em>Journal of Structural Biology</em> 197 (2017) 191&ndash;198: the dose-symmetric
+    scheme.</li>
+    <li>Density shown in the widgets: EMDB entry EMD-57666, an 80S ribosome determined inside
+    yeast cells, used here at 6&nbsp;&Aring; per voxel.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

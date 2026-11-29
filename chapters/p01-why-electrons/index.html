@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why electrons? — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="p01">
+<main>
+<article class="chapter" id="p01">
+  <div class="chapnum">Visual primer &middot; P1</div>
+  <h1>Why electrons?</h1>
+  <p class="standfirst">The molecules that run a cell are far too small for a light microscope. This chapter shows why light fails, which other kinds of radiation could take its
+  place, why electrons are the best of them, and what electrons cost. By the end you will know why
+  a cryo-electron microscope is built the way it is, and why its pictures look so noisy.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>place a cell, a ribosome, a protein, an &alpha;-helix and an atom on one scale of sizes, and say which instrument reaches each;</li>
+      <li>explain why the wavelength of light limits what a light microscope can separate;</li>
+      <li>compare light, X-rays, neutrons and electrons as ways to look at a single molecule;</li>
+      <li>give the wavelength of a 300&nbsp;kV electron and say why it is not what limits a cryo-EM map;</li>
+      <li>name the three prices of using electrons and explain why they lead to noisy pictures;</li>
+      <li>tell tomography from single-particle analysis in one sentence each.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/gDgFbAqdM_c">Getting started in cryo-EM<small>G. Jensen &middot; 2 min</small></a></li>
+    <li><a href="https://youtu.be/q17nGZPCeoA">Welcome to cryo-EM<small>G. Jensen &middot; 7 min</small></a></li>
+    <li><a href="https://youtu.be/Z2U0pcNk1jo">Introduction: why electrons?<small>G. Jensen &middot; 8 min</small></a></li>
+    <li><a href="https://youtu.be/jYhp4aLZEb4">Fundamental challenges in biological TEM<small>G. Jensen &middot; Part 4 &middot; 3 min</small></a></li>
+    <li><a href="https://youtu.be/_Ngybc0Rjo0">3-D reconstruction<small>G. Jensen &middot; Part 4 &middot; 11 min</small></a></li>
+    <li><a href="https://youtu.be/4BEXfZo-zDs">Dose limitations<small>G. Jensen &middot; Part 4 &middot; 22 min</small></a></li>
+  </ul>
+
+  <h2 id="p01-s1">1. What we want to see</h2>
+
+  <p class="lead">A protein does its job because of its shape. To understand how an enzyme cuts, how
+  a channel opens or how a virus enters a cell, the most direct thing you can do is look. As Richard
+  Feynman put it in 1959: &ldquo;It is very easy to answer many of these fundamental biological
+  questions; you just look at the thing!&rdquo;</p>
+
+  <p>The difficulty is size. The things biologists care about span five powers of ten, from a cell
+  you can almost see by eye down to the atoms that make up its molecules. No single instrument
+  covers that whole range. Start at the cell and zoom in.</p>
+
+  <div id="wp01-scale"></div>
+
+  <div class="callout note">
+    <span class="lbl">Three units to keep straight</span>
+    <p>A <strong>micrometre</strong> (&micro;m) is a thousandth of a millimetre: cells and organelles.
+    A <strong>nanometre</strong> (nm) is a thousandth of a micrometre: ribosomes and proteins.
+    An <strong>&aring;ngstr&ouml;m</strong> (&Aring;) is a tenth of a nanometre: atoms and the bonds between
+    them. Structural biologists quote the detail in a map in &aring;ngstr&ouml;ms. &ldquo;A 3&nbsp;&Aring;
+    structure&rdquo; means features 3&nbsp;&Aring; apart can be told from one another, which is enough
+    to follow the protein chain and place most of its side chains.</p>
+  </div>
+
+  <p>Two things stand out in the strip under the picture. The light microscope stops at about
+  200&nbsp;nm, far above the size of a protein. And only two bars reach all the way to atoms. The next
+  three sections explain both facts.</p>
+
+  <h2 id="p01-s2">2. Why light cannot show a protein</h2>
+
+  <p>A lens does not turn a point of the object into a point of the image. Light is a wave, and a
+  wave that has passed through an opening of finite size spreads out. The best any lens can do is
+  turn each point into a small blurred disc surrounded by faint rings. If two points of the object
+  lie closer together than the radius of that disc, their discs merge and the picture shows one
+  spot. The lens cannot <strong>resolve</strong> them.</p>
+
+  <p>How big is the disc? It depends on only two things: the wavelength, and how wide a cone of
+  rays the lens collects from each point.</p>
+
+  <div class="keyeq">
+    <span class="tag">Finest detail a lens can resolve (Rayleigh criterion)</span>
+    \[ d \;=\; \frac{0.61\,\lambda}{\mathrm{NA}} \]
+  </div>
+
+  <p>Here \(d\) is the smallest distance between two points that still appear separate,
+  \(\lambda\) is the wavelength, and NA, the <em>numerical aperture</em>, measures the width of the
+  cone of rays the lens accepts (the sine of its half-angle, multiplied by the refractive index of
+  whatever fills the gap between sample and lens). The best oil-immersion objectives have an NA of
+  about 1.4. With green light of 550&nbsp;nm that gives \(d\) = 240&nbsp;nm: a little less than half
+  the wavelength. This is a property of waves, not a flaw in the glass, so no improvement in
+  lens-making will change it.</p>
+
+  <div id="wp01-rayleigh"></div>
+
+  <p>Two things are worth trying in the widget above. First, with the wide opening, slide the
+  wavelength down. Nothing of the protein appears until the wavelength is a few nanometres, in the
+  X-ray range, and its fine structure needs a wavelength near 1&nbsp;&Aring;. Second, switch to the
+  narrow opening of an electron lens. The resolution becomes 140 times worse, and yet at the
+  wavelength of a fast electron it is still fine enough to separate atoms.</p>
+
+  <div class="callout warn">
+    <span class="lbl">Magnifying more does not help</span>
+    <p>Resolution and magnification are different things. Once two points have merged into one disc,
+    enlarging the picture only gives a larger disc. Microscopists call this <em>empty
+    magnification</em>. To see finer detail there is only one remedy: a shorter wavelength.</p>
+  </div>
+
+  <div class="callout note">
+    <span class="lbl">What about super-resolution?</span>
+    <p>Super-resolution light microscopy gets round the limit by making fluorescent labels light up
+    a few at a time, so that the centre of each blurred disc can be pinpointed to about 20&nbsp;nm.
+    It tells you <em>where</em> a labelled molecule is, in a living cell, which no other method can
+    do. It does not show the shape of the molecule carrying the label.</p>
+  </div>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">A light microscope with the best objective money can buy shows two neighbouring ribosomes as a single spot. Would a ten times stronger eyepiece separate them?</p>
+    <button>No. The objective has already merged them into one blurred disc; the eyepiece only enlarges the disc.</button>
+    <button>Yes, although the picture would become rather dim.</button>
+    <button>No, because ribosomes do not absorb light.</button>
+    <p class="why">Each ribosome is 25&nbsp;nm across, and the blur of a perfect objective in green
+    light has a radius of about 240&nbsp;nm. The information that there were two objects never
+    reaches the eyepiece. Whether the ribosomes absorb light or not is beside the point: even two
+    perfectly bright points this close together would merge.</p>
+  </div>
+
+  <h2 id="p01-s3">3. Four candidate probes</h2>
+
+  <p>If the wavelength is the problem, use something with a shorter one. There are three candidates
+  besides light: <strong>X-rays</strong>, which are light of much shorter wavelength;
+  <strong>neutrons</strong>; and <strong>electrons</strong>. Neutrons and electrons are particles,
+  but every moving particle also behaves as a wave (section&nbsp;4), and both can be given
+  wavelengths far shorter than an atom.</p>
+
+  <p>A short wavelength is not enough, though. To judge a probe you have to ask four questions.</p>
+
+  <ul>
+    <li><strong>Is the wavelength short enough?</strong> It must be comparable to, or smaller than, the distance between atoms.</li>
+    <li><strong>Can it be focused?</strong> A microscope needs a lens. Without one you can still record how the probe is scattered, but turning that record into a picture takes extra work.</li>
+    <li><strong>How strongly does it interact with matter?</strong> A probe that passes through a molecule without noticing it carries away no information about it.</li>
+    <li><strong>How much damage does it do for each useful event?</strong> This turns out to be the question that decides the matter.</li>
+  </ul>
+
+  <p>The last question needs a word of explanation. When a particle of the probe meets an atom, one
+  of two things can happen. It can bounce off without losing energy; this is called
+  <strong>elastic scattering</strong>, and it is the useful event, because the directions in which
+  particles bounce are what tell you where the atoms are. Or it can hand over energy to the atom,
+  which is called <strong>inelastic scattering</strong> or absorption. That energy breaks chemical
+  bonds. Every probe does some of each, and you cannot have the first without the second.</p>
+
+  <div id="wp01-probes"></div>
+
+  <table>
+    <tr><th>Probe</th><th>Wavelength</th><th>Lens</th><th>Travels before interacting</th><th>Energy left behind per useful event</th></tr>
+    <tr><td><strong>Visible light</strong></td><td>400&ndash;700&nbsp;nm</td><td>Glass: excellent</td><td>About 0.1&nbsp;mm in a cell</td><td>Almost none</td></tr>
+    <tr><td><strong>X-rays</strong></td><td>About 1&nbsp;&Aring;</td><td>Zone plates: poor</td><td>About 1&nbsp;mm</td><td>About 80&nbsp;000&nbsp;eV</td></tr>
+    <tr><td><strong>Neutrons</strong></td><td>About 1&nbsp;&Aring;</td><td>None</td><td>About 1&nbsp;cm</td><td>About 160&nbsp;000&nbsp;eV</td></tr>
+    <tr><td><strong>Electrons (300&nbsp;keV)</strong></td><td>0.02&nbsp;&Aring;</td><td>Magnetic coils: good</td><td>About 0.2&nbsp;&micro;m</td><td>About 40&ndash;60&nbsp;eV</td></tr>
+  </table>
+
+  <p>Read the last column again. An X-ray that scatters usefully is accompanied, on average, by
+  about ten that are absorbed, and each of those releases its whole 8000&nbsp;eV into the sample.
+  Electrons do something similar, but the numbers are very different: for each useful event there
+  are two or three damaging ones, and each of those leaves only about 20&nbsp;eV behind. For the same
+  amount of information, electrons deposit roughly <strong>a thousand times less energy</strong> in
+  the molecule than X-rays do. Richard Henderson worked this comparison out in 1995, and it is the
+  deepest reason why the electron microscope is the right tool for looking at single
+  molecules.</p>
+
+  <p>Electrons have a second advantage. They carry a charge, so they interact with atoms thousands
+  of times more strongly than X-rays. A layer of protein one molecule thick already scatters a
+  useful fraction of the beam. X-rays pass through such a layer almost without noticing it.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Then how does X-ray crystallography work at all?</span>
+    <p>By not looking at one molecule. A protein crystal a tenth of a millimetre across holds
+    about a million million copies of the molecule, all in the same orientation. The damage is
+    shared out among all of them and their weak signals add up. There is still no lens, so the
+    picture has to be computed from the pattern of scattered X-rays.
+    <a href="../p08-crystals-and-microed/index.html">Chapter&nbsp;P8</a> explains how. The price
+    is that the molecule has to form a crystal, and many of the most interesting ones will
+    not.</p>
+  </div>
+
+  <p><a class="deeper" href="../ch04-phase-object/index.html#ch04-s2"><b>Go deeper &rarr;</b>
+  Chapter 4 derives the elastic and inelastic cross sections of an atom for fast electrons, the
+  mean free paths in ice and protein, and the ratio of damage to signal that follows from
+  them.</a></p>
+
+  <h2 id="p01-s4">4. Electrons are waves</h2>
+
+  <p>In 1924 Louis de Broglie proposed that every moving particle has a wavelength, and that the
+  more momentum the particle has, the shorter the wavelength is. For everyday objects the wavelength
+  is absurdly small and never noticed. For an electron it is small but very real: a beam of
+  electrons sent through a crystal spreads into a pattern of spots exactly as a beam of X-rays
+  does.</p>
+
+  <p>In a microscope the electrons get their momentum by falling through a voltage. A higher
+  voltage means faster electrons and a shorter wave. At 300&nbsp;000&nbsp;V, the usual setting of a
+  high-end cryo-microscope, the electrons travel at 78&nbsp;% of the speed of light and their
+  wavelength is 1.97 picometres, about 0.02&nbsp;&Aring;. That is seventy-eight times shorter than
+  the bond between two carbon atoms.</p>
+
+  <div id="wp01-wave"></div>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>In an electron microscope the wavelength is never the limit. An electron wave is about fifty
+    times finer than an atom. What limits a cryo-EM picture is everything else: imperfect lenses,
+    a sample that is destroyed by the beam, and the noise that comes from using very few
+    electrons.</p>
+  </div>
+
+  <p>The first of those limits follows directly from section&nbsp;2. Magnetic lenses are far worse
+  than glass ones, and they give a sharp image only if they accept a very narrow cone of rays, with
+  a numerical aperture of about 0.01. Put that into the formula: 0.61 &times; 1.97&nbsp;pm &divide; 0.01
+  is 1.2&nbsp;&Aring;. The poor lens throws away a factor of a hundred, and the electron's wavelength
+  is so short that the result is still fine enough to separate atoms.
+  <a href="../p02-inside-the-microscope/index.html">Chapter&nbsp;P2</a> shows how such a lens works.</p>
+
+  <h2 id="p01-s5">5. The price of electrons</h2>
+
+  <p>The very property that makes electrons so useful, their strong interaction with matter, also
+  makes them awkward. Three consequences shape everything about how cryo-EM is done.</p>
+
+  <table>
+    <tr><th>The problem</th><th>Why</th><th>What has to be done about it</th></tr>
+    <tr><td><strong>The microscope is a vacuum</strong></td>
+        <td>Electrons are scattered by air within a fraction of a millimetre, so the whole path from source to detector is pumped out.</td>
+        <td>A wet sample would boil away at once. It is frozen first, so fast that the water turns into a glass instead of ice crystals, and kept at about &minus;180&nbsp;&deg;C.</td></tr>
+    <tr><td><strong>Samples must be thin</strong></td>
+        <td>An electron crosses about 350&nbsp;nm of ice, on average, before it loses energy. In a thicker sample almost every electron is scattered several times and the picture is scrambled.</td>
+        <td>Molecules are spread in a film of ice a few tens of nanometres thick. Cells, which are far thicker, are thinned to slices of 100&ndash;300&nbsp;nm.</td></tr>
+    <tr><td><strong>The beam destroys the sample</strong></td>
+        <td>Each damaging event leaves about 20&nbsp;eV in a molecule whose bonds hold with a few eV each. Bonds break, fragments drift apart, and the fine detail is lost first.</td>
+        <td>Each picture is taken with very few electrons, typically 20 to 60 for every square &aring;ngstr&ouml;m of sample, and then the exposure stops.</td></tr>
+  </table>
+
+  <p>The third price is the one you will meet every day. Electrons arrive one at a time and at
+  random, like raindrops on a pavement. If a pixel of the detector ought to receive 100 electrons,
+  it actually receives 100 give or take 10. If it ought to receive 4, it receives 4 give or take 2.
+  The fewer the electrons, the larger the random scatter compared with the thing you are trying to
+  measure. And a protein in ice changes the number of electrons reaching a pixel by only a few per
+  cent.</p>
+
+  <div id="wp01-dose"></div>
+
+  <p>This is the central dilemma of the whole field. A clean picture of one molecule needs
+  hundreds of electrons per square &aring;ngstr&ouml;m. The molecule's fine detail survives only the
+  first few tens. So the picture you are allowed to take is a noisy one, and there is no way to
+  improve it by looking at the same molecule for longer.
+  <a href="../p05-samples-and-dose/index.html">Chapter&nbsp;P5</a> looks at freezing, ice and
+  damage more closely.</p>
+
+  <div class="callout insight">
+    <span class="lbl">The way out</span>
+    <p>You cannot put more electrons through one molecule. You <em>can</em> put a few electrons
+    through each of a great many identical molecules and add the pictures up. The random noise
+    averages away; the molecule, which is the same in every picture, does not. Almost every
+    structure solved by cryo-EM depends on this idea.</p>
+  </div>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">A colleague wants a cleaner picture of a single protein and proposes an exposure of 1000 e&#8315;/&Aring;&sup2; instead of 40. What would the picture show?</p>
+    <button>The same molecule with five times less noise, at the cost of a longer exposure.</button>
+    <button>Very little noise, but a picture of wreckage: the fine detail was destroyed within the first few tens of e&#8315;/&Aring;&sup2;.</button>
+    <button>Nothing, because the detector cannot count that many electrons.</button>
+    <p class="why">Twenty-five times more electrons would indeed make the counting noise five
+    times smaller. But the same electrons break the
+    bonds of the molecule as they pass, and the finest detail fades first. Long before
+    1000&nbsp;e&#8315;/&Aring;&sup2; the ice is full of gas bubbles and the molecule has fallen apart.
+    The detector is not the obstacle: it records the exposure as a movie, a few electrons per pixel at a time.</p>
+  </div>
+
+  <h2 id="p01-s6">6. Two routes to a 3-D structure</h2>
+
+  <p>There is one more difficulty. Electrons pass right through the sample, so a micrograph is not
+  a view of a surface. It is a <strong>projection</strong>: a flat shadow in which everything along
+  the path of the beam is added together. A single projection cannot tell you what is in front and
+  what is behind.</p>
+
+  <p>Many projections from different directions can. Each one is a different shadow of the same
+  object, and a computer can work out the one 3-D shape that would cast all of them. There are two
+  ways to collect the views, and they define the two main branches of cryo-EM.</p>
+
+  <div id="wp01-routes"></div>
+
+  <div class="grid2">
+    <div class="callout note">
+      <span class="lbl">Tomography &mdash; tilt one object</span>
+      <p>For things that exist only once, such as the inside of one particular cell. The sample is
+      tilted step by step and photographed at each angle. The dose that the object can survive has
+      to be shared among all the pictures, so each is very noisy, and the result shows shapes and
+      positions to a few nanometres.
+      <a href="../p06-tomography/index.html">Chapter&nbsp;P6</a> follows this route.</p>
+    </div>
+    <div class="callout note">
+      <span class="lbl">Single-particle analysis &mdash; average many copies</span>
+      <p>For molecules that can be purified. Thousands to millions of identical copies lie in the
+      ice in random orientations; each is photographed once and the computer sorts out which view
+      is which. Averaging beats the noise, and the result can show individual atoms.
+      <a href="../p07-single-particles/index.html">Chapter&nbsp;P7</a> follows this route.</p>
+    </div>
+  </div>
+
+  <p>The two routes meet in the middle. When a tomogram contains many copies of the same molecule,
+  the copies can be cut out and averaged just as single particles are, which gives detail well
+  below a nanometre from inside a cell.</p>
+
+  <h2 id="p01-s7">7. Where cryo-EM sits among the methods</h2>
+
+  <p>Cryo-EM is one of several ways to study the structure of living matter, and each of them is
+  good at something the others are not. Grant Jensen calls the whole range the <em>structural
+  biology continuum</em>. It runs from methods that show every atom of a small purified molecule to
+  methods that show a whole living cell with little detail. Cryo-EM is valuable because it fills
+  the wide gap in the middle.</p>
+
+  <div id="wp01-continuum"></div>
+
+  <p>Notice where the two cryo-EM boxes lie. Single-particle analysis takes over from
+  crystallography where molecules become too large, too flexible or too greasy to crystallise.
+  Tomography links the world of molecules to the world of cells that light microscopy shows. Real
+  projects often use several boxes at once: a crystal structure of one domain fitted into a cryo-EM
+  map of the whole complex, which is in turn located inside a tomogram of the cell.</p>
+
+  <h2 id="p01-s8">8. A short history</h2>
+
+  <p>Everything in this chapter was understood in outline by the 1930s: electrons are waves, coils
+  focus them, and biological samples burn in the beam. Turning that into a method that shows atoms
+  in a protein took most of a century, and it took progress on three fronts at once: how to prepare
+  the sample, how to compute a structure from noisy pictures, and how to record the electrons.</p>
+
+  <div id="wp01-history"></div>
+
+  <h2 id="p01-s9">Recap</h2>
+
+  <ul class="chk-list">
+    <li>From a cell to an atom is a factor of a hundred thousand. Proteins are 5&ndash;10&nbsp;nm across, and seeing how they are built needs detail of a few &aring;ngstr&ouml;ms.</li>
+    <li>A lens blurs every point into a disc of radius 0.61&nbsp;&lambda;/NA. For visible light that is about 200&nbsp;nm, and magnifying more does not help.</li>
+    <li>X-rays, neutrons and electrons all have short enough wavelengths. Electrons alone can be focused well, interact strongly enough to see a single layer of molecules, and do the least damage for each useful scattering event.</li>
+    <li>A 300&nbsp;kV electron has a wavelength of 1.97&nbsp;pm. The wavelength never limits a cryo-EM picture; the lenses, the damage and the noise do.</li>
+    <li>Electrons demand a vacuum (so samples are frozen), thin samples (a few hundred nanometres at most) and a tiny dose (a few tens of electrons per square &aring;ngstr&ouml;m), which makes every picture noisy.</li>
+    <li>A micrograph is a projection. Three dimensions come from many views: by tilting one object (tomography) or by averaging many copies in random orientations (single-particle analysis).</li>
+  </ul>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">You have two projects: (a) the atomic structure of an enzyme that you can purify by the milligram, and (b) how a virus is assembled at the membrane of one infected cell. Which route suits each?</p>
+    <button>Tomography for (a), single-particle analysis for (b).</button>
+    <button>Single-particle analysis for (a), tomography for (b).</button>
+    <button>Single-particle analysis for both, because it gives finer detail.</button>
+    <p class="why">The purified enzyme provides millions of identical copies to average, which is
+    exactly what single-particle analysis needs to reach atomic detail. The budding site exists
+    once, in its own surroundings; there are no identical copies of the scene, so the only way to
+    get different views is to tilt it. Single-particle analysis cannot be applied to something
+    that cannot be purified.</p>
+  </div>
+
+  <a class="deeper" href="../ch00-start-here/index.html"><b>Go deeper &rarr;</b> &ldquo;Start
+  here&rdquo; in the in-depth course states the same ideas with numbers: the two methods side by
+  side, the dose budget, and the handful of quantities used in every calculation.
+  Chapter 1 derives the electron wavelength and the resolution of an imperfect lens.</a>
+
+  <p>Next, <a href="../p02-inside-the-microscope/index.html">chapter&nbsp;P2</a> opens the
+  microscope and follows one electron from the gun to the detector.</p>
+
+  <h2 id="p01-s10">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em> (Caltech): &ldquo;Welcome to cryo-EM&rdquo;,
+    &ldquo;Introduction: why electrons?&rdquo;, and from Part 4 &ldquo;Fundamental challenges in
+    biological TEM&rdquo;, &ldquo;3-D reconstruction&rdquo; and &ldquo;Dose limitations&rdquo; (linked
+    at the top of this page). The comparison of probes and the &ldquo;structural biology
+    continuum&rdquo; follow the introduction.</li>
+    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of F. F&ouml;rster and A. Briegel (eds.),
+    <em>Cryo-Electron Tomography</em>, Springer 2024: the history of the method (sections 1.1 and
+    1.2), electron wavelengths and the Rayleigh criterion (1.4.1), and the stages of radiation
+    damage (1.10).</li>
+    <li>R. Singh, <em>Transmission Electron Microscopy Sample Preparation</em>, Springer 2024,
+    chapter 1: the invention of the electron microscope and the wave nature of the electron.</li>
+    <li>R. Henderson, &ldquo;The potential and limitations of neutrons, electrons and X-rays for
+    atomic resolution microscopy of unstained biological molecules&rdquo;, <em>Quarterly Reviews of
+    Biophysics</em> 28 (1995) 171&ndash;193: the energy deposited per useful scattering event for
+    each probe.</li>
+    <li>T. Grant and N. Grigorieff, &ldquo;Measuring the optimal exposure for single particle
+    cryo-EM using a 2.6&nbsp;&Aring; reconstruction of rotavirus VP6&rdquo;, <em>eLife</em> 4 (2015)
+    e06980: how fast detail of each size fades with dose, used in the dose widget.</li>
+    <li>T. Nakane et al., &ldquo;Single-particle cryo-EM at atomic resolution&rdquo;, and K. M. Yip
+    et al., &ldquo;Atomic-resolution protein structure determination by cryo-EM&rdquo;,
+    <em>Nature</em> 587 (2020): apoferritin at 1.2&nbsp;&Aring;.</li>
+    <li>Density shown in the widgets: EMDB entries named in each readout.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

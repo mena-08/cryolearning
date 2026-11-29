@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Fourier toolkit for cryo-EM — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch90">
+<main>
+<article class="chapter" id="ch90">
+  <div class="chapnum">Primer</div>
+  <h1>A Fourier toolkit for cryo-EM</h1>
+  <p class="standfirst">The one piece of mathematics the rest of this course assumes and never
+  states. By the end you will be able to read the contrast transfer function of
+  <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>, the alignment machinery of Chapters&nbsp;7 and&nbsp;8, the
+  resolution criteria of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> and the reconstruction geometry of
+  <a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a> as statements about the same object.</p>
+
+  <h2 id="ch90-s1">1. Why a Fourier chapter, and what a transform really is</h2>
+
+  <p>Open any cryo-EM processing log and you are reading Fourier language. CTFFIND4 reports a
+  defocus fitted to the <em>power spectrum</em>. MotionCor2 reports shifts found by
+  <em>cross-correlation</em>. RELION reports a <em>Fourier shell correlation</em> and applies a
+  <em>B-factor</em>. cryoSPARC asks for a <em>low-pass</em> filter in &#8491;ngstroms. Every one of
+  those words names an operation in the same space, and the operations compose in ways that are
+  obvious once you see them as a single algebra and mysterious if you do not.</p>
+
+  <p>Start with the most useful way to think about it. A micrograph with \(N \times N\) pixels is
+  a list of \(N^2\) numbers &mdash; a vector in an \(N^2\)-dimensional space. Writing it as a list
+  of pixel values is a choice of basis: the \(j\)-th basis vector is the image that is 1 at pixel
+  \(j\) and 0 everywhere else. Nothing forces that choice. The Fourier transform is the change to
+  a different orthogonal basis whose elements are <em>plane waves</em>, images of the form
+  \(\exp(2\pi i\,\mathbf k \cdot \mathbf r)\): sinusoidal ripples of a given spacing, direction and
+  phase, filling the whole frame.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>The Fourier transform is not an approximation, a model, or a loss of information. It is a
+    rotation of coordinates in the space of images &mdash; invertible, and (with the right
+    normalisation) length-preserving. Every number in the image is still there, written down
+    differently. The <em>only</em> reason to prefer the plane-wave basis is that it
+    <strong>diagonalises</strong> every linear, shift-invariant operation. A microscope that
+    treats every part of the field of view the same way must act on each plane wave by simple
+    multiplication. That single fact is why the contrast transfer function is a function of one
+    variable \(k\) rather than a \(N^2 \times N^2\) matrix.</p>
+  </div>
+
+  <p>The physical reason this basis is the natural one for a transmission electron microscope is
+  worth stating once, here, because the rest of the course leans on it. In the back focal plane of
+  the objective lens, each point corresponds to one scattering angle, and a scattering angle
+  corresponds to one spatial frequency through \(\theta = \lambda k\). <strong>The back focal
+  plane physically <em>is</em> the Fourier plane of the specimen.</strong> When the lens imposes an
+  aberration phase shift \(\chi(k)\), it is multiplying the Fourier coefficients of the exit wave
+  one by one. The microscope performs the transform for you, in hardware, at the speed of light;
+  the computer only does it again afterwards because the detector threw the phase away.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the discrete plane waves are orthogonal, so the basis works</div>
+    <div class="bd">
+      <p>Take a 1-D signal of \(N\) samples, indices \(j = 0 \dots N-1\). Define the candidate
+      basis vectors \(e_m[j] = \exp(2\pi i\, jm/N)\) for \(m = 0 \dots N-1\). Their inner
+      product is a geometric sum:</p>
+      \[ \langle e_m, e_{m'} \rangle = \sum_{j=0}^{N-1} e^{-2\pi i jm/N} e^{2\pi i jm'/N}
+         = \sum_{j=0}^{N-1} q^{\,j}, \qquad q = e^{2\pi i (m'-m)/N} . \]
+      <p>If \(m = m'\) then \(q = 1\) and the sum is \(N\). Otherwise \(q \neq 1\) and the finite
+      geometric series gives</p>
+      \[ \sum_{j=0}^{N-1} q^{\,j} = \frac{1 - q^{N}}{1 - q} = \frac{1 - e^{2\pi i (m'-m)}}{1-q} = 0 , \]
+      <p>because \(m'-m\) is an integer. So \(\langle e_m, e_{m'}\rangle = N\,\delta_{mm'}\): the
+      \(N\) plane waves are mutually orthogonal and, being \(N\) of them in an \(N\)-dimensional
+      space, complete. Any signal can therefore be written \(f[j] = \frac1N \sum_m F[m] e_m[j]\)
+      with \(F[m] = \langle e_m, f\rangle\), and the factor \(1/N\) is the only bookkeeping the
+      orthogonality forces on us. <b>Assumption used:</b> none beyond finiteness &mdash; this is
+      exact linear algebra, not physics.</p>
+    </div>
+  </div>
+
+  <p>Two consequences follow immediately and will be used throughout. First, because the basis is
+  orthogonal, <strong>Parseval's theorem</strong> holds: the total squared intensity of an image
+  equals the total squared modulus of its Fourier coefficients (up to the normalisation constant).
+  Noise power and signal power can therefore be budgeted in either space, and
+  <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> always budgets them in Fourier space, shell by shell. Second,
+  because the transform is linear, anything you can say about a sum of images you can say about the
+  sum of their transforms &mdash; which is why averaging \(10^5\) particles is a Fourier-space
+  statement about signal adding coherently and noise adding incoherently.</p>
+
+  <h2 id="ch90-s2">2. Conventions: the forms we use and the one the computer evaluates</h2>
+
+  <p>There are four or five live conventions for writing a Fourier transform and they differ by
+  factors of \(2\pi\) in places that matter. This book uses one of them everywhere. In one
+  dimension, with \(x\) a position in &#8491;ngstroms and \(k\) a spatial frequency in
+  reciprocal &#8491;ngstroms,</p>
+
+  <div class="keyeq">
+    <span class="tag">Forward and inverse transform, 1-D</span>
+    \[ F(k) = \int_{-\infty}^{\infty} f(x)\, e^{-2\pi i k x}\, \mathrm dx , \qquad
+       f(x) = \int_{-\infty}^{\infty} F(k)\, e^{+2\pi i k x}\, \mathrm dk . \]
+  </div>
+
+  <p>In two dimensions, with \(\mathbf r = (x,y)\) and \(\mathbf k = (k_x,k_y)\),</p>
+
+  \[ F(\mathbf k) = \iint f(\mathbf r)\, e^{-2\pi i\, \mathbf k \cdot \mathbf r}\, \mathrm d^2 r ,
+     \qquad
+     f(\mathbf r) = \iint F(\mathbf k)\, e^{+2\pi i\, \mathbf k \cdot \mathbf r}\, \mathrm d^2 k . \]
+
+  <p>The crucial convention is the meaning of \(k\). <strong>We use ordinary frequency, not angular
+  frequency:</strong> the \(2\pi\) lives in the exponent and nowhere else, so that</p>
+
+  <div class="keyeq">
+    <span class="tag">Resolution and spatial frequency</span>
+    \[ k = \frac{1}{d}, \qquad [k] = \mathring{\mathrm A}^{-1}, \qquad
+       d = \text{spacing of the fringe, in }\mathring{\mathrm A} . \]
+  </div>
+
+  <p>A spatial frequency of \(0.25\ \mathring{\mathrm A}^{-1}\) <em>is</em> 4&nbsp;&#8491;
+  resolution; no factor is needed. If instead you adopt \(\omega = 2\pi k\), every transform picks
+  up \(1/2\pi\) factors and the familiar cryo-EM formulas change shape. You can tell which
+  convention a paper uses by looking at its aberration function. Ours, the one used by CTFFIND,
+  RELION, cryoSPARC and <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>, is</p>
+
+  \[ \chi(k) = \pi \lambda k^2 \left( \tfrac12 C_s \lambda^2 k^2 - \Delta f \right) , \]
+
+  <p>with \(\lambda\) the electron wavelength in &#8491;, \(C_s\) the spherical aberration
+  coefficient in &#8491;, \(\Delta f\) the defocus in &#8491; (underfocus positive), and \(k\) in
+  \(\mathring{\mathrm A}^{-1}\). The bare \(\pi\), rather than \(\pi/2\) or \(2\pi\), is the
+  signature of this convention.</p>
+
+  <table class="sym">
+    <caption>Table 90.1 &mdash; notation used in this chapter and the rest of the book.</caption>
+    <thead><tr><th>Symbol</th><th>Meaning</th><th>Units</th></tr></thead>
+    <tbody>
+      <tr><td>\(\mathbf r = (x,y)\)</td><td>position in the image plane</td><td>&#8491;</td></tr>
+      <tr><td>\(\mathbf k = (k_x,k_y)\)</td><td>spatial frequency</td><td>&#8491;&#8315;&#185;</td></tr>
+      <tr><td>\(k = |\mathbf k|\)</td><td>radial spatial frequency, \(=1/d\)</td><td>&#8491;&#8315;&#185;</td></tr>
+      <tr><td>\(a\)</td><td>pixel size (sampling interval)</td><td>&#8491;/px</td></tr>
+      <tr><td>\(N\)</td><td>box size</td><td>px</td></tr>
+      <tr><td>\(\Delta k = 1/(Na)\)</td><td>Fourier pixel, the frequency step of the DFT</td><td>&#8491;&#8315;&#185;</td></tr>
+      <tr><td>\(k_{\mathrm{Nyq}} = 1/(2a)\)</td><td>Nyquist frequency</td><td>&#8491;&#8315;&#185;</td></tr>
+      <tr><td>\(\otimes\)</td><td>convolution</td><td>&mdash;</td></tr>
+      <tr><td>\(\star\)</td><td>cross-correlation</td><td>&mdash;</td></tr>
+      <tr><td>\(\mathcal F\{\cdot\}\)</td><td>forward transform</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+
+  <h3>The transform a computer actually evaluates</h3>
+
+  <p>No computer evaluates an integral over all space. It evaluates the <strong>discrete Fourier
+  transform</strong> (DFT) of \(N\) samples, which for a 2-D image on an \(N\times N\) grid is</p>
+
+  <div class="keyeq">
+    <span class="tag">2-D discrete Fourier transform</span>
+    \[ F[m,n] = \sum_{j=0}^{N-1}\sum_{l=0}^{N-1} f[j,l]\;
+       e^{-2\pi i (jm + ln)/N}, \qquad
+       f[j,l] = \frac{1}{N^2}\sum_{m}\sum_{n} F[m,n]\, e^{+2\pi i (jm+ln)/N}. \]
+  </div>
+
+  <p>The fast Fourier transform (FFT) is not a different transform; it is the same sum evaluated
+  in \(O(N^2 \log N)\) operations instead of \(O(N^4)\) by recursively exploiting the symmetry of
+  the exponentials (Cooley &amp; Tukey, 1965). Three pieces of bookkeeping cause almost all
+  practical confusion:</p>
+
+  <ol>
+    <li><strong>Index to physical frequency.</strong> Index \(m\) corresponds to
+    \(k_x = m \Delta k\) with \(\Delta k = 1/(Na)\), but <em>only</em> for \(m \le N/2\). Indices
+    above \(N/2\) represent <em>negative</em> frequencies: \(k_x = (m-N)\Delta k\). Forgetting this
+    is the single most common cause of a transform that looks like garbage.</li>
+    <li><strong>fftshift.</strong> The raw DFT puts the zero frequency at index \((0,0)\), i.e. the
+    corner. Displaying a power spectrum requires rolling the array by \(N/2\) in each direction so
+    that \(k=0\) sits in the middle. That is all <code>fftshift</code> does; it changes no values.</li>
+    <li><strong>Periodicity.</strong> The DFT treats the image as one tile of an infinitely
+    repeating pattern. If the left edge does not match the right edge, the implied discontinuity
+    radiates a cross of spurious high-frequency power through the origin of the power spectrum. The
+    cure is to taper the edges (a soft mask, a Hann or Tukey window) before transforming &mdash;
+    standard practice in every CTF estimation program.</li>
+  </ol>
+
+  <div class="box worked">
+    <div class="hd">Example 90.1 &mdash; reading a box in Fourier pixels</div>
+    <div class="bd">
+      <p><b>Problem.</b> A single-particle data set is collected on a K3 and Fourier-cropped to
+      \(a = 1.07\ \mathring{\mathrm A}/\mathrm{px}\). Particles are extracted in \(N = 256\)
+      boxes. What is the Fourier pixel size, what frequency does index \(m = 96\) correspond to,
+      and which index carries the information at 3.4&nbsp;&#8491; (the DNA base-stacking
+      spacing)?</p>
+      <p><b>Solution.</b> The box spans \(Na = 256 \times 1.07 = 273.9\ \mathring{\mathrm A}\), so
+      \(\Delta k = 1/273.9 = 3.651 \times 10^{-3}\ \mathring{\mathrm A}^{-1}\). Index 96 is below
+      \(N/2 = 128\), so it is a positive frequency:
+      \(k = 96 \times 3.651\times10^{-3} = 0.3505\ \mathring{\mathrm A}^{-1}\), i.e.
+      \(d = 1/k = 2.85\ \mathring{\mathrm A}\). For 3.4&nbsp;&#8491; we need
+      \(k = 1/3.4 = 0.2941\ \mathring{\mathrm A}^{-1}\), so
+      \(m = 0.2941 / 3.651\times10^{-3} = 80.6\) &mdash; between Fourier pixels 80 and 81.</p>
+      <p><b>Answer.</b> \(\Delta k = 3.65\times10^{-3}\ \mathring{\mathrm A}^{-1}\); index 96 is
+      2.85&nbsp;&#8491;; 3.4&nbsp;&#8491; falls at index &#8776;&nbsp;81.
+      <b>Sanity check.</b> Nyquist is index 128, which should be \(2a = 2.14\ \mathring{\mathrm A}\):
+      \(128 \times 3.651\times10^{-3} = 0.4673\ \mathring{\mathrm A}^{-1}\), and
+      \(1/0.4673 = 2.14\ \mathring{\mathrm A}\). It is. Note also that a 256-box only has 128
+      resolution shells in total &mdash; the entire FSC curve of
+      <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> is 128 numbers long.</p>
+    </div>
+  </div>
+
+  <p>The widget below makes the change of basis concrete on real deposited density. It takes a
+  genuine projection of <strong>EMD-68809</strong> (human apoferritin, deposited at 1.64&nbsp;&#8491;,
+  displayed here on a 64&nbsp;voxel box at 2.11&nbsp;&#8491;/voxel) or of <strong>EMD-65644</strong>
+  (TRPV1), transforms it, and then rebuilds the image one frequency shell at a time. Press play and
+  watch the molecule assemble out of plane waves; pause anywhere and scrub.</p>
+
+  <div id="w90-synth"></div>
+
+  <p>Three things in that widget are worth dwelling on. The first shell alone &mdash; the DC term
+  &mdash; is a uniform grey: the average density, and nothing else. By the time the sum reaches
+  about 25&nbsp;&#8491; you can see that there is a particle and roughly how big it is, but not what
+  it is. The outer shells, which contain only a few per cent of the total power, are where all the
+  shape lives. That power imbalance is exactly why the Guinier plot and the B-factor of
+  <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> exist: a filter that treats all frequencies equally is
+  dominated by the handful of low-frequency terms.</p>
+
+  <h2 id="ch90-s3">3. Amplitude and phase</h2>
+
+  <p>\(F(\mathbf k)\) is complex. Write it in polar form,</p>
+
+  \[ F(\mathbf k) = |F(\mathbf k)|\, e^{i\phi(\mathbf k)} , \]
+
+  <p>where \(|F|\) is the <strong>amplitude</strong> (how much of that plane wave is present) and
+  \(\phi\) the <strong>phase</strong> (where its crests sit). Because a micrograph is a real-valued
+  array, its transform obeys <strong>Friedel (Hermitian) symmetry</strong>,
+  \(F(-\mathbf k) = F^*(\mathbf k)\): amplitudes are centrosymmetric, phases antisymmetric. Half of
+  the transform is therefore redundant, which is why FFT libraries offer a real-to-complex mode
+  that stores only \(N(N/2+1)\) coefficients, and why the number of <em>independent</em>
+  measurements in a shell is half the number of voxels in it &mdash; a factor that matters when you
+  count degrees of freedom in <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>Amplitudes say <em>what spacings are present</em>. Phases say <em>where things are</em>.
+    Structure &mdash; the fact that density is <em>here</em> and not <em>there</em> &mdash; is
+    carried almost entirely by phase. Two different molecules have remarkably similar amplitude
+    spectra, because the radial amplitude falloff of any globular protein is dominated by the same
+    atomic scattering factors and the same solvent contrast. They have completely different
+    phases.</p>
+  </div>
+
+  <p>This is not a slogan to be taken on trust; it is a numerical fact you can see. The widget
+  below takes two genuinely different deposited maps &mdash; <strong>EMD-68809</strong> (human
+  apoferritin, viewed down a four-fold axis) and <strong>EMD-65644</strong> (TRPV1, viewed from
+  the side so that the two look nothing alike) &mdash; projects each, swaps their phases, and
+  reports the real-space correlation of each hybrid with each parent. All four panels are
+  band-limited to the same range of Fourier shells so that the correlations measure structure
+  rather than the overall blob envelope that any compact particle shares.</p>
+
+  <div id="w90-swap"></div>
+
+  <div class="box example">
+    <div class="hd">Example 90.2 &mdash; the Oppenheim&ndash;Lim demonstration, and its cryo-EM descendants</div>
+    <div class="bd">
+      <p>The amplitude/phase swap is the classic demonstration of Oppenheim &amp; Lim (1981), who
+      showed that an image reconstructed from the phases of a photograph and the amplitudes of a
+      completely different photograph is unmistakably the first photograph. The widget above
+      reproduces it on cryo-EM density rather than photographs, and the correlation numbers in the
+      readout quantify it: the hybrid tracks its phase donor far more closely than its amplitude
+      donor.</p>
+      <p>The same fact has three practical descendants in this course. <b>(i) Alignment is phase
+      estimation.</b> Finding the shift between two movie frames (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>)
+      or the orientation of a particle (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>) is the problem of making
+      phases agree; amplitudes are nearly uninformative about position. <b>(ii) Phase randomisation
+      is a validation tool.</b> Chen <i>et al.</i> (2013) test for mask-induced over-fitting by
+      randomising the phases of both half-maps beyond some frequency, re-running the masked FSC, and
+      checking that the correlation collapses as it should. If it does not, the mask is manufacturing
+      correlation. <b>(iii) Phase residual is the honest error metric.</b> The FSC is, under its
+      square root, a statement about phase agreement between half-maps.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>Because the contrast transfer function is real but <em>signed</em>, CTF modulation is a
+    phase operation disguised as an amplitude one: wherever \(\mathrm{CTF}(k) &lt; 0\) the
+    coefficient is multiplied by a negative number, which adds \(\pi\) to its phase. An
+    uncorrected image has the right amplitudes almost everywhere and systematically wrong phases in
+    alternate frequency bands &mdash; which is precisely why it looks like a strange, ringing
+    caricature of the molecule rather than a blurred version of it. Phase flipping, the crudest CTF
+    correction, does nothing but undo those \(\pi\)s.</p>
+  </div>
+
+  <h2 id="ch90-s4">4. The pairs and theorems worth memorising</h2>
+
+  <p>A working cryo-EM scientist needs perhaps six transform pairs and four theorems in immediate
+  recall. Everything else can be looked up.</p>
+
+  <table>
+    <caption>Table 90.2 &mdash; the transform pairs that recur throughout this book.
+    \(\mathrm{sinc}\,u \equiv \sin u / u\); \(J_1\) is the first-order Bessel function.</caption>
+    <thead><tr><th>\(f(x)\) or \(f(\mathbf r)\)</th><th>\(F(k)\)</th><th>Where it appears</th></tr></thead>
+    <tbody>
+      <tr><td>\(\delta(x)\)</td><td>\(1\)</td><td>a point scatterer illuminates all frequencies equally</td></tr>
+      <tr><td>\(1\)</td><td>\(\delta(k)\)</td><td>flat background lives entirely at the origin</td></tr>
+      <tr><td>\(\cos(2\pi k_0 x)\)</td><td>\(\tfrac12[\delta(k-k_0)+\delta(k+k_0)]\)</td><td>lattice fringes, Thon rings of a crystal</td></tr>
+      <tr><td>\(e^{-x^2/2\sigma^2}\)</td><td>\(\sigma\sqrt{2\pi}\, e^{-2\pi^2\sigma^2 k^2}\)</td><td>Gaussian blur, B-factor, envelopes</td></tr>
+      <tr><td>box of width \(w\)</td><td>\(w\,\mathrm{sinc}(\pi w k)\)</td><td>detector pixel aperture; sharp filters</td></tr>
+      <tr><td>comb \(\sum_m \delta(x - m\Delta)\)</td><td>\(\frac1\Delta \sum_m \delta(k - m/\Delta)\)</td><td>sampling, aliasing, crystal lattices</td></tr>
+      <tr><td>disc of radius \(R\) (2-D)</td><td>\((R/k)J_1(2\pi R k)\)</td><td>a circular mask; particle silhouette</td></tr>
+      <tr><td>solid sphere radius \(R\) (3-D)</td><td>\(V\cdot 3(\sin u - u\cos u)/u^3,\ u = 2\pi R k\)</td><td>low-resolution model of a globular protein</td></tr>
+      <tr><td>thin shell radius \(R\) (3-D)</td><td>\((2R/k)\sin(2\pi R k)\)</td><td>apoferritin, virus capsids, vesicles</td></tr>
+    </tbody>
+  </table>
+
+  <p>Two structural lessons hide in that table. <strong>Compact in one domain means extended in the
+  other.</strong> A delta function has a flat transform; a flat function has a delta transform. The
+  Gaussian is the fixed point of this trade-off: its transform is another Gaussian with
+  \(\sigma_k = 1/(2\pi\sigma_x)\), so \(\sigma_x \sigma_k = 1/2\pi\) exactly. You cannot make
+  something narrow in both. <strong>Sharp edges in one domain mean oscillations in the other.</strong>
+  The box and the sinc are the canonical pair, and &sect;9 shows the damage this does to a naive
+  low-pass filter.</p>
+
+  <h3>Similarity</h3>
+
+  <p>Stretching a function by a factor \(\alpha\) compresses its transform by the same factor:</p>
+
+  \[ f(\alpha x) \;\longleftrightarrow\; \frac{1}{|\alpha|} F\!\left(\frac{k}{\alpha}\right) . \]
+
+  <p>This is the formal statement of &ldquo;bigger object, finer diffraction pattern&rdquo;, and in
+  practice it is what makes binning intelligible: halving the sampling halves the frequency range
+  you retain. Note the amplitude factor \(1/|\alpha|\) &mdash; forget it and your rescaled maps
+  come out with the wrong contrast.</p>
+
+  <h3>Shift &mdash; the engine of every alignment in cryo-EM</h3>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the shift theorem</div>
+    <div class="bd">
+      <p>Let \(g(\mathbf r) = f(\mathbf r - \mathbf r_0)\), a copy of \(f\) translated by
+      \(\mathbf r_0\). Then</p>
+      \[ \begin{aligned}
+         G(\mathbf k) &amp;= \iint f(\mathbf r - \mathbf r_0)\, e^{-2\pi i \mathbf k \cdot \mathbf r}\,\mathrm d^2 r \\
+                      &amp;= \iint f(\mathbf u)\, e^{-2\pi i \mathbf k \cdot (\mathbf u + \mathbf r_0)}\,\mathrm d^2 u
+                        \qquad (\mathbf u = \mathbf r - \mathbf r_0,\ \mathrm d^2 u = \mathrm d^2 r) \\
+                      &amp;= e^{-2\pi i \mathbf k \cdot \mathbf r_0} \iint f(\mathbf u)\, e^{-2\pi i \mathbf k \cdot \mathbf u}\,\mathrm d^2 u
+                       = e^{-2\pi i \mathbf k \cdot \mathbf r_0}\, F(\mathbf k) .
+         \end{aligned} \]
+      <p><b>Assumptions:</b> none beyond the existence of the integral. The result is exact for the
+      continuous transform and exact for the DFT provided the shift is interpreted
+      <em>cyclically</em> &mdash; density that leaves one edge reappears at the other. That caveat
+      is why particles are extracted in boxes generously larger than the particle, and why shifted
+      boxes are re-extracted from the micrograph rather than wrapped.</p>
+    </div>
+  </div>
+
+  <div class="keyeq">
+    <span class="tag">Shift theorem</span>
+    \[ f(\mathbf r - \mathbf r_0) \;\longleftrightarrow\; F(\mathbf k)\, e^{-2\pi i\, \mathbf k \cdot \mathbf r_0} \]
+  </div>
+
+  <p>Read it in both directions, because cryo-EM uses it both ways.</p>
+
+  <p><strong>Forwards: translation is invisible to the amplitudes.</strong>
+  \(|G(\mathbf k)| = |F(\mathbf k)|\). The power spectrum of a micrograph does not care where the
+  particles are. That is why CTF estimation works on a whole micrograph without knowing anything
+  about particle positions (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>), and equally why the power spectrum
+  can never be used to find them.</p>
+
+  <p><strong>Backwards: a shift is a linear phase ramp, so you can measure it and you can apply
+  it.</strong> If two movie frames differ by a translation, the phase difference
+  \(\arg[G(\mathbf k)F^*(\mathbf k)] = -2\pi \mathbf k \cdot \mathbf r_0\) is a plane in
+  \(\mathbf k\) whose slope <em>is</em> the shift. Fitting that plane &mdash; equivalently, finding
+  the peak of the cross-correlation, &sect;6 &mdash; is how MotionCor2 and RELION's own motion
+  correction estimate frame shifts (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>). And because a sub-pixel
+  translation is just a multiplication by \(e^{-2\pi i \mathbf k\cdot\mathbf r_0}\), it can be
+  <em>applied</em> exactly, with no interpolation blurring at all. Every modern package shifts
+  particles in Fourier space for exactly this reason.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 90.3 &mdash; how big a phase does a sub-pixel shift make?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A movie frame is displaced by \(r_0 = 0.37\) px at
+      \(a = 1.07\ \mathring{\mathrm A}/\mathrm{px}\), i.e. \(0.396\ \mathring{\mathrm A}\). How much
+      phase error does leaving it uncorrected introduce at 20&nbsp;&#8491; and at 3&nbsp;&#8491;?
+      At what resolution does the error reach \(90^\circ\), the point at which averaging that
+      frequency adds nothing?</p>
+      <p><b>Solution.</b> The phase error is \(\Delta\phi = 2\pi k r_0\) radians with \(r_0\) in
+      &#8491;. At \(d = 20\ \mathring{\mathrm A}\), \(k = 0.05\ \mathring{\mathrm A}^{-1}\) and
+      \(\Delta\phi = 2\pi (0.05)(0.396) = 0.124\ \mathrm{rad} = 7.1^\circ\) &mdash; negligible. At
+      \(d = 3\ \mathring{\mathrm A}\), \(k = 0.333\) and
+      \(\Delta\phi = 2\pi (0.333)(0.396) = 0.829\ \mathrm{rad} = 47.5^\circ\) &mdash; serious.
+      Setting \(\Delta\phi = \pi/2\) gives \(k = 1/(4 r_0) = 1/(4\times 0.396) = 0.631\)
+      \(\mathring{\mathrm A}^{-1}\), i.e. \(d = 1.58\ \mathring{\mathrm A}\).</p>
+      <p><b>Answer.</b> \(7^\circ\) at 20&nbsp;&#8491;, \(48^\circ\) at 3&nbsp;&#8491;, and complete
+      cancellation at 1.6&nbsp;&#8491;. <b>Sanity check.</b> The rule of thumb is that residual
+      alignment error must be well under \(d/4\) to be harmless at resolution \(d\); here
+      \(r_0 = 0.4\ \mathring{\mathrm A}\) and \(d/4 = 0.75\ \mathring{\mathrm A}\) at 3&nbsp;&#8491;,
+      so we are marginal at 3&nbsp;&#8491; and lost below 1.6&nbsp;&#8491; &mdash; which is exactly
+      the regime where per-particle motion correction (Bayesian polishing) starts to pay for
+      itself.</p>
+    </div>
+  </div>
+
+  <h3>Derivative</h3>
+
+  <p>Differentiation becomes multiplication:</p>
+
+  \[ \frac{\mathrm d f}{\mathrm d x} \;\longleftrightarrow\; 2\pi i k\, F(k), \qquad
+     \nabla^2 f \;\longleftrightarrow\; -4\pi^2 k^2\, F(\mathbf k) . \]
+
+  <p>Differentiating amplifies high frequencies linearly, which is why every edge detector is a
+  high-pass filter and why the Laplacian-of-Gaussian used in template-free particle picking is
+  simply the band-pass \(-4\pi^2k^2 e^{-2\pi^2\sigma^2k^2}\): the Laplacian lifts the high
+  frequencies, the Gaussian stops them running away into noise. It is also, incidentally, why
+  solving Poisson's equation for the electrostatic potential of an atomic model
+  (<a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>) is a division by \(4\pi^2k^2\) in Fourier space rather than
+  a differential equation in real space.</p>
+
+  <h2 id="ch90-s5">5. Convolution: point spread functions and transfer functions</h2>
+
+  <p>The convolution of two functions is</p>
+
+  \[ (f \otimes g)(\mathbf r) = \iint f(\mathbf u)\, g(\mathbf r - \mathbf u)\, \mathrm d^2 u . \]
+
+  <p>Read it as: stamp a copy of \(g\), scaled by \(f(\mathbf u)\), at every point \(\mathbf u\),
+  and add them all up. If \(f\) is a set of delta functions at particle positions and \(g\) is a
+  particle, then \(f \otimes g\) is a micrograph full of particles &mdash; which is the model
+  behind template matching, and the reason the whole of &sect;6 works.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the convolution theorem</div>
+    <div class="bd">
+      <p>Transform the convolution and exchange the order of integration (legitimate whenever
+      \(f\) and \(g\) are absolutely integrable, which every image is):</p>
+      \[ \begin{aligned}
+        \mathcal F\{f\otimes g\}(\mathbf k)
+          &amp;= \iint \left[ \iint f(\mathbf u) g(\mathbf r - \mathbf u)\,\mathrm d^2u \right]
+             e^{-2\pi i \mathbf k\cdot\mathbf r}\,\mathrm d^2 r \\
+          &amp;= \iint f(\mathbf u) \left[ \iint g(\mathbf r - \mathbf u)
+             e^{-2\pi i \mathbf k \cdot \mathbf r}\,\mathrm d^2 r \right] \mathrm d^2 u \\
+          &amp;= \iint f(\mathbf u)\, e^{-2\pi i \mathbf k\cdot\mathbf u} G(\mathbf k)\,\mathrm d^2u
+             \qquad\text{(shift theorem on the inner integral)} \\
+          &amp;= F(\mathbf k)\, G(\mathbf k).
+      \end{aligned} \]
+      <p>The inner step <em>is</em> the shift theorem: convolution is nothing but a continuous
+      superposition of shifted copies, and the shift theorem tells us each contributes a phase
+      factor. The dual statement, obtained by running the same argument on the inverse transform,
+      is that multiplication in real space is convolution in Fourier space &mdash; the engine of
+      &sect;7.</p>
+    </div>
+  </div>
+
+  <div class="keyeq">
+    <span class="tag">Convolution theorem (both directions)</span>
+    \[ f \otimes g \;\longleftrightarrow\; F\cdot G , \qquad\qquad
+       f \cdot g \;\longleftrightarrow\; F \otimes G . \]
+  </div>
+
+  <p>Now the vocabulary. A <strong>linear shift-invariant</strong> (LSI) system is one whose output
+  is linear in the input and which treats every position the same way. Any such system is
+  completely described by its response to a single point &mdash; its <strong>point spread
+  function</strong> (PSF) &mdash; because any input is a superposition of points, and
+  shift-invariance says each point produces a shifted copy of the same response. The output is
+  therefore the input convolved with the PSF. Transforming, the output's Fourier coefficients are
+  the input's multiplied by \(\mathcal F\{\mathrm{PSF}\}\), which is called the <strong>transfer
+  function</strong>. PSF and transfer function are the same object written in the two bases.</p>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p>Three transfer functions multiply together in a cryo-EM image: the <strong>CTF</strong> from
+    the objective lens (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>), the <strong>envelope</strong> from
+    partial coherence, beam-induced motion and specimen instability
+    (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>), and the detector <strong>MTF</strong>
+    (<a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>). Because they multiply in Fourier space, their real-space
+    PSFs <em>convolve</em>, and the net blur is wider than any of them alone. Because they multiply,
+    too, a zero anywhere in the product is a zero in the product &mdash; which is the entire
+    motivation for collecting a defocus series.</p>
+  </div>
+
+  <p>This also answers a question that puzzles most newcomers: why is the CTF a multiplication? Not
+  as a modelling convenience, but because the objective lens acts in the back focal plane, where
+  each point is one spatial frequency; a phase plate placed there, an aperture placed there, an
+  aberration incurred there &mdash; all of them act frequency by frequency. In real space the same
+  operation is a convolution with a wildly non-compact kernel, and that non-compactness has a
+  practical name: <strong>delocalisation</strong>.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 90.4 &mdash; how far does defocus smear a point, and how big must your box be?</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 300&nbsp;kV microscope (\(\lambda = 0.0197\ \mathring{\mathrm A}\)) is
+      operated at \(\Delta f = 1.5\ \mathrm{\mu m} = 1.5\times10^4\ \mathring{\mathrm A}\). Data are
+      collected at \(a = 1.07\ \mathring{\mathrm A}/\mathrm{px}\) and a 150&nbsp;&#8491;-diameter
+      particle is to be extracted. How large a box is needed so that the box contains all the
+      information belonging to the particle out to 3&nbsp;&#8491;?</p>
+      <p><b>Solution.</b> The group delay of the aberration function gives the delocalisation
+      radius \(r_{\mathrm{del}} = |\mathrm d\chi/\mathrm dk| / 2\pi \approx \lambda\,\Delta f\, k\)
+      when the defocus term dominates. At \(k = 1/3 = 0.333\ \mathring{\mathrm A}^{-1}\),</p>
+      \[ r_{\mathrm{del}} = \lambda \Delta f k = 0.0197 \times 1.5\times10^4 \times 0.333
+         = 98.4\ \mathring{\mathrm A} . \]
+      <p>Information from a point at the particle edge is spread over a disc of this radius, so the
+      box must be at least \(150 + 2 \times 98.4 = 347\ \mathring{\mathrm A}\) across, i.e.
+      \(347/1.07 = 324\) px, rounded up to a convenient 360 or 384.</p>
+      <p><b>Answer.</b> &#8776;&nbsp;100&nbsp;&#8491; of delocalisation each side; a box of at least
+      324&nbsp;px, so use 360&nbsp;px. <b>Sanity check.</b> Doubling the defocus to 3&nbsp;&#181;m
+      doubles the delocalisation to 197&nbsp;&#8491; and demands a 690&nbsp;px box &mdash; which is
+      the real, usually unstated, cost of collecting at high defocus, and a good reason that modern
+      high-resolution sessions sit at 0.8&ndash;1.5&nbsp;&#181;m.</p>
+    </div>
+  </div>
+
+  <p>The widget below lets you build a kernel in real space (or in Fourier space, when that is the
+  natural place to define it), see its transfer function, and watch both act on a field assembled
+  from real EMD-68809 apoferritin projections. The CTF is one of the selectable kernels, so you can
+  compare a well-behaved blur with the strange, ringing, delocalised kernel that a real microscope
+  applies.</p>
+
+  <div id="w90-conv"></div>
+
+  <h2 id="ch90-s6">6. Correlation, matched filters and how alignment works</h2>
+
+  <p>Cross-correlation measures how well two functions match as one slides over the other:</p>
+
+  \[ (f \star g)(\mathbf s) = \iint f^*(\mathbf u)\, g(\mathbf u + \mathbf s)\, \mathrm d^2 u
+     \;\longleftrightarrow\; F^*(\mathbf k)\, G(\mathbf k) . \]
+
+  <p>The transform pair follows from the convolution theorem in one line: cross-correlation is
+  convolution with one argument reflected and conjugated, and reflection in real space is
+  conjugation in Fourier space for real inputs. The practical content is enormous. An exhaustive
+  search over <em>all</em> relative translations, which looks like an \(O(N^4)\) problem, costs
+  three FFTs &mdash; \(O(N^2\log N)\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 90.5 &mdash; why nobody computes correlation in real space</div>
+    <div class="bd">
+      <p><b>Problem.</b> A K3 micrograph is \(5760 \times 4092\) px. You wish to correlate it
+      against a \(200\times200\) px template at every position. Compare the cost of direct
+      evaluation with the FFT route (pad to \(8192\times8192\)).</p>
+      <p><b>Solution.</b> Direct: one multiply&ndash;accumulate per template pixel per output
+      position, \(5760\times4092\times200^2 = 9.4\times10^{11}\) operations. FFT route: three
+      transforms of \(M = 8192^2 = 6.7\times10^7\) points. A complex FFT costs about \(5M\log_2 M\)
+      floating-point operations, \(= 5 \times 6.7\times10^7 \times 23 = 7.7\times10^9\) each, so
+      \(2.3\times10^{10}\) for three, plus \(6.7\times10^7\) multiplications in between.</p>
+      <p><b>Answer.</b> \(9.4\times10^{11}\) versus \(2.3\times10^{10}\): the FFT route is
+      <b>about 40&nbsp;times cheaper</b>, and the gap widens as the template grows.
+      <b>Sanity check.</b> If the template were only \(16\times16\) the direct cost would be
+      \(6\times10^{9}\) and direct evaluation would win &mdash; which is exactly why small kernels
+      (a \(3\times3\) Sobel, a \(5\times5\) blur) are still applied in real space and large ones
+      never are.</p>
+    </div>
+  </div>
+
+  <h3>Autocorrelation and the Wiener&ndash;Khinchin theorem</h3>
+
+  <p>Setting \(g = f\) gives the autocorrelation, and the transform pair collapses to something
+  important:</p>
+
+  <div class="keyeq">
+    <span class="tag">Wiener&ndash;Khinchin</span>
+    \[ (f\star f)(\mathbf s) \;\longleftrightarrow\; F^*(\mathbf k)F(\mathbf k) = |F(\mathbf k)|^2
+       \equiv P(\mathbf k) \]
+  </div>
+
+  <p>The autocorrelation function and the power spectrum are a Fourier pair. Both discard the phase
+  entirely, so both are blind to position: shift the whole image and neither changes. This is the
+  formal reason why the power spectrum is the right place to fit a CTF &mdash; defocus is a global
+  property, independent of where anything sits &mdash; and simultaneously the reason the power
+  spectrum can tell you nothing about particle coordinates. It is also the origin of the
+  <em>phase problem</em> in crystallography: a diffraction pattern measures \(|F|^2\) only, which is
+  the transform of the autocorrelation (the Patterson function), not of the structure. Cryo-EM's
+  decisive advantage over crystallography is that an image, unlike a diffraction pattern, records
+  phases directly.</p>
+
+  <h3>Normalisation: from raw correlation to a number you can threshold</h3>
+
+  <p>A raw cross-correlation peak height depends on the local brightness and contrast of the
+  micrograph, so it cannot be thresholded. The <strong>normalised cross-correlation</strong> (NCC)
+  removes both:</p>
+
+  \[ \mathrm{NCC}(\mathbf s) =
+     \frac{\sum_{\mathbf u} \left[ g(\mathbf u + \mathbf s) - \bar g_{\mathbf s} \right]
+                            \left[ t(\mathbf u) - \bar t \right]}
+          {\sqrt{\sum_{\mathbf u}\left[g(\mathbf u+\mathbf s)-\bar g_{\mathbf s}\right]^2}\;
+           \sqrt{\sum_{\mathbf u}\left[t(\mathbf u)-\bar t\right]^2}} \in [-1, 1] , \]
+
+  <p>where \(\bar g_{\mathbf s}\) is the mean of the image <em>under the template</em> at
+  position \(\mathbf s\). The clever part, due to Lewis (1995), is that the local mean and local
+  sum-of-squares needed in the denominator are themselves convolutions of the image (and of its
+  square) with a box the size of the template, so the entire normalised map is still a handful of
+  FFTs. Every particle picker you will use &mdash; and the template matching of
+  <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> &mdash; computes this quantity.</p>
+
+  <h3>The matched filter</h3>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the optimal linear detector is the whitened matched filter</div>
+    <div class="bd">
+      <p>Suppose the measurement is \(g(\mathbf r) = s(\mathbf r) + n(\mathbf r)\): a known signal
+      \(s\) plus additive noise with power spectrum \(N(\mathbf k)\). Apply a linear filter
+      \(W(\mathbf k)\) and read the output at the origin. The signal there is</p>
+      \[ S_{\mathrm{out}} = \iint W(\mathbf k) S(\mathbf k)\, \mathrm d^2 k , \]
+      <p>and the output noise variance, by Parseval, is</p>
+      \[ \sigma^2_{\mathrm{out}} = \iint |W(\mathbf k)|^2 N(\mathbf k)\, \mathrm d^2 k . \]
+      <p>Maximise \(|S_{\mathrm{out}}|^2/\sigma^2_{\mathrm{out}}\). Write the numerator as
+      \(\left| \iint \left[ W\sqrt N \right] \left[ S/\sqrt N \right] \mathrm d^2k \right|^2\) and
+      apply the Cauchy&ndash;Schwarz inequality:</p>
+      \[ \left| \iint (W\sqrt N)(S/\sqrt N) \right|^2
+         \le \iint |W|^2 N \cdot \iint \frac{|S|^2}{N} , \]
+      <p>with equality if and only if \(W\sqrt N \propto (S/\sqrt N)^*\), i.e.</p>
+      \[ \boxed{\;W(\mathbf k) = \frac{S^*(\mathbf k)}{N(\mathbf k)}\;} \]
+      <p>and then \(\mathrm{SNR}_{\max}^2 = \iint |S|^2/N\). <b>Assumptions:</b> the noise is
+      additive, zero-mean and stationary (so it has a well-defined power spectrum); the signal is
+      known exactly; the detector is linear. In white noise \(N\) is constant and the filter reduces
+      to \(S^*\), the plain matched filter &mdash; correlation with the template. In coloured noise
+      you must <em>whiten</em> first, which is why pickers and template-matching codes divide by the
+      measured background spectrum before correlating.</p>
+    </div>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Four operations in this course are the same operation. <b>Motion correction</b>
+    (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>): cross-correlate frame pairs, take the peak position as the
+    relative shift, refine to sub-pixel by fitting the peak or by the phase-ramp slope.
+    <b>Particle picking</b> (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>): NCC against 2-D templates, or
+    against a Laplacian-of-Gaussian blob when you have no templates. <b>Projection matching</b>
+    (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>): correlate each particle against a library of reference
+    projections, each correlation giving all translations at once; the best (reference,
+    translation) pair is the orientation assignment. <b>Template matching in tomograms</b>
+    (<a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a>): the 3-D version, with the extra subtlety that the
+    reference must be multiplied by the missing wedge of the tomogram before correlating, or the
+    normalisation is wrong and the scores are meaningless.</p>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>A matched filter is the optimal detector <em>for the template you gave it</em>. Correlate
+    noise against a template and the highest peaks will look like the template &mdash; this is
+    Einstein-from-noise (Henderson, 2013; Subramaniam, 2013), and it is not a pathology of the
+    method but a correct consequence of it. The defence is never a better correlation score; it is
+    independent validation: gold-standard half-sets, a map that was never built from the template,
+    and features the template did not contain.</p>
+  </div>
+
+  <h2 id="ch90-s7">7. Sampling, the comb and aliasing</h2>
+
+  <p>A detector does not measure a continuous image; it measures it at discrete points. Model that
+  as multiplication by a comb of delta functions with spacing \(a\):</p>
+
+  \[ f_{\mathrm s}(x) = f(x) \cdot \mathrm{III}_a(x), \qquad
+     \mathrm{III}_a(x) = \sum_{m=-\infty}^{\infty} \delta(x - ma) . \]
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; Nyquist's limit falls out of the convolution theorem</div>
+    <div class="bd">
+      <p>Sampling is a <em>product</em> in real space, so by the dual convolution theorem it is a
+      <em>convolution</em> in Fourier space. Using the comb pair from Table&nbsp;90.2,
+      \(\mathcal F\{\mathrm{III}_a\} = \frac1a \mathrm{III}_{1/a}\), so</p>
+      \[ F_{\mathrm s}(k) = F(k) \otimes \frac{1}{a}\sum_m \delta\!\left(k - \frac ma\right)
+         = \frac{1}{a} \sum_{m=-\infty}^{\infty} F\!\left(k - \frac ma\right) . \]
+      <p>The spectrum of the sampled signal is the <em>sum of infinitely many copies</em> of the
+      true spectrum, spaced \(1/a\) apart. If \(F(k)\) vanishes for \(|k| \ge k_{\max}\), the copies
+      do not overlap provided \(1/a &gt; 2k_{\max}\), i.e.</p>
+      \[ k_{\max} &lt; \frac{1}{2a} \equiv k_{\mathrm{Nyq}} \qquad\Longleftrightarrow\qquad
+         d_{\min} &gt; 2a . \]
+      <p>When they do not overlap, the central copy can be isolated by an ideal low-pass filter and
+      the original recovered <em>exactly</em> &mdash; the sampling theorem (Whittaker, Nyquist,
+      Shannon). The real-space form of that ideal filter is a sinc, so perfect reconstruction is
+      sinc interpolation. When the copies <em>do</em> overlap, a frequency \(k\) above Nyquist
+      lands indistinguishably on top of \(|k - m/a|\) for the nearest integer \(m\): it is
+      <strong>aliased</strong> down into the measured band, and no filtering afterwards can
+      separate it from genuine signal that belongs there. <b>Assumption:</b> ideal point sampling.
+      A real pixel integrates over its area, which multiplies the spectrum by a sinc MTF and
+      attenuates &mdash; but does not remove &mdash; the frequencies that will fold back.</p>
+    </div>
+  </div>
+
+  <p>Press play on the widget below and watch a pattern's spatial frequency sweep upward past
+  Nyquist. The continuous pattern keeps getting finer; the sampled version turns around at
+  Nyquist and gets coarser again, running backwards through spacings it already visited. The two
+  spectra beside each other show why: the replica centred on \(1/a\) walks down into the baseband
+  as the true peak walks up out of it.</p>
+
+  <div id="w90-alias"></div>
+
+  <div class="box example">
+    <div class="hd">Example 90.6 &mdash; what aliasing looks like in a real micrograph</div>
+    <div class="bd">
+      <p>Three sightings you will actually encounter.</p>
+      <p><b>(i) Gold lattice fringes at the wrong spacing.</b> UltrAuFoil grids give sharp Au(111)
+      fringes at 2.355&nbsp;&#8491;. Collected at 1.3&nbsp;&#8491;/px, Nyquist is 2.6&nbsp;&#8491;
+      and the gold reflection at \(k = 0.425\ \mathring{\mathrm A}^{-1}\) lies beyond the Nyquist
+      frequency of \(0.385\ \mathring{\mathrm A}^{-1}\). It does not disappear; it folds back to
+      \(|0.425 - 0.769| = 0.344\ \mathring{\mathrm A}^{-1}\), appearing as a spurious ring at
+      2.9&nbsp;&#8491; that can be mistaken for a Thon ring and corrupt a CTF fit.</p>
+      <p><b>(ii) A power spectrum that will not fall off.</b> Properly sampled data show a power
+      spectrum decaying smoothly towards Nyquist. Data that were decimated (every second pixel
+      kept) rather than Fourier-cropped show a spectrum that flattens or even turns up near
+      Nyquist, because all the noise power that lived above the new Nyquist has been folded into the
+      band. The remedy is to downsample by truncating the Fourier transform &mdash; which low-passes
+      and resamples in a single exact operation &mdash; not by throwing pixels away.</p>
+      <p><b>(iii) Moir&eacute; in a tomogram of a crystalline inclusion.</b> A periodic specimen
+      feature finer than twice the tomogram voxel produces broad beat fringes across the whole
+      inclusion, at a spacing unrelated to anything real. The pattern is the real-space signature of
+      two nearly coincident spectral peaks, exactly as in the widget's sampled panel.</p>
+    </div>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 90.7 &mdash; K3 super-resolution, and what it is actually for</div>
+    <div class="bd">
+      <p><b>Problem.</b> A K3 at 105,000&times; has a physical pixel of
+      \(0.53\ \mathring{\mathrm A}\) at the specimen. In super-resolution mode the counting
+      algorithm localises each electron to a quarter-pixel and the camera outputs
+      \(0.265\ \mathring{\mathrm A}/\mathrm{px}\). What Nyquist limits apply, and what is gained by
+      Fourier-cropping the super-resolution movie back to
+      \(0.53\ \mathring{\mathrm A}/\mathrm{px}\)?</p>
+      <p><b>Solution.</b> Super-resolution Nyquist:
+      \(d = 2 \times 0.265 = 0.53\ \mathring{\mathrm A}\), i.e.
+      \(k_{\mathrm{Nyq}} = 1.887\ \mathring{\mathrm A}^{-1}\). Counted (physical) Nyquist:
+      \(d = 1.06\ \mathring{\mathrm A}\), \(k_{\mathrm{Nyq}} = 0.943\ \mathring{\mathrm A}^{-1}\).
+      No protein data set approaches either. The gain is not resolution: it is that the detector's
+      own MTF, which extends past the physical Nyquist, is sampled rather than aliased, so the
+      aliased MTF tail no longer folds noise into the band of interest. Fourier-cropping back to
+      \(0.53\ \mathring{\mathrm A}/\mathrm{px}\) then discards an empty frequency band exactly,
+      leaving a file one quarter the size with no information lost.</p>
+      <p><b>Answer.</b> Nyquist \(0.53\ \mathring{\mathrm A}\) super-res,
+      \(1.06\ \mathring{\mathrm A}\) counted; Fourier cropping to
+      \(0.53\ \mathring{\mathrm A}/\mathrm{px}\) costs nothing and buys a 4&times; smaller file and
+      a cleaner high-frequency background. <b>Sanity check.</b> For a 2.5&nbsp;&#8491; target you
+      need \(a \le 1.25\ \mathring{\mathrm A}/\mathrm{px}\) on the Nyquist criterion alone, and in
+      practice \(a \approx d/3\) is chosen to keep the CTF well sampled &mdash; so
+      \(0.8\ \mathring{\mathrm A}/\mathrm{px}\) would also have been a defensible choice, with a
+      larger file.</p>
+    </div>
+  </div>
+
+  <h2 id="ch90-s8">8. Power spectra, periodograms and radial profiles</h2>
+
+  <p>The power spectrum of an image is \(P(\mathbf k) = |F(\mathbf k)|^2\). Computed from a single
+  realisation it is called a <strong>periodogram</strong>, and it has a property that surprises
+  people: <em>it does not get less noisy as the image gets bigger.</em> For Gaussian noise, the real
+  and imaginary parts of each Fourier coefficient are independent Gaussians, so \(|F|^2\) is
+  \(\chi^2\) with two degrees of freedom &mdash; an exponential distribution whose standard
+  deviation equals its mean. The relative error of every point in a raw periodogram is 100%,
+  whether the image is \(256^2\) or \(4096^2\). A bigger image gives you <em>more</em> independent
+  frequency samples, not better ones.</p>
+
+  <p>The fix is averaging, and it takes two forms, both used in every CTF estimation program you
+  will run.</p>
+
+  <ol>
+    <li><strong>Periodogram averaging (Welch, 1967).</strong> Cut the micrograph into tiles &mdash;
+    CTFFIND4 and Gctf use 512&nbsp;px tiles, typically overlapping by half &mdash; window each tile
+    to suppress edge discontinuities, transform, and average the \(|F|^2\) of all tiles. Averaging
+    \(M\) independent tiles reduces the relative error to \(1/\sqrt M\). A \(5760\times4092\)
+    micrograph yields of order \(20 \times 15 = 300\) half-overlapping tiles, so the error falls
+    from 100% to about 6%. <em>This, and nothing else, is why Thon rings are visible at all.</em></li>
+    <li><strong>Radial averaging.</strong> For an isotropic quantity, average \(P\) over annuli of
+    constant \(|\mathbf k|\) to get a 1-D profile \(\langle P\rangle(k)\). The number of pixels in
+    an annulus grows as \(2\pi k\), so high-frequency shells average many more samples than
+    low-frequency ones. When the objective lens is astigmatic the rings are ellipses, not circles,
+    and the average must be taken along the fitted ellipses &mdash; averaging over circles smears
+    an astigmatic CTF into mush and is the most common cause of an underestimated fit
+    resolution.</li>
+  </ol>
+
+  <div class="box worked">
+    <div class="hd">Example 90.8 &mdash; how many samples are in a Thon ring?</div>
+    <div class="bd">
+      <p><b>Problem.</b> CTF estimation uses \(512^2\) tiles at
+      \(a = 1.07\ \mathring{\mathrm A}/\mathrm{px}\). How many Fourier pixels fall in the
+      one-pixel-wide annulus at \(k = 0.25\ \mathring{\mathrm A}^{-1}\) (4&nbsp;&#8491;), how many
+      are statistically independent, and what is the resulting relative error on the radially
+      averaged power from a single tile?</p>
+      <p><b>Solution.</b> \(\Delta k = 1/(512\times1.07) = 1.825\times10^{-3}\
+      \mathring{\mathrm A}^{-1}\), so the annulus sits at radius
+      \(R = 0.25/1.825\times10^{-3} = 137\) Fourier pixels. Its area is
+      \(2\pi R \times 1 = 861\) pixels. Friedel symmetry makes half of them redundant, leaving
+      \(M \approx 430\) independent samples. Each is exponentially distributed with 100% relative
+      error, so the mean of 430 has relative error \(1/\sqrt{430} = 4.8\%\).</p>
+      <p><b>Answer.</b> 861 pixels, &#8776;&nbsp;430 independent, 4.8% error on the shell mean from
+      a single tile. <b>Sanity check.</b> At \(k = 0.05\ \mathring{\mathrm A}^{-1}\)
+      (20&nbsp;&#8491;) the radius is only 27 pixels, giving \(M \approx 86\) and an 11% error
+      &mdash; which is why the first Thon ring is always the noisiest part of the fit, and why
+      CTFFIND is given a resolution range that excludes the lowest frequencies.</p>
+    </div>
+  </div>
+
+  <div class="callout note">
+    <span class="lbl">Note</span>
+    <p>So a Thon-ring pattern (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>) is exactly this: a tile-averaged
+    periodogram of a micrograph, in which \(|{\rm CTF}(k)|^2\) modulates the broad, smoothly falling
+    power spectrum of amorphous ice and carbon. The rings are the CTF <em>zeros</em>; the squaring
+    is why you see \(|{\rm CTF}|\) and lose its sign, and why a power spectrum alone cannot tell
+    over- from underfocus without the astigmatism or a tilt to break the degeneracy. The same shell
+    averaging, applied to the product of two half-maps instead of to one map's modulus, is the
+    Fourier shell correlation of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>.</p>
+  </div>
+
+  <h2 id="ch90-s9">9. The filters you will actually use</h2>
+
+  <p>A filter is a multiplication in Fourier space by a weighting function \(W(k)\), equivalently a
+  convolution in real space with \(\mathcal F^{-1}\{W\}\). Everything below is that one sentence
+  with different \(W\).</p>
+
+  <h3>Why a sharp low-pass rings</h3>
+
+  <p>The obvious low-pass is a hard cutoff: keep everything below \(k_c\), discard the rest. In 1-D
+  that is a box of half-width \(k_c\), and Table&nbsp;90.2 tells you the real-space kernel
+  immediately:</p>
+
+  \[ W(k) = \Pi\!\left(\frac{k}{2k_c}\right) \;\longleftrightarrow\;
+     w(x) = 2k_c\, \mathrm{sinc}(2\pi k_c x) = \frac{\sin(2\pi k_c x)}{\pi x} . \]
+
+  <p>The kernel has zeros at \(x = m/(2k_c)\) and a first negative lobe reaching \(-21.7\%\) of the
+  central peak, with lobes decaying only as \(1/x\). Convolving an edge with this produces the
+  Gibbs phenomenon: an overshoot of about 9% of the step height immediately beside every sharp
+  feature, followed by slowly dying ripples. In 2-D the kernel is the Airy-like
+  \((k_c/r)J_1(2\pi k_c r)\), with the first dark ring at \(r = 0.61/k_c\), and the ripples become
+  concentric haloes around every particle. You have certainly seen them: the ghostly rings around a
+  map that has been low-passed too hard are not features of the molecule.</p>
+
+  <p>The cure is to soften the edge. RELION's <code>--lowpass</code> applies a raised-cosine edge a
+  few Fourier pixels wide; a Butterworth filter rolls off as
+  \(W(k) = [1 + (k/k_c)^{2n}]^{-1/2}\); a Gaussian \(W(k) = e^{-k^2/2\sigma_k^2}\) has no ripples at
+  all because its real-space kernel is a strictly positive Gaussian. The trade is always the same:
+  the softer the edge in Fourier space, the more compact the kernel in real space, and the less
+  precisely you can say what resolution you have kept.</p>
+
+  <table>
+    <caption>Table 90.3 &mdash; the filter zoo, in the notation of this chapter.</caption>
+    <thead><tr><th>Filter</th><th>\(W(k)\)</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Sharp low-pass</td><td>\(1\) for \(k\le k_c\), else \(0\)</td><td>never, unless you want rings</td></tr>
+      <tr><td>Cosine-edge low-pass</td><td>raised cosine over a few \(\Delta k\)</td><td>the default in RELION / cryoSPARC</td></tr>
+      <tr><td>Gaussian</td><td>\(e^{-k^2/2\sigma_k^2}\)</td><td>display, denoising, no ringing</td></tr>
+      <tr><td>High-pass</td><td>\(1 - e^{-k^2/2\sigma_k^2}\)</td><td>removing ice gradients and background ramps</td></tr>
+      <tr><td>Band-pass</td><td>product of the two above</td><td>particle picking, 20&ndash;200&nbsp;&#8491; band</td></tr>
+      <tr><td>B-factor</td><td>\(e^{-Bk^2/4}\)</td><td>blurring (\(B&gt;0\)), sharpening (\(B&lt;0\))</td></tr>
+      <tr><td>Wiener</td><td>\(\mathrm{CTF}/(\mathrm{CTF}^2 + 1/\mathrm{SSNR})\)</td><td>CTF correction, reconstruction, tomogram deconvolution</td></tr>
+    </tbody>
+  </table>
+
+  <h3>B-factors and sharpening</h3>
+
+  <p>The single most used filter in map post-processing is the Gaussian written in its
+  crystallographic form:</p>
+
+  <div class="keyeq">
+    <span class="tag">B-factor weighting</span>
+    \[ W(k) = \exp\!\left(-\frac{B k^2}{4}\right), \qquad [B] = \mathring{\mathrm A}^2 . \]
+  </div>
+
+  <p>The factor of 4 is a historical convention inherited from the Debye&ndash;Waller factor, where
+  \(B = 8\pi^2\langle u^2\rangle\) for atoms vibrating with mean-square displacement
+  \(\langle u^2\rangle\). In cryo-EM \(B\) lumps together genuine thermal motion, conformational
+  heterogeneity, residual alignment error, beam-induced motion and interpolation losses &mdash;
+  everything that attenuates high frequencies. Rosenthal &amp; Henderson (2003) showed that plotting
+  \(\ln\langle|F(k)|\rangle\) against \(k^2\) (a <strong>Guinier plot</strong>) gives a straight line
+  over the useful range whose slope is \(-B/4\), which both measures \(B\) and tells you how to undo
+  it: multiply by \(e^{+|B|k^2/4}\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 90.9 &mdash; what sharpening actually does to each shell</div>
+    <div class="bd">
+      <p><b>Problem.</b> A 3.2&nbsp;&#8491; reconstruction is sharpened with
+      \(B = -100\ \mathring{\mathrm A}^2\). By what factor are the amplitudes multiplied at
+      20&nbsp;&#8491;, 6&nbsp;&#8491;, 3.5&nbsp;&#8491; and at the 3.2&nbsp;&#8491; resolution
+      limit? What happens if the map is not also low-passed?</p>
+      <p><b>Solution.</b> The multiplier is \(\exp(+100\,k^2/4) = \exp(25 k^2)\) with
+      \(k = 1/d\).</p>
+      <ul>
+        <li>\(d=20\): \(k^2 = 2.5\times10^{-3}\), factor \(e^{0.0625} = 1.06\).</li>
+        <li>\(d=6\): \(k^2 = 0.0278\), factor \(e^{0.694} = 2.00\).</li>
+        <li>\(d=3.5\): \(k^2 = 0.0816\), factor \(e^{2.04} = 7.7\).</li>
+        <li>\(d=3.2\): \(k^2 = 0.0977\), factor \(e^{2.44} = 11.5\).</li>
+        <li>\(d=2.5\) (beyond the resolution limit): \(k^2 = 0.16\), factor \(e^{4.0} = 54.6\).</li>
+      </ul>
+      <p><b>Answer.</b> Essentially nothing below 10&nbsp;&#8491;, a factor of 11.5 at the
+      resolution limit, and a factor of 55 just beyond it &mdash; where there is no signal, only
+      noise. <b>Sanity check.</b> This is why sharpening is <em>always</em> paired with a low-pass
+      at the FSC-determined resolution: the exponential is blind to whether the shell contains
+      signal, and will happily amplify pure noise by two orders of magnitude. Note too that an
+      honest \(B\) is negative only because the data were already attenuated; sharpening restores
+      amplitudes, it does not create information.</p>
+    </div>
+  </div>
+
+  <h3>The Wiener filter</h3>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the minimum-mean-square-error linear filter</div>
+    <div class="bd">
+      <p>The measurement is \(G(\mathbf k) = H(\mathbf k)F(\mathbf k) + N(\mathbf k)\): the true
+      coefficients \(F\), the transfer function \(H\) (for us, the CTF times its envelope), and
+      additive noise \(N\) uncorrelated with the signal. Seek the linear estimator
+      \(\hat F = W G\) minimising \(E\big[|F - WG|^2\big]\) frequency by frequency. Expanding, and
+      writing \(S = E|F|^2\) and \(N_p = E|N|^2\) for the signal and noise power spectra,</p>
+      \[ E|F - WG|^2 = S - W H^* S - W^* H S + |W|^2 \left( |H|^2 S + N_p \right) . \]
+      <p>Differentiating with respect to \(W^*\) and setting the result to zero gives
+      \(H S = W(|H|^2 S + N_p)\), hence</p>
+      \[ W(\mathbf k) = \frac{H^*(\mathbf k)\,S(\mathbf k)}{|H(\mathbf k)|^2 S(\mathbf k) + N_p(\mathbf k)}
+         = \frac{H^*(\mathbf k)}{|H(\mathbf k)|^2 + 1/\mathrm{SSNR}(\mathbf k)} , \]
+      <p>where \(\mathrm{SSNR} = S/N_p\) is the spectral signal-to-noise ratio. <b>Assumptions:</b>
+      linearity, stationarity, known \(H\), known SSNR, noise uncorrelated with signal. Note the
+      behaviour at a CTF zero: \(H \to 0\), so \(W \to 0\) rather than \(\infty\). The Wiener filter
+      refuses to divide by zero; it simply declines to invent information that was never recorded.
+      Where SSNR is large the filter tends to \(1/H\) &mdash; true deconvolution &mdash; and where
+      SSNR is small it tends to \(H^* \cdot \mathrm{SSNR}\) &mdash; a matched filter. It
+      interpolates smoothly between the two, which is why it appears everywhere.</p>
+    </div>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>You will meet this formula three times without it being named. RELION's 3-D reconstruction
+    step accumulates \(\sum \mathrm{CTF}\cdot F\) in the numerator and
+    \(\sum \mathrm{CTF}^2 + 1/\tau^2\) in the denominator: that is a Wiener filter with the
+    regularisation parameter \(\tau^2\) playing the role of the signal power spectrum. cryoSPARC's
+    CTF correction in 2-D classification is the same object. And the &ldquo;deconvolution&rdquo;
+    slider in Warp and IsoNet that makes tomograms suddenly legible
+    (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>) is a Wiener filter with an assumed SSNR falloff &mdash;
+    which is why it is a display aid and not a quantitative operation.</p>
+  </div>
+
+  <h2 id="ch90-s10">10. Three dimensions and the projection&ndash;slice theorem</h2>
+
+  <p>Everything above generalises to three dimensions by replacing \(\mathbf r\) with
+  \((x,y,z)\) and \(\mathbf k\) with \((k_x,k_y,k_z)\). One 3-D result deserves to be stated here,
+  because it is the hinge on which both <a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a> and
+  <a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a> turn.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; the projection&ndash;slice (central section) theorem</div>
+    <div class="bd">
+      <p>Let \(\rho(x,y,z)\) be the 3-D density and let \(p(x,y) = \int \rho(x,y,z)\,\mathrm dz\)
+      be its projection along \(z\) &mdash; which is exactly what a transmission electron
+      micrograph of a thin specimen records, in the weak-phase approximation of
+      <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>. Take the 2-D transform of the projection:</p>
+      \[ \begin{aligned}
+         P(k_x,k_y) &amp;= \iint p(x,y)\, e^{-2\pi i(k_x x + k_y y)}\,\mathrm dx\,\mathrm dy \\
+                    &amp;= \iiint \rho(x,y,z)\, e^{-2\pi i(k_x x + k_y y + 0\cdot z)}
+                       \,\mathrm dx\,\mathrm dy\,\mathrm dz \\
+                    &amp;= R(k_x, k_y, 0) .
+      \end{aligned} \]
+      <p>The integral over \(z\) with no \(z\)-dependent phase is precisely the 3-D transform
+      evaluated at \(k_z = 0\). <b>Assumptions:</b> the image is a true line integral &mdash; a
+      linear projection with no multiple scattering (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>), no
+      curvature of the Ewald sphere (an approximation that fails for very large particles at high
+      resolution) and no thickness-dependent attenuation.</p>
+    </div>
+  </div>
+
+  <div class="keyeq">
+    <span class="tag">Projection&ndash;slice theorem</span>
+    \[ \mathcal F_{2\mathrm D}\{\,\text{projection of }\rho\text{ along }\hat{\mathbf n}\,\}
+       \;=\; \text{central slice of }\mathcal F_{3\mathrm D}\{\rho\}\ \perp \hat{\mathbf n} \]
+  </div>
+
+  <p>Three consequences, each of which gets a chapter. <strong>(i)</strong> Collecting many
+  projections in random directions deposits many central planes through the Fourier origin; with
+  enough directions the 3-D transform is filled and can be inverted &mdash; single-particle
+  reconstruction (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>). <strong>(ii)</strong> Tilting a single object
+  over \(\pm 60^\circ\) deposits planes only within that angular range, leaving a
+  <em>missing wedge</em> of \(60^\circ\) in which nothing was measured; its real-space signature is
+  elongation along \(z\) and loss of surfaces perpendicular to the beam
+  (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>). <strong>(iii)</strong> Because central planes are denser
+  near the origin than far from it, direct Fourier inversion over-weights low frequencies; the
+  correction is the \(|k|\) ramp of weighted back-projection, or the explicit sampling-density
+  weighting that RELION and cryoSPARC accumulate alongside the data.</p>
+
+  <p>The same geometry explains why the <em>shell</em> is the natural unit of 3-D bookkeeping. A
+  shell at radius \(k\) of thickness \(\Delta k\) contains \(4\pi k^2 \Delta k / (\Delta k)^3\)
+  voxels &mdash; growing as \(k^2\) &mdash; so the outer shells hold the overwhelming majority of a
+  volume's voxels, yet the smallest share of its power. That single asymmetry is behind the FSC,
+  local resolution estimation, B-factor fitting, and the fact that doubling resolution costs
+  roughly a factor of eight in particle number.</p>
+
+  <h2 id="ch90-s11">Recap and self-test</h2>
+
+  <ul class="chk-list">
+    <li>The Fourier transform is an invertible change of basis to plane waves; it is preferred
+    because it diagonalises every linear shift-invariant operation, which is what a microscope
+    is.</li>
+    <li>This book uses \(k = 1/d\) in \(\mathring{\mathrm A}^{-1}\) with \(2\pi\) in the exponent;
+    the bare \(\pi\) in \(\chi(k) = \pi\lambda k^2(\tfrac12 C_s\lambda^2k^2 - \Delta f)\) is the
+    signature of that convention.</li>
+    <li>Amplitudes say which spacings are present, phases say where things are; a hybrid built from
+    one map's amplitudes and another's phases looks like the phase donor.</li>
+    <li>A shift is a linear phase ramp: it leaves \(|F|\) untouched, which is why CTF fitting
+    ignores particle positions and why sub-pixel shifts can be applied exactly.</li>
+    <li>Convolution in real space is multiplication in Fourier space; PSF and transfer function are
+    one object in two bases; the CTF multiplies because the back focal plane is the Fourier
+    plane.</li>
+    <li>Cross-correlation costs three FFTs and underlies motion correction, picking, projection
+    matching and template matching; the optimal detector is the noise-whitened matched filter
+    \(S^*/N\).</li>
+    <li>Sampling convolves the spectrum with a comb, so frequencies above \(1/2a\) fold back
+    irreversibly; downsample by Fourier cropping, never by decimation.</li>
+    <li>A single periodogram has 100% relative error at every frequency no matter how large the
+    image; Thon rings exist because of tile and shell averaging.</li>
+    <li>Sharp cutoffs ring because box and sinc are a transform pair; B-factor sharpening is
+    \(e^{+|B|k^2/4}\) and must always be paired with a low-pass; the Wiener filter is the MMSE
+    interpolation between deconvolution and matched filtering.</li>
+    <li>The 2-D transform of a projection is a central slice of the 3-D transform &mdash; the basis
+    of all reconstruction, and the origin of the missing wedge.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>Data are collected at \(0.86\ \mathring{\mathrm A}/\mathrm{px}\) in a 400&nbsp;px box.
+      What is the Fourier pixel, and at which index does 2.5&nbsp;&#8491; fall?
+      <em>(answer: \(\Delta k = 1/(400\times0.86) = 2.91\times10^{-3}\ \mathring{\mathrm A}^{-1}\);
+      \(k = 0.4\), index \(0.4/2.91\times10^{-3} = 138\).)</em></li>
+      <li>You shift an image by exactly half a pixel using a Fourier phase ramp, then shift it back.
+      Have you lost anything? <em>(answer: in exact arithmetic, nothing &mdash; the two phase ramps
+      multiply to 1. Real losses come from the implied cyclic wrap at the box edge and from
+      finite precision, not from the operation itself. Doing the same with real-space bilinear
+      interpolation would low-pass the image twice.)</em></li>
+      <li>Why does the power spectrum of a micrograph look the same whether the particles are
+      clustered in one corner or spread evenly? <em>(answer: shift theorem &mdash; translations
+      change only phases, and \(|F|^2\) discards phase. Equivalently, the power spectrum is the
+      transform of the autocorrelation, which is translation invariant.)</em></li>
+      <li>A kernel is a hard disc of radius 3&nbsp;px in Fourier space. Sketch its real-space form
+      and say what artefact it will create. <em>(answer: an Airy-like \(J_1\) pattern with the first
+      dark ring at \(r = 0.61/k_c\); concentric haloes around every particle, plus a &#8776;&nbsp;9%
+      Gibbs overshoot at every sharp edge.)</em></li>
+      <li>A gold reflection at 2.355&nbsp;&#8491; is recorded at \(1.5\ \mathring{\mathrm A}/\mathrm{px}\).
+      Where does it appear? <em>(answer: \(k = 0.4246\), \(1/a = 0.6667\),
+      \(k_{\mathrm{Nyq}} = 0.3333\). It aliases to \(|0.4246-0.6667| = 0.2421\
+      \mathring{\mathrm A}^{-1}\), a false ring at 4.13&nbsp;&#8491;.)</em></li>
+      <li>You sharpen with \(B = -150\ \mathring{\mathrm A}^2\) and forget the low-pass. By how much
+      is a noise-only shell at 2&nbsp;&#8491; amplified? <em>(answer: \(\exp(150/(4\times4)) =
+      \exp(9.375) = 1.2\times10^4\). The map will look like static.)</em></li>
+      <li>In a \(\pm 50^\circ\) single-axis tilt series, what fraction of the 3-D Fourier volume is
+      never measured, ignoring the finite number of tilts? <em>(answer: with the tilt axis along
+      \(k_y\), every measured central plane contains \(k_y\), so whether a direction is measured
+      depends only on its azimuth \(\psi = \arctan(k_x/k_z)\) about that axis, not on its
+      elevation. The unmeasured set is \(|\psi| &lt; 90^\circ - 50^\circ = 40^\circ\) and its
+      mirror, and because the solid-angle measure is uniform in \(\psi\), that is
+      \(2\times40^\circ\) out of \(180^\circ\), i.e. \((90^\circ-\theta_{\max})/90^\circ = 44\%\)
+      of Fourier space. It is a wedge extended along the tilt axis, not a cone &mdash; computing
+      it as \(1-\cos 40^\circ = 23\%\) applies the wrong geometry and underestimates it by about a
+      factor of two.)</em></li>
+      <li>Why does a matched filter applied to pure noise still produce convincing peaks shaped like
+      the template? <em>(answer: it is designed to maximise response to the template; noise contains
+      every pattern at some amplitude, and selecting the maxima selects the noise realisations that
+      happen to resemble it. Validation must be independent of the template.)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

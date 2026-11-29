@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single particles: 3-D from many copies — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+<style>
+  .p7fig text{font-family:var(--sans); font-size:12px; fill:var(--tx2)}
+  .p7fig .hd{font-size:12.5px; font-weight:600; fill:var(--tx)}
+  .p7fig .sm{font-size:11px; fill:var(--tx3)}
+  .p7fig .ln{fill:none; stroke:var(--tx3); stroke-width:1.3}
+  .p7fig .sph{fill:var(--bg); stroke:var(--line); stroke-width:1.5}
+  .p7fig .slice{fill:var(--ac); fill-opacity:.2; stroke:var(--ac); stroke-width:1.4}
+  .p7fig .beam{fill:none; stroke:var(--ac); stroke-width:1.4}
+  .p7fig .mol{fill:var(--ac2); fill-opacity:.4; stroke:var(--ac2); stroke-width:1.5}
+  .p7fig .soft{fill:var(--ac2); fill-opacity:.16; stroke:var(--ac2); stroke-width:1; stroke-opacity:.45; stroke-dasharray:3 3}
+  .p7fig .bad{fill:var(--ac4); fill-opacity:.16; stroke:var(--ac4); stroke-width:1.2}
+  .p7fig .badln{fill:none; stroke:var(--ac4); stroke-width:1.6}
+  .p7fig .good{fill:none; stroke:var(--ac3); stroke-width:1.6}
+  .p7fig .arr{fill:none; stroke:var(--tx3); stroke-width:1.4}
+  .p7fig .ah{fill:var(--tx3)} .p7fig .ahb{fill:var(--ac)} .p7fig .ahr{fill:var(--ac4)}
+</style>
+</head>
+<body data-chapter="p07">
+<main>
+<article class="chapter" id="p07">
+  <div class="chapnum">Visual primer &middot; P7</div>
+  <h1>Single particles: 3-D from many copies</h1>
+  <p class="standfirst">A purified protein sample holds millions of copies of the same molecule.
+  Frozen in a thin film of ice, each copy lies in its own random orientation, and each gives the
+  microscope one faint, noisy shadow before the beam destroys it. This chapter shows how a computer
+  lines those shadows up, sorts them, works out the direction each was seen from, and combines them
+  into a three-dimensional map sharp enough to build atoms into.</p>
+
+  <div class="goals">
+    <span class="lbl">After this chapter you can</span>
+    <ul class="chk-list">
+      <li>explain why single-particle analysis needs many copies, and how fast averaging beats noise;</li>
+      <li>say what aligning and classifying particle images mean, and what 2-D class averages are used for;</li>
+      <li>describe how a 3-D map is refined from 2-D images whose viewing directions nobody recorded;</li>
+      <li>read a Fourier shell correlation curve and say what the resolution number does and does not promise;</li>
+      <li>recognise three classic failures: model bias, preferred orientation and mixed states;</li>
+      <li>say what a map shows at 20, 8, 4.5 and 3.5&nbsp;&Aring;.</li>
+    </ul>
+  </div>
+
+  <ul class="watch">
+    <li><a href="https://youtu.be/MkzZNrrrJpc">Single particle analysis<small>G. Jensen &middot; Part 6 &middot; 22 min</small></a></li>
+    <li><a href="https://youtu.be/ZHczVkI-jNw">SPA sample prep<small>G. Jensen &middot; Part 6 &middot; 22 min</small></a></li>
+    <li><a href="https://youtu.be/UEsC8Il6nCQ">SPA data collection<small>G. Jensen &middot; Part 6 &middot; 21 min</small></a></li>
+    <li><a href="https://youtu.be/7Zt5Tu75gXk">Reconstruction: basic workflow<small>G. Jensen &middot; Part 6 &middot; 31 min</small></a></li>
+    <li><a href="https://youtu.be/djQ8JCvHs5k">Reconstruction: additional topics<small>G. Jensen &middot; Part 6 &middot; 44 min</small></a></li>
+    <li><a href="https://youtu.be/WFub1_KDauo">Interpretation and limitations<small>G. Jensen &middot; Part 6 &middot; 38 min</small></a></li>
+  </ul>
+
+  <h2 id="p07-s1">1. Millions of copies, each seen once</h2>
+
+  <p class="lead">In tomography (<a href="../p06-tomography/index.html">chapter&nbsp;P6</a>) you
+  have one object and tilt it to see it from many sides. Single-particle analysis turns that
+  round. You have a great many identical objects, and you let chance do the tilting.</p>
+
+  <p>In solution a protein tumbles freely. Spread the solution into a film of water a few tens of
+  nanometres thick, plunge it into liquid ethane, and every molecule is caught in whatever
+  orientation it had at that instant. One picture of the film then contains hundreds of views of
+  the same molecule, each from a different direction. Each view is a <strong>projection</strong>:
+  the electrons pass through the molecule from top to bottom, so everything along their path is
+  added up into a flat image, like a shadow or a medical X-ray.</p>
+
+  <p>The difficulty is the dose. A protein is wrecked by about as many electrons as it takes to
+  form one modest picture (<a href="../p05-samples-and-dose/index.html">chapter&nbsp;P5</a>), so
+  each copy can be photographed only once, with about 40 electrons per square &aring;ngstr&ouml;m.
+  At that dose the counting noise, the randomness in where the electrons happen to land, is at
+  least as large as the faint change that the protein makes to the picture. Below is what such a
+  picture looks like for TRPV1, the ion channel that senses heat and chilli peppers.</p>
+
+  <div id="wp07-micrograph"></div>
+
+  <p>Notice what the defocus slider does. In focus, a protein is almost invisible, however large
+  the dose. Moving the lens away from focus turns the protein's effect on the electron wave into
+  a visible dark smudge, at the price of scrambling the finest detail in a way that has to be
+  undone later (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>). Every
+  single-particle picture is taken a micrometre or two out of focus, simply so that the particles
+  can be found.</p>
+
+  <p>Finding them is the first computing step, called <strong>particle picking</strong>. A program
+  scans each picture for things of the right size and shape, by comparing with a template or with
+  a trained neural network, and cuts out a small square around each one. A data set is
+  typically thousands of pictures and anything from tens of thousands to a few million of these
+  squares.</p>
+
+  <div class="bigidea">
+    <span class="lbl">The one idea to keep</span>
+    <p>Every particle image is a very noisy shadow of the same 3-D object, cast in a direction
+    that nobody recorded. Work out the directions, and the shadows can be combined into the
+    object. Everything in this chapter is a step towards that.</p>
+  </div>
+
+  <div class="callout practice">
+    <span class="lbl">Before the ice: a first look in stain</span>
+    <p>Most projects start with a quicker experiment. A drop of sample is dried onto a carbon
+    film in a solution of a heavy-metal salt such as uranyl formate. The stain forms a dense cast
+    around each molecule, which shows up as a bright shape on a dark ground with far more
+    contrast than in ice. In a few minutes, at room temperature, <strong>negative stain</strong>
+    tells you whether the particles are intact, alike, well separated and at a sensible
+    concentration. It cannot give fine detail, because you are looking at the cast and not the
+    protein, and drying can flatten the molecule: maps from stain stop at roughly 15 to
+    20&nbsp;&Aring;. A sample that looks good in stain then goes into ice, usually at something
+    like a hundred times the concentration, because nothing dries down to concentrate it.</p>
+  </div>
+
+  <h2 id="p07-s2">2. Averaging beats noise</h2>
+
+  <p>Suppose you had many images of the molecule seen from exactly the same direction, already
+  lined up. Add them together pixel by pixel. The protein is in the same place in every image, so
+  its signal adds up steadily. The noise is different in every image, sometimes up and sometimes
+  down, so it partly cancels. The more images, the cleaner the sum. (From here on the protein is
+  drawn bright on a dark ground, the way processing programs display it. On the detector it was
+  dark on bright.)</p>
+
+  <div id="wp07-average"></div>
+
+  <p>The rule you just watched is the <strong>square-root law</strong>. Averaging \(N\) images
+  improves the signal-to-noise ratio by a factor \(\sqrt{N}\): four images double it, a hundred
+  improve it tenfold, ten thousand a hundredfold. This is why single-particle analysis works at
+  all, and also why it is greedy. The first hundred particles buy as much as the next ten
+  thousand.</p>
+
+  <p>It is tempting to ask why you could not simply use a hundred times more electrons on one
+  molecule. Because that molecule would be destroyed long before the picture was finished.
+  Averaging a hundred copies delivers the same total number of electrons, but spread over a
+  hundred fresh molecules.</p>
+
+  <div class="quiz" data-answer="3">
+    <p class="q">An average of 2000 aligned particle images shows your protein with a signal-to-noise ratio of 10. You want 20. How many images do you need?</p>
+    <button>3000</button>
+    <button>4000</button>
+    <button>8000</button>
+    <p class="why">The signal-to-noise ratio grows as the square root of the number of images, so
+    doubling it takes four times as many: 8000. Doubling the number of images, to 4000, would only
+    raise it from 10 to about 14.</p>
+  </div>
+
+  <p>Averaging has two conditions, and the next three sections are about meeting them. The
+  images must be <em>lined up</em>, or the sum is a smear. And they must be images of
+  <em>the same thing seen the same way</em>, or the sum is a meaningless mixture.</p>
+
+  <h2 id="p07-s3">3. Lining the particles up</h2>
+
+  <p>A picked particle is never exactly in the middle of its square, and it lies turned at some
+  arbitrary angle in the plane of the picture. To line one image up with another you need three
+  numbers: a shift sideways, a shift up or down, and a rotation.</p>
+
+  <p>The computer finds them by trying. It lays the particle over a <strong>reference</strong>
+  image, multiplies the two pixel by pixel and adds up the products. Where bright lies on bright
+  and dark on dark the sum is large. This score is the <strong>cross-correlation</strong> that you
+  met in <a href="../p03-waves-and-fourier/index.html">chapter&nbsp;P3</a>, and the Fourier
+  transform delivers it for every possible shift at once. Repeat for every rotation, and keep
+  the best. First try to do it yourself.</p>
+
+  <div id="wp07-align"></div>
+
+  <p>Two things are worth taking from this. With little noise the right pose stands out clearly
+  above every other. With severe noise the true pose scores hardly more than the best of the
+  many chance matches that the noise throws up, and now and then a wrong pose wins: press
+  &ldquo;New particle&rdquo; a few times at the severe setting and you will catch the computer
+  being fooled. Every such mistake blurs the average. To keep detail of 3&nbsp;&Aring; alive,
+  particles have to be placed to within about 1&nbsp;&Aring; and turned to within about a
+  degree.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Why small proteins are hard</span>
+    <p>The score is built from the signal in a single image. A large particle such as a ribosome
+    or a virus gives a strong shadow and a clear peak. A small protein gives a faint shadow, and
+    its peak sinks into the noise. The microscope can resolve atoms in either. It is the
+    alignment that sets the lower size limit of the method.</p>
+  </div>
+
+  <h2 id="p07-s4">4. Sorting the pile: 2-D classification</h2>
+
+  <p>Alignment needs a reference, but at the start there is none: nobody knows yet what the
+  molecule looks like. And the pile of picked squares is a mixture. It holds views of the
+  molecule from every direction, and it holds junk: empty ice, crystals of contamination, broken
+  or clumped particles, the edge of the support film.</p>
+
+  <p><strong>2-D classification</strong> deals with both problems together. It sorts the images
+  into groups that look alike, and it builds the references as it goes. The recipe is short:
+  deal the images into groups at random, average each group, move every image to the group whose
+  average it matches best, average again, and repeat. The demonstration below runs exactly this
+  on 240 simulated images.</p>
+
+  <div id="wp07-classify"></div>
+
+  <p>The result, a gallery of <strong>class averages</strong>, is the first moment in a project
+  when you see your molecule. It is used for three things.</p>
+  <ul>
+    <li><strong>Cleaning.</strong> Classes that look like a protein are kept. Classes that look
+    like fog, streaks or blobs are thrown away, and their images with them. It is common to
+    discard a large share of the picked squares at this stage, and the map is better for it.</li>
+    <li><strong>Checking the views.</strong> A healthy data set gives class averages that are
+    clearly different views: tops, sides and everything between. If they all show the same view,
+    there is trouble ahead (section&nbsp;7).</li>
+    <li><strong>Judging the quality.</strong> In good data the class averages already show fine
+    internal structure, such as the stripes of &alpha;-helices. If they stay smooth however long
+    the classification runs, a 3-D map will not be sharp either.</li>
+  </ul>
+
+  <div class="callout note">
+    <span class="lbl">Classes are views, not shapes</span>
+    <p>A class average is still a flat projection. A top view and a side view of the same
+    molecule land in different classes although nothing about the molecule differs. Sorting
+    molecules that really differ in <em>shape</em> has to be done in three dimensions, and comes
+    later.</p>
+  </div>
+
+  <h2 id="p07-s5">5. From flat views to a 3-D map</h2>
+
+  <p>A single projection has lost the third dimension: you cannot tell what lay above what. But a
+  set of projections from different directions contains it again, in the same way that a few
+  X-ray views allow a CT scanner to rebuild a body. The cleanest way to see how the views fit
+  together is in Fourier space.</p>
+
+  <p>Take the Fourier transform of one particle image. That flat sheet of numbers turns out to
+  be identical to one flat <strong>slice</strong> through the middle of the 3-D Fourier transform
+  of the molecule: the slice that lies at right angles to the viewing direction. This is the
+  <strong>central slice theorem</strong>, the same one that tomography relies on. A particle seen
+  from another direction supplies another slice, tilted differently. Collect enough directions
+  and the slices fill the whole 3-D transform. Transform that back and you have the molecule.</p>
+
+  <figure class="figure">
+    <svg class="p7fig" viewBox="0 0 760 268" width="760" role="img" aria-label="One projection image corresponds to one central slice of the three-dimensional Fourier transform; many viewing directions fill it.">
+      <defs>
+        <marker id="p7ah" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path class="ah" d="M0,0.6 L7,4 L0,7.4 z"/></marker>
+        <marker id="p7ahb" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path class="ahb" d="M0,0.6 L7,4 L0,7.4 z"/></marker>
+      </defs>
+      <!-- panel 1: one particle, one projection -->
+      <text class="hd" x="110" y="16" text-anchor="middle">One particle, one image</text>
+      <g class="beam"><path d="M70,30 V60" marker-end="url(#p7ahb)"/><path d="M96,30 V60" marker-end="url(#p7ahb)"/><path d="M122,30 V60" marker-end="url(#p7ahb)"/><path d="M148,30 V60" marker-end="url(#p7ahb)"/></g>
+      <text class="sm" x="160" y="48">electrons</text>
+      <path class="mol" d="M78,96 C70,74 96,64 112,72 C126,62 152,72 148,92 C160,108 142,126 124,120 C112,132 84,128 82,114 C72,110 72,102 78,96 z"/>
+      <g class="ln" stroke-dasharray="2 4"><path d="M73,126 V186"/><path d="M155,126 V186"/></g>
+      <path class="sph" d="M40,196 L160,196 L186,236 L66,236 z"/>
+      <ellipse class="mol" cx="113" cy="216" rx="41" ry="12"/>
+      <text class="sm" x="110" y="256" text-anchor="middle">a flat projection on the detector</text>
+      <!-- arrow 1 -->
+      <path class="arr" d="M196,132 H256" marker-end="url(#p7ah)"/>
+      <text class="sm" x="226" y="122" text-anchor="middle">Fourier</text><text class="sm" x="226" y="150" text-anchor="middle">transform</text>
+      <!-- panel 2: one slice -->
+      <text class="hd" x="356" y="16" text-anchor="middle">One slice through the centre</text>
+      <circle class="sph" cx="356" cy="132" r="84"/>
+      <ellipse class="slice" cx="356" cy="132" rx="84" ry="24"/>
+      <path class="beam" d="M356,36 V96" marker-end="url(#p7ahb)"/>
+      <text class="sm" x="364" y="62">viewing direction</text>
+      <circle cx="356" cy="132" r="2.6" style="fill:var(--tx)"/>
+      <text class="sm" x="356" y="236" text-anchor="middle">3-D Fourier transform of the molecule:</text>
+      <text class="sm" x="356" y="252" text-anchor="middle">this image fills in one sheet of it</text>
+      <!-- arrow 2 -->
+      <path class="arr" d="M452,132 H512" marker-end="url(#p7ah)"/>
+      <text class="sm" x="482" y="122" text-anchor="middle">many</text><text class="sm" x="482" y="150" text-anchor="middle">particles</text>
+      <!-- panel 3: many slices -->
+      <text class="hd" x="620" y="16" text-anchor="middle">Many directions fill the volume</text>
+      <circle class="sph" cx="620" cy="132" r="84"/>
+      <g class="slice">
+        <ellipse cx="620" cy="132" rx="84" ry="24"/>
+        <ellipse cx="620" cy="132" rx="84" ry="30" transform="rotate(58 620 132)"/>
+        <ellipse cx="620" cy="132" rx="84" ry="16" transform="rotate(-42 620 132)"/>
+        <ellipse cx="620" cy="132" rx="84" ry="44" transform="rotate(96 620 132)"/>
+        <ellipse cx="620" cy="132" rx="84" ry="10" transform="rotate(22 620 132)"/>
+        <ellipse cx="620" cy="132" rx="84" ry="36" transform="rotate(-74 620 132)"/>
+      </g>
+      <circle cx="620" cy="132" r="2.6" style="fill:var(--tx)"/>
+      <text class="sm" x="620" y="236" text-anchor="middle">every slice passes through the centre,</text>
+      <text class="sm" x="620" y="252" text-anchor="middle">so any two of them share a line</text>
+    </svg>
+    <figcaption>The central slice theorem. The Fourier transform of a projection is one flat slice
+    through the centre of the molecule's 3-D Fourier transform, at right angles to the direction
+    of view. Particles lying in many orientations supply slices at many tilts. Where slices are
+    missing, the map is missing information.</figcaption>
+  </figure>
+
+  <p>There is one obstacle. To put a slice in the right place you must know the direction its
+  particle was seen from, and that is exactly what is unknown. The way out is a loop called
+  <strong>projection matching</strong>.</p>
+  <ol>
+    <li>Start with any rough 3-D model, even a featureless blob.</li>
+    <li>Compute what the model would look like from every direction: hundreds or thousands of
+    reference projections.</li>
+    <li>Compare each particle image with all of them, and give it the direction of the one it
+    matches best.</li>
+    <li>Build a new 3-D map from the particles, using those directions.</li>
+    <li>The new map is a little better than the model you started with. Use it as the model and
+    go round again.</li>
+  </ol>
+
+  <p>It sounds as if it should not work: the first model is wrong, so the first directions are
+  wrong too. Watch it work anyway. So that the whole thing fits on the screen, the demonstration
+  is one dimension down: the object is a flat picture and its projections are curves. Nothing
+  else has been simplified. The loop below is really run, on noisy data, starting from a blob.</p>
+
+  <div id="wp07-projmatch"></div>
+
+  <p>The real, 3-D version is the same loop with more to search. Each particle needs five numbers
+  instead of one: three angles to say how it is turned in space, and two shifts to centre it.
+  The search starts coarse, with reference projections several degrees apart and a heavily blurred
+  model, and both are refined step by step as the map sharpens. Three further points matter in
+  practice.</p>
+  <ul>
+    <li><strong>The first model.</strong> Modern programs compute a low-resolution starting model
+    from the particle images themselves, beginning from random numbers. Whatever its source, it
+    is blurred heavily before use, for a reason that section&nbsp;7 makes plain.</li>
+    <li><strong>Soft decisions.</strong> As you saw, a noisy image often cannot say which
+    direction it matches best. Instead of forcing a choice, current programs let each particle
+    contribute to several directions at once, in proportion to how well it fits each. This
+    &ldquo;maximum-likelihood&rdquo; bookkeeping is much more tolerant of noise than picking a
+    single winner.</li>
+    <li><strong>Symmetry.</strong> TRPV1 is built of four identical subunits arranged round its
+    pore. One image of it is therefore four views of a subunit at once, and telling the program so
+    multiplies the data by four.</li>
+  </ul>
+
+  <a class="deeper" href="../ch08-particles-to-3d/index.html"><b>Go deeper &rarr;</b> Chapter 8
+  states the central slice theorem exactly, counts how many views a given resolution needs, and
+  derives the maximum-likelihood refinement that RELION and cryoSPARC actually run.</a>
+
+  <div class="quiz" data-answer="2">
+    <p class="q">A refinement converges to a map that looks like a perfectly good protein, except that every &alpha;-helix is left-handed. What happened?</p>
+    <button>The microscope's image rotation was not calibrated.</button>
+    <button>Projections cannot tell an object from its mirror image, and the refinement happened to settle on the mirror image.</button>
+    <button>Too few particles were used.</button>
+    <p class="why">Flip an object front to back along the viewing direction and its projection
+    does not change. A set of projections therefore fits a structure and its mirror image
+    equally well. You saw the same thing in the demonstration whenever the points settled on a
+    line running downhill. Real &alpha;-helices are right-handed, so the cure is simple: mirror
+    the map.</p>
+  </div>
+
+  <h2 id="p07-s6">6. How good is the map?</h2>
+
+  <p>A map always looks convincing to the person who made it. The field needed a test that does
+  not depend on looking, and settled on a simple one: <strong>do the experiment twice and see
+  where the answers agree</strong>.</p>
+
+  <p>Split the particles at random into two halves and make a map from each. The two maps show
+  the same molecule, but their noise is unrelated. Now compare them one level of detail at a
+  time. Coarse features, such as the overall shape, will agree almost perfectly. Go to finer and
+  finer features and at some point the two maps stop agreeing, because what they contain there is
+  mostly noise. In Fourier space &ldquo;one level of detail&rdquo; is a thin shell of constant
+  spatial frequency, so the comparison is called the <strong>Fourier shell correlation</strong>,
+  or FSC. It is a curve that starts at 1 (identical) and falls to 0 (unrelated).</p>
+
+  <div id="wp07-fsc"></div>
+
+  <p>The <strong>resolution</strong> quoted in a paper is the size of detail at which this curve
+  drops below 0.143. The odd number has a simple meaning: it is the point at which the map made
+  from <em>all</em> the particles would agree with a perfect, noise-free map with a correlation
+  of one half.</p>
+
+  <p>The lower right-hand plot shows the price of resolution. Each tenfold increase in the number
+  of particles buys less than the one before. The fine detail in each image is weaker than the
+  coarse detail, weakened by motion, by radiation damage, by the detector and by small errors of
+  alignment, and the weaker a signal is, the more copies it takes to lift it out of the noise.
+  When a map refuses to improve, better particles usually help more than more particles.</p>
+
+  <div class="callout warn">
+    <span class="lbl">What the number does not tell you</span>
+    <p>The FSC measures whether two maps <em>agree</em>, which is not the same as being
+    <em>right</em>. It is a single number for the whole map, although the rigid core of a protein
+    is nearly always sharper than its floppy surface loops, and <em>local resolution</em> maps
+    exist to show this. And it is an average over all directions. Set the viewing directions in
+    the widget to &ldquo;preferred orientation&rdquo; and see how little the curve cares that the
+    map has been smeared.</p>
+  </div>
+
+  <a class="deeper" href="../ch09-resolution-and-validation/index.html"><b>Go deeper &rarr;</b>
+  Chapter 9 derives the FSC and the 0.143 threshold, shows how the number of particles and the
+  B-factor set the resolution, and covers local and directional resolution and map-to-model
+  validation.</a>
+
+  <h2 id="p07-s7">7. Three ways it goes wrong</h2>
+
+  <h3>Model bias: a structure from nothing</h3>
+
+  <p>Alignment means searching for the pose in which an image looks most like the reference. But
+  if you search thousands of poses, even an image of pure noise will have one that happens to
+  resemble the reference slightly. Keep that pose, do the same with the next image of noise, and
+  add them all up: the slight resemblances are all <em>the same</em> resemblance, so they
+  accumulate, while everything else averages away.</p>
+
+  <p>The demonstration that made this famous aligned a thousand images of random noise to a
+  portrait of Albert Einstein, and Einstein's face emerged from the average. Here a projection of
+  a real map plays the part of the portrait.</p>
+
+  <div id="wp07-einstein"></div>
+
+  <p>This is the most important warning in the whole method. The image that comes out contains no
+  information at all about any sample, and yet it looks like a result. The same thing happens,
+  less obviously, when a detailed model is used to pick particles or to start a refinement: the
+  model's details can be stamped onto the noise and come back looking like a discovery. Three
+  habits guard against it.</p>
+  <ul>
+    <li><strong>Start blurred.</strong> A reference is filtered down to a few nanometres before it
+    is used. Any finer detail in the final map then cannot have come from the reference: it must
+    have come from the data.</li>
+    <li><strong>Keep the two halves apart.</strong> The two half data sets of section&nbsp;6 are
+    refined independently from the very start, each against its own map. Noise that has been
+    bent towards one map has no reason to agree with noise bent towards the other, so it does
+    not inflate the FSC. This is called &ldquo;gold-standard&rdquo; refinement.</li>
+    <li><strong>Ask whether it makes chemical sense.</strong> Real detail is recognisable:
+    helices with the right pitch and hand, side chains of the right size at the right places in
+    the sequence. Aligned noise does not spell out an amino-acid sequence.</li>
+  </ul>
+
+  <h3>Preferred orientation: views that never come</h3>
+
+  <p>The picture of molecules tumbling freely until they freeze is too kind. In the second or so
+  between blotting and freezing, every molecule in the thin film collides many times with the
+  surface where water meets air, and many proteins stick to it by one favourite face. All those
+  copies then lie the same way up and show the microscope the same view.</p>
+
+  <p>The slices of section&nbsp;5 then all lie near one plane, and a cone of Fourier space
+  receives no data. The map is fine in some directions and smeared in the one that was never
+  properly seen, as you found in the last widget. The warning signs are 2-D class averages that
+  all look alike, and density that seems stretched along one axis. The cures are at the bench
+  rather than the computer: a different support film or a trace of detergent to keep the protein
+  off the surface, or collecting the data with the grid tilted by 30 to 40&deg; so that the same
+  stuck particles are seen from new directions.</p>
+
+  <h3>Heterogeneity: copies that are not copies</h3>
+
+  <p>Everything so far assumed that the particles are identical. Molecular machines are not. They
+  open and close, bind and release partners, lose a subunit. Average two states together and the
+  parts they share come out sharp, while the part that differs comes out faint and blurred,
+  because at any point it is present in only some of the copies.</p>
+
+  <figure class="figure">
+    <svg class="p7fig" viewBox="0 0 760 312" width="760" role="img" aria-label="Top: evenly spread views give an even map, a dominant view leaves a cone of Fourier space empty and a stretched map. Bottom: averaging two states blurs the part that differs; classification separates them.">
+      <defs>
+        <g id="p7body"><rect x="-22" y="-16" width="44" height="46" rx="11"/></g>
+        <g id="p7armA"><ellipse cx="0" cy="-33" rx="9" ry="19" transform="rotate(-38 0 -16)"/></g>
+        <g id="p7armB"><ellipse cx="0" cy="-33" rx="9" ry="19" transform="rotate(38 0 -16)"/></g>
+        <marker id="p7ahr" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto-start-reverse"><path class="ahr" d="M0,0.6 L7,4 L0,7.4 z"/></marker>
+      </defs>
+      <!-- row 1: preferred orientation -->
+      <text class="hd" x="8" y="16">Preferred orientation</text>
+      <circle class="sph" cx="90" cy="82" r="48"/>
+      <g class="slice">
+        <ellipse cx="90" cy="82" rx="48" ry="14"/><ellipse cx="90" cy="82" rx="48" ry="18" transform="rotate(58 90 82)"/>
+        <ellipse cx="90" cy="82" rx="48" ry="10" transform="rotate(-42 90 82)"/><ellipse cx="90" cy="82" rx="48" ry="26" transform="rotate(96 90 82)"/>
+        <ellipse cx="90" cy="82" rx="48" ry="21" transform="rotate(-74 90 82)"/>
+      </g>
+      <text class="sm" x="90" y="150" text-anchor="middle">all views present:</text>
+      <text class="sm" x="90" y="165" text-anchor="middle">the transform is filled</text>
+      <path class="arr" d="M152,82 H188" marker-end="url(#p7ah)"/>
+      <g transform="translate(234 80)" class="mol"><use href="#p7body"/><use href="#p7armA"/></g>
+      <text class="sm" x="234" y="150" text-anchor="middle">an even map</text>
+
+      <circle class="sph" cx="466" cy="82" r="48"/>
+      <path class="bad" d="M466,82 L442,40.5 A48,48 0 0 1 490,40.5 z M466,82 L442,123.5 A48,48 0 0 0 490,123.5 z"/>
+      <g class="slice">
+        <ellipse cx="466" cy="82" rx="48" ry="12"/><ellipse cx="466" cy="82" rx="48" ry="9" transform="rotate(17 466 82)"/>
+        <ellipse cx="466" cy="82" rx="48" ry="9" transform="rotate(-17 466 82)"/><ellipse cx="466" cy="82" rx="48" ry="6" transform="rotate(32 466 82)"/>
+        <ellipse cx="466" cy="82" rx="48" ry="6" transform="rotate(-32 466 82)"/>
+      </g>
+      <text class="sm" x="466" y="150" text-anchor="middle">one view dominates:</text>
+      <text class="sm" x="466" y="165" text-anchor="middle">a cone stays empty</text>
+      <path class="arr" d="M528,82 H564" marker-end="url(#p7ah)"/>
+      <g transform="translate(616 88) scale(1 1.45)" class="soft"><use href="#p7body"/><use href="#p7armA"/></g>
+      <g transform="translate(616 86) scale(1 1.2)" class="soft"><use href="#p7body"/><use href="#p7armA"/></g>
+      <path class="badln" d="M668,36 V126" marker-end="url(#p7ahr)" marker-start="url(#p7ahr)"/>
+      <text class="sm" x="628" y="150" text-anchor="middle">the map is smeared along</text>
+      <text class="sm" x="628" y="165" text-anchor="middle">the direction never seen</text>
+
+      <path class="ln" d="M8,180 H752" stroke-dasharray="2 5"/>
+      <!-- row 2: heterogeneity -->
+      <text class="hd" x="8" y="200">Heterogeneity</text>
+      <g transform="translate(60 250)" class="mol"><use href="#p7body"/><use href="#p7armA"/></g>
+      <g transform="translate(142 250)" class="mol"><use href="#p7body"/><use href="#p7armB"/></g>
+      <text class="sm" x="60" y="302" text-anchor="middle">state A</text><text class="sm" x="142" y="302" text-anchor="middle">state B</text>
+      <path class="arr" d="M192,250 H252" marker-end="url(#p7ah)"/>
+      <text class="sm" x="222" y="240" text-anchor="middle">average</text><text class="sm" x="222" y="268" text-anchor="middle">everything</text>
+      <g transform="translate(322 250)"><g class="soft"><use href="#p7armA"/><use href="#p7armB"/></g><g class="mol"><use href="#p7body"/></g></g>
+      <text class="sm" x="322" y="302" text-anchor="middle">body sharp, arm faint and doubled</text>
+      <path class="arr" d="M400,250 H478" marker-end="url(#p7ah)"/>
+      <text class="sm" x="439" y="240" text-anchor="middle">3-D</text><text class="sm" x="439" y="268" text-anchor="middle">classification</text>
+      <g transform="translate(548 250)" class="mol"><use href="#p7body"/><use href="#p7armA"/></g>
+      <g transform="translate(648 250)" class="mol"><use href="#p7body"/><use href="#p7armB"/></g>
+      <rect class="good" x="510" y="202" width="76" height="84" rx="8"/><rect class="good" x="610" y="202" width="76" height="84" rx="8"/>
+      <text class="sm" x="598" y="302" text-anchor="middle">two maps, each from its own particles</text>
+    </svg>
+    <figcaption>Top: when one view dominates, a cone of the 3-D Fourier transform stays empty and
+    the map is stretched along that direction. Bottom: averaging two states blurs whatever
+    differs between them; sorting the particles in three dimensions gives one sharp map per
+    state, each from fewer particles.</figcaption>
+  </figure>
+
+  <p>The remedy is the classification of section&nbsp;4 again, this time in three dimensions.
+  Instead of one model the refinement carries several, and each particle is assigned both a
+  direction and the model it fits best. A mixed sample then yields a separate map of each state,
+  which is often more interesting than a single structure would have been. This ability to sort
+  molecules after the experiment is something no other structural method has.</p>
+
+  <p>It works best when there are a few distinct states. A molecule that bends smoothly through
+  a whole range of shapes has no natural classes. One approach is then to treat it as a few
+  rigid bodies that move relative to each other and to align each body separately, which works
+  as long as each body is large enough, roughly 100 to 150&nbsp;kDa or more, to be aligned on its
+  own.</p>
+
+  <h2 id="p07-s8">8. Reading the map</h2>
+
+  <p>The end product is a 3-D grid of numbers: the electrostatic potential of the molecule,
+  high where there are atoms. What you can learn from it depends almost entirely on its
+  resolution. The same piece of TRPV1 is shown below at every resolution from 20 to
+  2&nbsp;&Aring;.</p>
+
+  <div id="wp07-resolve"></div>
+
+  <table>
+    <tr><th>Resolution</th><th>What you can see</th><th>What you can do with it</th></tr>
+    <tr><td>20&nbsp;&Aring;</td><td>The overall shape; large domains as blobs</td>
+        <td>Place known structures of the parts, as rigid pieces, into the outline</td></tr>
+    <tr><td>8 to 10&nbsp;&Aring;</td><td>&alpha;-helices as rods</td>
+        <td>Recognise the fold; position and adjust known structures with confidence</td></tr>
+    <tr><td>about 4.5&nbsp;&Aring;</td><td>&beta;-strands separate; helices show their spiral groove</td>
+        <td>Follow the path of the chain</td></tr>
+    <tr><td>about 3.5&nbsp;&Aring;</td><td>Bulky side chains</td>
+        <td>Match the sequence to the density and build an atomic model from scratch</td></tr>
+    <tr><td>2.5&nbsp;&Aring; and better</td><td>Most side chains, bound ligands, ordered water</td>
+        <td>See how a drug is held, and judge chemistry</td></tr>
+    <tr><td>below about 2&nbsp;&Aring;</td><td>Individual atoms begin to separate</td>
+        <td>The model is nearly dictated by the map</td></tr>
+  </table>
+
+  <p>Building the model is a subject of its own. At modest resolution it means fitting structures
+  that are already known and letting them flex to follow the density. Below about 4&nbsp;&Aring;
+  the chain can be traced through the map and the sequence anchored on recognisable large side
+  chains such as tryptophan, phenylalanine and arginine. Either way the finished model is checked
+  twice: against the map, region by region, and against the rules of chemistry. And remember from
+  section&nbsp;6 that one map rarely has one resolution. The quoted number may describe the core
+  well, while a loop on the surface is two or three &aring;ngstr&ouml;ms worse.</p>
+
+  <a class="deeper" href="../ch15-spa-pipeline/index.html"><b>Go deeper &rarr;</b> Chapter 15
+  walks through the whole processing pipeline as it is run in practice, job by job: motion
+  correction, CTF estimation, picking, 2-D and 3-D classification, refinement and sharpening,
+  with the settings that matter and what each failure looks like.</a>
+
+  <h2 id="p07-s9">Recap</h2>
+
+  <ul class="chk-list">
+    <li>A frozen film of purified protein holds many copies in random orientations. Each gives
+    one projection, recorded at a dose so low that noise dominates.</li>
+    <li>Averaging \(N\) aligned images of the same view improves the signal-to-noise ratio by
+    \(\sqrt{N}\).</li>
+    <li>Aligning means finding the shift and rotation that maximise the cross-correlation with a
+    reference. Its accuracy is limited by the signal in a single image, which is why small
+    particles are hard.</li>
+    <li>2-D classification sorts images into groups that look alike and averages them. It is
+    used to discard junk, to check that many views are present and to judge the data.</li>
+    <li>Each image supplies one central slice of the 3-D Fourier transform. Projection matching
+    finds the unknown viewing directions by repeatedly comparing the images with projections of
+    the current map.</li>
+    <li>Resolution is where the Fourier shell correlation between two independent half-maps
+    falls below 0.143. More particles improve it, ever more slowly.</li>
+    <li>Aligning noise to a reference reproduces the reference. Preferred orientation smears the
+    map in one direction. Mixed states blur what differs, until 3-D classification separates
+    them.</li>
+    <li>Helices appear near 8&nbsp;&Aring;, separate strands near 4.5&nbsp;&Aring;, side chains
+    near 3.5&nbsp;&Aring;.</li>
+  </ul>
+
+  <div class="quiz" data-answer="1">
+    <p class="q">A colleague refines a small protein against a detailed crystal structure of a relative, used at full resolution as the starting model, and obtains a map that looks just like that crystal structure. Why is this weak evidence?</p>
+    <button>Because alignment to a detailed reference can imprint the reference on noise, the map would look like that whatever the particles contained.</button>
+    <button>Because crystal structures are less accurate than cryo-EM maps.</button>
+    <button>Because the FSC cannot be calculated when a starting model is used.</button>
+    <p class="why">This is &ldquo;Einstein from noise&rdquo; with a protein in place of the
+    portrait. The convincing version of the experiment starts from a heavily blurred model,
+    keeps the two half data sets independent, and ends with detail that the starting model never
+    contained and that both halves reproduce.</p>
+  </div>
+
+  <p>Single-particle analysis asks nothing of the sample except that it be pure and plentiful.
+  But sometimes the copies of a molecule arrange themselves, into a flat sheet, a helical
+  filament or a small three-dimensional crystal. Then their orientations are no longer unknown,
+  and a different and older set of tools applies. That is the subject of
+  <a href="../p08-crystals-and-microed/index.html">chapter&nbsp;P8</a>.</p>
+
+  <h2 id="p07-s10">Sources and further reading</h2>
+  <ul class="sources">
+    <li>G. Jensen, <em>Getting Started in Cryo-EM</em>, Part 6: &ldquo;Single particle
+    analysis&rdquo;, &ldquo;SPA sample prep&rdquo;, &ldquo;SPA data collection&rdquo;,
+    &ldquo;SPA reconstruction: basic workflow&rdquo;, &ldquo;SPA reconstruction: additional
+    topics&rdquo; and &ldquo;SPA interpretations and limitations&rdquo; (the six lectures linked
+    at the top of this page). The order of this chapter follows them.</li>
+    <li>S. Gonen, &ldquo;Progress Towards CryoEM: Negative-Stain Procedures for Biological
+    Samples&rdquo;, chapter 5 of T. Gonen and B. L. Nannenga (eds.), <em>CryoEM: Methods and
+    Protocols</em>, Methods in Molecular Biology 2215, Springer 2021: what a first look in stain
+    can and cannot tell you.</li>
+    <li>T. Nakane and S. H. W. Scheres, &ldquo;Multi-body Refinement of Cryo-EM Images in
+    RELION&rdquo;, chapter 7 of the same book: flexible complexes treated as independently moving
+    rigid bodies, and the size each body needs.</li>
+    <li>S. Aiyer, C. Zhang, P. R. Baldwin and D. Lyumkis, &ldquo;Evaluating Local and Directional
+    Resolution of Cryo-EM Density Maps&rdquo;, chapter 8 of the same book: why one resolution
+    number is not enough, preferred orientation at the air&ndash;water interface, and tilted data
+    collection.</li>
+    <li>T. Cragnolini, A. Sweeney and M. Topf, &ldquo;Automated Modeling and Validation of Protein
+    Complexes in Cryo-EM Maps&rdquo;, chapter 9 of the same book: what can be fitted or built at
+    each resolution, and how a model is scored against a map.</li>
+    <li>The demonstration of a portrait emerging from aligned noise is due to M. Shatsky, R. J.
+    Hall, S. E. Brenner and R. M. Glaeser, <em>Journal of Structural Biology</em> 166 (2009)
+    67&ndash;78, and was taken up as a warning by R. Henderson, &ldquo;Avoiding the pitfalls of
+    single particle cryo-electron microscopy: Einstein from noise&rdquo;, <em>PNAS</em> 110 (2013)
+    18037&ndash;18041. The 0.143 threshold is from P. B. Rosenthal and R. Henderson, <em>Journal
+    of Molecular Biology</em> 333 (2003) 721&ndash;745.</li>
+    <li>Density shown in the interactives: rat TRPV1, EMDB entry EMD-65644, and human
+    apoferritin, EMD-68809. Projections, noise, alignment, classification, reconstruction and
+    correlation curves are computed in the page from these maps.</li>
+  </ul>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>

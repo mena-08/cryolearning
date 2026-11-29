@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The microscope session — Cryo-EM &amp; Cryo-ET</title>
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/theme.js"></script>
+</head>
+<body data-chapter="ch14">
+<main>
+<article class="chapter" id="ch14">
+  <div class="chapnum">Chapter 14</div>
+  <h1>The microscope session</h1>
+  <p class="standfirst">How to take a grid you have never seen before and turn it into a data set:
+  screening at four magnifications, judging ice by eye and by measurement, choosing squares and
+  holes, aligning the column, setting a defocus range and an exposure, and predicting to within
+  about twenty per cent how many movies a session will deliver and what resolution they will
+  support.</p>
+
+  <h2 id="ch14-s1">1. Four magnifications and a clock</h2>
+
+  <p>A data-collection session is a search problem under a deadline. The object you are
+  ultimately going to photograph is a field about 340&nbsp;nm across. The object you are handed is
+  a grid 3&nbsp;mm across. By area that is a search over a factor of
+  \(\pi(1.5\ \mathrm{mm})^{2} / (0.34\ \mathrm{\mu m})^{2} \approx 6\times10^{7}\), and you have
+  perhaps twelve hours of booked instrument time in which to do the search, align the optics and
+  still collect several thousand exposures. Nothing about the session makes sense except as a
+  response to that number.</p>
+
+  <p>The response is a hierarchy. You descend through four magnification levels, each costing
+  more dose and more time per unit area than the one above it, and at each level you ask a
+  different question and throw away most of what you see.</p>
+
+  <table>
+    <caption>Table 14.1 &mdash; the screening hierarchy on a 300&nbsp;kV Krios with a Falcon&nbsp;4i
+    (14&nbsp;&micro;m physical pixel, 4096&nbsp;&times;&nbsp;4096). Magnifications are nominal;
+    pixel sizes follow from \(a = 14\ \mathrm{\mu m}/M\). Doses and times are typical rather than
+    prescribed.</caption>
+    <thead><tr><th>Level</th><th>Question it answers</th><th>Nominal \(M\)</th>
+      <th>Pixel \(a\)</th><th>Field</th><th>Dose</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Atlas (whole grid)</td><td>Which squares exist, and what is the global ice gradient?</td>
+        <td class="num">155&times;</td><td class="num">90 nm</td><td class="num">370 &micro;m/tile, 8&times;8 montage</td>
+        <td class="num">&lt; 0.01 e&#8315;/&#8491;&#178;</td><td class="num">4&ndash;10 min</td></tr>
+      <tr><td>Grid square</td><td>Where are the holes, how does ice vary across this square,
+        is there contamination or crystalline ice?</td>
+        <td class="num">1 500&ndash;2 500&times;</td><td class="num">6&ndash;9 nm</td><td class="num">25&ndash;40 &micro;m</td>
+        <td class="num">0.01&ndash;0.05</td><td class="num">5&ndash;15 s</td></tr>
+      <tr><td>Hole / template</td><td>Exactly where is the hole centre, and where do the exposure
+        and focus areas go?</td>
+        <td class="num">4 000&ndash;10 000&times;</td><td class="num">1.5&ndash;3.5 nm</td><td class="num">6&ndash;15 &micro;m</td>
+        <td class="num">0.1&ndash;0.5</td><td class="num">2&ndash;5 s</td></tr>
+      <tr><td>Exposure</td><td>Where are the particles?</td>
+        <td class="num">100 000&ndash;165 000&times;</td><td class="num">0.5&ndash;1.2 &#8491;</td>
+        <td class="num">250&ndash;500 nm</td><td class="num">40&ndash;60</td><td class="num">1&ndash;5 s</td></tr>
+    </tbody>
+  </table>
+
+  <p>Two features of that table deserve emphasis before anything else. First, the dose budget is
+  spent almost entirely at the bottom level: the whole screening hierarchy above the exposure
+  costs well under 1&nbsp;e&#8315;/&#8491;&#178;, which is why you can afford to look. Second, the
+  linear scale factor between the atlas pixel and the exposure pixel is about 1100, so a decision
+  made from the atlas is a decision made about a million exposure fields at once. The atlas is
+  where the large mistakes are made, and it takes five minutes.</p>
+
+  <div class="box worked">
+    <div class="hd">Example 14.1 &mdash; How long does it take to screen a grid properly?</div>
+    <div class="bd">
+      <p><b>Problem.</b> Budget the time to go from a freshly loaded grid to a running collection,
+      for a Falcon&nbsp;4i atlas at 155&times;, with five candidate squares screened at hole level
+      before committing.</p>
+
+      <p><b>Solution.</b> At \(M = 155\times\), the pixel at the specimen is
+      \(a = 14\ \mathrm{\mu m}/155 = 90\ \mathrm{nm}\), so one 4096-pixel tile covers
+      \(4096\times 90\ \mathrm{nm} = 370\ \mathrm{\mu m}\). Covering the 2.9&nbsp;mm imageable
+      area of a 3.05&nbsp;mm grid needs \(2.9\ \mathrm{mm}/370\ \mathrm{\mu m} = 7.8\), i.e. an
+      8&nbsp;&times;&nbsp;8 = 64-tile montage. At roughly 4&nbsp;s per tile (1&nbsp;s exposure plus
+      stage move and settle) that is about 4&nbsp;minutes, plus a minute of stitching: call it
+      5&nbsp;minutes.</p>
+
+      <p>Square-level screening: a square map is one image, 10&nbsp;s including the stage move to
+      the square and the eucentric correction. Five squares is under 2&nbsp;minutes. Hole-level
+      screening is the expensive part, because to judge a square honestly you want one or two
+      full-dose exposures in it and a look at their power spectra: 5&nbsp;&times;&nbsp;2&nbsp;min
+      including focusing and inspection = 10&nbsp;minutes. Setting up the acquisition
+      (template definition, hole selection, defocus list, autofocus and drift settings) is
+      another 15&ndash;25&nbsp;minutes on a column that is already aligned.</p>
+
+      <p><b>Answer.</b> About 35&ndash;45&nbsp;minutes from loaded grid to first exposure, of which
+      only five minutes is the atlas. <b>Sanity check.</b> At 400 movies per hour, 40 minutes of
+      setup costs you about 270 movies &mdash; roughly 7&nbsp;% of a 12-hour session. Spending that
+      to avoid collecting 4000 movies of unusable ice is the best trade in the field, and the
+      commonest single cause of a wasted session is cutting it short.</p>
+    </div>
+  </div>
+
+  <h2 id="ch14-s2">2. Reading ice</h2>
+
+  <p>Almost everything you decide in the first hour is a judgement about ice thickness. It is
+  worth separating three different things that get called "reading the ice": the qualitative
+  appearance at low magnification, the quantitative energy-filtered measurement, and the question
+  of what thickness you actually want.</p>
+
+  <h3>2.1 What it looks like</h3>
+
+  <p>At atlas magnification each pixel averages 90&nbsp;nm of specimen, so you are not resolving
+  anything &mdash; you are reading transmitted intensity, which falls as \(\exp(-t/\Lambda)\) with
+  thickness \(t\). Squares therefore appear on a grey scale running from near-white (empty or
+  broken) through pale grey (thin) to dark grey (thick) to black (very thick, or a grid bar).
+  The pattern across a grid is usually a smooth gradient set by how the blotting paper drained the
+  film, often with a bright annulus of usable squares somewhere between an over-blotted dry centre
+  and an under-blotted thick edge, or the reverse. Crystalline ice has a different signature
+  entirely: it is not a smooth grey but a mosaic of hard-edged facets with abrupt contrast steps,
+  because it diffracts strongly and produces bend contours.</p>
+
+  <p>At square magnification (6&ndash;9&nbsp;nm per pixel) you see the holes themselves. Here the
+  grey level <em>within</em> a hole is the thing to read, and the diagnostic features are: a
+  radial brightness gradient within each hole (thinner in the middle &mdash; normal); a
+  systematic darkening of holes towards the grid bar (the square gradient, section&nbsp;3); dark
+  specks of surface contamination; bright rings at hole edges where the film has dewetted; and
+  the faceted black polygons of hexagonal ice crystals. A square whose holes are uniformly
+  bright and featureless at this magnification is usually empty, not ideal: dry holes look
+  wonderful until you go to high magnification and find nothing in them.</p>
+
+  <h3>2.2 The energy-filtered log-ratio measurement, done properly</h3>
+
+  <p>The quantitative method uses the energy filter. Its logic is a ratio in which everything you
+  cannot calibrate cancels.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; why the log of a ratio, and which mean free path belongs in it</div>
+    <div class="bd">
+      <p>Let \(n_0\) electrons per unit area reach the specimen. Two independent removal processes
+      act on them before they are counted (Chapter&nbsp;5). Elastic scattering through an angle
+      larger than the objective aperture removes a fraction, leaving
+      \(n_{\mathrm{ap}} = n_0\,e^{-t/\Lambda_{\mathrm{el}}}\). Of those that pass the aperture, the
+      ones that lost energy are removed by the slit, leaving
+      \(n_{z} = n_0\,e^{-t/\Lambda_{\mathrm{el}}}\,e^{-t/\Lambda_{\mathrm{in}}}\).</p>
+      <p>Record two images of the same area with identical illumination and exposure, one with the
+      slit out (intensity \(I_{\mathrm{unf}} \propto n_{\mathrm{ap}}\)) and one with it in
+      (\(I_{\mathrm{zlp}} \propto n_z\)). Then</p>
+      \[ \ln\frac{I_{\mathrm{unf}}}{I_{\mathrm{zlp}}} = \frac{t}{\Lambda_{\mathrm{in}}}
+         \qquad\Longrightarrow\qquad t = \Lambda_{\mathrm{in}}\,
+         \ln\frac{I_{\mathrm{unf}}}{I_{\mathrm{zlp}}} . \]
+      <p>The elastic factor, the detector gain, the beam current and the exposure time all appear
+      in both images and cancel exactly. That is the whole point of the method: neither image alone
+      measures anything, because you do not know \(n_0\).</p>
+      <p><b>What does not cancel.</b> Inserting the slit also costs transmission for purely
+      instrumental reasons &mdash; filter alignment, scattering at the slit edges &mdash; typically
+      15&ndash;20&nbsp;% (Chapter&nbsp;5 uses 80&nbsp;% transmission). That factor must be measured
+      over vacuum and divided out. Skip it and you add
+      \(\ln(1/0.8) = 0.223\) to every \(t/\Lambda_{\mathrm{in}}\), which at
+      \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\) is a spurious <b>78&nbsp;nm of ice</b> on every
+      measurement.</p>
+      <p><b>The variant that uses vacuum instead of a slit-out image.</b> If the field contains a
+      broken hole you can skip the unfiltered image: over vacuum nothing is removed, so
+      \(I_{\mathrm{vac}} \propto n_0\) and, in the zero-loss image,
+      \(t = \Lambda_{\mathrm{tot}}\ln(I_{\mathrm{vac}}/I_{\mathrm{ice}})\) with
+      \(\Lambda_{\mathrm{tot}}^{-1} = \Lambda_{\mathrm{el}}^{-1}+\Lambda_{\mathrm{in}}^{-1}\).
+      This is a genuinely different mean free path: at 300&nbsp;kV, 162&nbsp;nm rather than
+      350&nbsp;nm. Using \(\Lambda_{\mathrm{in}}\) with a vacuum reference overestimates the
+      thickness by a factor \(350/162 = 2.2\), and this confusion is common enough in the
+      literature that you should always ask which reference a quoted thickness used.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>\(\Lambda_{\mathrm{in}}\) is not a constant of nature and it is not even a property of ice
+    alone &mdash; it depends on the collection semi-angle set by your objective aperture and on the
+    slit width, because a wider slit lets low-loss electrons through and makes the apparent mean
+    free path longer. Published 300&nbsp;kV values for vitreous ice span
+    320&nbsp;nm (Yesibolati et al., 2020) to 395&nbsp;nm (Rice et al., 2018, for a 20&nbsp;eV slit
+    on a Krios); this course uses 350&nbsp;nm. That &plusmn;12&nbsp;% spread propagates linearly
+    into every thickness you quote. Report the \(\Lambda\) you used, and compare thicknesses only
+    between measurements that used the same one.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="hd">Example 14.2 &mdash; Measuring the ice in a square</div>
+    <div class="bd">
+      <p><b>Problem.</b> On a 300&nbsp;kV Krios with a BioQuantum filter you record, over the same
+      hole and with identical illumination, a slit-out image with a mean of 8420 counts and a
+      20&nbsp;eV zero-loss image with a mean of 5890 counts. The slit-in/slit-out transmission
+      measured over vacuum is 0.82. What is the ice thickness, and how confident should you be?</p>
+
+      <p><b>Solution.</b> Correct the filtered image for the instrumental transmission first:
+      the physically meaningful zero-loss intensity is \(5890/0.82 = 7183\) counts in slit-out
+      units. Then</p>
+      \[ \frac{t}{\Lambda_{\mathrm{in}}} = \ln\frac{8420}{7183} = \ln(1.1722) = 0.1589,
+         \qquad t = 350\ \mathrm{nm} \times 0.1589 = 56\ \mathrm{nm}. \]
+      <p>Had you forgotten the transmission correction you would have computed
+      \(\ln(8420/5890) = \ln(1.4295) = 0.3574\) and reported \(t = 125\ \mathrm{nm}\) &mdash; more
+      than twice the truth, and on the wrong side of every decision you would then make.</p>
+
+      <p><b>Answer.</b> \(t = 56\ \mathrm{nm}\), with a systematic uncertainty of roughly
+      &plusmn;12&nbsp;% (i.e. 49&ndash;63&nbsp;nm) from the choice of \(\Lambda_{\mathrm{in}}\)
+      alone, on top of a few per cent of counting and gain error.
+      <b>Sanity check.</b> A zero-loss fraction of \(e^{-0.159} = 0.85\) means 15&nbsp;% of the
+      electrons that got through the aperture lost energy &mdash; consistent with Chapter&nbsp;5's
+      Table&nbsp;5.2, which gives about 13&nbsp;% inelastic at 50&nbsp;nm. The measurement is
+      self-consistent.</p>
+    </div>
+  </div>
+
+  <h3>2.3 The thickness you actually want</h3>
+
+  <p>Thinner is better, but only down to a floor, and the penalty for being above the floor is
+  gentler than cryo-EM folklore suggests. Three separate effects push in the same direction.</p>
+
+  <p><strong>Signal-to-noise.</strong> With an energy filter, the phase signal is carried by the
+  zero-loss electrons and the noise is the shot noise of those same electrons, so at fixed dose
+  \(\mathrm{SNR} \propto \exp(-t/2\Lambda_{\mathrm{tot}})\). Going from 30&nbsp;nm to 100&nbsp;nm
+  of ice gives \(\exp(-70/324) = 0.81\), a 19&nbsp;% loss of SNR. Because particle number scales
+  as \(\mathrm{SNR}^{-2}\), that is a factor \(1/0.81^{2} = 1.5\) more particles for the same
+  resolution &mdash; real, but not catastrophic. Without a filter the exponent doubles and the
+  same step costs you a factor 2.3 in particles.</p>
+
+  <p><strong>Plural scattering.</strong> Chapter&nbsp;5's Table&nbsp;5.2 is the honest reason to
+  care: at 100&nbsp;nm, 12.8&nbsp;% of electrons scatter two or more times, and those electrons
+  carry phase information about the wrong place. The weak-phase approximation underlying every CTF
+  argument in Chapter&nbsp;6 degrades continuously with thickness, and no amount of averaging
+  repairs it.</p>
+
+  <p><strong>Geometry.</strong> The particle has to fit. A ribosome is 250&nbsp;&#8491; across; in
+  30&nbsp;nm ice it simply cannot be there, so what you image in thin ice is a biased subset
+  &mdash; the small, the broken and the preferentially oriented. Thicker ice also means more
+  particles overlapping in projection, which costs you at the picking and 2-D classification
+  stages rather than in the physics.</p>
+
+  <table>
+    <caption>Table 14.2 &mdash; thickness targets. The rule of thumb is "the particle plus
+    10&ndash;20&nbsp;nm", with the lower bound set by denaturation at the air&ndash;water interface
+    (Chapter&nbsp;3) and the upper by the effects above.</caption>
+    <thead><tr><th>Specimen</th><th>Largest dimension</th><th>Target ice \(t\)</th><th>Comment</th></tr></thead>
+    <tbody>
+      <tr><td>Apoferritin (480 kDa, octahedral)</td><td class="num">125 &#8491;</td><td class="num">20&ndash;40 nm</td>
+        <td>Benchmark specimen; sub-2&nbsp;&#8491; work is done in the thinnest ice that still holds it</td></tr>
+      <tr><td>Proteasome / GroEL class</td><td class="num">150&ndash;180 &#8491;</td><td class="num">30&ndash;50 nm</td>
+        <td>Comfortable; thin enough that a filter is close to break-even</td></tr>
+      <tr><td>80S ribosome</td><td class="num">250&ndash;300 &#8491;</td><td class="num">40&ndash;70 nm</td>
+        <td>Below 40&nbsp;nm you select against intact particles</td></tr>
+      <tr><td>Membrane protein in nanodisc</td><td class="num">100&ndash;150 &#8491;</td><td class="num">25&ndash;50 nm</td>
+        <td>Detergent/lipid raises background; thin ice matters more than for a soluble complex</td></tr>
+      <tr><td>Whole small cell or vesicle (cryo-ET)</td><td class="num">&gt; 500 nm</td><td class="num">100&ndash;250 nm after milling</td>
+        <td>Chapter&nbsp;10; the filter is worth 30&ndash;50&nbsp;% here, not 5&nbsp;%</td></tr>
+    </tbody>
+  </table>
+
+  <p>The widget below is a calibration exercise for your eye. It synthesises a square-level view
+  and a hole-level view at a thickness you choose, computes the log-ratio measurement from the
+  same physics, and reports the SNR and particle-count penalty. Work it the way you would work a
+  real session: set a thickness, look at the two panels, guess, then read the number. The ice,
+  the carbon, the contamination and the noise are simulated from
+  \(\Lambda_{\mathrm{el}} = 300\ \mathrm{nm}\) and \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\);
+  the particles are not, being projections of the real deposited density of human apoferritin,
+  <strong>EMD-68809</strong>, rescaled to the particle diameter you select. Note how little
+  difference there is between the 20&nbsp;nm and 45&nbsp;nm panels at square level &mdash; that is
+  the honest limit of judging thin ice by eye, and the reason the filtered measurement exists.</p>
+
+  <div id="w14-ice"></div>
+
+  <h2 id="ch14-s3">3. Squares, holes and the gradient across a square</h2>
+
+  <p>Ice thickness is not a property of a grid, or even of a square. It is a field that varies on
+  every length scale, and the structure of that variation determines the whole targeting
+  strategy.</p>
+
+  <p><strong>Across the grid</strong>, the gradient comes from blotting: the paper contacts the
+  grid non-uniformly and drains the film anisotropically, so thickness varies smoothly over
+  hundreds of micrometres. This is what the atlas shows you.</p>
+
+  <p><strong>Across a square</strong>, the film is pinned at the grid bars by capillarity and
+  thins fastest in the middle, so ice is typically thinnest at the centre of a square and
+  thickens towards the bars, often by a factor of two to four across an 80&nbsp;&micro;m square.
+  The sense is occasionally reversed, which is why you look rather than assume.</p>
+
+  <p><strong>Across a hole</strong>, the same physics operates again at the micrometre scale: the
+  film is thinnest at the hole centre and thickens towards the carbon rim, which is why exposure
+  targets go in the middle of a hole and why a 2&nbsp;&micro;m hole can be usable in the centre
+  and hopeless 400&nbsp;nm from the edge.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>Because the gradient within a square is monotonic in radius, a raster collection pattern
+    walks systematically up or down it. The first and last holes of a square are therefore not
+    samples from the same population, and if you sort a finished data set by acquisition order
+    within a square you will usually find defocus, ice thickness and particle count all drifting
+    together. Collect in a pattern that interleaves radii, or restrict the hole selection to a
+    band of radii, if you want a homogeneous data set.</p>
+  </div>
+
+  <p>Thickness is not the only thing that differs between the first and last hole of a square.
+  Three other effects run on the clock rather than on position.</p>
+
+  <p><em>Pre-irradiation.</em> Everything you do before the exposure deposits dose. The hole-level
+  template image is 0.1&ndash;0.5&nbsp;e&#8315;/&#8491;&#178;; the drift measurement and the
+  autofocus are comparable and are deliberately placed on carbon or on a sacrificial neighbouring
+  hole. The tails of the illumination are not sharp, though, and on R1.2/1.3 foil the centres of
+  adjacent holes are only 1.3&nbsp;&micro;m apart. A hole that has been grazed with
+  1&nbsp;e&#8315;/&#8491;&#178; before its exposure has lost a measurable fraction of its
+  highest-resolution information (Chapter&nbsp;9's optimal-dose argument puts the first few
+  e&#8315;/&#8491;&#178; at the highest value per electron).</p>
+
+  <p><em>Contamination.</em> Amorphous ice accretes on a cold specimen at roughly
+  0.5&ndash;2&nbsp;nm/h in a well-maintained column with a working cold trap, faster if the trap
+  is marginal or the autoloader was recently opened. Over a twelve-hour session that is
+  6&ndash;24&nbsp;nm of extra ice on the squares you collect last &mdash; on a 30&nbsp;nm target,
+  a doubling.</p>
+
+  <p><em>Settling.</em> The first exposure after a stage move drifts more than the fifth, which is
+  why acquisition software exposes a "delay after stage shift" (typically 1&ndash;5&nbsp;s) and a
+  much shorter "delay after image shift" (0.2&ndash;1&nbsp;s). Setting these to zero is the
+  classic way to gain 10&nbsp;% throughput and lose 30&nbsp;% of your particles.</p>
+
+  <div class="callout practice">
+    <span class="lbl">In practice</span>
+    <p>Select squares from the atlas in three groups &mdash; a thin one, a medium one and a thick
+    one by eye &mdash; and screen one hole at full dose in each before committing. You are
+    calibrating the atlas grey scale against the only thing that matters, which is what the power
+    spectrum and the particles look like at 100&nbsp;000&times;. On an unfamiliar sample that
+    calibration is worth more than any amount of staring at the atlas, and it changes from grid
+    preparation to grid preparation.</p>
+  </div>
+
+  <h2 id="ch14-s4">4. Setting the stage and the optics</h2>
+
+  <h3>4.1 Eucentric height</h3>
+
+  <p>The eucentric height is the \(z\) position at which the specimen sits on the stage's tilt
+  axis, so that tilting does not translate the image, and at which the objective lens is at its
+  calibrated standard current. Getting there is the first thing done at every new square.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; finding eucentric height from the tilt-induced image shift</div>
+    <div class="bd">
+      <p>Let the feature of interest sit a height \(\Delta z\) above the tilt axis. Rotating the
+      stage by \(\alpha\) carries it around that axis, so its in-plane coordinate changes by</p>
+      \[ \Delta x(\alpha) = \Delta z\,\sin\alpha , \qquad
+         \Delta z'(\alpha) = \Delta z\,(1-\cos\alpha) . \]
+      <p>Imaging at \(+\alpha\) and \(-\alpha\) and cross-correlating gives the difference
+      \(2\,\Delta z \sin\alpha\), so</p>
+      \[ \boxed{\;\Delta z = \frac{\Delta x(+\alpha) - \Delta x(-\alpha)}{2\sin\alpha}\;} \]
+      <p>and you drive \(z\) by \(-\Delta z\). The sensitivity is set by \(\alpha\): at
+      \(\pm 5^\circ\) one micrometre of measured shift means 5.7&nbsp;&micro;m of height error,
+      at \(\pm 15^\circ\) only 1.9&nbsp;&micro;m. Small tilts are fast and have a large capture
+      range; large tilts are precise. Most routines iterate: a coarse pass at
+      \(\pm 5^\circ\) and a fine pass at \(\pm 15^\circ\), converging to a few hundred
+      nanometres in two or three iterations.</p>
+      <p>The alternative implementation measures defocus by autofocus and drives \(z\) rather than
+      the objective lens until the measured defocus is zero. It is faster (no tilting) but it
+      inherits the autofocus's own systematic errors, and it finds the plane where the
+      <em>objective</em> is at standard current, which coincides with the mechanical eucentric
+      plane only if the column is well calibrated.</p>
+    </div>
+  </div>
+
+  <p>Being off eucentric costs you in four ways, only one of which is obvious.</p>
+
+  <ol>
+    <li><strong>A height error is a defocus error.</strong> Five micrometres of \(z\) error is
+    5&nbsp;&micro;m of defocus &mdash; three times your entire intended defocus range. Autofocus
+    will dutifully remove it by changing the objective lens current, which leads straight to the
+    next point.</li>
+    <li><strong>Refocusing with the lens changes the magnification.</strong> For an objective of
+    focal length \(f \approx 2.7\ \mathrm{mm}\) imaging onto a fixed detector plane,
+    \(\delta M/M \approx \delta z / f\), i.e. 0.037&nbsp;% per micrometre. A constant offset is
+    absorbed into your pixel-size calibration (silently making that calibration wrong, which
+    matters when you fit an atomic model). A \(z\) offset that <em>varies</em> across the grid
+    produces a pixel size that varies between micrographs, and that is one of the things
+    per-optics-group magnification refinement in RELION and cryoSPARC exists to clean up.</li>
+    <li><strong>Image-shift calibrations are height-dependent.</strong> Beam-image shift targeting
+    computed at the wrong height misses hole centres by hundreds of nanometres, which on a
+    1.2&nbsp;&micro;m hole means exposing the carbon rim.</li>
+    <li><strong>Tilted work becomes impossible.</strong> In cryo-ET (Chapter&nbsp;10) an
+    off-eucentric specimen walks out of the field during the tilt series and the tracking has to
+    chase it, spending dose.</li>
+  </ol>
+
+  <div class="box worked">
+    <div class="hd">Example 14.3 &mdash; A square that was never brought to eucentric height</div>
+    <div class="bd">
+      <p><b>Problem.</b> At \(+5^\circ\) a feature sits 0.62&nbsp;&micro;m to the right of where it
+      sits at \(-5^\circ\). (a) What is the height error? (b) If you collect the square anyway,
+      relying on autofocus to fix the defocus, what magnification error do you introduce relative
+      to a square that was correctly set? (c) What does that do to a 2.5&nbsp;&#8491; data set?</p>
+
+      <p><b>Solution.</b> (a) \(\Delta z = 0.62/(2\sin 5^\circ) = 0.62/0.1743 =
+      3.6\ \mathrm{\mu m}\). (b) Autofocus restores focus by changing the objective current, so
+      \(\delta M/M = 3.6/2700 = 1.33\times10^{-3}\), i.e. 0.133&nbsp;%. (c) In a 400-pixel box the
+      outermost pixel is 200&nbsp;px from the centre, so features there are misplaced by
+      \(200 \times 1.33\times10^{-3} = 0.27\) pixels relative to micrographs from a correctly set
+      square. At 0.83&nbsp;&#8491;/px that is 0.22&nbsp;&#8491; of positional error at the edge of
+      the box &mdash; comparable to the resolution you are trying to reach, and it adds
+      incoherently across the data set exactly like a B-factor.</p>
+
+      <p><b>Answer.</b> 3.6&nbsp;&micro;m of height error; 0.13&nbsp;% magnification mismatch;
+      a sub-&#8491;ngstr&ouml;m but non-negligible blurring that per-group magnification refinement
+      can recover. <b>Sanity check.</b> 0.13&nbsp;% is the same order as the anisotropic
+      magnification corrections routinely found in published refinements
+      (Zivanov et al., 2020), which is reassuring: this is a real effect of the size the field
+      reports, not a derivation error.</p>
+    </div>
+  </div>
+
+  <h3>4.2 Parallel illumination</h3>
+
+  <p>"Parallel" means that the condenser system delivers a beam whose rays are collimated at the
+  specimen, so that every point is illuminated by the same narrow cone of directions. On a
+  three-condenser Titan this is a specific C2 setting for each beam diameter, found by making the
+  diffraction pattern (or the Fourier transform of a sharp edge) as sharp as possible, and stored
+  in the preset. It is not a quantity you can see in the image.</p>
+
+  <p>The cost of getting it wrong is the spatial-coherence envelope from Chapter&nbsp;6,</p>
+
+  <div class="keyeq">
+    <span class="tag">Spatial-coherence envelope (Chapter 6)</span>
+    \[ E_{\mathrm s}(k) = \exp\!\left[-2\pi^{2}\alpha^{2}
+       \left(C_s\lambda^{2}k^{3} - \Delta f\,k\right)^{2}\right] \]
+  </div>
+
+  <p>with \(\alpha\) the r.m.s. illumination semi-angle in radians. At cryo-EM defocus values the
+  \(\Delta f\,k\) term dominates completely, so the envelope is controlled by the
+  <em>product</em> of convergence angle and defocus. Solving \(E_{\mathrm s} = 0.5\) at a target
+  resolution of 2.3&nbsp;&#8491; on a 300&nbsp;kV instrument with \(C_s = 2.7\ \mathrm{mm}\)
+  gives a ceiling on defocus:</p>
+
+  <table>
+    <caption>Table 14.3 &mdash; the defocus at which the spatial-coherence envelope reaches 0.5 at
+    2.3&nbsp;&#8491;, as a function of illumination semi-angle. 300&nbsp;kV,
+    \(C_s = 2.7\ \mathrm{mm}\).</caption>
+    <thead><tr><th>\(\alpha\)</th><th>Condition</th><th>\(\Delta f\) ceiling at 2.3 &#8491;</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0.02 mrad</td><td>Well-set parallel illumination</td><td class="num">2.35 &micro;m</td></tr>
+      <tr><td class="num">0.05 mrad</td><td>Typical parallel preset</td><td class="num">1.06 &micro;m</td></tr>
+      <tr><td class="num">0.10 mrad</td><td>Slightly convergent</td><td class="num">0.63 &micro;m</td></tr>
+      <tr><td class="num">0.30 mrad</td><td>Visibly convergent; nanoprobe-like</td><td class="num">0.34 &micro;m</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="lbl">Common pitfall</span>
+    <p>A condenser that is "nearly parallel" does not announce itself. The images look normal, the
+    Thon rings look fine out to 4&nbsp;&#8491;, the particles pick and classify, and the data set
+    stalls at 3.4&nbsp;&#8491; for reasons nobody can name. The envelope is a smooth exponential;
+    it has no visible edge. The only defences are to use the calibrated parallel preset, to
+    re-check it when the beam diameter changes, and &mdash; if a data set is mysteriously limited
+    &mdash; to plot the Rosenthal&ndash;Henderson line (Chapter&nbsp;9) and look at the B-factor.</p>
+  </div>
+
+  <h3>4.3 Objective astigmatism</h3>
+
+  <p>Two-fold astigmatism makes the defocus depend on azimuth, so the Thon rings become ellipses.
+  It is measured from the live Fourier transform of a carbon area at high defocus (where the rings
+  are closely spaced and the ellipticity is obvious) and nulled with the objective stigmator;
+  modern routines do it automatically from a CTF fit.</p>
+
+  <p>The thing to understand is that astigmatism is <em>even</em> in \(\mathbf k\), so it is fully
+  visible in the power spectrum and is fitted per micrograph by CTFFIND4, Gctf or patch CTF as a
+  matter of routine. Chapter&nbsp;6 notes that residual astigmatism after fitting is usually under
+  100&nbsp;&#8491;, and a fitted astigmatism is a corrected astigmatism. What actually hurts is:
+  astigmatism large enough that the zeros fan far apart in azimuth, so that in some directions the
+  usable band is genuinely narrower; astigmatism that <em>drifts</em> during the session through
+  lens hysteresis or aperture charging, so that a stale global value is applied; and astigmatism
+  measured at a different magnification or height from the one you collect at.</p>
+
+  <p>The common failure of the correction routine itself is lack of signal: on thin vitreous ice
+  with no carbon in the field there may be no Thon rings to fit, and the routine will happily
+  return a confident answer fitted to noise. Tune on carbon, at the collection magnification, at
+  the collection height.</p>
+
+  <h3>4.4 Coma-free alignment</h3>
+
+  <p>Coma-free alignment sets the direction of the illumination to coincide with the objective's
+  coma-free axis. The routine applies a known beam tilt \(\pm\tau\) in two orthogonal directions
+  and measures the resulting change in the images (or in their CTFs); if the illumination is
+  already on axis the two tilts produce equal and opposite effects, and the residual asymmetry
+  tells you the misalignment. You null it with the beam-tilt pivot points.</p>
+
+  <p>Chapter&nbsp;6 derives the consequence: a residual beam tilt \(\boldsymbol\tau\) adds an
+  antisymmetric phase</p>
+
+  <div class="keyeq">
+    <span class="tag">Axial coma from residual beam tilt</span>
+    \[ \chi_{\mathrm{coma}}(k,\phi) = 2\pi\,C_s\,\lambda^{2}\,k^{3}\,\tau\,\cos(\phi-\phi_\tau) \]
+  </div>
+
+  <p>At 300&nbsp;kV with \(C_s = 2.7\ \mathrm{mm}\) this is 0.82&nbsp;rad &mdash; 47&nbsp;degrees
+  &mdash; at 2&nbsp;&#8491; for a tilt of only 0.1&nbsp;mrad, and it scales as \(k^{3}\), so it is
+  negligible at 5&nbsp;&#8491; and ruinous at 1.8&nbsp;&#8491;. Because it is odd in \(\mathbf k\)
+  it does not appear in the power spectrum at all. You cannot see coma in a Thon-ring pattern, you
+  cannot remove it by phase flipping, and the only way to discover it is to refine it against the
+  data. That is exactly what RELION's and cryoSPARC's beam-tilt refinement does, and the fact that
+  it routinely finds 0.1&ndash;0.5&nbsp;mrad on carefully aligned microscopes tells you how good
+  the manual alignment is.</p>
+
+  <h3>4.5 Autofocus</h3>
+
+  <p>Autofocus measures defocus, again by beam tilt. A defocused image viewed with the illumination
+  tilted by \(\tau\) is displaced by \(\tau\,\Delta f\); imaging at \(\pm\tau\) and
+  cross-correlating gives a displacement difference of \(2\tau\,\Delta f\), so</p>
+
+  \[ \Delta f = \frac{\Delta x(+\tau)-\Delta x(-\tau)}{2\tau} . \]
+
+  <p>With \(\tau = 10\ \mathrm{mrad}\), one micrometre of defocus produces a 20&nbsp;nm image
+  shift, which at a focus-preset pixel size of 3&nbsp;nm is about 7 pixels &mdash; comfortably
+  measurable, and sub-pixel by cross-correlation. In practice the accuracy is
+  50&ndash;100&nbsp;nm, limited by the specimen's own contrast and by drift during the two images.
+  This is why the defocus you asked for is never quite the defocus you got, and why every
+  micrograph gets its CTF fitted independently rather than taking the value from the acquisition
+  log.</p>
+
+  <p>Autofocus fails in characteristic ways. It fails on an area with no contrast &mdash; clean
+  vitreous ice in the middle of a hole has very little low-resolution signal &mdash; which is why
+  the focus area is placed on carbon or on a neighbouring hole's rim. It fails when the specimen
+  is drifting, because the drift adds to the tilt-induced displacement and is
+  indistinguishable from it; hence the drift-measurement step that precedes it, and the
+  drift threshold (typically 0.5&ndash;2&nbsp;&#8491;/s) below which collection is allowed to
+  proceed. It fails outside its capture range, walking in the wrong direction if the starting
+  defocus is several micrometres off &mdash; which is the practical reason eucentric height comes
+  first. And it is fooled by large astigmatism, because the displacement then depends on the
+  azimuth of the applied tilt.</p>
+
+  <h2 id="ch14-s5">5. Beam-image shift and aberration-free image shift</h2>
+
+  <p>The single largest throughput lever in modern single-particle collection is the decision to
+  photograph several holes per stage position, moving between them with the deflector coils
+  instead of the stage. The arithmetic of section&nbsp;8 puts the gain at roughly
+  150&nbsp;&rarr;&nbsp;440 movies per hour going from one to nine holes per stage position. The
+  reason it is not simply free is optical.</p>
+
+  <p>Shifting the image with deflectors means sending the electrons through the objective lens
+  off-axis, and the lens responds with three induced aberrations. Writing \(s\) for the shift
+  distance at the specimen:</p>
+
+  <ul class="chk-list">
+    <li><strong>Beam tilt \(\tau = \beta s\), giving axial coma.</strong> Linear in \(s\).
+    Odd in \(\mathbf k\), therefore invisible in the power spectrum. This is the one that
+    matters.</li>
+    <li><strong>Two-fold astigmatism \(A_1 \approx c_a s^{2}\).</strong> Of order
+    10&nbsp;&#8491;/&micro;m\(^2\), so a few hundred &#8491;ngstr&ouml;ms at 5&nbsp;&micro;m.
+    Even in \(\mathbf k\), therefore visible and fitted per micrograph &mdash; harmless.</li>
+    <li><strong>Defocus change \(\Delta C_1 \approx c_d s^{2}\).</strong> Tens of nanometres per
+    square micrometre. Even, fitted, harmless &mdash; it simply widens your effective defocus
+    distribution.</li>
+  </ul>
+
+  <p>The coefficient \(\beta\) is a property of your column and your magnification and comes out
+  of the microscope's own calibration. On a Krios-class objective it is of order
+  0.1&nbsp;mrad per micrometre of shift uncompensated. <em>Aberration-free image shift</em>
+  (AFIS, Thermo Fisher's term; SerialEM's equivalent is the "coma versus image shift" calibration)
+  applies a compensating beam tilt from a stored calibration, reducing the effective \(\beta\) by
+  roughly an order of magnitude, to around 0.01&nbsp;mrad/&micro;m. Both numbers are typical
+  rather than universal; the point is the ratio and the scaling, not the third digit.</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; what a spread of beam tilts does to an average</div>
+    <div class="bd">
+      <p>A particle imaged with beam tilt \(\tau\) at azimuth \(\phi_\tau\) carries the extra phase
+      \(\delta(k,\phi) = a(k)\cos(\phi-\phi_\tau)\) with
+      \(a(k) = 2\pi C_s\lambda^{2}k^{3}\tau\). If every particle in the averaged set had the
+      <em>same</em> \(\boldsymbol\tau\), this would be a systematic, estimable phase error: the
+      reconstruction would be distorted, but a single refined parameter removes it. The damage
+      comes from \(\boldsymbol\tau\) <em>varying</em> within the set, because then the
+      contributions add with random relative phases.</p>
+      <p>Take a group of holes filling a disc of radius \(s_{\max}\) about the stage position, so
+      the azimuth \(\phi_\tau\) is uniform and the magnitude \(s\) has density \(2s/s_{\max}^2\).
+      Averaging the complex contribution \(e^{i\delta}\) over azimuth gives a Bessel function,</p>
+      \[ \langle e^{i\delta}\rangle_\phi = J_0\!\big(a(k)\,s/s_{\max}\cdot\!\big)
+         \;\rightarrow\; \text{over the disc}\quad
+         A(k) = \int_0^1 2u\,J_0\!\big(a_{\max}(k)\,u\big)\,\mathrm du
+              = \frac{2 J_1\!\big(a_{\max}(k)\big)}{a_{\max}(k)} , \]
+      <p>with \(a_{\max}(k) = 2\pi C_s \lambda^{2} k^{3}\beta s_{\max}\). This is the same
+      Airy-disc form that appears in diffraction from a circular aperture, for the same
+      mathematical reason. It equals 1 at \(a_{\max}=0\), falls to 0.5 at \(a_{\max} = 2.215\) and
+      first vanishes at \(a_{\max} = 3.832\). Define the <em>uncorrected-coma resolution ceiling</em>
+      as the \(d = 1/k\) at which \(A = 0.5\):</p>
+      \[ d_{1/2} = \left(\frac{2\pi C_s\lambda^{2}\,\beta\,s_{\max}}{2.215}\right)^{1/3} . \]
+      <p>Assumptions: small-angle expansion of \(\chi\) (first order in \(\tau\)), a uniform
+      distribution of holes over the disc, and no refinement. All three are optimistic in
+      different directions, so treat \(d_{1/2}\) as an order-of-magnitude boundary, not a cliff.</p>
+    </div>
+  </div>
+
+  <p>Put numbers in it. With \(\beta = 0.1\ \mathrm{mrad/\mu m}\) and a 4&nbsp;&micro;m shift
+  radius, \(\tau_{\max} = 0.4\ \mathrm{mrad}\); the coma phase is 0.97&nbsp;rad at 3&nbsp;&#8491;
+  and 3.3&nbsp;rad at 2&nbsp;&#8491;, and \(A = 0.5\) at <b>2.28&nbsp;&#8491;</b>. The same
+  geometry with AFIS-class compensation (\(\beta = 0.01\)) puts the ceiling at 1.06&nbsp;&#8491;,
+  i.e. nowhere near anything you will reach. Double the shift radius to 8&nbsp;&micro;m
+  uncompensated and the ceiling degrades to 2.87&nbsp;&#8491;.</p>
+
+  <div class="callout insight">
+    <span class="lbl">Key insight</span>
+    <p>It is not the absolute image shift that costs you resolution &mdash; it is the
+    <em>spread of beam tilt within whatever set of particles is averaged together</em>. This is
+    why RELION&nbsp;3.1 and cryoSPARC partition micrographs into <strong>optics groups</strong> by
+    their image-shift position and refine a beam tilt (and trefoil, and anisotropic magnification)
+    per group. With, say, 25 groups each spanning 0.8&nbsp;&micro;m of shift, the within-group
+    spread is \(\beta \times 0.8\ \mathrm{\mu m} = 0.08\ \mathrm{mrad}\), and the ceiling moves
+    from 2.3&nbsp;&#8491; to 1.3&nbsp;&#8491;. Collecting at 8&nbsp;&micro;m with well-resolved
+    optics groups beats collecting at 4&nbsp;&micro;m with everything pooled. The requirement is
+    that the acquisition software records the image-shift position for every movie &mdash; which
+    EPU, SerialEM and Leginon all do, though the field is in a different place in each.</p>
+  </div>
+
+  <div id="w14-bis"></div>
+
+  <h2 id="ch14-s6">6. Choosing the defocus range</h2>
+
+  <p>You do not collect at one defocus. Chapter&nbsp;6 gives the reason: a single image has an
+  unrecoverable hole in its spectrum at each CTF zero, and no amount of averaging fills a hole
+  that is in the same place in every image. Spread the defocus and the zeros of different images
+  land at different frequencies, so the sum \(\sum_i C_i^2(k)\) that weights the reconstruction
+  never vanishes.</p>
+
+  <p>How wide does the spread have to be? The zeros sit at
+  \(k_n \approx \sqrt{n/(\lambda\,\Delta f)}\), so changing the defocus by a factor \(r\) moves
+  every zero by a factor \(\sqrt{r}\) in \(k\). Near Nyquist the zeros are closely spaced and a
+  very small defocus change already offsets them by more than their own spacing; the binding
+  requirement comes from the <em>first two or three</em> zeros, which are widely spaced. A factor
+  of two in defocus moves the first zero by \(\sqrt2 - 1 = 41\,\%\) in \(k\) &mdash; far more than
+  its width. That is the quantitative content of the conventional 0.8&ndash;2.0&nbsp;&micro;m
+  range: it is a factor of 2.5, chosen to decorrelate the low-order zeros.</p>
+
+  <p>The ends of the range are set by different physics at each end.</p>
+
+  <p><strong>The low end</strong> is set by contrast. Low defocus means little phase contrast at
+  the low frequencies that particle picking and the first rounds of alignment depend on, and few
+  Thon rings in the fitting box, which makes CTF estimation unreliable. Below about
+  0.5&nbsp;&micro;m on thin ice the fit starts to fail on a non-trivial fraction of micrographs.
+  The best modern data sets on strong specimens push to 0.3&ndash;0.8&nbsp;&micro;m and accept the
+  picking difficulty; a first data set on an unknown sample should not.</p>
+
+  <p><strong>The high end</strong> has three competing limits, and the smallest of them wins:</p>
+
+  <ol>
+    <li><em>Spatial coherence</em> (section&nbsp;4.2): \(E_{\mathrm s}\) falls as
+    \(\exp[-2\pi^{2}\alpha^{2}\Delta f^{2}k^{2}]\), which for a typical
+    \(\alpha = 0.05\ \mathrm{mrad}\) puts the half-transfer point at 2.3&nbsp;&#8491; at
+    \(\Delta f = 1.06\ \mathrm{\mu m}\).</li>
+    <li><em>CTF aliasing in the fitting box</em>: the ring spacing near \(k\) is
+    \(1/(\lambda k \Delta f)\), and it must span at least two Fourier pixels, \(2/(Na)\), for an
+    \(N\)-pixel box at \(a\) &#8491;/px. Hence \(\Delta f \le Na/(2\lambda k)\).</li>
+    <li><em>Delocalisation</em>: information at \(k\) is displaced radially by
+    \(r = \lambda\,\Delta f\,k\), so the extraction box must exceed the particle diameter plus
+    \(2r\) or you clip the very information you defocused to obtain.</li>
+  </ol>
+
+  <div class="box worked">
+    <div class="hd">Example 14.4 &mdash; Choosing the defocus range for a 2.3&nbsp;&#8491; target,
+      and why not overfocus</div>
+    <div class="bd">
+      <p><b>Problem.</b> Apoferritin (125&nbsp;&#8491; across) at 300&nbsp;kV,
+      \(C_s = 2.7\ \mathrm{mm}\), \(a = 0.83\ \mathrm{\mathring A/px}\), CTF fitted in a 512-pixel
+      box, illumination semi-angle \(\alpha = 0.05\ \mathrm{mrad}\). Target 2.3&nbsp;&#8491;.
+      (a) Set the defocus range and the extraction box. (b) The same images taken at
+      \(-1.0\ \mathrm{\mu m}\) instead of \(+1.0\ \mathrm{\mu m}\): what breaks?</p>
+
+      <p><b>Solution (a).</b> Nyquist is \(2a = 1.66\ \mathrm{\mathring A}\), so the target at
+      2.3&nbsp;&#8491; sits at 72&nbsp;% of Nyquist &mdash; acceptable. Take the three high-end
+      limits at \(k = 1/2.3 = 0.435\ \mathrm{\mathring A^{-1}}\):</p>
+      <ul>
+        <li>Coherence: \(\Delta f \le 1.06\ \mathrm{\mu m}\) for \(E_{\mathrm s} \ge 0.5\).</li>
+        <li>Aliasing: \(\Delta f \le Na/(2\lambda k) = 512\times0.83/(2\times0.01969\times0.435)
+            = 2.48\ \mathrm{\mu m}\) at the target, and 1.79&nbsp;&micro;m if you insist on
+            fitting rings all the way to Nyquist.</li>
+        <li>Delocalisation at \(\Delta f = 1.2\ \mathrm{\mu m}\) and \(k_{\mathrm{Nyq}} = 0.602\):
+            \(r = 0.01969\times 12\,000\times 0.602 = 142\ \mathrm{\mathring A}\), so the box must
+            exceed \(125 + 2\times142 = 410\ \mathrm{\mathring A} = 494\) px.</li>
+      </ul>
+      <p>Coherence binds. Centre the range just below its limit and spread it by a factor of two:
+      <b>0.7&ndash;1.6&nbsp;&micro;m</b>, typically as a list of four or five values cycled hole by
+      hole. Box: 512 px, which also matches the aliasing requirement.</p>
+
+      <p><b>Solution (b).</b> With our sign convention (underfocus positive) the aberration
+      function is \(\chi = \pi\lambda k^{2}(\tfrac12 C_s\lambda^{2}k^{2} - \Delta f)\). Underfocus
+      makes the two terms oppose, which is what keeps \(\chi\) small over a broad band; overfocus
+      makes them add. Numerically, at \(+1.0\ \mathrm{\mu m}\) the CTF has 58 zeros below
+      1.67&nbsp;&#8491;, at \(-1.0\ \mathrm{\mu m}\) it has 84 &mdash; 45&nbsp;% more oscillation
+      to fit and to correct. Worse, the first passband inverts: at \(+1\ \mathrm{\mu m}\) the CTF
+      crosses zero at 94&nbsp;&#8491; and the band from 94 to 13.9&nbsp;&#8491; has one sign; at
+      \(-1\ \mathrm{\mu m}\) there is no such crossing and the entire band from 0 to
+      14.2&nbsp;&#8491; has the opposite sign, so particles appear light on dark. Template pickers,
+      2-D classification and the reconstruction conventions all assume the underfocus sign.</p>
+      <p>The fatal part is silent. The power spectrum shows \(|\mathrm{CTF}|\), which is almost
+      even in \(\Delta f\) &mdash; the only asymmetry is the \(C_s\) cross-term, worth the
+      equivalent of 0.05&nbsp;&micro;m of defocus at 3.3&nbsp;&#8491; and 0.13&nbsp;&micro;m at
+      2&nbsp;&#8491;, below the noise of a routine fit. CTFFIND4 and its relatives search a
+      positive defocus range by construction, so an overfocused micrograph is fitted with a
+      plausible positive value, and the phase flipping that follows flips precisely the wrong
+      bands.</p>
+
+      <p><b>Answer.</b> 0.7&ndash;1.6&nbsp;&micro;m, 512-pixel box; overfocus is avoided because it
+      narrows the first passband, inverts the contrast and is undetectable in the power spectrum.
+      <b>Sanity check.</b> The chosen range brackets the conventional
+      0.8&ndash;2.2&nbsp;&micro;m of Chapter&nbsp;6 on the low side, which is what you expect for a
+      sub-2.5&nbsp;&#8491; target: high-resolution work lives at lower defocus.</p>
+    </div>
+  </div>
+
+  <h2 id="ch14-s7">7. Exposure, fractionation and dose rate</h2>
+
+  <p>Four numbers have to be made mutually consistent: total dose \(D\), exposure time
+  \(t_{\exp}\), dose rate at the detector \(R\) in e&#8315;/px/s, and the number of saved
+  fractions. They are linked by the pixel size and by the detector's internal frame rate.</p>
+
+  <div class="keyeq">
+    <span class="tag">The exposure identity</span>
+    \[ R\;[\mathrm{e^-/px/s}] \;=\; \frac{D}{t_{\exp}}\,a^{2},
+       \qquad
+       \lambda_{\mathrm{coinc}} = \frac{R}{f_{\mathrm{internal}}} \]
+  </div>
+
+  <p>with \(a\) in &#8491; per camera pixel and \(f_{\mathrm{internal}}\) the camera's internal
+  counting frame rate (Chapter&nbsp;2: ~250&nbsp;fps for a Falcon&nbsp;4i in EER mode,
+  ~1500&nbsp;fps for a K3). Chapter&nbsp;2's working ceiling is
+  \(\lambda_{\mathrm{coinc}} \lesssim 0.1\), and \(\lesssim 0.05\) if you want the coincidence
+  correction to be a small perturbation rather than a load-bearing calibration.</p>
+
+  <p><strong>Total dose.</strong> 40&ndash;60&nbsp;e&#8315;/&#8491;&#178; for single particles.
+  Chapter&nbsp;9's optimal-dose analysis says the high-resolution information is almost entirely
+  carried by the first 10&ndash;15&nbsp;e&#8315;/&#8491;&#178;; everything after that buys
+  low-resolution contrast for alignment and picking, which is why the total is as high as it is
+  and why dose weighting rather than dose truncation is the right way to use it.</p>
+
+  <p><strong>Fractionation.</strong> 0.5&ndash;1.5&nbsp;e&#8315;/&#8491;&#178; per saved fraction.
+  Too coarse and the beam-induced motion within one fraction is unmodelled and blurs it
+  (Chapter&nbsp;7); too fine and each fraction is too noisy to align on its own, though
+  patch-based and Bayesian polishing approaches tolerate much finer fractionation than naive
+  whole-frame alignment. Electron-event representation (EER) sidesteps the choice: the camera
+  writes the event stream and you decide the fractionation at processing time.</p>
+
+  <p><strong>Setting the dose rate.</strong> You change \(R\) by changing the illuminated area
+  (and the spot size), not by changing the gun. This is where the tension with parallel
+  illumination bites: changing the beam diameter changes the convergence angle unless you move
+  between calibrated presets. On an instrument with a fixed set of parallel-illumination presets,
+  the dose rate is quantised, and you achieve the target total dose by adjusting
+  \(t_{\exp}\).</p>
+
+  <div class="box worked">
+    <div class="hd">Example 14.5 &mdash; A complete exposure setting on a Falcon&nbsp;4i</div>
+    <div class="bd">
+      <p><b>Problem.</b> 300&nbsp;kV Krios, Falcon&nbsp;4i, calibrated pixel size
+      \(a = 0.83\ \mathrm{\mathring A}\), total dose \(50\ \mathrm{e^-/\mathring A^{2}}\).
+      You want the exposure no longer than 3&nbsp;s (to keep the stage-settle advantage of a short
+      exposure and limit drift) and coincidence loss under 3&nbsp;%. Find the dose rate, check the
+      camera, pick the fractionation, and check the beam current implied.</p>
+
+      <p><b>Solution.</b> Required dose rate at the specimen:
+      \(D/t_{\exp} = 50/3 = 16.7\ \mathrm{e^-\mathring A^{-2}s^{-1}}\). At the camera,
+      \(R = 16.7 \times 0.83^{2} = 11.5\ \mathrm{e^-/px/s}\). With
+      \(f_{\mathrm{internal}} = 250\ \mathrm{fps}\),</p>
+      \[ \lambda_{\mathrm{coinc}} = \frac{11.5}{250} = 0.046\ \mathrm{e^-/px/frame},
+         \qquad \text{loss} = 1-\frac{1-e^{-\lambda}}{\lambda} = 2.3\,\% . \]
+      <p>Inside the 3&nbsp;% budget. Fractionation: at
+      \(1.0\ \mathrm{e^-/\mathring A^{2}}\) per fraction, 50 fractions over 3&nbsp;s is 16.7
+      fractions per second, well inside the EER stream, which records events and lets you
+      re-fractionate later. Nominal magnification:
+      \(M = 14\ \mathrm{\mu m}/0.83\ \mathrm{\mathring A} = 169\,000\times\), i.e. the
+      165&nbsp;000&times; EFTEM preset. Beam current: over a 1&nbsp;&micro;m diameter beam
+      (area \(\pi(5000\ \mathrm{\mathring A})^{2} = 7.85\times10^{7}\ \mathrm{\mathring A^{2}}\)),
+      \(16.7 \times 7.85\times10^{7} \times 1.602\times10^{-19}\ \mathrm{C} =
+      0.21\ \mathrm{nA}\).</p>
+
+      <p><b>Answer.</b> \(R = 11.5\ \mathrm{e^-/px/s}\), 3.0&nbsp;s exposure, 50 EER fractions of
+      1&nbsp;e&#8315;/&#8491;&#178;, 2.3&nbsp;% coincidence loss, about 0.2&nbsp;nA on the
+      specimen. <b>Sanity check.</b> 0.2&nbsp;nA is an unremarkable screen current for a Krios, and
+      the dose rate sits in the band Falcon&nbsp;4 users actually run. Had you wanted a 1.5&nbsp;s
+      exposure, \(R\) would double to 23&nbsp;e&#8315;/px/s, \(\lambda = 0.092\) and the loss
+      4.5&nbsp;% &mdash; still tolerable but now leaning on the camera's correction, which is
+      exactly the trade Chapter&nbsp;2 describes.</p>
+    </div>
+  </div>
+
+  <h2 id="ch14-s8">8. Throughput arithmetic and the session plan</h2>
+
+  <p>Everything above now reduces to one equation and one decision: how many movies will this
+  session produce, and is that enough?</p>
+
+  <div class="box derivation">
+    <div class="hd">Derivation &mdash; movies per hour</div>
+    <div class="bd">
+      <p>Let \(n\) be the number of exposures taken per stage position (the beam-image-shift group
+      size), \(m\) the number of exposures taken per grid square, and \(f\) the number of stage
+      positions between autofocus runs. The time charged to one movie is its own cost plus a share
+      of every serial overhead above it:</p>
+      \[ T_{\mathrm{movie}} \;=\;
+         \underbrace{t_{\mathrm{shift}} + t_{\exp} + t_{\mathrm{read}}}_{\text{per exposure}}
+         \;+\;\frac{t_{\mathrm{stage}} + t_{\mathrm{af}}/f}{n}
+         \;+\;\frac{t_{\mathrm{euc}} + t_{\mathrm{map}}}{m} ,
+         \qquad
+         \dot N = \frac{3600}{T_{\mathrm{movie}}} . \]
+      <p>The structure is Amdahl's law: the per-exposure terms are irreducible, and every lever you
+      have acts on a serial overhead divided by how many exposures it is shared over. That is why
+      image-shift group size is the dominant parameter &mdash; it is the only one that divides the
+      largest overhead, the stage move.</p>
+      <p>Typical values on a Krios: \(t_{\mathrm{shift}} \approx 1\ \mathrm{s}\) (deflector move
+      plus settle), \(t_{\exp} = 1\text{--}5\ \mathrm{s}\),
+      \(t_{\mathrm{read}} \approx 1.5\ \mathrm{s}\) (readout, save, queue),
+      \(t_{\mathrm{stage}} \approx 6\ \mathrm{s}\) (move plus settle plus drift check),
+      \(t_{\mathrm{af}} \approx 12\ \mathrm{s}\), \(t_{\mathrm{euc}} \approx 30\ \mathrm{s}\),
+      \(t_{\mathrm{map}} \approx 20\ \mathrm{s}\), \(m \approx 70\).</p>
+    </div>
+  </div>
+
+  <p>The animated widget below runs that schedule in real time so you can see where the seconds
+  actually go. Press play and watch one full cycle: the stage move and its settle, the eucentric
+  correction when the square changes, the autofocus, then the burst of beam-image-shifted
+  exposures that is the only part of the cycle producing data. The counter shows the running
+  movies-per-hour; pause at any point and drag the time slider to step through it.</p>
+
+  <div id="w14-acquire"></div>
+
+  <p>The second widget turns the same arithmetic around: you specify how many particles you need
+  and it tells you how many hours of microscope time that is, and what resolution the result
+  should support using the Rosenthal&ndash;Henderson relation of Chapter&nbsp;9 anchored on its
+  worked example.</p>
+
+  <div id="w14-plan"></div>
+
+  <div class="box worked">
+    <div class="hd">Example 14.6 &mdash; Planning a 400&nbsp;000-particle session</div>
+    <div class="bd">
+      <p><b>Problem.</b> A C1 complex gives about 200 picked particles per movie, of which
+      experience says half survive 2-D and 3-D cleaning. You want 400&nbsp;000 particles in the
+      final refinement. Collection is at nine holes per stage position with a 3&nbsp;s exposure,
+      autofocus every stage position, and the typical times above. How long is the session, and
+      what resolution should you expect at \(B = 86\ \mathrm{\mathring A^{2}}\)?</p>
+
+      <p><b>Solution.</b> Useful particles per movie \(= 200\times0.5 = 100\), so you need
+      \(400\,000/100 = 4000\) movies. From the throughput equation with \(n=9\), \(f=1\),
+      \(m=70\):</p>
+      \[ T_{\mathrm{movie}} = (1+3+1.5) + \frac{6+12}{9} + \frac{30+20}{70}
+         = 5.5 + 2.0 + 0.714 = 8.214\ \mathrm{s}
+         \;\Longrightarrow\; \dot N = \frac{3600}{8.214} = 438\ \mathrm{movies/h}. \]
+      <p>So 4000 movies takes \(4000/438 = 9.1\ \mathrm{h}\) of running, plus 40&nbsp;min of
+      screening and setup and an allowance for lost time. Resolution: with
+      \(\ln N = c + (B/2)/d^{2}\) anchored on Chapter&nbsp;9's point of 80&nbsp;000 asymmetric
+      units at 2.90&nbsp;&#8491;,</p>
+      \[ \frac{1}{d^{2}} = \frac{1}{2.90^{2}} + \frac{2}{86}\ln\frac{400\,000}{80\,000}
+         = 0.1189 + 0.0233\times1.609 = 0.1564
+         \;\Longrightarrow\; d = 2.53\ \mathrm{\mathring A}. \]
+
+      <p><b>Answer.</b> A 10-hour overnight session; expect about 2.5&nbsp;&#8491;.
+      <b>Sanity check.</b> Two cross-checks. First, the arithmetic is optimistic: real sessions
+      lose time to squares that turn out bad, autofocus failures, zero-loss-peak re-centring and
+      the occasional software stall, and deliver 70&ndash;85&nbsp;% of the predicted count &mdash;
+      so budget 11&ndash;13&nbsp;h, which is exactly why cryo-EM sessions are booked in
+      24-hour blocks. Second, note how brutal the exponential is: doubling to 800&nbsp;000
+      particles, another ten hours, buys 2.53&nbsp;&rarr;&nbsp;2.41&nbsp;&#8491;. Past a point,
+      more microscope time is the wrong intervention and a better grid is the right one.</p>
+    </div>
+  </div>
+
+  <h2 id="ch14-s9">9. EPU, SerialEM and Leginon: one session, three vocabularies</h2>
+
+  <p>The three acquisition packages do the same physics with different philosophies, and the
+  vocabulary differences cause real confusion when reading a methods section. <strong>EPU</strong>
+  (Thermo Fisher) is a wizard: a fixed, well-tested workflow with AFIS built in, excellent for
+  high-throughput single-particle production and inflexible by design. <strong>SerialEM</strong>
+  (Mastronarde, University of Colorado) is a scriptable instrument-control program with a macro
+  language; it is the de facto standard for cryo-ET and for anything unusual, and it will let you
+  do anything, including the wrong thing. <strong>Leginon</strong> (New York Structural Biology
+  Center) is a database-backed pipeline of processing nodes, strong at unattended multi-grid
+  screening and tightly coupled to Appion for on-the-fly processing.</p>
+
+  <table>
+    <caption>Table 14.4 &mdash; the same concepts in three vocabularies. Terms vary between
+    versions; these are the ones you will meet most often.</caption>
+    <thead><tr><th>Concept</th><th>EPU</th><th>SerialEM</th><th>Leginon</th></tr></thead>
+    <tbody>
+      <tr><td>Whole-grid map</td><td>Atlas</td><td>Low-mag montage / Navigator map</td><td>Grid atlas</td></tr>
+      <tr><td>Square-level map</td><td>GridSquare image</td><td>Medium-mag map</td><td>Square targeting image</td></tr>
+      <tr><td>Hole-level map</td><td>Hole/Eucentric image</td><td>View image, "Realign to Item"</td><td>Hole targeting image</td></tr>
+      <tr><td>Set of magnification/dose settings</td><td>Presets (Atlas, GridSquare, Hole, Data)</td>
+          <td>Low Dose areas (Search, View, Focus, Trial, Record)</td><td>Presets manager (gr, sq, hl, fc, en)</td></tr>
+      <tr><td>Finding holes automatically</td><td>Automatic hole selection (size, spacing)</td>
+          <td>Hole finder / "Add grid of points"</td><td>Hole finder with ice-thickness filter</td></tr>
+      <tr><td>Where the exposure goes</td><td>Template with acquisition and autofocus areas</td>
+          <td>Navigator items; Multiple Record positions</td><td>Target templates</td></tr>
+      <tr><td>Multi-hole image shift</td><td>AFIS / image-shift groups</td><td>Multiple Records, "multishot"</td>
+          <td>Multi-target image shift</td></tr>
+      <tr><td>Defocus variation</td><td>Defocus list</td><td>Defocus offset / script</td><td>Defocus targets per preset</td></tr>
+      <tr><td>Automation unit</td><td>"Run" over selected squares</td><td>"Acquire at Items" + macro</td>
+          <td>Queued application with nodes</td></tr>
+    </tbody>
+  </table>
+
+  <p>Three vocabulary traps are worth memorising. SerialEM's <em>Trial</em> is not a trial
+  exposure of your target, it is a scratch area used for drift and shift measurement at Record
+  dose. EPU's <em>Hole</em> preset is a magnification level, not a selection of holes. And
+  "defocus" in Leginon preset dialogues is the defocus <em>offset</em> applied to a preset, which
+  is not the same as the target defocus of the exposure.</p>
+
+  <h2 id="ch14-s10">10. What goes wrong, and what it looks like in the data</h2>
+
+  <p>Most of the value of understanding a session comes at three in the morning, when the
+  throughput is fine and the data are bad. The failures below have distinct signatures, and the
+  signature is almost always visible in the motion traces and the power spectra long before it is
+  visible in a reconstruction.</p>
+
+  <table>
+    <caption>Table 14.5 &mdash; failure modes and their signatures.</caption>
+    <thead><tr><th>Failure</th><th>Signature in the data</th><th>Response</th></tr></thead>
+    <tbody>
+      <tr><td>Stage drift</td>
+          <td>Motion traces show a large, monotonic ramp over the whole movie rather than the
+          exponential decay of normal beam-induced motion; Thon rings attenuated along one
+          direction; the effect is worst on the first exposure after a stage move</td>
+          <td>Increase the delay after stage shift; check for a thermal transient after loading
+          or after a cryogen top-up; verify the drift threshold is actually enforced</td></tr>
+      <tr><td>Charging on a poor support</td>
+          <td>Very large displacement in the first 1&ndash;2 fractions that decays fast, often
+          radially outward from the illuminated spot; worse on thick carbon and near hole edges;
+          occasional discrete image jumps mid-exposure</td>
+          <td>Gold or ultrathin-carbon supports; smaller beam; pre-irradiation of the square; check
+          the grid is properly grounded in its clip ring</td></tr>
+      <tr><td>Ice contamination build-up</td>
+          <td>Measured thickness rising over the session on revisited squares; increasing count of
+          dark specks; falling fraction of usable holes with time of night</td>
+          <td>Check the cold trap/anticontaminator and the autoloader vacuum; prefer freshly
+          cooled sessions for critical grids; collect the best squares first</td></tr>
+      <tr><td>Energy-filter (zero-loss) drift</td>
+          <td>Mean counts per micrograph falling slowly over hours; shading or a vignette
+          developing on one side of the image; the slit-in/slit-out ratio changing</td>
+          <td>Re-centre the zero-loss peak every 1&ndash;4&nbsp;h (most packages will do it
+          automatically); re-tune the filter if the shading does not clear</td></tr>
+      <tr><td>Objective-aperture contamination</td>
+          <td>Astigmatism that creeps up over the session rather than jumping; slow image drift
+          that does not correlate with the stage; occasionally an asymmetric shadow at one image
+          edge</td>
+          <td>Retract and bake the aperture, or move to a fresh aperture hole; re-tune
+          astigmatism</td></tr>
+      <tr><td>Crystalline ice</td>
+          <td>Sharp powder rings in the power spectrum near 3.9, 3.7 and 3.4&nbsp;&#8491; (and
+          2.25&nbsp;&#8491;) on top of the broad vitreous halo; faceted black patches at square
+          level</td>
+          <td>Abandon the square; if grid-wide, the problem is in plunging or transfer, not in
+          the microscope (Chapter&nbsp;3)</td></tr>
+      <tr><td>Off-eucentric collection</td>
+          <td>Fitted defocus systematically offset and correlated with position in the square;
+          per-group magnification refinement finding real, structured differences</td>
+          <td>Re-do eucentric per square; check that the routine is actually running and
+          converging, not timing out</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box example">
+    <div class="hd">Example 14.7 &mdash; A diagnosis at three in the morning</div>
+    <div class="bd">
+      <p><b>Situation.</b> Eight hours into a session the throughput is unchanged at 430 movies/h,
+      but the on-the-fly processing shows the CTF fit resolution degrading from 3.2&nbsp;&#8491;
+      to 5&nbsp;&#8491; over the last two hours. The motion traces look normal. The mean counts per
+      micrograph have fallen by 11&nbsp;%. The astigmatism reported by the fit has grown from
+      60&nbsp;&#8491; to 190&nbsp;&#8491;.</p>
+      <p><b>Reading it.</b> Normal motion traces exclude drift and charging. Falling counts with
+      unchanged exposure settings points at the illumination path or the filter; an 11&nbsp;% fall
+      is the right size for a zero-loss peak drifting partly out of a 20&nbsp;eV slit. But the
+      growing astigmatism is not explained by the filter, and a filter problem alone would not
+      degrade the CTF fit by that much. Two things are happening at once, and the second &mdash;
+      astigmatism creeping up smoothly over hours together with a slow loss of intensity &mdash; is
+      the classic picture of a contaminating objective aperture charging up.</p>
+      <p><b>Action.</b> Re-centre the zero-loss peak (two minutes, recovers the counts), then
+      retract the objective aperture and re-check: if the astigmatism falls back towards
+      60&nbsp;&#8491; with the aperture out, move to a clean aperture position or run without one
+      and accept the small contrast loss. Re-tune astigmatism either way. The two hours of data
+      collected at 5&nbsp;&#8491; CTF fit are not wasted &mdash; they are simply a lower-quality
+      optics group &mdash; but they should be refined separately, and a per-group astigmatism
+      and beam tilt will recover most of what was lost.</p>
+    </div>
+  </div>
+
+  <h2 id="ch14-s11">Recap and self-test</h2>
+  <ul class="chk-list">
+    <li>The session is a search over \(6\times10^{7}\) in area under a deadline; the four-level
+    magnification hierarchy exists to make that search affordable, and spends under
+    1&nbsp;e&#8315;/&#8491;&#178; doing it.</li>
+    <li>The log-ratio thickness measurement is \(t = \Lambda_{\mathrm{in}}
+    \ln(I_{\mathrm{unf}}/I_{\mathrm{zlp}})\) with a slit-transmission correction; with a vacuum
+    reference instead it is \(\Lambda_{\mathrm{tot}}\), a different number by a factor 2.2.</li>
+    <li>Ice should be the particle plus 10&ndash;20&nbsp;nm. The SNR penalty for 100&nbsp;nm
+    instead of 30&nbsp;nm is 19&nbsp;% filtered, worth a factor 1.5 in particle count &mdash; real
+    but less than plural scattering and particle exclusion.</li>
+    <li>Eucentric height is a defocus error and, once autofocus removes it, a magnification error
+    of 0.037&nbsp;% per micrometre.</li>
+    <li>Parallel illumination is invisible when wrong: the spatial-coherence envelope caps the
+    usable defocus at roughly 1&nbsp;&micro;m for 2.3&nbsp;&#8491; at
+    \(\alpha = 0.05\ \mathrm{mrad}\), and no image artefact tells you.</li>
+    <li>Beam-image shift induces coma linearly in shift distance; the damage is set by the spread
+    of beam tilt <em>within an optics group</em>, and the group-averaged transfer is
+    \(2J_1(a)/a\).</li>
+    <li>A defocus range of about a factor 2.5 decorrelates the low-order CTF zeros; the high end
+    is capped by coherence, aliasing and delocalisation, whichever is smallest. Overfocus inverts
+    the contrast and is invisible in the power spectrum.</li>
+    <li>Throughput is Amdahl's law: every lever divides a serial overhead by the number of
+    exposures sharing it, and the image-shift group size is the lever that divides the
+    biggest one.</li>
+  </ul>
+
+  <div class="box example"><div class="hd">Self-test</div><div class="bd">
+    <ol>
+      <li>Your filtered and unfiltered images give a ratio of 1.45 and your slit transmission is
+      0.80. What is the ice thickness?
+      <em>(answer: correct first &mdash; the transmission-corrected ratio is
+      \(1.45\times0.80 = 1.16\), so \(t = 350\ln(1.16) = 52\ \mathrm{nm}\). Forgetting the
+      correction gives 130&nbsp;nm.)</em></li>
+      <li>At \(\pm 15^\circ\) a feature moves by 0.30&nbsp;&micro;m between the two images. How far
+      off eucentric are you, and would autofocus alone have fixed the problem?
+      <em>(answer: \(0.30/(2\sin15^\circ) = 0.58\ \mathrm{\mu m}\); autofocus would have removed
+      the defocus but at the cost of a 0.02&nbsp;% magnification offset &mdash; at this size,
+      negligible. At 5&nbsp;&micro;m it would not be.)</em></li>
+      <li>You are offered a choice between collecting at 3&nbsp;&micro;m image shift with all
+      micrographs in one optics group, and 6&nbsp;&micro;m with sixteen groups. Which gives the
+      better map, and why? <em>(answer: 6&nbsp;&micro;m with sixteen groups. What attenuates the
+      average is the spread of beam tilt within a group, not the absolute shift; sixteen groups
+      over 6&nbsp;&micro;m span about 1.5&nbsp;&micro;m each, less than the single 3&nbsp;&micro;m
+      group, and each group's mean tilt is refined away.)</em></li>
+      <li>Your detector's internal frame rate is 250&nbsp;fps, your pixel size is
+      1.1&nbsp;&#8491;, and you want \(\lambda_{\mathrm{coinc}} \le 0.05\). What is the shortest
+      exposure that delivers 45&nbsp;e&#8315;/&#8491;&#178;?
+      <em>(answer: \(R \le 0.05\times250 = 12.5\ \mathrm{e^-/px/s}\), so the specimen dose rate is
+      \(12.5/1.1^{2} = 10.3\ \mathrm{e^-\mathring A^{-2}s^{-1}}\) and
+      \(t_{\exp} \ge 45/10.3 = 4.4\ \mathrm{s}\).)</em></li>
+      <li>Throughput is 440 movies/h at nine holes per stage position. Your collaborator asks you
+      to add a second autofocus per stage position "to be safe". What does it cost over a 10-hour
+      session? <em>(answer: \(T_{\mathrm{movie}}\) rises by \(12/9 = 1.33\ \mathrm{s}\) to
+      9.5&nbsp;s, i.e. 378 movies/h; over 10&nbsp;h that is 620 fewer movies, about 62&nbsp;000
+      particles, or roughly 0.04&nbsp;&#8491; of final resolution at \(B=86\). Cheap insurance if
+      autofocus is actually failing; pure waste if it is not.)</em></li>
+      <li>Why can a power spectrum never tell you that your beam is tilted?
+      <em>(answer: the power spectrum is \(|\mathrm{CTF}|^{2}\), an even function of
+      \(\mathbf k\), while coma is odd &mdash; it changes sign between \(+\mathbf k\) and
+      \(-\mathbf k\) and cancels in the modulus. Odd aberrations must be refined against the
+      particle images themselves.)</em></li>
+    </ol>
+  </div></div>
+</article>
+</main>
+
+<!-- shared libraries (order matters) -->
+<script src="../../assets/vendor/katex/katex.min.js"></script>
+<script src="../../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../../assets/js/course.js"></script>
+<script src="../../assets/js/cx.js"></script>
+<script src="../../assets/data/emdb-maps.js"></script>
+<script src="../../assets/js/cxvol.js"></script>
+<script src="../../assets/js/cxs.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<!-- this chapter's interactives -->
+<script src="widgets.js"></script>
+</body>
+</html>
