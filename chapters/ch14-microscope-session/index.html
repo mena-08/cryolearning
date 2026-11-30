@@ -133,8 +133,8 @@
     <div class="hd">Derivation &mdash; why the log of a ratio, and which mean free path belongs in it</div>
     <div class="bd">
       <p>Let \(n_0\) electrons per unit area reach the specimen. Two independent removal processes
-      act on them before they are counted (Chapter&nbsp;5). Elastic scattering through an angle
-      larger than the objective aperture removes a fraction, leaving
+      act on them before they are counted (Chapter&nbsp;5). In an idealised model rejecting
+      all elastic scattering, the remaining population is
       \(n_{\mathrm{ap}} = n_0\,e^{-t/\Lambda_{\mathrm{el}}}\). Of those that pass the aperture, the
       ones that lost energy are removed by the slit, leaving
       \(n_{z} = n_0\,e^{-t/\Lambda_{\mathrm{el}}}\,e^{-t/\Lambda_{\mathrm{in}}}\).</p>
@@ -148,8 +148,8 @@
       in both images and cancel exactly. That is the whole point of the method: neither image alone
       measures anything, because you do not know \(n_0\).</p>
       <p><b>What does not cancel.</b> Inserting the slit also costs transmission for purely
-      instrumental reasons &mdash; filter alignment, scattering at the slit edges &mdash; typically
-      15&ndash;20&nbsp;% (Chapter&nbsp;5 uses 80&nbsp;% transmission). That factor must be measured
+      instrumental reasons &mdash; filter alignment or clipping, for example.
+      Chapter&nbsp;5 assumes 80&nbsp;% transmission for illustration. That factor must be measured
       over vacuum and divided out. Skip it and you add
       \(\ln(1/0.8) = 0.223\) to every \(t/\Lambda_{\mathrm{in}}\), which at
       \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\) is a spurious <b>78&nbsp;nm of ice</b> on every
@@ -159,10 +159,11 @@
       \(I_{\mathrm{vac}} \propto n_0\) and, in the zero-loss image,
       \(t = \Lambda_{\mathrm{tot}}\ln(I_{\mathrm{vac}}/I_{\mathrm{ice}})\) with
       \(\Lambda_{\mathrm{tot}}^{-1} = \Lambda_{\mathrm{el}}^{-1}+\Lambda_{\mathrm{in}}^{-1}\).
-      This is a genuinely different mean free path: at 300&nbsp;kV, 162&nbsp;nm rather than
-      350&nbsp;nm. Using \(\Lambda_{\mathrm{in}}\) with a vacuum reference overestimates the
-      thickness by a factor \(350/162 = 2.2\), and this confusion is common enough in the
-      literature that you should always ask which reference a quoted thickness used.</p>
+      In the illustrative model that rejects all elastically scattered electrons,
+      \(\Lambda_{\mathrm{tot}} = (1/575+1/350)^{-1} = 218\ \mathrm{nm}\).
+      Using 350&nbsp;nm instead would overestimate thickness by \(350/218 = 1.61\).
+      A real objective aperture accepts some elastic scattering, so its apparent removal
+      coefficient must be calibrated rather than equated to the total elastic mean free path.</p>
     </div>
   </div>
 
@@ -171,11 +172,11 @@
     <p>\(\Lambda_{\mathrm{in}}\) is not a constant of nature and it is not even a property of ice
     alone &mdash; it depends on the collection semi-angle set by your objective aperture and on the
     slit width, because a wider slit lets low-loss electrons through and makes the apparent mean
-    free path longer. Published 300&nbsp;kV values for vitreous ice span
-    320&nbsp;nm (Yesibolati et al., 2020) to 395&nbsp;nm (Rice et al., 2018, for a 20&nbsp;eV slit
-    on a Krios); this course uses 350&nbsp;nm. That &plusmn;12&nbsp;% spread propagates linearly
-    into every thickness you quote. Report the \(\Lambda\) you used, and compare thicknesses only
-    between measurements that used the same one.</p>
+    free path longer. <a class="cite" href="../../resources/references.html#ref-rice-2018-routine">Rice et al. (2018)</a> measured 395&nbsp;&plusmn;&nbsp;11&nbsp;nm
+    at 300&nbsp;kV with a 15&nbsp;eV slit, and 435&nbsp;&plusmn;&nbsp;30&nbsp;nm with a 20&nbsp;eV slit.
+    <a class="cite" href="../../resources/references.html#ref-yesibolati-2020-electron">Yesibolati et al. (2020)</a> studied liquid water, not vitreous ice.
+    This course uses 350&nbsp;nm as a stated teaching input, not an instrument calibration.
+    Calibrate the apparent mean free path before quoting experimental ice thicknesses.</p>
   </div>
 
   <div class="box worked">
@@ -195,9 +196,9 @@
       \(\ln(8420/5890) = \ln(1.4295) = 0.3574\) and reported \(t = 125\ \mathrm{nm}\) &mdash; more
       than twice the truth, and on the wrong side of every decision you would then make.</p>
 
-      <p><b>Answer.</b> \(t = 56\ \mathrm{nm}\), with a systematic uncertainty of roughly
-      &plusmn;12&nbsp;% (i.e. 49&ndash;63&nbsp;nm) from the choice of \(\Lambda_{\mathrm{in}}\)
-      alone, on top of a few per cent of counting and gain error.
+      <p><b>Answer.</b> \(t = 56\ \mathrm{nm}\) for the assumed 350&nbsp;nm mean free path.
+      Its fractional calibration uncertainty transfers directly to the thickness, in addition
+      to counting and gain errors; the numbers given do not specify that uncertainty.
       <b>Sanity check.</b> A zero-loss fraction of \(e^{-0.159} = 0.85\) means 15&nbsp;% of the
       electrons that got through the aperture lost energy &mdash; consistent with Chapter&nbsp;5's
       Table&nbsp;5.2, which gives about 13&nbsp;% inelastic at 50&nbsp;nm. The measurement is
@@ -254,9 +255,9 @@
   same physics, and reports the SNR and particle-count penalty. Work it the way you would work a
   real session: set a thickness, look at the two panels, guess, then read the number. The ice,
   the carbon, the contamination and the noise are simulated from
-  \(\Lambda_{\mathrm{el}} = 300\ \mathrm{nm}\) and \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\);
+  \(\Lambda_{\mathrm{el}} = 575\ \mathrm{nm}\) and \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\);
   the particles are not, being projections of the real deposited density of human apoferritin,
-  <strong>EMD-68809</strong>, rescaled to the particle diameter you select. Note how little
+  <strong><a class="cite" href="../../resources/references.html#ref-yang-2026-ultra">EMD-68809</a> (<a href="https://www.ebi.ac.uk/emdb/EMD-68809">entry</a>)</strong>, rescaled to the particle diameter you select. Note how little
   difference there is between the 20&nbsp;nm and 45&nbsp;nm panels at square level &mdash; that is
   the honest limit of judging thin ice by eye, and the reason the filtered measurement exists.</p>
 
@@ -370,7 +371,7 @@
     absorbed into your pixel-size calibration (silently making that calibration wrong, which
     matters when you fit an atomic model). A \(z\) offset that <em>varies</em> across the grid
     produces a pixel size that varies between micrographs, and that is one of the things
-    per-optics-group magnification refinement in RELION and cryoSPARC exists to clean up.</li>
+    per-optics-group magnification refinement in <a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">RELION</a> and <a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">cryoSPARC</a> exists to clean up.</li>
     <li><strong>Image-shift calibrations are height-dependent.</strong> Beam-image shift targeting
     computed at the wrong height misses hole centres by hundreds of nanometres, which on a
     1.2&nbsp;&micro;m hole means exposing the carbon rim.</li>
@@ -398,10 +399,9 @@
 
       <p><b>Answer.</b> 3.6&nbsp;&micro;m of height error; 0.13&nbsp;% magnification mismatch;
       a sub-&#8491;ngstr&ouml;m but non-negligible blurring that per-group magnification refinement
-      can recover. <b>Sanity check.</b> 0.13&nbsp;% is the same order as the anisotropic
-      magnification corrections routinely found in published refinements
-      (Zivanov et al., 2020), which is reassuring: this is a real effect of the size the field
-      reports, not a derivation error.</p>
+      can recover. <b>Sanity check.</b> <a class="cite" href="../../resources/references.html#ref-zivanov-2020-estimation">Zivanov et al. (2020)</a> demonstrate
+      refinement of magnification anisotropy from cryo-EM data. That supports the correction
+      strategy, but does not establish 0.13&nbsp;% as a routine instrumental value.</p>
     </div>
   </div>
 
@@ -447,7 +447,7 @@
     stalls at 3.4&nbsp;&#8491; for reasons nobody can name. The envelope is a smooth exponential;
     it has no visible edge. The only defences are to use the calibrated parallel preset, to
     re-check it when the beam diameter changes, and &mdash; if a data set is mysteriously limited
-    &mdash; to plot the Rosenthal&ndash;Henderson line (Chapter&nbsp;9) and look at the B-factor.</p>
+    &mdash; to plot the <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson</a> line (Chapter&nbsp;9) and look at the B-factor.</p>
   </div>
 
   <h3>4.3 Objective astigmatism</h3>
@@ -458,7 +458,7 @@
   modern routines do it automatically from a CTF fit.</p>
 
   <p>The thing to understand is that astigmatism is <em>even</em> in \(\mathbf k\), so it is fully
-  visible in the power spectrum and is fitted per micrograph by CTFFIND4, Gctf or patch CTF as a
+  visible in the power spectrum and is fitted per micrograph by <a class="cite" href="../../resources/references.html#ref-rohou-2015-ctffind">CTFFIND4</a>, <a class="cite" href="../../resources/references.html#ref-zhang-2016-gctf">Gctf</a> or patch CTF as a
   matter of routine. Chapter&nbsp;6 notes that residual astigmatism after fitting is usually under
   100&nbsp;&#8491;, and a fitted astigmatism is a corrected astigmatism. What actually hurts is:
   astigmatism large enough that the zeros fan far apart in azimuth, so that in some directions the
@@ -565,19 +565,19 @@
       reconstruction would be distorted, but a single refined parameter removes it. The damage
       comes from \(\boldsymbol\tau\) <em>varying</em> within the set, because then the
       contributions add with random relative phases.</p>
-      <p>Take a group of holes filling a disc of radius \(s_{\max}\) about the stage position, so
-      the azimuth \(\phi_\tau\) is uniform and the magnitude \(s\) has density \(2s/s_{\max}^2\).
+      <p>Take a group of holes filling a disc of radius \(s_{\mathrm{max}}\) about the stage position, so
+      the azimuth \(\phi_\tau\) is uniform and the magnitude \(s\) has density \(2s/s_{\mathrm{max}}^2\).
       Averaging the complex contribution \(e^{i\delta}\) over azimuth gives a Bessel function,</p>
-      \[ \langle e^{i\delta}\rangle_\phi = J_0\!\big(a(k)\,s/s_{\max}\cdot\!\big)
+      \[ \langle e^{i\delta}\rangle_\phi = J_0\!\big(a(k)\,s/s_{\mathrm{max}}\cdot\!\big)
          \;\rightarrow\; \text{over the disc}\quad
-         A(k) = \int_0^1 2u\,J_0\!\big(a_{\max}(k)\,u\big)\,\mathrm du
-              = \frac{2 J_1\!\big(a_{\max}(k)\big)}{a_{\max}(k)} , \]
-      <p>with \(a_{\max}(k) = 2\pi C_s \lambda^{2} k^{3}\beta s_{\max}\). This is the same
+         A(k) = \int_0^1 2u\,J_0\!\big(a_{\mathrm{max}}(k)\,u\big)\,\mathrm du
+              = \frac{2 J_1\!\big(a_{\mathrm{max}}(k)\big)}{a_{\mathrm{max}}(k)} , \]
+      <p>with \(a_{\mathrm{max}}(k) = 2\pi C_s \lambda^{2} k^{3}\beta s_{\mathrm{max}}\). This is the same
       Airy-disc form that appears in diffraction from a circular aperture, for the same
-      mathematical reason. It equals 1 at \(a_{\max}=0\), falls to 0.5 at \(a_{\max} = 2.215\) and
-      first vanishes at \(a_{\max} = 3.832\). Define the <em>uncorrected-coma resolution ceiling</em>
+      mathematical reason. It equals 1 at \(a_{\mathrm{max}}=0\), falls to 0.5 at \(a_{\mathrm{max}} = 2.215\) and
+      first vanishes at \(a_{\mathrm{max}} = 3.832\). Define the <em>uncorrected-coma resolution ceiling</em>
       as the \(d = 1/k\) at which \(A = 0.5\):</p>
-      \[ d_{1/2} = \left(\frac{2\pi C_s\lambda^{2}\,\beta\,s_{\max}}{2.215}\right)^{1/3} . \]
+      \[ d_{1/2} = \left(\frac{2\pi C_s\lambda^{2}\,\beta\,s_{\mathrm{max}}}{2.215}\right)^{1/3} . \]
       <p>Assumptions: small-angle expansion of \(\chi\) (first order in \(\tau\)), a uniform
       distribution of holes over the disc, and no refinement. All three are optimistic in
       different directions, so treat \(d_{1/2}\) as an order-of-magnitude boundary, not a cliff.</p>
@@ -585,7 +585,7 @@
   </div>
 
   <p>Put numbers in it. With \(\beta = 0.1\ \mathrm{mrad/\mu m}\) and a 4&nbsp;&micro;m shift
-  radius, \(\tau_{\max} = 0.4\ \mathrm{mrad}\); the coma phase is 0.97&nbsp;rad at 3&nbsp;&#8491;
+  radius, \(\tau_{\mathrm{max}} = 0.4\ \mathrm{mrad}\); the coma phase is 0.97&nbsp;rad at 3&nbsp;&#8491;
   and 3.3&nbsp;rad at 2&nbsp;&#8491;, and \(A = 0.5\) at <b>2.28&nbsp;&#8491;</b>. The same
   geometry with AFIS-class compensation (\(\beta = 0.01\)) puts the ceiling at 1.06&nbsp;&#8491;,
   i.e. nowhere near anything you will reach. Double the shift radius to 8&nbsp;&micro;m
@@ -602,7 +602,7 @@
     from 2.3&nbsp;&#8491; to 1.3&nbsp;&#8491;. Collecting at 8&nbsp;&micro;m with well-resolved
     optics groups beats collecting at 4&nbsp;&micro;m with everything pooled. The requirement is
     that the acquisition software records the image-shift position for every movie &mdash; which
-    EPU, SerialEM and Leginon all do, though the field is in a different place in each.</p>
+    EPU, SerialEM and <a class="cite" href="../../resources/references.html#ref-suloway-2005-automated">Leginon</a> all do, though the field is in a different place in each.</p>
   </div>
 
   <div id="w14-bis"></div>
@@ -703,12 +703,12 @@
   <h2 id="ch14-s7">7. Exposure, fractionation and dose rate</h2>
 
   <p>Four numbers have to be made mutually consistent: total dose \(D\), exposure time
-  \(t_{\exp}\), dose rate at the detector \(R\) in e&#8315;/px/s, and the number of saved
+  \(t_{\mathrm{exp}}\), dose rate at the detector \(R\) in e&#8315;/px/s, and the number of saved
   fractions. They are linked by the pixel size and by the detector's internal frame rate.</p>
 
   <div class="keyeq">
     <span class="tag">The exposure identity</span>
-    \[ R\;[\mathrm{e^-/px/s}] \;=\; \frac{D}{t_{\exp}}\,a^{2},
+    \[ R\;[\mathrm{e^-/px/s}] \;=\; \frac{D}{t_{\mathrm{exp}}}\,a^{2},
        \qquad
        \lambda_{\mathrm{coinc}} = \frac{R}{f_{\mathrm{internal}}} \]
   </div>
@@ -737,7 +737,7 @@
   illumination bites: changing the beam diameter changes the convergence angle unless you move
   between calibrated presets. On an instrument with a fixed set of parallel-illumination presets,
   the dose rate is quantised, and you achieve the target total dose by adjusting
-  \(t_{\exp}\).</p>
+  \(t_{\mathrm{exp}}\).</p>
 
   <div class="box worked">
     <div class="hd">Example 14.5 &mdash; A complete exposure setting on a Falcon&nbsp;4i</div>
@@ -749,7 +749,7 @@
       camera, pick the fractionation, and check the beam current implied.</p>
 
       <p><b>Solution.</b> Required dose rate at the specimen:
-      \(D/t_{\exp} = 50/3 = 16.7\ \mathrm{e^-\mathring A^{-2}s^{-1}}\). At the camera,
+      \(D/t_{\mathrm{exp}} = 50/3 = 16.7\ \mathrm{e^-\mathring A^{-2}s^{-1}}\). At the camera,
       \(R = 16.7 \times 0.83^{2} = 11.5\ \mathrm{e^-/px/s}\). With
       \(f_{\mathrm{internal}} = 250\ \mathrm{fps}\),</p>
       \[ \lambda_{\mathrm{coinc}} = \frac{11.5}{250} = 0.046\ \mathrm{e^-/px/frame},
@@ -787,7 +787,7 @@
       positions between autofocus runs. The time charged to one movie is its own cost plus a share
       of every serial overhead above it:</p>
       \[ T_{\mathrm{movie}} \;=\;
-         \underbrace{t_{\mathrm{shift}} + t_{\exp} + t_{\mathrm{read}}}_{\text{per exposure}}
+         \underbrace{t_{\mathrm{shift}} + t_{\mathrm{exp}} + t_{\mathrm{read}}}_{\text{per exposure}}
          \;+\;\frac{t_{\mathrm{stage}} + t_{\mathrm{af}}/f}{n}
          \;+\;\frac{t_{\mathrm{euc}} + t_{\mathrm{map}}}{m} ,
          \qquad
@@ -797,7 +797,7 @@
       image-shift group size is the dominant parameter &mdash; it is the only one that divides the
       largest overhead, the stage move.</p>
       <p>Typical values on a Krios: \(t_{\mathrm{shift}} \approx 1\ \mathrm{s}\) (deflector move
-      plus settle), \(t_{\exp} = 1\text{--}5\ \mathrm{s}\),
+      plus settle), \(t_{\mathrm{exp}} = 1\text{--}5\ \mathrm{s}\),
       \(t_{\mathrm{read}} \approx 1.5\ \mathrm{s}\) (readout, save, queue),
       \(t_{\mathrm{stage}} \approx 6\ \mathrm{s}\) (move plus settle plus drift check),
       \(t_{\mathrm{af}} \approx 12\ \mathrm{s}\), \(t_{\mathrm{euc}} \approx 30\ \mathrm{s}\),
@@ -859,12 +859,12 @@
   <p>The three acquisition packages do the same physics with different philosophies, and the
   vocabulary differences cause real confusion when reading a methods section. <strong>EPU</strong>
   (Thermo Fisher) is a wizard: a fixed, well-tested workflow with AFIS built in, excellent for
-  high-throughput single-particle production and inflexible by design. <strong>SerialEM</strong>
+  high-throughput single-particle production and inflexible by design. <strong><a class="cite" href="../../resources/references.html#ref-mastronarde-2005-automated">SerialEM</a></strong>
   (Mastronarde, University of Colorado) is a scriptable instrument-control program with a macro
   language; it is the de facto standard for cryo-ET and for anything unusual, and it will let you
   do anything, including the wrong thing. <strong>Leginon</strong> (New York Structural Biology
   Center) is a database-backed pipeline of processing nodes, strong at unattended multi-grid
-  screening and tightly coupled to Appion for on-the-fly processing.</p>
+  screening and tightly coupled to <a class="cite" href="../../resources/references.html#ref-lander-2009-appion">Appion</a> for on-the-fly processing.</p>
 
   <table>
     <caption>Table 14.4 &mdash; the same concepts in three vocabularies. Terms vary between
@@ -1022,7 +1022,7 @@
       exposure that delivers 45&nbsp;e&#8315;/&#8491;&#178;?
       <em>(answer: \(R \le 0.05\times250 = 12.5\ \mathrm{e^-/px/s}\), so the specimen dose rate is
       \(12.5/1.1^{2} = 10.3\ \mathrm{e^-\mathring A^{-2}s^{-1}}\) and
-      \(t_{\exp} \ge 45/10.3 = 4.4\ \mathrm{s}\).)</em></li>
+      \(t_{\mathrm{exp}} \ge 45/10.3 = 4.4\ \mathrm{s}\).)</em></li>
       <li>Throughput is 440 movies/h at nine holes per stage position. Your collaborator asks you
       to add a second autofocus per stage position "to be safe". What does it cost over a 10-hour
       session? <em>(answer: \(T_{\mathrm{movie}}\) rises by \(12/9 = 1.33\ \mathrm{s}\) to

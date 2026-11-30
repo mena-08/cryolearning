@@ -1,7 +1,7 @@
 /* ===== Cryo-EM / Cryo-ET course : design system ===== */
 :root{
   --bg:#0d1117; --bg2:#141a22; --bg3:#1b222c; --line:#2a3340;
-  --tx:#c9d2dd; --tx2:#8b97a6; --tx3:#636e7d;
+  --tx:#c9d2dd; --tx2:#8b97a6; --tx3:#8996a8;
   --ac:#4fc3f7;        /* primary accent: cyan */
   --ac2:#ffb86c;       /* secondary: amber */
   --ac3:#7ee787;       /* green */
@@ -14,7 +14,7 @@
 }
 html[data-theme="light"]{
   --bg:#fbfaf7; --bg2:#ffffff; --bg3:#f1efe9; --line:#ddd8cc;
-  --tx:#23272e; --tx2:#5a626d; --tx3:#8a919b;
+  --tx:#23272e; --tx2:#5a626d; --tx3:#646c78;
   --ac:#0b6fa4; --ac2:#a35b00; --ac3:#1f7a3d; --ac4:#b3243a; --ac5:#6a3fb5;
 }
 *{box-sizing:border-box}
@@ -64,7 +64,7 @@ main{margin-left:var(--navw); padding:46px 54px 160px; max-width:1020px}
 #themebtn:hover,#navbtn:hover{color:var(--ac); border-color:var(--ac)}
 #readbar{position:fixed; top:0; left:var(--navw); right:0; height:2px; z-index:70; pointer-events:none}
 #readbar i{display:block; height:100%; width:0; background:var(--ac)}
-#navshade{display:none}
+#navshade{display:none; border:0; padding:0; cursor:pointer; touch-action:none}
 
 /* ---------- typography ---------- */
 .chapter{animation:fade .22s ease}
@@ -189,10 +189,21 @@ table.sym td:first-child{white-space:nowrap; width:1%}
   #readbar{left:0; top:46px}
   main{margin-left:0; padding:76px 22px 140px}
   .grid2{grid-template-columns:1fr}
-  body{overflow-x:hidden}
   table{font-size:13px}
   th,td{padding:7px 7px}
-  .wsteps .sprev{display:none}
+  .wsteps .sdots{gap:10px}
+  .wsteps .sdots button{width:15px; height:15px}
+}
+/* a phone held upright: the drawings are small, so say how to get a larger one */
+@media (max-width:600px) and (orientation:portrait){
+  .wcanvas-wrap:after{
+    content:"Small on this screen. Turn the phone sideways, or tap \2922 above, for a larger view.";
+    display:block; margin-top:8px; font-family:var(--sans); font-size:11.5px; color:var(--tx3);
+  }
+  .widget.full .wcanvas-wrap:after{display:none}
+  .wcanvas-wrap{padding:10px 6px 4px}
+  .widget > .whd .tagi{display:none}
+  .widget > .whd .wpause{margin-left:auto}
 }
 @media print{#nav,#topbar,#readbar,.chapfoot{display:none} main{margin:0}}
 
@@ -224,11 +235,20 @@ table.sym td:first-child{white-space:nowrap; width:1%}
 .donebtn.on{border-color:var(--ac3); color:var(--ac3); background:var(--bg3)}
 
 /* ---------- widget extras: pause button and step-through narration ---------- */
-.widget > .whd .wpause{
+.widget > .whd .wpause,.widget > .whd .wfull{
   margin-left:10px; cursor:pointer; background:none; border:1px solid var(--line); color:var(--tx2);
   border-radius:5px; font-size:10px; line-height:1; padding:5px 7px; font-family:var(--sans);
 }
-.widget > .whd .wpause:hover{color:var(--ac); border-color:var(--ac)}
+.widget > .whd .wfull{font-size:13px; padding:3px 7px}
+.widget > .whd .tagi + .wfull{margin-left:10px}
+.widget > .whd .wpause:hover,.widget > .whd .wfull:hover{color:var(--ac); border-color:var(--ac)}
+/* enlarged: the widget covers the window; the canvas takes the full width, or as much as the height allows */
+html.wfull-open{overflow:hidden}
+.widget.full{position:fixed; inset:0; z-index:200; margin:0; border-radius:0; overflow:auto; overscroll-behavior:contain}
+.widget.full > .whd{position:sticky; top:0; z-index:1}
+.widget.full canvas{width:100% !important; max-width:calc(max(100vh - 60px, 300px) * var(--war, 2))}
+.tablewrap{overflow-x:auto; margin:22px 0}
+.tablewrap > table{margin:0}
 .wsteps{border-top:1px solid var(--line); background:var(--bg3); padding:12px 18px 14px; font-family:var(--sans)}
 .wsteps .wsbar{display:flex; align-items:center; gap:12px}
 .wsteps .btn{

@@ -63,10 +63,17 @@
         <td>Use as few electrons as possible, and spend them only on the picture you keep (sections&nbsp;8 and 9).</td></tr>
   </table>
 
-  <p>The third problem sets the scale of everything else. The electrons that fall on a sample
-  during one ordinary cryo-EM exposure deposit a radiation dose of more than a hundred million
-  gray. A whole-body dose of about five gray is usually fatal to a person. No living thing, and
-  no single protein molecule, comes out of the microscope intact.</p>
+  <p>The third problem sets the scale of everything else. At 300&nbsp;kV, Plitzko and
+  Bollschweiler (&sect;1.10, linked below) give a mass stopping power of about
+  2.4&nbsp;MeV&nbsp;cm&sup2;/g for a vitrified specimen. One e&#8315;/&Aring;&sup2; is
+  10<sup>16</sup> electrons/cm&sup2;, so the estimated absorbed dose is
+  \(2.4\times10^{16}\times1.602\times10^{-13}\times10^3 =
+  3.84\times10^6\ \mathrm{J/kg}\), or 3.84&nbsp;million gray.
+  Here 1&nbsp;MeV = 1.602&times;10<sup>&minus;13</sup>&nbsp;J and the last factor converts
+  grams to kilograms. A 50&nbsp;e&#8315;/&Aring;&sup2; exposure therefore gives about
+  \(50\times3.84=192\) million gray, neglecting energy carried away by secondary electrons.
+  This is an energy-per-mass estimate, not a biological survival prediction; it explains why
+  damage, rather than living material, is the subject of the rest of this chapter.</p>
 
   <h2 id="p05-s2">2. The room-temperature answer: replace the water</h2>
 
@@ -102,6 +109,19 @@
   have travelled through it from top to bottom.</p>
 
   <div id="wp05-stain"></div>
+  <p>The ice simulation uses a weak-phase object with an illustrative peak of 0.1&nbsp;rad,
+  justified by the scale estimate in <a href="../ch06-ctf/index.html">chapter&nbsp;6,
+  example&nbsp;6.1</a>: \(6.53\times10^{-4}\ \mathrm{rad/(V\,\mathring A)}
+  \times2.9\ \mathrm V\times50\ \mathring A=0.095\ \mathrm{rad}\).
+  The EMDB map does not measure an absolute phase shift. Stain instead uses the aperture-loss
+  coefficients derived in <a href="../ch12-sample-quality/index.html">chapter&nbsp;12,
+  example&nbsp;12.12</a>: protein 1.308&times;10<sup>&minus;4</sup>, ice
+  9.53&times;10<sup>&minus;5</sup>, and uranyl acetate
+  5.93&times;10<sup>&minus;4</sup>&nbsp;&Aring;<sup>&minus;1</sup> at 300&nbsp;kV
+  with a 10&nbsp;mrad objective aperture. The ratio
+  \((5.93-1.308)/(1.308-0.953)\approx13\) compares <em>amplitude</em> contrast in
+  stain and ice, not stain contrast against the much stronger defocused <em>phase</em>
+  contrast. These are model-derived coefficients, not a calibration of a particular stain film.</p>
 
   <div class="grid2">
     <div class="callout note">
@@ -131,8 +151,10 @@
   of ice. That does three kinds of harm.</p>
 
   <ul>
-    <li><strong>Ice takes more room.</strong> It is about 8&nbsp;% less dense than liquid water, so
-    growing crystals push and tear whatever is between them.</li>
+    <li><strong>Ice takes more room.</strong> At &minus;160&nbsp;&deg;C its density is about
+    0.933&nbsp;g/cm&sup3; (Dubochet et al., &sect;3.6), roughly 7% below the
+    1&nbsp;g/cm&sup3; liquid-water approximation. Growing crystals can distort their
+    surroundings. Vitreous water also expands, but without growing crystal fronts.</li>
     <li><strong>Ice is pure.</strong> A growing crystal accepts only water molecules. Salts and
     proteins are swept ahead of it and end up crushed together in the gaps between crystals.</li>
     <li><strong>Ice diffracts.</strong> A crystal throws electrons into sharp, strong beams. These
@@ -145,28 +167,53 @@
   <strong>vitrification</strong>. A protein in vitreous ice is still surrounded by water molecules
   in the positions they had in solution.</p>
 
-  <p>&ldquo;Quickly enough&rdquo; means about 100&nbsp;000 to 1&nbsp;000&nbsp;000 degrees per
-  second. Try different cooling rates below. The model is a small two-dimensional patch of water,
-  and the pattern on the right is its diffraction pattern, computed from the positions of the
-  molecules you see.</p>
+  <p>&ldquo;Quickly enough&rdquo; is not one universal rate. Dubochet et al. (1988,
+  p.&nbsp;153) estimated an order of 10<sup>6</sup>&nbsp;K/s for pure water.
+  <a href="https://doi.org/10.1103/PhysRevResearch.7.013095">Mowry et al. (2025)</a>
+  measured 6.4&times;10<sup>6</sup>&nbsp;K/s in thin films, detecting crystalline fractions
+  below 0.1%. Their introduction identifies 160&ndash;232&nbsp;K as the range where
+  crystallisation can occur within tens of microseconds. Solutes and sample geometry change
+  the required rate. Try different rates below; the nucleation and growth rates in this
+  two-dimensional animation are schematic, not a fit to those experiments.</p>
+
+  <p>The ordered dots represent oxygen <em>columns</em> of hexagonal ice I<sub>h</sub>
+  viewed down the c axis, not a full water-molecule model.
+  Projecting the oxygen coordinates in <a href="https://www.crystallography.net/cod/1011023.html">COD 1011023
+  (Bernal and Fowler)</a> gives a honeycomb. With Dubochet's low-temperature cell
+  \(a=4.49\ \mathring A\), \(c=7.32\ \mathring A\), the nearest projected columns are
+  \(a/\sqrt3=2.59\ \mathring A\) apart. The simulation's frozen box is about
+  53&times;45&nbsp;&Aring;, computed from its displayed scale bar.</p>
+
+  <p>For hexagonal ice,
+  \(d_{hkl}^{-2}=4(h^2+hk+k^2)/(3a^2)+l^2/c^2\).
+  Thus the (100), (002) and (101) spacings are 3.89, 3.66 and 3.43&nbsp;&Aring;,
+  usually rounded to 3.9, 3.7 and 3.4&nbsp;&Aring;. Only the first of these appears
+  in a c-axis projection: the others require a different orientation or a powder.
+  Switch the inset to the powder reference to see all three. Vitreous ice instead has
+  a broad first maximum near 3.70&nbsp;&Aring; (Dubochet et al., table&nbsp;2).
+  The disordered two-dimensional patch illustrates loss of order; it does not reproduce
+  the full three-dimensional structure factor of glass.</p>
 
   <div id="wp05-vitrify"></div>
 
   <div class="callout insight">
     <span class="lbl">A glass is only patient, not stable</span>
-    <p>Vitreous ice would rather be crystalline. It simply cannot move. Warm it above about
-    136&nbsp;K (&minus;137&nbsp;&deg;C) and the molecules regain enough freedom to crystallise, and
-    the sample is lost for good. This is why a cryo-EM grid, once frozen, spends the rest of its
-    life in or just above liquid nitrogen: in storage, during transfer and inside the
-    microscope.</p>
+    <p>Vitreous ice is metastable. Its glass transition is near
+    136&nbsp;K (&minus;137&nbsp;&deg;C; Mowry et al., introduction), so the cold chain
+    stays below this temperature. Crystallisation is not instantaneous on crossing one
+    magic line: its rate depends strongly on temperature and preparation
+    (Dubochet et al., &sect;3.6). Keep the grid cold during storage, transfer and imaging.</p>
   </div>
 
   <h2 id="p05-s4">4. Plunge freezing, step by step</h2>
 
   <p>Such cooling rates sound extreme, but there is a simple way to reach them: make the sample very
-  thin and drop it into a very cold liquid. A layer of water 100&nbsp;nm thick has almost no heat
-  to give up, and loses it in about ten millionths of a second. The method was worked out by Jacques
-  Dubochet and his colleagues in the early 1980s, and it has hardly changed since.</p>
+  thin and drop it into a very cold liquid. For a 100&nbsp;nm water film, the
+  <a href="../ch03-specimens-and-ice/index.html">chapter&nbsp;3 heat-transfer model</a>
+  gives a surface time constant
+  \((4.2\times10^6)(10^{-7})/(2\times2\times10^4)=10.5\ \mathrm{\mu s}\);
+  internal conduction adds only about 8&nbsp;ns. This is a model estimate, not a stopwatch
+  measurement of a grid. Dubochet et al. (1988) review the early development of the method.</p>
 
   <div id="wp05-plunge"></div>
 
@@ -176,9 +223,10 @@
     on contact, and for an instant the grid is wrapped in a jacket of nitrogen gas. Gas is a poor
     conductor of heat, so the film cools tens of times more slowly, which is slow enough for ice
     crystals to form. Liquid ethane kept at about &minus;180&nbsp;&deg;C by a surrounding bath of
-    liquid nitrogen is almost a hundred degrees <em>below</em> its boiling point. The grid cannot
-    make it boil, the liquid stays in contact with the film, and the heat is gone in
-    microseconds. Switch the cryogen in the widget and compare the two cooling curves.</p>
+    liquid nitrogen is almost a hundred degrees <em>below</em> its boiling point. This
+    subcooling permits much better thermal contact than the insulating vapour layer around
+    a grid in boiling nitrogen. Switch the cryogen in the widget and compare the two
+    approximate cooling curves; both thermal resistances from chapter&nbsp;3 are included.</p>
   </div>
 
   <div class="quiz" data-answer="2">
@@ -248,11 +296,12 @@
     <p>A film 50&nbsp;nm thick is nearly all surface. In the second or so between blotting and
     freezing, a protein diffuses to the top or bottom of the film tens of thousands of times, and
     the boundary between water and air is sticky: the water-avoiding parts of a protein prefer to
-    poke out into the air. When particles have been located in three dimensions, most turn out to sit
-    at one of the two surfaces rather than in the middle. Some simply stick there in one
-    favourite pose, which leaves views missing. Others partly unfold. A trace of detergent, a thin
-    continuous support film for the particles to sit on, or a faster freezing machine are the
-    usual remedies.</p>
+    poke out into the air. <a href="https://doi.org/10.7554/eLife.34257">Noble et al. (2018)</a>
+    found approximately 90% of particles adsorbed to an air&ndash;water interface across
+    their preparations. This motivates the widget's surface fraction, not a universal
+    rule for every protein. The rim thickness is an adjustable assumption, not a fitted
+    measurement. Some particles favour one pose, leaving views missing; others partly
+    unfold. Detergents, continuous supports and faster freezing are possible remedies.</p>
   </div>
 
   <div class="quiz" data-answer="3">
@@ -367,6 +416,10 @@
   </ol>
 
   <div id="wp05-lowdose"></div>
+  <p>Search and focus default to 0.3&nbsp;e&#8315;/&Aring;&sup2; each, within the
+  0.1&ndash;0.5 range used for hole/template images and comparable autofocus exposures
+  in <a href="../ch14-microscope-session/index.html">chapter&nbsp;14</a>.
+  These are example operating choices, not instrument specifications.</p>
 
   <p>The same logic explains a rule that surprises newcomers: you never &ldquo;have a quick look&rdquo;
   at your particles at high magnification before collecting data. Looking is exposing. Whatever
@@ -379,9 +432,9 @@
     beam crosses only a few hundred nanometres, and the electrons destroy what they image.</li>
     <li>Fixing, embedding and staining solve the first two but show the stain, not the molecule.
     Negative stain gives a quick, high-contrast outline of a particle and nothing of its inside.</li>
-    <li>Water cooled faster than about 10<sup>5</sup> to 10<sup>6</sup> degrees per second becomes
-    vitreous ice: a glass with no crystals to damage the sample or diffract the beam. It must stay
-    below about 136&nbsp;K for ever after.</li>
+    <li>Pure water needs cooling rates of order millions of degrees per second to become
+    vitreous ice; the required rate depends on the sample. A glass has no crystal lattice
+    and is kept below its approximately 136&nbsp;K glass transition.</li>
     <li>Plunge freezing: glow-discharge the grid, apply 3&nbsp;&micro;L, blot to a film tens of
     nanometres thick, plunge into liquid ethane, keep under liquid nitrogen.</li>
     <li>A grid is a 3&nbsp;mm mesh, carrying a support film with micrometre-sized holes, each
@@ -407,31 +460,57 @@
     biological TEM&rdquo;, &ldquo;Sample prep: room temperature methods&rdquo;, &ldquo;Sample prep:
     methods involving freezing&rdquo;, &ldquo;Sample prep: grids&rdquo; and &ldquo;Dose
     limitations&rdquo;; Part 6: &ldquo;SPA sample prep&rdquo; (linked at the top of this page).</li>
-    <li>E. D&rsquo;Imprima, H. K. H. Fung, I. Zagoriy and J. Mahamid, &ldquo;Cryogenic Preparations of
-    Biological Specimens for Cryo-Electron Tomography&rdquo;, chapter 3 of F. F&ouml;rster and A.
-    Briegel (eds.), <em>Cryo-Electron Tomography</em>, Springer 2024: vitrification, plunge
-    freezing, the Leidenfrost effect and high-pressure freezing.</li>
-    <li>D. Singh and E. Villa, &ldquo;Cryo-Focused Ion Beam Milling of Cells&rdquo;, chapter 4 of the
-    same book; and V. Lam and E. Villa, &ldquo;Practical Approaches for Cryo-FIB Milling and
-    Applications for Cellular Cryo-Electron Tomography&rdquo;, chapter 3 of T. Gonen and B. L.
-    Nannenga (eds.), <em>CryoEM: Methods and Protocols</em>, Springer 2021: milling geometry,
-    protective platinum, rough and fine milling.</li>
+    <li>E. D&rsquo;Imprima, H. K. H. Fung, I. Zagoriy and J. Mahamid,
+    &ldquo;Cryogenic Preparations of Biological Specimens for Cryo-Electron Tomography&rdquo;,
+    in <em>Cryo-Electron Tomography</em> (2024), pp.&nbsp;85&ndash;114.
+    <a href="https://doi.org/10.1007/978-3-031-51171-4_3">doi:10.1007/978-3-031-51171-4_3</a>.
+    Vitrification, cryogens and high-pressure freezing.</li>
+    <li>D. Singh and E. Villa, &ldquo;Cryo-Focused Ion Beam Milling of Cells&rdquo;,
+    in <em>Cryo-Electron Tomography</em> (2024), pp.&nbsp;115&ndash;149.
+    <a href="https://doi.org/10.1007/978-3-031-51171-4_4">doi:10.1007/978-3-031-51171-4_4</a>.</li>
+    <li>V. Lam and E. Villa, &ldquo;Practical Approaches for Cryo-FIB Milling and Applications
+    for Cellular Cryo-Electron Tomography&rdquo;, in <em>cryoEM</em>,
+    Methods in Molecular Biology (online 2020; book 2021), pp.&nbsp;49&ndash;82.
+    <a href="https://doi.org/10.1007/978-1-0716-0966-8_3">doi:10.1007/978-1-0716-0966-8_3</a>.</li>
     <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
-    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of <em>Cryo-Electron Tomography</em>,
-    section 1.10: the stages of radiation damage and typical dose budgets.</li>
+    Optics for Cryo-Electron Tomography&rdquo;, in <em>Cryo-Electron Tomography</em> (2024),
+    pp.&nbsp;1&ndash;52. <a href="https://doi.org/10.1007/978-3-031-51171-4_1">doi:10.1007/978-3-031-51171-4_1</a>.
+    Section&nbsp;1.10: 300&nbsp;keV mass stopping power, damage stages and dose budgets.</li>
     <li>S. Gonen, &ldquo;Progress Towards CryoEM: Negative-Stain Procedures for Biological
-    Samples&rdquo;, chapter 5 of <em>CryoEM: Methods and Protocols</em>: what stain shows, its
-    resolution and its artefacts.</li>
-    <li>R. Singh, <em>Transmission Electron Microscopy Sample Preparation</em>, Springer 2024,
-    chapter 6: cryo-TEM grids, vitrification and low-dose imaging.</li>
-    <li>J. Dubochet et al., &ldquo;Cryo-electron microscopy of vitrified specimens&rdquo;,
-    <em>Quarterly Reviews of Biophysics</em> 21 (1988) 129&ndash;228: the founding description of
-    the method.</li>
+    Samples&rdquo;, in <em>cryoEM</em>, Methods in Molecular Biology
+    (online 2020; book 2021), pp.&nbsp;115&ndash;123.
+    <a href="https://doi.org/10.1007/978-1-0716-0966-8_5">doi:10.1007/978-1-0716-0966-8_5</a>.</li>
+    <li>R. Singh, &ldquo;Introduction to Cryo-TEM and Related Sample Preparation&rdquo;,
+    in <em>Transmission Electron Microscopy Sample Preparation</em> (2024), pp.&nbsp;127&ndash;156.
+    <a href="https://doi.org/10.1007/978-3-031-82967-3_6">doi:10.1007/978-3-031-82967-3_6</a>.</li>
+    <li>J. Dubochet, M. Adrian, J.-J. Chang, J.-C. Homo, J. Lepault, A. W. McDowall and P. Schultz,
+    &ldquo;Cryo-electron microscopy of vitrified specimens&rdquo;,
+    <em>Quarterly Reviews of Biophysics</em> 21 (1988), 129&ndash;228.
+    <a href="https://doi.org/10.1017/S0033583500004297">doi:10.1017/S0033583500004297</a>.
+    Section&nbsp;3.6 and table&nbsp;2: lattice parameters, diffraction spacings and densities;
+    p.&nbsp;153: the historical cooling-rate estimate.</li>
     <li>T. Grant and N. Grigorieff, &ldquo;Measuring the optimal exposure for single particle
-    cryo-EM using a 2.6&nbsp;&Aring; reconstruction of rotavirus VP6&rdquo;, <em>eLife</em> 4 (2015)
-    e06980: the critical dose at each resolution used in the dose widgets.</li>
+    cryo-EM using a 2.6&nbsp;&Aring; reconstruction of rotavirus VP6&rdquo;,
+    <em>eLife</em> 4 (2015), e06980.
+    <a href="https://doi.org/10.7554/eLife.06980">doi:10.7554/eLife.06980</a>.
+    Equation&nbsp;3 and figure&nbsp;5: the 300&nbsp;kV critical-exposure curve used here;
+    the 2.513 multiplier follows by maximising \((1-e^{-D/(2N)})/\sqrt D\).</li>
     <li>A. J. Noble et al., &ldquo;Routine single particle CryoEM sample and grid characterization
-    by tomography&rdquo;, <em>eLife</em> 7 (2018) e34257: where particles sit in the ice.</li>
+    by tomography&rdquo;, <em>eLife</em> 7 (2018), e34257.
+    <a href="https://doi.org/10.7554/eLife.34257">doi:10.7554/eLife.34257</a>.
+    Abstract and tables: approximately 90% surface adsorption, variable ice geometry.</li>
+    <li>N. J. Mowry, C. R. Kr&uuml;ger, M. Drabbels and U. J. Lorenz,
+    &ldquo;Direct measurement of the critical cooling rate for the vitrification of water&rdquo;,
+    <em>Physical Review Research</em> 7 (2025), 013095.
+    <a href="https://doi.org/10.1103/PhysRevResearch.7.013095">doi:10.1103/PhysRevResearch.7.013095</a>.
+    Introduction and results: temperatures, 6.4&times;10<sup>6</sup>&nbsp;K/s benchmark
+    and the experiment's crystallinity detection limit.</li>
+    <li>J. D. Bernal and R. H. Fowler, &ldquo;A Theory of Water and Ionic Solution, with Particular
+    Reference to Hydrogen and Hydroxyl Ions&rdquo;, <em>The Journal of Chemical Physics</em>
+    1 (1933), 515&ndash;548.
+    <a href="https://doi.org/10.1063/1.1749327">doi:10.1063/1.1749327</a>.
+    Oxygen coordinates and symmetry operators in <a href="https://www.crystallography.net/cod/1011023.cif">COD 1011023</a>
+    give the projected honeycomb topology; cell dimensions here use Dubochet's low-temperature values.</li>
   </ul>
 </article>
 </main>

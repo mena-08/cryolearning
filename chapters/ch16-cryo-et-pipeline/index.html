@@ -338,8 +338,7 @@
     <li>The lamella is typically 10&ndash;20&nbsp;&micro;m wide, 8&ndash;15&nbsp;&micro;m deep
     from the leading edge, and 100&ndash;250&nbsp;nm thick after polishing.</li>
     <li>Thin lamellae bend and bow. Stress relief is why the micro-expansion joints cut into the
-    side of a lamella (Wolff et al., 2019) help, and why a lamella that looked flat in the FIB
-    can show a 1&ndash;2&deg; local tilt gradient across the field in the TEM.</li>
+    side of a lamella (<a class="cite" href="../../resources/references.html#ref-wolff-2019-mind">Wolff et al., 2019</a>) help protect lamellae against bending and breakage during milling.</li>
   </ul>
 
   <h3>3.2 Measuring thickness, and the three standard defects</h3>
@@ -399,7 +398,7 @@
   <div class="box derivation">
     <div class="hd">Derivation &mdash; from counts and contrast to an achievable resolution</div>
     <div class="bd">
-      <p>The Rosenthal&ndash;Henderson analysis (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>) says that
+      <p>The <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson</a> analysis (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>) says that
       the resolution \(d\) reachable from \(N\) asymmetric units obeys</p>
       \[ \ln N = \frac{B}{2 d^{2}} + \text{const}, \qquad\text{i.e.}\qquad
          \frac{1}{d^{2}} = \frac{2}{B}\ln N + \text{const}. \]
@@ -469,7 +468,7 @@
 
   <p>The triage widget below puts thickness, curtaining and contamination on sliders and reports
   the transmitted fraction, the particle yield, both resolution limits and a verdict. The
-  density in the tomogram panel is real: it is the in-situ yeast 80S ribosome map EMD-57666,
+  density in the tomogram panel is real: it is the in-situ yeast 80S ribosome map <a class="cite" href="../../resources/references.html#ref-weber-2026-simplified">EMD-57666</a> (<a href="https://www.ebi.ac.uk/emdb/EMD-57666">entry</a>),
   projected into a simulated cytoplasm, with the contrast and noise scaled by the model above to
   the lamella you have dialled in. The overview panel is simulated throughout.</p>
 
@@ -507,7 +506,7 @@
   the most valuable ones &mdash; they have the shortest path through the specimen, the least
   blurring and the most reliable alignment &mdash; so they should be collected while the
   specimen is least damaged. That is the entire content of the <strong>dose-symmetric
-  scheme</strong> (Hagen, Wan &amp; Briggs, 2017): start at the pretilt-corrected zero,
+  scheme</strong> (<a class="cite" href="../../resources/references.html#ref-hagen-2017-implementation">Hagen, Wan &amp; Briggs, 2017</a>): start at the pretilt-corrected zero,
   then alternate sides in groups of two or three,
   \(0, +3, +6, -3, -6, +9, +12, -9, -12, \ldots\), so that the accumulated dose increases
   monotonically with \(|\alpha|\).</p>
@@ -536,13 +535,13 @@
   stage has backlash, and the lamella is not exactly on the rotation axis. Two approaches:</p>
 
   <ul class="chk-list">
-    <li><strong>Measured tracking</strong> (classic SerialEM low-dose, Tomo5): a separate
+    <li><strong>Measured tracking</strong> (classic <a class="cite" href="../../resources/references.html#ref-mastronarde-2005-automated">SerialEM</a> low-dose, Tomo5): a separate
     <em>tracking</em> area beside the exposure area is imaged before and after each tilt and
     cross-correlated to measure the shift; a separate <em>focus</em> area is used to re-measure
     defocus. This is robust and costs time and dose on areas you throw away &mdash; and it
     requires those areas to contain trackable features and to be far enough from the exposure
     area that their pre-exposure does not matter.</li>
-    <li><strong>Predicted tracking</strong> (PACEtomo, Eisenstein et al., 2023): fit a geometric
+    <li><strong>Predicted tracking</strong> (PACEtomo, <a class="cite" href="../../resources/references.html#ref-eisenstein-2023-parallel">Eisenstein et al., 2023</a>): fit a geometric
     model of the specimen &mdash; pretilt, rotation of the lamella relative to the tilt axis, and
     the position of each target relative to the eucentric point &mdash; and <em>predict</em>
     where each target will be and what defocus it will have at the next tilt. No tracking shots
@@ -590,15 +589,15 @@
       3.61&nbsp;&micro;m &mdash; a shift of a full ring.</p>
       <p><b>Answer.</b> 0.61&nbsp;&micro;m, and yes. <b>Consequence.</b> CTF estimation on a
       tilted image must be done in strips perpendicular to the tilt axis, or by fitting a
-      defocus <em>gradient</em> rather than a single value (CTFFIND4 with tilt, CTFPLOTTER,
-      Warp/M, or AreTomo's built-in estimator), and every subtomogram must carry its own defocus
+      defocus <em>gradient</em> rather than a single value (<a class="cite" href="../../resources/references.html#ref-xiong-2009-determination">CTFPLOTTER</a>,
+      <a class="cite" href="../../resources/references.html#ref-tegunov-2019-real">Warp</a>), and every subtomogram must carry its own defocus
       computed from its position and the tilt geometry. Ignoring the gradient costs you
       nothing above 30&nbsp;&aring; and everything below 15&nbsp;&aring;.</p>
     </div>
   </div>
 
   <p>The widget below runs a complete dose-symmetric acquisition and reconstruction on the real
-  in-situ ribosome density of EMD-57666. Press play and the stage tilts through the scheme, the
+  in-situ ribosome density of <a class="cite" href="../../resources/references.html#ref-weber-2026-simplified">EMD-57666</a>. Press play and the stage tilts through the scheme, the
   projections accumulate, and the tomogram is built by weighted back-projection one tilt at a
   time. Pause anywhere and scrub. Switching to the unidirectional scheme while watching the
   right-hand panel is the fastest way to understand why nobody uses it.</p>
@@ -613,13 +612,13 @@
   magnification and in-plane rotation per image. Two families of method:</p>
 
   <ul class="chk-list">
-    <li><strong>Fiducial alignment</strong> (IMOD <code>tiltalign</code>): 8&ndash;20 colloidal
+    <li><strong>Fiducial alignment</strong> (<a class="cite" href="../../resources/references.html#ref-mastronarde-2017-automated">IMOD</a> <code>tiltalign</code>): 8&ndash;20 colloidal
     gold beads, usually 10&nbsp;nm, are tracked through the series and a least-squares fit
     minimises the discrepancy between the measured bead positions and those predicted by the
     projection model. On a plunge-frozen specimen beads are added to the buffer; on a lamella
     they can only be applied to the <em>surface</em> after milling, so many in-situ series have
     no usable fiducials at all.</li>
-    <li><strong>Patch tracking and projection matching</strong> (IMOD patch tracking, AreTomo,
+    <li><strong>Patch tracking and projection matching</strong> (IMOD patch tracking, <a class="cite" href="../../resources/references.html#ref-zheng-2022-aretomo">AreTomo</a>,
     Warp/M): cross-correlate overlapping sub-regions between neighbouring tilts, or iteratively
     compare each tilt to a reprojection of the current reconstruction. This is what fiducial-less
     lamella data uses. AreTomo additionally solves local deformation fields, which matters
@@ -668,8 +667,8 @@
       in-situ structure better than about 15&nbsp;&aring; was obtained by <em>re-solving the
       geometry locally</em> after an initial average existed: per-particle defocus, per-particle
       position refinement against the tilt series, and per-tilt deformation models (the
-      <em>M</em> program of Tegunov et al. 2021, RELION-5's tomogram frame alignment,
-      emClarity). The global alignment's job is not to be accurate; its job is to be good enough
+      <em>M</em> program of <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. 2021</a>, <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a>'s tomogram frame alignment,
+      <a class="cite" href="../../resources/references.html#ref-himes-2018-emclarity">emClarity</a>). The global alignment's job is not to be accurate; its job is to be good enough
       that an initial reference can be built. Judge it by whether it is converging, not by
       whether its residual is small enough for your target resolution &mdash; it never will
       be.</p>
@@ -730,7 +729,7 @@
           <td>WBP with an exact radial (\(|k|\)) weighting</td></tr>
       <tr><td>CTF</td><td>Phase-flipped, or deconvolved for display</td>
           <td>Handled per particle as a 3D CTF, not baked into the tomogram</td></tr>
-      <tr><td>Denoising</td><td>Yes &mdash; cryoCARE, Topaz, IsoNet</td><td>Never</td></tr>
+      <tr><td>Denoising</td><td>Yes &mdash; cryoCARE, <a class="cite" href="../../resources/references.html#ref-bepler-2020-topaz">Topaz</a>, IsoNet</td><td>Never</td></tr>
       <tr><td>Consumer</td><td>Your eyes, segmentation software, particle picking</td>
           <td>The extraction step only</td></tr>
     </tbody>
@@ -757,14 +756,14 @@
     with an explicit, invertible transfer function. It cannot create structure that is not in
     the data; it only reweights what is there. This is the safe option and should be your
     default.</li>
-    <li><strong>Noise2Noise denoisers.</strong> cryoCARE (Buchholz et al., 2019) trains a network
+    <li><strong>Noise2Noise denoisers.</strong> cryoCARE (<a class="cite" href="../../resources/references.html#ref-buchholz-2019-cryo">Buchholz et al., 2019</a>) trains a network
     to map one half of the data to the other &mdash; two tomograms reconstructed from even and
     odd movie frames of the same tilt series. Because the two halves share signal and have
     independent noise, the network can only learn to predict the shared part, and the result is
     an estimate of the signal rather than an invention. This is a strong guarantee, but it is a
     guarantee about the <em>average</em> behaviour: individual features can still be smoothed
     away or connected up, and the network's output is not a measurement with error bars.</li>
-    <li><strong>Missing-wedge fillers.</strong> IsoNet (Liu et al., 2022) is trained to predict
+    <li><strong>Missing-wedge fillers.</strong> IsoNet (<a class="cite" href="../../resources/references.html#ref-liu-2022-isotropic">Liu et al., 2022</a>) is trained to predict
     the content of the missing wedge from the measured part, using the statistics of the data
     themselves as the prior. It works, in the sense that the output looks isotropic and membranes
     perpendicular to the beam reappear. But the wedge content is a <em>prediction from a learned
@@ -805,7 +804,7 @@
   increasing order of how much they can go wrong:</p>
 
   <ul class="chk-list">
-    <li><strong>Manual tracing</strong> in IMOD's <code>3dmod</code>, Amira, Dragonfly or
+    <li><strong>Manual tracing</strong> in IMOD's <code><a class="cite" href="../../resources/references.html#ref-kremer-1996-computer">3dmod</a></code>, Amira, Dragonfly or
     ChimeraX: contour a membrane every few slices and interpolate. Costs 2&ndash;10&nbsp;hours
     per tomogram and is the ground truth everything else is measured against. Trace the same
     tomogram twice, a week apart, before you trust your own hand.</li>
@@ -819,11 +818,10 @@
     missing wedge applied to the template so that the comparison is fair. Output is a score
     volume and an orientation volume. This is both the segmentation tool and the particle picker
     for large complexes.</li>
-    <li><strong>Supervised deep learning</strong>: EMAN2's neural-network annotation and DeePiCt
-    for general structures; MemBrain-seg, specialised for membranes and now good enough to be the
-    default; DeepFinder for multi-class particle localisation. Typical cost: annotate
+    <li><strong>Supervised deep learning</strong>: <a class="cite" href="../../resources/references.html#ref-chen-2017-convolutional">EMAN2</a>'s neural-network annotation and <a class="cite" href="../../resources/references.html#ref-deteresatrueba-2023-convolutional">DeePiCt</a>
+    for general structures; <a class="cite" href="../../resources/references.html#ref-lamm-2026-membrain">MemBrain-seg</a>, specialised for membranes; <a class="cite" href="../../resources/references.html#ref-moebel-2021-deep">DeepFinder</a> for multi-class particle localisation. Typical cost: annotate
     2&ndash;5 tomograms by hand, train, apply to a hundred.</li>
-    <li><strong>Reference-free embedding</strong>: TomoTwin embeds subvolumes into a learned
+    <li><strong>Reference-free embedding</strong>: <a class="cite" href="../../resources/references.html#ref-rice-2023-tomotwin">TomoTwin</a> embeds subvolumes into a learned
     metric space so that particles can be picked by example rather than by template, which
     removes the template-bias concern at the cost of a weaker prior.</li>
   </ul>
@@ -895,7 +893,7 @@
     <span class="lbl">Template bias</span>
     <p>Cross-correlating a template against noise produces peaks, and averaging the subvolumes at
     those peaks reproduces the template. This is the &ldquo;Einstein from noise&rdquo; problem
-    (Henderson, 2013) and it is not hypothetical in cryo-ET, where the per-voxel SNR is far below
+    (<a class="cite" href="../../resources/references.html#ref-henderson-2013-avoiding">Henderson, 2013</a>) and it is not hypothetical in cryo-ET, where the per-voxel SNR is far below
     that of a single-particle micrograph. The defences: low-pass the template well below the
     target resolution; verify that the score histogram has a population separable from the noise
     peak; run the matching with a <em>mirrored</em> or scrambled template and confirm that the
@@ -926,9 +924,11 @@
   theorem, <a href="../ch90-fourier-toolkit/index.html">the Fourier toolkit chapter</a>), and
   \(\Delta f_j(\mathbf x) = \Delta f_j^{0} + x_{\perp}\sin\alpha_j\) is the particle's own defocus
   from Example&nbsp;16.5. The union of the measured slices is everything except the missing wedge.
-  Modern packages avoid reconstructing a 3D subvolume at all: RELION-4/5 extracts
-  <em>pseudo-subtomograms</em> &mdash; the stack of 2D particle images plus their individual CTFs
-  and weights &mdash; and compares in 2D, which is both more accurate and cheaper.</p>
+  <a class="cite" href="../../resources/references.html#ref-zivanov-2022-bayesian">RELION-4</a> constructs
+  <em>pseudo-subtomograms</em>: 3D arrays accumulating CTF-premultiplied images, squared CTFs
+  and sampling weights to approximate the tilt-image likelihood. <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a>
+  additionally supports direct refinement of CTF-premultiplied 2D particle stacks, avoiding
+  those 3D arrays and reducing storage and computation.</p>
 
   <h3>9.3 Alignment, classification, refinement</h3>
 
@@ -959,8 +959,8 @@
   </ol>
 
   <p>The animation below is a two-dimensional version of exactly this process, run on a real
-  section of EMD-57666. Each particle is the same real density observed with the missing wedge of
-  a \(\pm\alpha_{\max}\) tilt series in a different orientation; the running average, the Fourier
+  section of <a class="cite" href="../../resources/references.html#ref-weber-2026-simplified">EMD-57666</a>. Each particle is the same real density observed with the missing wedge of
+  a \(\pm\alpha_{\mathrm{max}}\) tilt series in a different orientation; the running average, the Fourier
   coverage and the direction-dependent resolution are shown together. Switch the orientation
   distribution from random to restricted and watch the wedge refuse to close.</p>
 

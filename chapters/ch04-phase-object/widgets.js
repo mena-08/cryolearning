@@ -20,7 +20,7 @@ const N_ICE  = 0.03109;              /* H2O molecules per A^3   (rho 0.93) */
 const N_PROT = 0.11383;              /* protein atoms   per A^3 (rho 1.35) */
 const ICE_AT  = [[1, 2], [8, 1]];                                   /* [Z, count] per H2O */
 const PROT_AT = [[1, 0.498], [6, 0.314], [7, 0.086], [8, 0.098], [16, 0.003]];
-const V0_ICE = 4.53, V0_PROT = 7.88; /* mean inner potentials, V (Example 4.1) */
+const V0_ICE = 4.54, V0_PROT = 7.92; /* mean inner potentials, V (Example 4.1) */
 const DV     = V0_PROT - V0_ICE;
 
 /* ---------------- Wentzel elastic scattering ----------------------- */
@@ -360,13 +360,16 @@ CX.widget('w04-xsec', {
     const muEl = mu('protein') - mu('ice');
     const muIn = 1 / (lamIn(v.kv, 'protein') * 10) - 1 / (lamIn(v.kv, 'ice') * 10);
     const sg = P.sigma(v.kv * 1e3);
+    const toAmplitudeRatio = 0.5 / (sg * DV);
+    const aEl = muEl * toAmplitudeRatio, aIn = muIn * toAmplitudeRatio;
+    const a = aEl + aIn;
     ctx.readout(
       'lambda = <b>' + P.lambda(v.kv * 1e3).toFixed(4) + ' ' + ANG + '</b>, screening angle of C = <b>' +
       th0.toFixed(1) + ' mrad</b><br>' + parts + '<br>' +
-      '<span class="k">amplitude contrast from this aperture: w_elastic = </span><b>' +
-      (muEl / (sg * DV)).toFixed(3) + '</b><span class="k">, plus w_inelastic = </span><b>' +
-      (muIn / (sg * DV)).toFixed(3) + '</b><span class="k"> &rarr; total w = </span><b>' +
-      ((muEl + muIn) / (sg * DV)).toFixed(3) + '</b>');
+      '<span class="k">amplitude / phase ratio: a_elastic = </span><b>' +
+      aEl.toFixed(3) + '</b><span class="k">, plus a_inelastic (energy filtered) = </span><b>' +
+      aIn.toFixed(3) + '</b><span class="k"> &rarr; normalised w = a / sqrt(1 + a&sup2;) = </span><b>' +
+      (a / Math.sqrt(1 + a * a)).toFixed(3) + '</b>');
   }
 });
 

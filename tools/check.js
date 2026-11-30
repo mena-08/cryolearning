@@ -41,7 +41,7 @@ function makeCtx2d(canvas) {
 }
 function makeEl(tag) {
   const el = {
-    tagName: (tag || 'div').toUpperCase(), style: {}, children: [], _q: {}, _html: '', textContent: '', value: '', checked: false,
+    tagName: (tag || 'div').toUpperCase(), style: { setProperty(name, value) { this[name] = value; } }, children: [], _q: {}, _html: '', textContent: '', value: '', checked: false,
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     appendChild(c) { this.children.push(c); return c; }, addEventListener() {}, removeEventListener() {},
     setAttribute() {}, getAttribute: () => null, setPointerCapture() {}, closest: () => null, focus() {},

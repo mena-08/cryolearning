@@ -55,7 +55,7 @@ CX.widget('w05-poisson', {
     { id:'t',   label:'Specimen thickness', min:10,  max:500, step:5,  value:150, unit:'nm' },
     { id:'kv',  label:'Voltage',            min:80,  max:300, step:20, value:300, unit:'kV' },
     { id:'lin', label:'\u039b_in at 300 kV', min:250, max:450, step:10, value:350, unit:'nm' },
-    { id:'lel', label:'\u039b_el at 300 kV', min:200, max:450, step:10, value:300, unit:'nm' },
+    { id:'lel', label:'\u039b_el at 300 kV', min:200, max:800, step:5, value:575, unit:'nm' },
   ],
   draw(g, v, ctx) {
     const T = CX.theme(), V = v.kv * 1e3;

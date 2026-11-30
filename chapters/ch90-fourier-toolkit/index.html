@@ -158,7 +158,7 @@
 
   <p>The fast Fourier transform (FFT) is not a different transform; it is the same sum evaluated
   in \(O(N^2 \log N)\) operations instead of \(O(N^4)\) by recursively exploiting the symmetry of
-  the exponentials (Cooley &amp; Tukey, 1965). Three pieces of bookkeeping cause almost all
+  the exponentials (<a class="cite" href="../../resources/references.html#ref-cooley-1965-algorithm">Cooley &amp; Tukey, 1965</a>). Three pieces of bookkeeping cause almost all
   practical confusion:</p>
 
   <ol>
@@ -255,7 +255,7 @@
   <div class="box example">
     <div class="hd">Example 90.2 &mdash; the Oppenheim&ndash;Lim demonstration, and its cryo-EM descendants</div>
     <div class="bd">
-      <p>The amplitude/phase swap is the classic demonstration of Oppenheim &amp; Lim (1981), who
+      <p>The amplitude/phase swap is the classic demonstration of <a class="cite" href="../../resources/references.html#ref-oppenheim-1981-importance">Oppenheim &amp; Lim (1981)</a>, who
       showed that an image reconstructed from the phases of a photograph and the amplitudes of a
       completely different photograph is unmistakably the first photograph. The widget above
       reproduces it on cryo-EM density rather than photographs, and the correlation numbers in the
@@ -265,11 +265,11 @@
       estimation.</b> Finding the shift between two movie frames (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>)
       or the orientation of a particle (<a href="../ch08-particles-to-3d/index.html">Chapter&nbsp;8</a>) is the problem of making
       phases agree; amplitudes are nearly uninformative about position. <b>(ii) Phase randomisation
-      is a validation tool.</b> Chen <i>et al.</i> (2013) test for mask-induced over-fitting by
-      randomising the phases of both half-maps beyond some frequency, re-running the masked FSC, and
-      checking that the correlation collapses as it should. If it does not, the mask is manufacturing
-      correlation. <b>(iii) Phase residual is the honest error metric.</b> The FSC is, under its
-      square root, a statement about phase agreement between half-maps.</p>
+      is a validation tool.</b> <a class="cite" href="../../resources/references.html#ref-chen-2013-highresolution">Chen <i>et al.</i> (2013)</a>
+      describe high-resolution noise substitution to measure over-fitting and also examine
+      mask-induced FSC correlations. Randomising high-resolution phases before masking gives
+      a control for correlations introduced by the mask. <b>(iii) FSC measures agreement.</b>
+      Its numerator combines phase differences with amplitude weights; it is not a phase-only score.</p>
     </div>
   </div>
 
@@ -577,11 +577,11 @@
            \sqrt{\sum_{\mathbf u}\left[t(\mathbf u)-\bar t\right]^2}} \in [-1, 1] , \]
 
   <p>where \(\bar g_{\mathbf s}\) is the mean of the image <em>under the template</em> at
-  position \(\mathbf s\). The clever part, due to Lewis (1995), is that the local mean and local
-  sum-of-squares needed in the denominator are themselves convolutions of the image (and of its
-  square) with a box the size of the template, so the entire normalised map is still a handful of
-  FFTs. Every particle picker you will use &mdash; and the template matching of
-  <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> &mdash; computes this quantity.</p>
+  position \(\mathbf s\). <a class="cite" href="../../resources/references.html#ref-lewis-1995-fast">Lewis (1995)</a>
+  computes the local sums and sums of squares with precomputed running-sum tables, while the
+  correlation numerator can use FFTs. Equivalently, the local sums are convolutions with a box
+  the size of the template. Normalised correlation is one useful template-matching score, not
+  the algorithm used by every particle picker.</p>
 
   <h3>The matched filter</h3>
 
@@ -601,7 +601,7 @@
          \le \iint |W|^2 N \cdot \iint \frac{|S|^2}{N} , \]
       <p>with equality if and only if \(W\sqrt N \propto (S/\sqrt N)^*\), i.e.</p>
       \[ \boxed{\;W(\mathbf k) = \frac{S^*(\mathbf k)}{N(\mathbf k)}\;} \]
-      <p>and then \(\mathrm{SNR}_{\max}^2 = \iint |S|^2/N\). <b>Assumptions:</b> the noise is
+      <p>and then \(\mathrm{SNR}_{\mathrm{max}}^2 = \iint |S|^2/N\). <b>Assumptions:</b> the noise is
       additive, zero-mean and stationary (so it has a well-defined power spectrum); the signal is
       known exactly; the detector is linear. In white noise \(N\) is constant and the filter reduces
       to \(S^*\), the plain matched filter &mdash; correlation with the template. In coloured noise
@@ -629,7 +629,7 @@
     <span class="lbl">Common pitfall</span>
     <p>A matched filter is the optimal detector <em>for the template you gave it</em>. Correlate
     noise against a template and the highest peaks will look like the template &mdash; this is
-    Einstein-from-noise (Henderson, 2013; Subramaniam, 2013), and it is not a pathology of the
+    Einstein-from-noise (<a class="cite" href="../../resources/references.html#ref-henderson-2013-avoiding">Henderson, 2013</a>; <a class="cite" href="../../resources/references.html#ref-subramaniam-2013-structure">Subramaniam, 2013</a>), and it is not a pathology of the
     method but a correct consequence of it. The defence is never a better correlation score; it is
     independent validation: gold-standard half-sets, a map that was never built from the template,
     and features the template did not contain.</p>
@@ -652,10 +652,10 @@
       \[ F_{\mathrm s}(k) = F(k) \otimes \frac{1}{a}\sum_m \delta\!\left(k - \frac ma\right)
          = \frac{1}{a} \sum_{m=-\infty}^{\infty} F\!\left(k - \frac ma\right) . \]
       <p>The spectrum of the sampled signal is the <em>sum of infinitely many copies</em> of the
-      true spectrum, spaced \(1/a\) apart. If \(F(k)\) vanishes for \(|k| \ge k_{\max}\), the copies
-      do not overlap provided \(1/a &gt; 2k_{\max}\), i.e.</p>
-      \[ k_{\max} &lt; \frac{1}{2a} \equiv k_{\mathrm{Nyq}} \qquad\Longleftrightarrow\qquad
-         d_{\min} &gt; 2a . \]
+      true spectrum, spaced \(1/a\) apart. If \(F(k)\) vanishes for \(|k| \ge k_{\mathrm{max}}\), the copies
+      do not overlap provided \(1/a &gt; 2k_{\mathrm{max}}\), i.e.</p>
+      \[ k_{\mathrm{max}} &lt; \frac{1}{2a} \equiv k_{\mathrm{Nyq}} \qquad\Longleftrightarrow\qquad
+         d_{\mathrm{min}} &gt; 2a . \]
       <p>When they do not overlap, the central copy can be isolated by an ideal low-pass filter and
       the original recovered <em>exactly</em> &mdash; the sampling theorem (Whittaker, Nyquist,
       Shannon). The real-space form of that ideal filter is a sinc, so perfect reconstruction is
@@ -743,12 +743,13 @@
   will run.</p>
 
   <ol>
-    <li><strong>Periodogram averaging (Welch, 1967).</strong> Cut the micrograph into tiles &mdash;
-    CTFFIND4 and Gctf use 512&nbsp;px tiles, typically overlapping by half &mdash; window each tile
-    to suppress edge discontinuities, transform, and average the \(|F|^2\) of all tiles. Averaging
-    \(M\) independent tiles reduces the relative error to \(1/\sqrt M\). A \(5760\times4092\)
-    micrograph yields of order \(20 \times 15 = 300\) half-overlapping tiles, so the error falls
-    from 100% to about 6%. <em>This, and nothing else, is why Thon rings are visible at all.</em></li>
+    <li><strong>Periodogram averaging (<a class="cite" href="../../resources/references.html#ref-welch-1967-fast">Welch, 1967</a>).</strong>
+    Cut the micrograph into tiles, window each tile to suppress edge discontinuities, transform,
+    and average the \(|F|^2\). Averaging \(M\) independent periodograms reduces relative sampling
+    error as \(1/\sqrt M\). For example, a \(5760\times4092\) image contains
+    \((\lfloor(5760-512)/256\rfloor+1)(\lfloor(4092-512)/256\rfloor+1)=21\times14=294\)
+    complete 512&nbsp;px tiles at half-overlap. The independent-tile estimate is
+    \(1/\sqrt{294}=5.8\%\), but overlap correlates tiles, so their effective number is smaller.</li>
     <li><strong>Radial averaging.</strong> For an isotropic quantity, average \(P\) over annuli of
     constant \(|\mathbf k|\) to get a 1-D profile \(\langle P\rangle(k)\). The number of pixels in
     an annulus grows as \(2\pi k\), so high-frequency shells average many more samples than
@@ -849,10 +850,10 @@
   \(B = 8\pi^2\langle u^2\rangle\) for atoms vibrating with mean-square displacement
   \(\langle u^2\rangle\). In cryo-EM \(B\) lumps together genuine thermal motion, conformational
   heterogeneity, residual alignment error, beam-induced motion and interpolation losses &mdash;
-  everything that attenuates high frequencies. Rosenthal &amp; Henderson (2003) showed that plotting
-  \(\ln\langle|F(k)|\rangle\) against \(k^2\) (a <strong>Guinier plot</strong>) gives a straight line
-  over the useful range whose slope is \(-B/4\), which both measures \(B\) and tells you how to undo
-  it: multiply by \(e^{+|B|k^2/4}\).</p>
+  everything that attenuates high frequencies. <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal &amp; Henderson (2003)</a>
+  use a <strong>Guinier plot</strong> of log amplitudes against \(k^2\) to estimate an effective
+  B-factor. In the Gaussian-envelope model the slope is \(-B/4\), suggesting multiplication by
+  \(e^{+Bk^2/4}\) to compensate attenuation; this also amplifies noise and cannot restore lost information.</p>
 
   <div class="box worked">
     <div class="hd">Example 90.9 &mdash; what sharpening actually does to each shell</div>
@@ -1032,7 +1033,7 @@
       depends only on its azimuth \(\psi = \arctan(k_x/k_z)\) about that axis, not on its
       elevation. The unmeasured set is \(|\psi| &lt; 90^\circ - 50^\circ = 40^\circ\) and its
       mirror, and because the solid-angle measure is uniform in \(\psi\), that is
-      \(2\times40^\circ\) out of \(180^\circ\), i.e. \((90^\circ-\theta_{\max})/90^\circ = 44\%\)
+      \(2\times40^\circ\) out of \(180^\circ\), i.e. \((90^\circ-\theta_{\mathrm{max}})/90^\circ = 44\%\)
       of Fourier space. It is a wedge extended along the tilt axis, not a cone &mdash; computing
       it as \(1-\cos 40^\circ = 23\%\) applies the wrong geometry and underestimates it by about a
       factor of two.)</em></li>

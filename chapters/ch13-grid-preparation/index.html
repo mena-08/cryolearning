@@ -200,7 +200,7 @@
       <p>Note the square root: the buckling amplitude is <em>not</em> proportional to the
       mismatch, so halving the mismatch reduces the buckle by only 30&nbsp;%. The only way to
       remove it is to make \(\varepsilon\) zero, which means making the foil and the mesh out of
-      the same material. That is the design of the all-gold grid (Russo &amp; Passmore, 2014),
+      the same material. That is the design of the all-gold grid (<a class="cite" href="../../resources/references.html#ref-russo-2014-ultrastable">Russo &amp; Passmore, 2014</a>),
       where a gold foil sits on a gold mesh and the differential contraction is identically zero
       by construction.</p>
       <p><b>Why the reader should care.</b> A buckled film is a pre-stressed spring. When the
@@ -568,7 +568,7 @@
       \[ D\,\frac{\mathrm d^{2}T}{\mathrm dx^{2}} = -1, \qquad T(0)=T(L)=0 . \]
       <p>Integrating twice and applying the boundary conditions,</p>
       \[ T(x) = \frac{x\,(L-x)}{2D}, \]
-      <p>which peaks at the midplane with \(T_{\max} = L^{2}/8D\). Averaging over a uniform
+      <p>which peaks at the midplane with \(T_{\mathrm{max}} = L^{2}/8D\). Averaging over a uniform
       starting distribution,</p>
       \[ \langle T\rangle = \frac1L\int_0^{L} \frac{x(L-x)}{2D}\,\mathrm dx
                           = \frac{1}{2DL}\left(\frac{L^{3}}{2}-\frac{L^{3}}{3}\right)
@@ -725,7 +725,7 @@
           faster, so it occupies the interface first and the protein meets a surfactant layer
           rather than bare air</td>
           <td>Strong and reproducible for several systems; CHAPSO in particular has rescued
-          orientation distributions in published membrane-protein work (Chen et al., 2019). Not
+          orientation distributions for bacterial RNA polymerase (<a class="cite" href="../../resources/references.html#ref-chen-2019-eliminating">Chen et al., 2019</a>). Not
           universal</td>
           <td>Can strip lipid or dissociate weak complexes; changes blotting behaviour and
           usually makes the ice thinner; must be screened as a concentration series</td></tr>
@@ -791,11 +791,10 @@
   <div class="callout warn">
     <span class="lbl">Common pitfall</span>
     <p>Do not read &ldquo;my particles are at the interface&rdquo; as &ldquo;my particles are
-    denatured&rdquo;. Cryo-electron tomography of single-particle grids (Noble et al., 2018, and
-    several studies since) shows that the great majority of particles in a typical film are
-    within a few nanometres of one of the two surfaces, in samples that nevertheless go on to
-    give 3&nbsp;&aring; structures. Adsorption is universal; damage is not. What adsorption
-    reliably <em>does</em> cause, even for undamaged particles, is orientation bias &mdash; which
+    denatured&rdquo;. Cryo-electron tomography of single-particle grids (<a class="cite" href="../../resources/references.html#ref-noble-2018-routine">Noble et al., 2018</a>)
+    found about 90&nbsp;% of particles adsorbed to an air&ndash;water interface across the samples
+    surveyed. Adsorption therefore need not imply complete denaturation. It can nevertheless
+    bias orientations &mdash; which
     is the subject of the next section, and is the more common failure mode by a wide
     margin.</p>
   </div>
@@ -821,10 +820,10 @@
     is one or more hot spots. The right way to read the plot is to ask what fraction of the
     sphere is <em>empty</em>, because an empty region of directions is an empty region of Fourier
     space.</li>
-    <li><strong>Quantitative measures.</strong> Naydenova and Russo (2017) define an
+    <li><strong>Quantitative measures.</strong> <a class="cite" href="../../resources/references.html#ref-naydenova-2017-measuring">Naydenova and Russo (2017)</a> define an
     orientation-distribution efficiency \(E_{\mathrm{od}}\) derived from the Fourier-space
     sampling that a given set of views produces; their cryoEF implementation uses it to predict
-    anisotropy before the refinement has converged. Tan et al. (2017) introduced the directional
+    anisotropy before the refinement has converged. <a class="cite" href="../../resources/references.html#ref-tan-2017-addressing">Tan et al. (2017)</a> introduced the directional
     FSC (3DFSC), which computes the FSC along many directions and reports a
     <em>sphericity</em>; values close to 1 mean isotropic resolution, and the spread of the
     directional FSC curves is a direct picture of the damage. Both are worth running as a
@@ -907,8 +906,8 @@
       6&nbsp;% of your usable electrons.</p>
       <p><b>Answer.</b> At 30&deg; the real costs are a 0.24&nbsp;&micro;m defocus gradient that
       must be handled per-particle, and a 3&nbsp;% signal loss. <b>Sanity check and the
-      judgement.</b> Both are small. Per-particle defocus refinement is standard in both RELION
-      and cryoSPARC and handles a 0.24&nbsp;&micro;m gradient without difficulty; a 3&nbsp;%
+      judgement.</b> Both are small. Per-particle defocus refinement is standard in both <a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">RELION</a>
+      and <a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">cryoSPARC</a> and handles a 0.24&nbsp;&micro;m gradient without difficulty; a 3&nbsp;%
       electron loss is negligible against the factor of several that anisotropy costs you in
       interpretability. The genuine costs of tilting are the ones that do not appear in this
       arithmetic: beam-induced motion is markedly worse on a tilted stage, particles move within

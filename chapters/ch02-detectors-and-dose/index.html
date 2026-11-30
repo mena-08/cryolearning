@@ -20,11 +20,11 @@
 
   <h2 id="ch02-s1">1. What has to happen between an electron and a number</h2>
 
-  <p>The detector is the one component of a cryo-electron microscope that changed enough, fast
-  enough, to create a scientific revolution. Between 2012 and 2015 the detective quantum
-  efficiency of a typical cryo-EM camera roughly tripled, the read noise went to zero, and the
-  output became a movie instead of a single frame. Everything that follows &mdash; motion
-  correction, dose weighting, per-particle refinement &mdash; was enabled by that change.</p>
+  <p>Direct electron detectors improved both detective quantum efficiency and the ability to
+  record dose-fractionated movies. <a class="cite" href="../../resources/references.html#ref-mcmullan-2014-comparison">McMullan et al. (2014)</a>
+  compared three detectors at 300&nbsp;keV and found that all had better DQE than film,
+  with different advantages at different spatial frequencies. Movies also make it possible
+  to correct motion and choose exposure weighting after acquisition.</p>
 
   <p>Three generations of hardware are worth distinguishing, because you will still meet data from
   all three.</p>
@@ -530,7 +530,7 @@
     \begin{aligned}
     \bar N_{\text{px, total}} &amp;= D\,a^{2}
       &amp;&amp;\text{electrons per pixel over the whole exposure}\\
-    \dot D &amp;= D/t_{\exp}
+    \dot D &amp;= D/t_{\mathrm{exp}}
       &amp;&amp;\text{exposure rate, e}^-\mathrm{\mathring{A}}^{-2}\mathrm{s}^{-1}\\
     \lambda &amp;= \frac{\dot D\,a^{2}}{f_{\mathrm{read}}} = \frac{D\,a^{2}}{n_f}
       &amp;&amp;\text{electrons per pixel per read-out frame}\\
@@ -592,43 +592,35 @@
   <h2 id="ch02-s7">7. Real detectors, real numbers, and the electron-event representation</h2>
 
   <table>
-    <caption>Table 2.3 &mdash; representative published figures at 300&nbsp;kV. DQE values depend on
-    the measurement protocol (knife edge versus noise method, dose rate, thresholding settings) and
-    differ by several per cent between laboratories and firmware versions; treat them as
-    class-typical rather than exact. &ldquo;fps&rdquo; is the rate at which the sensor is read for
-    counting, not the rate at which fractions are saved.</caption>
-    <thead><tr><th>Detector</th><th>Pixel</th><th>Array</th><th>Counting fps</th>
-      <th>DQE(0)</th><th>DQE(&frac12; Nyq)</th><th>DQE(Nyq)</th></tr></thead>
+    <caption>Table 2.3 &mdash; historical detector examples from Table&nbsp;1 of
+    <a class="cite" href="../../resources/references.html#ref-mcmullan-2014-comparison">McMullan et al. (2014)</a>.
+    Readout rates are those used in the comparison; they are not saved-movie fraction rates
+    or specifications of present-day successor cameras. Only K2 counting-mode results were
+    included in that study. DQE curves depend on frequency and dose rate; consult the paper
+    rather than treating a few rounded values as universal camera specifications.</caption>
+    <thead><tr><th>Detector</th><th>Pixel</th><th>Array</th><th>Readout fps</th></tr></thead>
     <tbody>
-      <tr><td>Gatan K2 Summit</td><td class="num">5 µm</td><td class="num">3838 &times; 3710</td>
-          <td class="num">400</td><td class="num">0.80</td><td class="num">0.60</td><td class="num">0.25</td></tr>
-      <tr><td>Gatan K3 / K3 BioQuantum</td><td class="num">5 µm</td><td class="num">5760 &times; 4092</td>
-          <td class="num">~1500</td><td class="num">0.88</td><td class="num">0.65</td><td class="num">0.33</td></tr>
-      <tr><td>Thermo Falcon 3EC</td><td class="num">14 µm</td><td class="num">4096 &times; 4096</td>
-          <td class="num">40</td><td class="num">0.70</td><td class="num">0.50</td><td class="num">0.25</td></tr>
-      <tr><td>Thermo Falcon 4 / 4i</td><td class="num">14 µm</td><td class="num">4096 &times; 4096</td>
-          <td class="num">~250 (EER)</td><td class="num">0.88</td><td class="num">0.70</td><td class="num">0.40</td></tr>
-      <tr><td>Direct Electron Apollo</td><td class="num">8 µm</td><td class="num">4096 &times; 4096</td>
-          <td class="num">~2000 internal</td><td class="num">0.87</td><td class="num">0.65</td><td class="num">0.35</td></tr>
-      <tr><td>Direct Electron DE-64</td><td class="num">6.5 µm</td><td class="num">8192 &times; 8192</td>
-          <td class="num">~60</td><td class="num">0.72</td><td class="num">0.50</td><td class="num">0.28</td></tr>
-      <tr><td>Scintillator CCD (e.g. US4000)</td><td class="num">15 µm</td><td class="num">4096 &times; 4096</td>
-          <td>integrating only</td><td class="num">0.35</td><td class="num">0.10</td><td class="num">0.03</td></tr>
+      <tr><td>Gatan K2 Summit</td><td class="num">5.0 µm</td><td class="num">3838 &times; 3710</td>
+          <td class="num">400</td></tr>
+      <tr><td>FEI Falcon II</td><td class="num">14.0 µm</td><td class="num">4096 &times; 4096</td>
+          <td class="num">18</td></tr>
+      <tr><td>Direct Electron DE-20</td><td class="num">6.4 µm</td><td class="num">5120 &times; 3840</td>
+          <td class="num">25</td></tr>
     </tbody>
   </table>
 
-  <p>Two structural points are worth extracting from that table. First, pixel <em>pitch</em> and
-  DQE are not independent: a Falcon's 14&nbsp;&micro;m pixels contain the charge cloud better
-  relative to their size than a K3's 5&nbsp;&micro;m pixels, which is why the Falcon has the better
-  MTF at its own Nyquist even though it has fewer, coarser pixels. Second, the K3's larger array
-  buys field of view, which at a fixed pixel size means more particles per exposure &mdash; a
-  throughput argument, not an image-quality one.</p>
+  <p>The comparison found that K2 Summit had the highest DQE at low spatial frequencies,
+  whereas Falcon II performed better beyond half Nyquist. Pixel pitch alone does not rank
+  cameras: sensor response, counting and sampling all matter. A larger pixel array buys
+  field of view at a fixed specimen pixel size, which is a throughput advantage rather than
+  an automatic improvement in DQE.</p>
 
   <h3>7.1 Electron-event representation</h3>
 
-  <p>A Falcon&nbsp;4i reads its sensor about 250 times a second. Writing those frames out as images
-  is absurd: a five-second exposure is 1250 frames of \(4096^{2}\) pixels, 21&nbsp;GB even at one
-  byte per pixel, of which almost every byte is a zero. The <strong>electron-event
+  <p>The prototype Falcon&nbsp;4 in <a class="cite" href="../../resources/references.html#ref-guo-2020-electronevent">Guo et al. (2020)</a>
+  ran at 250 frames per second. At that rate, a five-second exposure is 1250 frames:
+  \(1250\times4096^2=20.97\times10^9\) bytes even at one byte per pixel.
+  Almost every pixel in an individual counted frame is empty. The <strong>electron-event
   representation</strong> (EER) stores, instead, a run-length-encoded list of the electron events
   themselves: for each event, the gap to the previous event in raster order plus a two-bit
   sub-pixel coordinate in each direction (hence a \(4\times\) finer position grid). The file size
@@ -716,7 +708,7 @@
       particles brings it above threshold. The \(\sqrt{n}\) in this example is the entire
       justification for single-particle analysis, and
       <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> makes it quantitative with the
-      Rosenthal&ndash;Henderson relation.</p>
+      <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson (2003)</a> relation.</p>
     </div>
   </div>
 

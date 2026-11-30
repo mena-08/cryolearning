@@ -11,14 +11,19 @@ function chiOf(k, lam, csMM, dfA) {
   return Math.PI * lam * k * k * (0.5 * Cs * lam * lam * k * k - dfA);
 }
 function ctfOf(k, lam, csMM, dfA, w, ph) {
-  return -Math.sin(chiOf(k, lam, csMM, dfA) + Math.asin(CX.clamp(w, 0, 0.999)) + (ph || 0));
+  return -Math.sin(chiOf(k, lam, csMM, dfA) - Math.asin(CX.clamp(w, 0, 0.999)) - (ph || 0));
 }
 /* all zeros of CTF below kmax, ascending */
 function zerosOf(lam, csMM, dfA, w, ph, kmax) {
   const Cs = csMM * 1e7, out = [];
-  const off = Math.asin(CX.clamp(w, 0, 0.999)) + (ph || 0);
+  const off = -Math.asin(CX.clamp(w, 0, 0.999)) - (ph || 0);
   const A = 0.5 * Cs * lam * lam * lam, B = -lam * dfA;
-  for (let n = 0; n <= 300; n++) {
+  const umax = kmax * kmax, q0 = off / Math.PI;
+  const qend = A * umax * umax + B * umax + q0;
+  const vertex = A > 0 ? CX.clamp(-B / (2 * A), 0, umax) : 0;
+  const qmin = Math.min(q0, qend, A * vertex * vertex + B * vertex + q0);
+  const qmax = Math.max(q0, qend);
+  for (let n = Math.ceil(-qmax); n <= Math.floor(-qmin); n++) {
     const C = n + off / Math.PI;
     let roots = [];
     if (Math.abs(A) < 1e-30) {
@@ -114,8 +119,8 @@ CX.widget('w06-ctf', {
       p.vline(kinf, { color: T.ac4, dash: [5, 4], width: 1.6 });
       p.ann(kinf, 1.13, ' info limit ' + (1 / kinf).toFixed(2) + ' ' + ANG, { color: T.ac4, align: 'left', box: true });
     }
-    if (zs.length > 1 && zs[1] < kN * 0.92) {
-      p.ann(zs[1], -1.16, ' 1st zero ' + (1 / zs[1]).toFixed(1) + ' ' + ANG, { color: T.tx2, align: 'left' });
+    if (zs.length && zs[0] < kN * 0.92) {
+      p.ann(zs[0], -1.16, ' 1st zero ' + (1 / zs[0]).toFixed(1) + ' ' + ANG, { color: T.tx2, align: 'left' });
     }
     p.legend({ loc: 'br' });
 
@@ -136,20 +141,20 @@ CX.widget('w06-ctf', {
 
     /* ---- readout ---- */
     const sch = 1.2 * Math.sqrt(v.cs * 1e7 * lam);
-    const dsch = 0.66 * Math.pow(v.cs * 1e7 * lam * lam * lam, 0.25);
+    const dsch = Math.pow(v.cs * 1e7 * lam * lam * lam, 0.25) / Math.sqrt(2.4);
     const k3 = 1 / 3, e3 = (v.eT ? envTemporal(k3, lam, v.delta) : 1) *
                             (v.eS ? envSpatial(k3, lam, v.cs, dfA, alpha) : 1) *
                             (v.eM ? envMotion(k3, v.sm) : 1) * (v.eD ? envMTF(k3, kN) : 1);
     const Beq = -4 * Math.log(Math.max(e3, 1e-12)) / (k3 * k3);
-    const nz = zs.filter(z => z > 0.02).length;
+    const nz = zs.length;
     ctx.readout(
       '\u03bb = <b>' + lam.toFixed(4) + ' ' + ANG + '</b> at ' + v.kv + ' kV &nbsp;\u00b7&nbsp; ' +
-      'first zero <b>' + (zs.length > 1 ? (1 / zs[1]).toFixed(2) + ' ' + ANG : 'none below Nyquist') + '</b>' +
+      'first zero <b>' + (zs.length ? (1 / zs[0]).toFixed(2) + ' ' + ANG : 'none below Nyquist') + '</b>' +
       ' &nbsp;\u00b7&nbsp; <b>' + nz + '</b> zeros below k = 0.5 ' + IK +
       ' &nbsp;\u00b7&nbsp; information limit <b>' +
       (Number.isFinite(kinf) ? (1 / kinf).toFixed(2) + ' ' + ANG : '&gt; 2 ' + ANG) + '</b>' +
       '<br><span class="k">extended Scherzer 1.2\u221a(Cs\u03bb) = </span><b>' + (sch / 1e4).toFixed(3) +
-      ' \u00b5m</b><span class="k">, point resolution 0.66(Cs\u03bb\u00b3)^\u00bc = </span><b>' +
+      ' \u00b5m</b><span class="k">, first-zero resolution (Cs\u03bb\u00b3)^\u00bc / \u221a2.4 = </span><b>' +
       dsch.toFixed(2) + ' ' + ANG + '</b>' +
       ' &nbsp;\u00b7&nbsp; <span class="k">envelope at 3 ' + ANG + ' = </span><b>' + e3.toFixed(3) +
       '</b><span class="k">, equivalent B = </span><b>' + Beq.toFixed(0) + ' ' + ANG + '\u00b2</b>'
@@ -377,7 +382,7 @@ CX.widget('w06-correct', {
     let sig2 = 0;
     for (let i = 0; i < N2; i++) {
       const kk = KC[i];
-      C[i] = ctfOf(kk, lam, 2.7, dfA, 0.10, 0) * Math.exp(-v.bf * kk * kk / 4);
+      C[i] = -ctfOf(kk, lam, 2.7, dfA, 0.10, 0) * Math.exp(-v.bf * kk * kk / 4);
       const a = PH_RE[i] * C[i], b = PH_IM[i] * C[i];
       sig2 += a * a + b * b;
     }
@@ -414,11 +419,11 @@ CX.widget('w06-correct', {
 
     const zs = zerosOf(lam, 2.7, dfA, 0.10, 0, 1 / (2 * PXC));
     ctx.readout(
-      'first CTF zero at <b>' + (zs.length > 1 ? (1 / zs[1]).toFixed(1) + ' ' + ANG : 'beyond Nyquist') +
+      'first CTF zero at <b>' + (zs.length ? (1 / zs[0]).toFixed(1) + ' ' + ANG : 'beyond Nyquist') +
       '</b> &nbsp;\u00b7&nbsp; Nyquist <b>' + (2 * PXC).toFixed(1) + ' ' + ANG + '</b>' +
-      ' &nbsp;\u00b7&nbsp; <b>' + zs.filter(z => z > 0.02).length + '</b> zeros inside the band' +
-      ' &nbsp;\u00b7&nbsp; Wiener weight where CTF = 1: <b>' + (1 / (1 + 1 / v.ssnr)).toFixed(3) +
-      '</b>, where CTF = 0.05: <b>' + (0.05 / (0.0025 + 1 / v.ssnr)).toFixed(4) + '</b>' +
+      ' &nbsp;\u00b7&nbsp; <b>' + zs.length + '</b> zeros inside the band' +
+      ' &nbsp;\u00b7&nbsp; Wiener weight magnitude where |CTF| = 1: <b>' + (1 / (1 + 1 / v.ssnr)).toFixed(3) +
+      '</b>, where |CTF| = 0.05: <b>' + (0.05 / (0.0025 + 1 / v.ssnr)).toFixed(4) + '</b>' +
       '<br><span class="k">Compare panels 3 and 4 at the particle edge: phase flipping restores the ' +
       'shape, the Wiener filter restores the shape and the relative amplitudes, and both leave a ' +
       'hole at every zero.</span>'
@@ -576,7 +581,7 @@ function sweepImage(dfA, lam, nAmp) {
   const dR = new Float64Array(N2), dI = new Float64Array(N2);
   for (let i = 0; i < N2; i++) {
     const kk = KC[i];
-    const C = ctfOf(kk, lam, 2.7, dfA, 0.10, 0) * Math.exp(-SWB * kk * kk / 4);
+    const C = -ctfOf(kk, lam, 2.7, dfA, 0.10, 0) * Math.exp(-SWB * kk * kk / 4);
     dR[i] = PH_RE[i] * C + nAmp * NZ_RE[i];
     dI[i] = PH_IM[i] * C + nAmp * NZ_IM[i];
   }

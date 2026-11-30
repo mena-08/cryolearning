@@ -37,11 +37,11 @@
   and powder rings that swamp the molecular signal exactly in the resolution band you want.
   Amorphous ice scatters diffusely, giving a smooth background you can model.</p>
 
-  <p><strong>Vitreous water is a reasonable mimic of liquid water.</strong> The radial distribution
-  function of LDA is close to that of supercooled water; hydration shells, and therefore the
-  conformational state of the molecule, are approximately preserved at the moment of freezing
-  (Dubochet and colleagues, 1988). That is the entire justification for calling a cryo-EM structure
-  a solution structure.</p>
+  <p><strong>Vitrification preserves a hydrated specimen without ice crystals.</strong>
+  This is the basis of the preparation described by
+  <a class="cite" href="../../resources/references.html#ref-dubochet-1988-cryoelectron">Dubochet and colleagues (1988)</a>.
+  It does not by itself prove that every molecule retains its solution conformation: interfaces
+  and the preparation history can still alter the specimen.</p>
 
   <h3>The phase landscape of deeply supercooled water</h3>
 
@@ -280,10 +280,9 @@
       so \(R = 216/7.0\times10^{-4} = 3.1\times10^{5}\ \mathrm{K\,s^{-1}}\).</p>
       <p><b>Answer.</b> Even a 100&nbsp;nm film is marginal in liquid nitrogen &mdash; a factor
       60 worse than in ethane, and right on the vitrification boundary rather than safely past it.
-      <b>Sanity check.</b> This reproduces the historical observation that the first attempts to
-      freeze specimens in liquid nitrogen gave crystalline ice, and that Dubochet's switch to
-      ethane was the single change that made the technique work. The thickness limit in nitrogen,
-      \(0.3\ \mathrm{\mu m}\), is below any practical specimen.</p>
+      <b>Sanity check.</b> In this heat-transfer model, ethane gives a much larger cooling-rate
+      margin than nitrogen. The estimated thickness limit depends on the assumed heat-transfer
+      coefficient; it is not a universal vitrification boundary.</p>
     </div>
   </div>
 
@@ -345,10 +344,10 @@
   contracts by \(\sim0.3\%\) more than the film. The film buckles. This "cryo-crinkling" leaves
   the suspended ice pre-stressed, and the stress is released as <em>doming</em> &mdash; a large,
   coherent, dose-driven out-of-plane motion in the first few \(\mathrm{e^-/\mathring{A}^2}\) of the
-  exposure (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>). Russo and Passmore (2014) showed that an all-gold
-  grid, with the support film made of the same metal as the mesh, removes the mismatch and reduces
-  beam-induced motion by about an order of magnitude. That is the entire argument for
-  UltrAuFoil-type supports, and it is why they are worth their price for high-resolution work.</p>
+  exposure (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>). <a class="cite" href="../../resources/references.html#ref-russo-2014-ultrastable">Russo and Passmore (2014)</a>
+  showed that an all-gold support, with the foil made of the same metal as the mesh,
+  nearly eliminates substrate motion during irradiation. Substrate stability is one reason to
+  use gold supports; it does not eliminate all motion of particles in the ice.</p>
 
   <table>
     <caption>Table 3.3 &mdash; support films, and what each is for.</caption>
@@ -436,11 +435,14 @@
 
   <p>A blotted film 100&nbsp;nm thick and 1&nbsp;&micro;m across has a surface-to-volume ratio of
   \(2/h = 2\times10^{7}\ \mathrm{m^{-1}}\). Every protein in it is, in the diffusive sense,
-  arbitrarily close to an air&ndash;water interface. The interface is hydrophobic, it is a site of
-  enormous free-energy gain for partial unfolding, and adsorption to it is essentially
-  irreversible on the timescale of the experiment. Taylor and Glaeser pointed this out in 1976;
-  the field took forty years to take it seriously (Glaeser &amp; Han, 2017; Noble et al., 2018;
-  D'Imprima et al., 2019).</p>
+  close to an air&ndash;water interface. Adsorption can produce preferred orientations and partial
+  or complete unfolding. These risks are discussed by
+  <a class="cite" href="../../resources/references.html#ref-glaeser-2017-opinion">Glaeser &amp; Han (2017)</a>
+  and investigated experimentally by
+  <a class="cite" href="../../resources/references.html#ref-noble-2018-routine">Noble et al. (2018)</a> and
+  <a class="cite" href="../../resources/references.html#ref-dimprima-2019-protein">D'Imprima et al. (2019)</a>.
+  Earlier frozen-hydrated specimen preparation is described by
+  <a class="cite" href="../../resources/references.html#ref-taylor-1976-electron">Taylor and Glaeser (1976)</a>.</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; how long before a particle reaches the interface?</div>
@@ -452,7 +454,7 @@
       \[ D\,\frac{\mathrm d^{2}T}{\mathrm dz^{2}} = -1, \qquad T(0)=T(h)=0 \]
       <p>Integrating twice and applying the boundary conditions,</p>
       \[ T(z) = \frac{z\,(h-z)}{2D} \]
-      <p>which is maximal at the mid-plane, \(T_{\max} = h^{2}/(8D)\). Averaging over a uniform
+      <p>which is maximal at the mid-plane, \(T_{\mathrm{max}} = h^{2}/(8D)\). Averaging over a uniform
       initial distribution,</p>
       \[ \langle T\rangle = \frac1h\int_0^h \frac{z(h-z)}{2D}\,\mathrm dz = \frac{h^{2}}{12D} \]
       <p>The diffusion coefficient follows from Stokes&ndash;Einstein for a sphere of hydrodynamic
@@ -498,12 +500,14 @@
       factor of 2.6. Back at 150&nbsp;kDa, a 100&nbsp;ms self-wicking device still gives
       \(0.1/1.9\times10^{-5} \approx 5\times10^{3}\) encounters.</p>
 
-      <p><b>Answer.</b> Tens of thousands of interface encounters in a conventional blot, thousands
-      even with the fastest commercial device. <b>Sanity check.</b> Even a sticking probability of
-      \(10^{-4}\) per encounter adsorbs the entire population during a 1&nbsp;s blot. This is
-      quantitatively consistent with the tomographic observation (Noble et al., 2018) that for most
-      specimens essentially <em>all</em> particles are found within a few nanometres of one of the
-      two interfaces, not distributed through the film. Note the scaling: \(N_{\mathrm{enc}}
+      <p><b>Answer.</b> The assumed diffusion model predicts tens of thousands of encounters
+      during a conventional blot, and thousands during a 100&nbsp;ms preparation.
+      <b>Sanity check.</b> With \(5\times10^4\) independent encounters and sticking probability
+      \(10^{-4}\), the adsorbed fraction would be \(1-(1-10^{-4})^{50000}\approx99.3\%\).
+      This illustrates a risk, not a quantitative prediction for a particular protein.
+      <a class="cite" href="../../resources/references.html#ref-noble-2018-routine">Noble et al. (2018)</a>
+      found approximately 90% of particles at an air&ndash;water interface across their survey.
+      Note the model scaling: \(N_{\mathrm{enc}}
       \propto t_{\mathrm{blot}}/(R_h h^{2})\), so halving the ice thickness <em>quadruples</em>
       the encounter rate. Thinner ice is better optically and worse biochemically.</p>
     </div>
@@ -523,10 +527,10 @@
       particle count predicts.</p>
       <p><b>(iii) Complete loss.</b> The complex dissociates into subunits that are individually
       too small to align.</p>
-      <p><b>Mitigations, ordered by how often they work.</b> (1) A surfactant below its CMC &mdash;
-      typically 0.05&ndash;0.5&nbsp;mM CHAPSO, octyl-glucoside, or fluorinated octyl-maltoside
-      &mdash; occupies the interface before the protein does, and routinely fixes orientation bias
-      (Chen, Noble et al., 2019). (2) A support film: 2&nbsp;nm carbon, graphene oxide or
+      <p><b>Possible mitigations.</b> (1) A suitable surfactant can prevent adsorption, but its
+      identity and concentration require testing. <a class="cite" href="../../resources/references.html#ref-chen-2019-eliminating">Chen et al. (2019)</a>
+      found that CHAPSO <em>at its critical micelle concentration</em> eliminated interfacial
+      adsorption of bacterial RNA polymerase complexes. (2) A support film: thin carbon, graphene oxide or
       functionalised graphene adsorbs the particles away from the free interface, at the cost of
       background and a new, different preferred orientation. (3) Faster plunging: self-wicking
       nanowire grids with piezo dispensing reduce dispense-to-plunge to 50&ndash;100&nbsp;ms; the
@@ -555,14 +559,14 @@
   <p>Here \(I_{t}\) is the total (unfiltered) intensity transmitted through the specimen,
   \(I_{0}\) the zero-loss-filtered intensity recorded with an energy slit of 10&ndash;20&nbsp;eV,
   and \(\Lambda_{\mathrm{in}}\) the inelastic mean free path. Because the ratio is taken at the
-  same place with the same illumination, the method is insensitive to beam current, detector gain
-  and the presence of a support film underneath &mdash; everything cancels except the exponential.
-  Its weakness is that \(\Lambda_{\mathrm{in}}\) is not a universal constant: it depends on
-  accelerating voltage, slit width and collection angle, and the literature values for vitreous
-  ice at 300&nbsp;kV range from about 320&nbsp;nm to 400&nbsp;nm. This course uses
-  \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\) at 300&nbsp;kV; Rice et al. (2018) recommend the
-  <em>apparent</em> value 395&nbsp;nm for a 20&nbsp;eV slit, and if you quote a thickness you
-  should quote the \(\Lambda\) you used with it. <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> derives these
+  same place with the same illumination and detector gain, those multiplicative factors cancel.
+  A support film can still contribute energy losses. The inferred thickness also depends on
+  accelerating voltage, slit width and collection angle. This course uses the illustrative
+  working value \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\) at 300&nbsp;kV.
+  <a class="cite" href="../../resources/references.html#ref-rice-2018-routine">Rice et al. (2018)</a>
+  measured an <em>apparent</em> value \(395\pm11\)&nbsp;nm with a 15&nbsp;eV slit and
+  \(435\pm30\)&nbsp;nm with a 20&nbsp;eV slit. Quote the instrument conditions and the
+  \(\Lambda\) used with a thickness. <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> derives the model
   mean free paths from the scattering cross sections.</p>
 
   <p>Without an energy filter there are two serviceable alternatives. The <strong>aperture-limited
@@ -711,8 +715,9 @@
   <strong>Cryo-lift-out</strong> solves this: a trench is milled around a volume of interest, a
   cryo-micromanipulator needle is attached (by redeposition welding or by a Pt gas-injection
   weld), the chunk is excised, transferred to a receiver half-grid, attached, and thinned into
-  one or several lamellae. It is slow &mdash; hours per site &mdash; and it is the only route to
-  in-situ structures from tissue (Schaffer et al., 2019; Parmenter &amp; Nizamudeen, 2021).</p>
+  one or several lamellae. This provides a route to in-situ structures from tissue
+  (<a class="cite" href="../../resources/references.html#ref-schaffer-2019-cryofib">Schaffer et al., 2019</a>;
+  <a class="cite" href="../../resources/references.html#ref-parmenter-2021-cryofibliftout">Parmenter &amp; Nizamudeen, 2021</a>).</p>
 
   <p><strong>Cryo-ultramicrotomy</strong> (CEMOVIS: cryo-electron microscopy of vitreous sections)
   cuts 40&ndash;100&nbsp;nm vitreous sections with a diamond knife at ~130&nbsp;K. It predates
@@ -746,9 +751,9 @@
     Only relevant to deliberate burn-through, e.g. hole-finding.</li>
   </ul>
 
-  <p>The quantitative statement everyone uses is the empirical critical-exposure curve of Grant
-  and Grigorieff (2015), fitted to the fall-off of per-frame Fourier amplitudes in rotavirus
-  VP6 data:</p>
+  <p>The empirical critical-exposure curve of
+  <a class="cite" href="../../resources/references.html#ref-grant-2015-measuring">Grant and Grigorieff (2015)</a>
+  was fitted to the decay of signal in rotavirus VP6 data:</p>
 
   <div class="keyeq">
     <span class="tag">Critical exposure versus resolution (300 kV)</span>

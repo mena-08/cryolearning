@@ -42,8 +42,8 @@
 
   <p class="lead">A protein does its job because of its shape. To understand how an enzyme cuts, how
   a channel opens or how a virus enters a cell, the most direct thing you can do is look. As Richard
-  Feynman put it in 1959: &ldquo;It is very easy to answer many of these fundamental biological
-  questions; you just look at the thing!&rdquo;</p>
+  Feynman put it in his 1959 talk: &ldquo;It is very easy to answer many of these fundamental biological
+  questions; you just look at the thing!&rdquo; (<a href="https://calteches.library.caltech.edu/1976/">published transcript, 1960, p.&nbsp;24</a>).</p>
 
   <p>The difficulty is size. The things biologists care about span five powers of ten, from a cell
   you can almost see by eye down to the atoms that make up its molecules. No single instrument
@@ -150,21 +150,77 @@
   <div id="wp01-probes"></div>
 
   <table>
-    <tr><th>Probe</th><th>Wavelength</th><th>Lens</th><th>Travels before interacting</th><th>Energy left behind per useful event</th></tr>
-    <tr><td><strong>Visible light</strong></td><td>400&ndash;700&nbsp;nm</td><td>Glass: excellent</td><td>About 0.1&nbsp;mm in a cell</td><td>Almost none</td></tr>
-    <tr><td><strong>X-rays</strong></td><td>About 1&nbsp;&Aring;</td><td>Zone plates: poor</td><td>About 1&nbsp;mm</td><td>About 80&nbsp;000&nbsp;eV</td></tr>
-    <tr><td><strong>Neutrons</strong></td><td>About 1&nbsp;&Aring;</td><td>None</td><td>About 1&nbsp;cm</td><td>About 160&nbsp;000&nbsp;eV</td></tr>
-    <tr><td><strong>Electrons (300&nbsp;keV)</strong></td><td>0.02&nbsp;&Aring;</td><td>Magnetic coils: good</td><td>About 0.2&nbsp;&micro;m</td><td>About 40&ndash;60&nbsp;eV</td></tr>
+    <tr><th>Probe and example setting</th><th>Wavelength</th><th>Mean distance before an interaction</th><th>Energy accounting per coherent event</th></tr>
+    <tr><td><strong>Visible light</strong>, green example</td><td>500&nbsp;nm</td><td>Depends on tissue and wavelength</td><td>No universal value</td></tr>
+    <tr><td><strong>X-rays</strong>, 8&nbsp;keV in water</td><td>1.55&nbsp;&Aring;</td><td>0.96&nbsp;mm</td><td>256&nbsp;keV in photoabsorbed photons; not necessarily retained locally</td></tr>
+    <tr><td><strong>Neutrons</strong>, 2200&nbsp;m/s, bound-atom water model</td><td>1.80&nbsp;&Aring;</td><td>1.77&nbsp;mm, mostly incoherent scattering</td><td>112&nbsp;eV from hydrogen-capture recoil alone; assumes emitted radiation escapes</td></tr>
+    <tr><td><strong>Electrons</strong>, 300&nbsp;keV in the course ice model</td><td>1.97&nbsp;pm</td><td>218&nbsp;nm</td><td>33&nbsp;eV, using a 20&nbsp;eV loss per inelastic event</td></tr>
   </table>
 
-  <p>Read the last column again. An X-ray that scatters usefully is accompanied, on average, by
-  about ten that are absorbed, and each of those releases its whole 8000&nbsp;eV into the sample.
-  Electrons do something similar, but the numbers are very different: for each useful event there
-  are two or three damaging ones, and each of those leaves only about 20&nbsp;eV behind. For the same
-  amount of information, electrons deposit roughly <strong>a thousand times less energy</strong> in
-  the molecule than X-rays do. Richard Henderson worked this comparison out in 1995, and it is the
-  deepest reason why the electron microscope is the right tool for looking at single
-  molecules.</p>
+  <p><strong>What is being counted?</strong> Coherent elastic scattering carries structural
+  information; not every interaction does. Incoherent neutron scattering, for example, is largely
+  background. Nor does energy released by an interaction necessarily stay in the molecule:
+  secondary electrons and photons can escape. The table is therefore an explicit comparison of
+  simple models, not a universal ranking of damage per atom.</p>
+
+  <p>For <strong>electrons</strong>, we use the same ice model as
+  <a href="../ch04-phase-object/index.html#ch04-s2">chapter&nbsp;4, section&nbsp;2</a>:
+  elastic and inelastic mean free paths of 575 and 350&nbsp;nm at 300&nbsp;kV.
+  Thus there are \(575/350=1.64\) inelastic events per total elastic event, and
+  \(1.64\times20=33\)&nbsp;eV of energy loss per elastic event in this approximation.
+  The combined mean free path is \(1/(1/575+1/350)=218\)&nbsp;nm.
+  The often quoted three-to-one ratio describes a carbon-based estimate, not these ice inputs.
+  Mixing that ratio with the ice animation would be inconsistent.</p>
+
+  <p>For <strong>X-rays</strong>, <a href="https://physics.nist.gov/PhysRefData/Xcom/html/xcom1.html">NIST XCOM</a>
+  gives mass attenuation coefficients for H<sub>2</sub>O at 8&nbsp;keV of 0.3102 (coherent),
+  0.1440 (incoherent) and 9.919 (photoelectric), all in cm&sup2;/g.
+  With water density set to 1&nbsp;g/cm&sup3;, the mean path is
+  \(1/(0.3102+0.1440+9.919)=0.0964\)&nbsp;cm.
+  Counting photoabsorption against total coherent scattering gives
+  \(9.919/0.3102=32.0\) absorptions per coherent event and
+  \(32.0\times8=256\)&nbsp;keV in absorbed photons.
+  This omits the smaller Compton energy transfer and does not model where secondary energy is deposited.
+  Henderson's Table&nbsp;1 gives ten inelastic events and 80&nbsp;keV for 1.5&nbsp;&Aring; X-rays,
+  versus three events and 60&nbsp;eV for 80&ndash;500&nbsp;keV electrons
+  (<a href="https://doi.org/10.1017/S003358350000305X">Henderson, 1995</a>;
+  also quoted by <a href="https://doi.org/10.7554/eLife.01345">Shi et al., 2013</a>).
+  His Figure&nbsp;2 uses <em>carbon</em> elastic cross sections, with absorption scaled from
+  typical protein composition, rather than H<sub>2</sub>O. Those approximate comparisons are
+  therefore not the 8&nbsp;keV water calculation above. The material, energy and definition
+  of useful scattering must accompany any ratio.</p>
+
+  <p>For <strong>neutrons</strong>, the
+  <a href="https://www.ncnr.nist.gov/resources/n-lengths/">NIST neutron table</a> gives natural
+  H and O bound-atom coherent cross sections of 1.7568 and 4.232&nbsp;barn,
+  incoherent cross sections of 80.26 and approximately 0&nbsp;barn, and absorption cross
+  sections of 0.3326 and 0.000190&nbsp;barn at 2200&nbsp;m/s.
+  Adding two H atoms and one O gives 7.7456, 160.52 and 0.66539&nbsp;barn per water molecule.
+  The absorption/coherent ratio is 0.0859, whereas incoherent/coherent is 20.7.
+  Taking \(N=(1/18.015)\times6.02214076\times10^{23}=3.343\times10^{22}\)
+  molecules/cm&sup3; and 1&nbsp;barn = \(10^{-24}\)&nbsp;cm&sup2; gives
+  \(1/[N(7.7456+160.52+0.66539)10^{-24}]=0.177\)&nbsp;cm.
+  This is a bound-atom illustration, not a calculation of the angular scattering of liquid water:
+  it omits molecular interference and thermal motion.</p>
+  <p>For the neutron energy bar we count only hydrogen-capture recoil in this water model:
+  Henderson's Table&nbsp;1 footnote gives about 1.3&nbsp;keV per H capture, so
+  \(1300(2\times0.3326)/7.7456=112\)&nbsp;eV per coherent event.
+  This assumes the emitted gamma ray escapes; oxygen capture and secondary transport are omitted.
+  Henderson's <em>protein</em> estimate includes both H capture and the nitrogen
+  \({}^{14}\mathrm{N}(n,p){}^{14}\mathrm{C}\) reaction, giving a reaction/elastic ratio
+  of 0.080 and mean recoil deposition of 2&nbsp;keV:
+  \(0.080\times2000=160\)&nbsp;<strong>eV, not keV</strong>, per elastic event.
+  His footnote explicitly excludes most of the energy carried away by the emitted gamma ray
+  or proton. Neutrons do not automatically deposit their full nuclear reaction energy in a
+  thin specimen.</p>
+
+  <p>The example wavelengths follow \(\lambda=hc/E\) for the 8&nbsp;keV photon
+  (\(hc=1.23984\)&nbsp;keV&nbsp;nm), and \(\lambda=h/(m_n v)\) for the neutron
+  (\(h=6.62607015\times10^{-34}\)&nbsp;J&nbsp;s,
+  \(m_n=1.67493\times10^{-27}\)&nbsp;kg).
+  Constants: <a href="https://physics.nist.gov/cuu/Constants/">NIST CODATA</a>.
+  Electron wavelengths use the relativistic formula in chapter&nbsp;1.
+  The visible-light example is a chosen wavelength, not a tissue model.</p>
 
   <p>Electrons have a second advantage. They carry a charge, so they interact with atoms thousands
   of times more strongly than X-rays. A layer of protein one molecule thick already scatters a
@@ -172,10 +228,11 @@
 
   <div class="callout insight">
     <span class="lbl">Then how does X-ray crystallography work at all?</span>
-    <p>By not looking at one molecule. A protein crystal a tenth of a millimetre across holds
-    about a million million copies of the molecule, all in the same orientation. The damage is
-    shared out among all of them and their weak signals add up. There is still no lens, so the
-    picture has to be computed from the pattern of scattered X-rays.
+    <p>By not looking at one molecule. For a scale estimate, take a cubic crystal 0.1&nbsp;mm
+    across and one molecule per cubic repeat of side 10&nbsp;nm:
+    \((100\,000/10)^3=10^{12}\) molecules. Real unit cells contain their own arrangements
+    and numbers of copies. The repeated structure produces a measurable diffraction pattern,
+    from which the structure is computed.
     <a href="../p08-crystals-and-microed/index.html">Chapter&nbsp;P8</a> explains how. The price
     is that the molecule has to form a crystal, and many of the most interesting ones will
     not.</p>
@@ -244,10 +301,19 @@
 
   <div id="wp01-dose"></div>
 
-  <p>This is the central dilemma of the whole field. A clean picture of one molecule needs
-  hundreds of electrons per square &aring;ngstr&ouml;m. The molecule's fine detail survives only the
-  first few tens. So the picture you are allowed to take is a noisy one, and there is no way to
-  improve it by looking at the same molecule for longer.
+  <p>The model shows a molecule as a microscope records it at 1.5&nbsp;&micro;m underfocus
+  (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a> explains image formation).
+  Its outline may be recognisable at modest dose; a recognisable outline is not atomic detail.
+  More counts reduce noise, but the high-resolution signal fades during the exposure.
+  There is no universal dose at which a molecule becomes recognisable or is destroyed.</p>
+  <p>The damage model uses Grant and Grigorieff's measured critical exposure
+  \(N_e(k)=0.245k^{-1.665}+2.81\), with \(k\) in &Aring;<sup>&minus;1</sup> and dose
+  in e&#8315;/&Aring;&sup2;. Integrating their amplitude decay
+  \(\exp[-D/(2N_e)]\) from zero to dose \(D\) gives the retained fraction
+  \(2N_e[1-\exp(-D/(2N_e))]/D\). The formula is extrapolated outside the measured
+  frequency range and does not simulate bubbles. The destroyed-sample shading begins at
+  150&nbsp;e&#8315;/&Aring;&sup2;, the book's illustrative bubbling scale (section&nbsp;1.10),
+  not a universal threshold.
   <a href="../p05-samples-and-dose/index.html">Chapter&nbsp;P5</a> looks at freezing, ice and
   damage more closely.</p>
 
@@ -369,23 +435,70 @@
     biological TEM&rdquo;, &ldquo;3-D reconstruction&rdquo; and &ldquo;Dose limitations&rdquo; (linked
     at the top of this page). The comparison of probes and the &ldquo;structural biology
     continuum&rdquo; follow the introduction.</li>
-    <li>J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
-    Optics for Cryo-Electron Tomography&rdquo;, chapter 1 of F. F&ouml;rster and A. Briegel (eds.),
-    <em>Cryo-Electron Tomography</em>, Springer 2024: the history of the method (sections 1.1 and
-    1.2), electron wavelengths and the Rayleigh criterion (1.4.1), and the stages of radiation
-    damage (1.10).</li>
-    <li>R. Singh, <em>Transmission Electron Microscopy Sample Preparation</em>, Springer 2024,
-    chapter 1: the invention of the electron microscope and the wave nature of the electron.</li>
+    <li id="book-history">J. M. Plitzko and D. Bollschweiler, &ldquo;Fundamentals of Instrumentation and Electron
+    Optics for Cryo-Electron Tomography&rdquo;, in F. F&ouml;rster and A. Briegel (eds.),
+    <em>Cryo-Electron Tomography</em> (2024), pp.&nbsp;1&ndash;52.
+    <a href="https://doi.org/10.1007/978-3-031-51171-4_1">DOI</a>.
+    Section&nbsp;1.2 supports the 1924 matter-wave proposal, 1927 diffraction experiments,
+    Busch's 1926 magnetic focusing, the 1931 Berlin microscope, Ruska's 1986 Nobel Prize,
+    and the early reconstruction and vitrification timeline. Sections&nbsp;1.4.1 and 1.10
+    support wavelength/resolution and the dose/bubbling discussion.</li>
+    <li>R. Singh, &ldquo;Introduction to Transmission Electron Microscopy (TEM)&rdquo;,
+    in <em>Transmission Electron Microscopy Sample Preparation</em> (2024), pp.&nbsp;1&ndash;20.
+    <a href="https://doi.org/10.1007/978-3-031-82967-3_1">DOI</a>:
+    the invention of the electron microscope and the wave nature of the electron.</li>
     <li>R. Henderson, &ldquo;The potential and limitations of neutrons, electrons and X-rays for
     atomic resolution microscopy of unstained biological molecules&rdquo;, <em>Quarterly Reviews of
-    Biophysics</em> 28 (1995) 171&ndash;193: the energy deposited per useful scattering event for
-    each probe.</li>
+    Biophysics</em> 28 (1995), 171&ndash;193.
+    <a href="https://doi.org/10.1017/S003358350000305X">DOI</a>.
+    Table&nbsp;1 and its footnotes give the probe ratios and distinguish recoil deposition
+    from escaping reaction products; Figure&nbsp;2 defines the carbon/protein scaling.
+    <a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S003358350000305X">Publisher full text</a>.</li>
+    <li>D. Shi, B. L. Nannenga, M. G. Iadanza and T. Gonen, &ldquo;Three-dimensional electron
+    crystallography of protein microcrystals&rdquo;, <em>eLife</em> 2 (2013), e01345.
+    <a href="https://doi.org/10.7554/eLife.01345">DOI</a>.
+    Introduction and radiation-damage discussion explicitly quote Henderson's ten-to-one
+    X-ray ratio and 80&nbsp;keV versus 60&nbsp;eV comparison.</li>
     <li>T. Grant and N. Grigorieff, &ldquo;Measuring the optimal exposure for single particle
-    cryo-EM using a 2.6&nbsp;&Aring; reconstruction of rotavirus VP6&rdquo;, <em>eLife</em> 4 (2015)
-    e06980: how fast detail of each size fades with dose, used in the dose widget.</li>
-    <li>T. Nakane et al., &ldquo;Single-particle cryo-EM at atomic resolution&rdquo;, and K. M. Yip
-    et al., &ldquo;Atomic-resolution protein structure determination by cryo-EM&rdquo;,
-    <em>Nature</em> 587 (2020): apoferritin at 1.2&nbsp;&Aring;.</li>
+    cryo-EM using a 2.6&nbsp;&Aring; reconstruction of rotavirus VP6&rdquo;, <em>eLife</em> 4 (2015),
+    e06980. <a href="https://doi.org/10.7554/eLife.06980">DOI</a>.
+    Equation&nbsp;3 and Figure&nbsp;5 give the 300&nbsp;kV critical-exposure fit used here.</li>
+    <li id="history-papers">D. J. De Rosier and A. Klug, &ldquo;Reconstruction of Three Dimensional
+    Structures from Electron Micrographs&rdquo;, <em>Nature</em> 217 (1968), 130&ndash;134.
+    <a href="https://doi.org/10.1038/217130a0">DOI</a>.
+    R. Henderson and P. N. T. Unwin, &ldquo;Three-dimensional model of purple membrane obtained
+    by electron microscopy&rdquo;, <em>Nature</em> 257 (1975), 28&ndash;32.
+    <a href="https://doi.org/10.1038/257028a0">DOI</a>: 7&nbsp;&Aring; and seven helices.
+    J. Frank, &ldquo;Averaging of low exposure electron micrographs of non-periodic objects&rdquo;,
+    <em>Ultramicroscopy</em> 1 (1975), 159&ndash;162.
+    <a href="https://doi.org/10.1016/S0304-3991(75)80020-9">DOI</a>.
+    R. Henderson et al., &ldquo;Model for the structure of bacteriorhodopsin based on
+    high-resolution electron cryo-microscopy&rdquo;, <em>Journal of Molecular Biology</em>
+    213 (1990), 899&ndash;929.
+    <a href="https://doi.org/10.1016/S0022-2836(05)80271-2">DOI</a>:
+    3.5&nbsp;&Aring; parallel to the membrane, poorer perpendicular resolution.</li>
+    <li id="history-ice">J. Dubochet and A. W. McDowall, &ldquo;Vitrification of pure water for
+    electron microscopy&rdquo;, <em>Journal of Microscopy</em> 124 (1981), 3&ndash;4.
+    <a href="https://doi.org/10.1111/j.1365-2818.1981.tb02483.x">DOI</a>.
+    The history is also covered by Plitzko and Bollschweiler, section&nbsp;1.2.
+    <a href="https://www.embl.org/news/alumni/alasdair-mcdowall-slow-flash-freezing/">EMBL's account of McDowall and Dubochet</a>
+    places both at EMBL Heidelberg in 1978&ndash;1987 and describes their ethane vitrification work.</li>
+    <li id="history-detectors">X. Li et al., &ldquo;Electron counting and beam-induced motion correction
+    enable near-atomic-resolution single-particle cryo-EM&rdquo;, <em>Nature Methods</em>
+    10 (2013), 584&ndash;590. <a href="https://doi.org/10.1038/nmeth.2472">DOI</a>.
+    M. Liao, E. Cao, D. Julius and Y. Cheng, &ldquo;Structure of the TRPV1 ion channel determined
+    by electron cryo-microscopy&rdquo;, <em>Nature</em> 504 (2013), 107&ndash;112.
+    <a href="https://doi.org/10.1038/nature12822">DOI</a>: 3.4&nbsp;&Aring;.</li>
+    <li id="history-nobel"><a href="https://www.nobelprize.org/prizes/chemistry/2017/press-release/">Nobel Prize in Chemistry 2017, official announcement</a>:
+    the laureates, exact citation and contributions described in the timeline.
+    <a href="https://www.nobelprize.org/prizes/physics/1986/summary/">Nobel Prize in Physics 1986</a>: Ruska's award.</li>
+    <li id="atomic-papers">T. Nakane et al., &ldquo;Single-particle cryo-EM at atomic resolution&rdquo;,
+    <em>Nature</em> 587 (2020), 152&ndash;156.
+    <a href="https://doi.org/10.1038/s41586-020-2829-0">DOI</a>: apoferritin at 1.22&nbsp;&Aring;.
+    K. M. Yip et al., &ldquo;Atomic-resolution protein structure determination by cryo-EM&rdquo;,
+    <em>Nature</em> 587 (2020), 157&ndash;161.
+    <a href="https://doi.org/10.1038/s41586-020-2833-4">DOI</a>: apoferritin at 1.25&nbsp;&Aring;.
+    Both abstracts describe individual atoms and hydrogen density.</li>
     <li>Density shown in the widgets: EMDB entries named in each readout.</li>
   </ul>
 </article>

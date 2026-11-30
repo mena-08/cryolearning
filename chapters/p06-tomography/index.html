@@ -102,10 +102,14 @@
   not vary along the beam, and loses all others. In Fourier space the survivors lie on a single
   straight line through the centre, at right angles to the beam.</p>
 
-  <p>From here to the end of section&nbsp;6 we work with a flat, two-dimensional object and its
-  one-dimensional projections. Everything that matters shows up, and your browser can compute
-  all of it for real. Think of the object as one thin cut through a cell, seen along the tilt
-  axis.</p>
+  <p>Sections&nbsp;2 and 4&ndash;8 use a two-dimensional object and one-dimensional projections.
+  For an aligned, parallel-beam, single-axis tilt series this is <strong>exact projection
+  geometry</strong>: each plane perpendicular to the tilt axis is reconstructed from the
+  corresponding line of every picture, independently of the other planes (Frangakis,
+  chapter&nbsp;2, section&nbsp;2.2 and Fig.&nbsp;2.1). A real tomogram stacks those planes.
+  In-plane rotation of the tilt axis must first be aligned out; the two-dimensional CTF and
+  beam-induced motion can mix information between rows. The single-row simulations below
+  deliberately omit that coupling, not the single-axis geometry.</p>
 
   <div id="wp06-slice"></div>
 
@@ -140,16 +144,17 @@
 
   <p>At the microscope the recipe is short. Find the place you want, tilt the stage by two or
   three degrees, take a picture, and repeat from about &minus;60&deg; to +60&deg;. With
-  3&deg; steps that makes 41 pictures of the same spot. Three things make it harder than it
-  sounds.</p>
+  3&deg; steps that makes (120/3) + 1 = 41 pictures of the same spot
+  (Hagen, chapter&nbsp;7; Serwas and Davies, chapter&nbsp;1). Three things make it harder.</p>
 
   <ul>
-    <li><strong>The dose is rationed.</strong> A frozen sample tolerates roughly 100 to
-    120&nbsp;electrons per square &aring;ngstr&ouml;m in total before the beam has destroyed its
-    fine detail (<a href="../p05-samples-and-dose/index.html#p05-s8">chapter&nbsp;P5</a>). That budget
-    has to be shared among all the pictures: about 3&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup>
-    each, where a single-particle exposure gets 40 to 60. Every picture of a tilt series is far
-    noisier than a single-particle micrograph.</li>
+    <li><strong>The dose is rationed.</strong> Serwas and Davies suggest a total exposure of
+    100&ndash;120&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup> (chapter&nbsp;1, Table&nbsp;1).
+    This is a working acquisition budget, <em>not</em> a threshold below which fine detail is
+    undamaged: damage accumulates from the first exposure
+    (<a href="../p05-samples-and-dose/index.html#p05-s8">chapter&nbsp;P5</a>).
+    At the widget's chosen 120 total, each of 41 pictures gets 120/41 = 2.93
+    e<sup>&minus;</sup>/&Aring;<sup>2</sup>, so individual views are noisy.</li>
     <li><strong>A tilted slab is a thicker slab.</strong> The path of the beam through a flat
     sample grows as the thickness divided by the cosine of the tilt angle. At 60&deg; it has
     doubled.</li>
@@ -162,17 +167,23 @@
 
   <div id="wp06-tiltseries"></div>
 
-  <p>The simulated pictures in this chapter are idealised in one respect: a pixel is simply
-  darker where more matter lay along the beam. Real pictures get their contrast from defocus
-  (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>), which changes how well each
-  size of detail is recorded but not the geometry described here.</p>
+  <p>The tilt-series pictures use the shared weak-phase image model: 300&nbsp;kV, 4&nbsp;&micro;m
+  underfocus, contrast transfer and counting noise
+  (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>). This defocus lies within
+  Serwas and Davies' suggested 4&ndash;6&nbsp;&micro;m range. Map density is in arbitrary units:
+  we choose a peak phase of 0.3&nbsp;rad, rather than claiming a measured percentage contrast.
+  The template-matching and averaging widgets apply the one-dimensional equivalent CTF to each
+  detector row, then correct its sign. The pure geometry demonstrations (projection, Fourier
+  slice, back-projection, wedge and alignment) omit the CTF to isolate their respective ideas.</p>
 
   <p>The order in which the tilts are taken matters because the sample is being damaged while you
   record. The first picture sees a pristine sample; the last sees one that has absorbed the whole
   budget. The best views are the low tilts, where the path through the ice is shortest. The
   <strong>dose-symmetric</strong> scheme therefore starts at 0&deg; and works outward, alternating
-  sides, so that the best views are also the least damaged. It is the standard choice whenever
-  high resolution is the goal.</p>
+  sides, so that the best views are also the least damaged.
+  <a href="https://doi.org/10.1016/j.jsb.2016.06.007">Hagen, Wan and Briggs (2017)</a>
+  describe this scheme and its SerialEM implementation; Hagen's book chapter&nbsp;7 explains
+  its widespread use for high-resolution subtomogram averaging. This does not prevent damage.</p>
 
   <div class="callout practice">
     <span class="lbl">Typical settings for cryo-tomography of cells</span>
@@ -250,8 +261,10 @@
   <p>The widget shows the three things the missing wedge does to every tomogram.</p>
   <ul>
     <li><strong>Everything is stretched along the beam.</strong> A round dot becomes a short
-    spindle. With views to &plusmn;60&deg; the stretch is about 1.5 times; the resolution of a
-    tomogram is always worse along the beam than across it.</li>
+    spindle. The ideal continuous-angle estimate gives about 1.55 times at &plusmn;60&deg;:
+    \(\sqrt{(\alpha+\sin\alpha\cos\alpha)/(\alpha-\sin\alpha\cos\alpha)}\), with
+    \(\alpha=\pi/3\). <a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>
+    derives this point-spread estimate; actual resolution also depends on noise and filtering.</li>
     <li><strong>Flat things that face the beam disappear.</strong> A membrane, or a filament,
     lying at right angles to the beam has all its information inside the wedge. In the cartoon
     cell the top and bottom of the outer membrane fade away while its sides stay sharp, and the
@@ -277,50 +290,57 @@
 
   <div class="callout note">
     <span class="lbl">The Crowther limit</span>
-    <p>For an object of size \(D\) recorded in \(N\) evenly spaced views over a half turn, detail
-    is fully sampled down to a size \(d = \pi D / N\). The same thing in terms of the tilt
-    increment: \(d\) equals \(D\) times the increment measured in radians. With 3&deg; steps a
-    200&nbsp;nm slab is completely sampled only to about 10&nbsp;nm, but a 25&nbsp;nm ribosome
-    cut out of it to 1.3&nbsp;nm. Finer steps help, but each picture then gets a smaller share
-    of the dose, becomes noisier and is harder to line up. Two to three degrees is the usual
-    compromise.</p>
+    <p>For an object of extent \(D\), neighbouring Fourier samples at frequency \(1/d\) are
+    separated by about \(\Delta\theta/d\). Requiring this gap to be no larger than \(1/D\)
+    gives \(d \simeq D\Delta\theta = \pi D/N\), where \(N\) counts evenly spaced directions
+    over a <em>complete half turn</em>
+    (<a href="https://doi.org/10.1098/rspa.1970.0119">Crowther, DeRosier and Klug, 1970</a>;
+    Frangakis, chapter&nbsp;2, Fig.&nbsp;2.6). For a limited tilt range this describes sampling
+    within the measured region: it does not fill the missing wedge, and \(N\) is not the
+    number of acquired limited-range tilts. With a chosen 200&nbsp;nm extent and 3&deg; steps,
+    \(d=200(3\pi/180)=10.5\)&nbsp;nm; a chosen 25&nbsp;nm particle box gives 1.31&nbsp;nm.
+    These are sampling estimates, not measured resolutions. Finer steps share the fixed dose
+    among more, noisier pictures; 2&ndash;3&deg; is a practical compromise (Hagen, chapter&nbsp;7).</p>
   </div>
 
   <h2 id="p06-s6">6. Lining the pictures up</h2>
 
-  <p>Back-projection assumes that we know exactly how each picture sits relative to the others.
-  We do not. The stage is a mechanical device that is good to a fraction of a micrometre, and
-  the detail we want is a thousand times finer. From one tilt to the next the picture arrives
-  shifted by an unknown amount, and slightly turned and magnified as well. Before anything can
-  be reconstructed the series has to be <strong>aligned</strong>.</p>
+  <p>Back-projection assumes that we know how each picture sits relative to the others.
+  From one tilt to the next the picture may shift, rotate or change magnification, and the
+  actual tilt angle may differ from the reported one. Before reconstruction the series
+  has to be <strong>aligned</strong> (Frangakis, chapter&nbsp;2, section&nbsp;2.5).</p>
 
-  <p>The classic solution is to put markers in the sample. Gold beads about 10&nbsp;nm across are
-  mixed in before freezing. They show up as sharp black dots in every picture, and each one must
-  move across the pictures along a path that simple geometry fixes. Whatever does not fit those
-  paths is the error of the stage.</p>
+  <p>The classic solution is to add markers. Serwas and Davies use 10&nbsp;nm gold beads
+  (chapter&nbsp;1, section&nbsp;2.2). Their strong contrast makes them trackable through the
+  series. Their paths follow projection geometry; departures can reflect stage errors,
+  specimen motion or errors in locating the beads.</p>
 
   <div id="wp06-align"></div>
+
+  <p>This widget solves only the two coordinates of each bead and one sideways shift per
+  picture, holding tilt angles exact. Its 0.5&nbsp;nm bead-localisation error is a chosen
+  simulation input. Tilt-angle errors are also observable from bead tracks, but are not
+  introduced or fitted here.</p>
 
   <p>The beads used this way are called <strong>fiducial markers</strong>. Alignment programs
   follow a few dozen of them through the series and solve for everything at once: where each bead
   sits in three dimensions, and the shift, rotation, magnification and true tilt angle of every
   picture.</p>
 
-  <p>Some samples cannot take beads. A lamella, the thin window cut out of a frozen cell with an
-  ion beam (<a href="../p05-samples-and-dose/index.html#p05-s7">chapter&nbsp;P5</a>), has no beads
-  inside it. Then the pictures are aligned on their own content. The usual method is
-  <strong>patch tracking</strong>: each picture is divided into a grid of patches, and every
-  patch is followed from one tilt to the next by cross-correlation, so that the texture of the
-  cell itself plays the part of the beads. It is less precise than gold, but good enough to make
-  the tomogram, and the molecules found in it can refine the alignment later.</p>
+  <p>Some samples cannot take beads. Surface beads are usually removed when milling a
+  lamella with an ion beam
+  (<a href="../p05-samples-and-dose/index.html#p05-s7">chapter&nbsp;P5</a>).
+  Then the pictures can be aligned on their own content using <strong>patch tracking</strong>:
+  patches are followed between tilts by cross-correlation. The texture supplies the landmarks;
+  its quality determines the alignment precision. Molecules found in the tomogram can refine
+  the alignment later (<a href="../ch10-cryo-et-tilt-series/index.html">chapter&nbsp;10</a>).</p>
 
   <h2 id="p06-s7">7. Finding the molecules: template matching</h2>
 
-  <p>A tomogram of a cell is a crowded, grainy, three-dimensional picture. Some things in it are
-  recognised at a glance from their shape: membranes, microtubules (two parallel lines 25&nbsp;nm
-  apart), ribosomes (dense blobs of 25 to 30&nbsp;nm). A fluorescent label, imaged in a light
-  microscope before the electron microscope, can show where in the cell to look. But finding
-  every copy of one kind of molecule by eye, among tens of thousands of others, is hopeless.</p>
+  <p>A tomogram is a crowded, grainy, three-dimensional picture. Membranes, microtubules
+  and ribosomes can sometimes be recognised by shape (Jensen, &ldquo;Identifying objects of
+  interest&rdquo;). Correlative fluorescence can show where to look. Finding every copy of
+  one kind of molecule by eye is much harder.</p>
 
   <p>If the shape of the molecule is already known, the computer can do the search. Take the
   known structure, blur it to the resolution of the tomogram, and slide it over every position.
@@ -332,12 +352,18 @@
 
   <div id="wp06-match"></div>
 
-  <p>Play with the threshold and the dose, and three lessons of real template matching appear.
-  A strict threshold misses true copies; a loose one lets in false alarms; there is rarely a
-  setting that does neither. Dense things that are not the target, above all membranes and gold
-  beads, score well against almost any template. And the method works best for large, dense,
-  distinctive molecules. Ribosomes, at over three million daltons, are found reliably. Complexes of
-  a few hundred thousand daltons are, for now, at the edge of what can be located at all.</p>
+  <p>The score here is <strong>locally normalised cross-correlation</strong>
+  (<a href="https://doi.org/10.1016/S0304-3991(02)00333-9">Roseman, 2003</a>): the mean and
+  variance of the tomogram are recomputed under the template mask at each position, using FFTs.
+  The masked template is zero-mean and unit-length. The resulting correlation coefficient
+  lies between &minus;1 and 1, independent of local brightness and contrast; a constant patch
+  has undefined correlation and is assigned zero here. The template is filtered before masking
+  so that its support and the normalisation mask agree.</p>
+
+  <p>A strict threshold misses copies; a loose one admits false alarms. Non-target structures
+  can resemble the template, so peaks are candidates, not identifications. Detectability
+  depends on shape, crowding, contrast and the search strategy, not a universal molecular-mass
+  cutoff (Martinez-Sanchez and Lu&#269;i&#263;, chapter&nbsp;11).</p>
 
   <h2 id="p06-s8">8. Averaging the copies: subtomogram averaging</h2>
 
@@ -358,11 +384,11 @@
 
   <div class="bigidea">
     <span class="lbl">Two products from one experiment</span>
-    <p>A tomogram shows where everything is, at a resolution of a few nanometres. The average of
-    thousands of copies cut from tomograms shows what one molecule looks like, at a resolution
-    that can reach a few &aring;ngstr&ouml;ms, and it is free of the missing wedge. Putting the
-    average back at every position where a copy was found gives both at once: structures, in
-    place, in the cell.</p>
+    <p>A tomogram gives cellular context at nanometre scales. Averaging sufficiently many
+    comparable copies can reveal finer structure, in favourable cases at a few
+    &aring;ngstr&ouml;ms. Diverse orientations can fill the missing wedge; they do not
+    guarantee complete coverage. Placing the average back at the detected positions links
+    molecular structure to its cellular setting.</p>
   </div>
 
   <p>The ribosome density used in this chapter's widgets was obtained in just this way, by
@@ -371,6 +397,13 @@
   average stays stretched: tick the box in the widget. And the molecules must really be
   identical. Sorting the subtomograms into classes before averaging is as much a part of the
   work here as it is in single-particle analysis.</p>
+
+  <p>The two-dimensional molecules in the last two widgets are central slabs of the ribosome
+  map, three approximately 6&nbsp;&Aring; voxel layers summed: about 1.8&nbsp;nm thick.
+  They are sections, not projections through the whole ribosome. Their in-plane rotations
+  are a controlled teaching experiment; real subtomogram averaging aligns complete volumes.
+  All simulated phase strengths, phantom dimensions, particle counts, angular search grids
+  and filter cutoffs are stated model inputs, not measurements from this deposit.</p>
 
   <a class="deeper" href="../ch11-subtomogram-averaging/index.html"><b>Go deeper &rarr;</b>
   Chapter 11 covers the statistics of template matching, how the missing wedge of each
@@ -385,19 +418,20 @@
     <tr><th>Limit</th><th>Where it comes from</th><th>What is done about it</th></tr>
     <tr><td><strong>Thickness</strong></td>
         <td>At 300&nbsp;kV an electron travels about 350&nbsp;nm through ice, on average, before
-        it loses energy. Tilting to 60&deg; doubles the path.</td>
-        <td>Keep the sample at 100 to 200&nbsp;nm. Cells are thinned to a lamella with an ion
-        beam (<a href="../p05-samples-and-dose/index.html#p05-s7">chapter&nbsp;P5</a>). Use an energy
-        filter.</td></tr>
+        it loses energy, using the course's approximate inelastic mean free path
+        (<a href="../ch10-cryo-et-tilt-series/index.html">chapter&nbsp;10</a>).
+        Tilting to 60&deg; doubles the path because \(1/\cos60^\circ=2\).</td>
+        <td>A 100&ndash;200&nbsp;nm lamella is a practical target (Singh and Villa,
+        chapter&nbsp;4 of F&ouml;rster and Briegel, discussion of targeted milling). Use an energy filter.</td></tr>
     <tr><td><strong>Dose</strong></td>
         <td>About 100 to 120&nbsp;e<sup>&minus;</sup>/&Aring;<sup>2</sup> for the whole series,
         so about 3 for each picture.</td>
         <td>Dose-symmetric order. Accept a noisy tomogram, and recover the signal by averaging
         copies.</td></tr>
     <tr><td><strong>Missing wedge</strong></td>
-        <td>The stage stops near &plusmn;60&deg;. A third of Fourier space is never measured.</td>
-        <td>Nothing, for a single object. Averaging copies that lie at different angles fills
-        it.</td></tr>
+        <td>For &plusmn;60&deg;, the unsampled angular fraction is
+        \((180-120)/180=1/3\).</td>
+        <td>Diverse particle orientations can supply missing directions when averaging.</td></tr>
     <tr><td><strong>Tilt increment</strong></td>
         <td>Gaps between the measured directions (the Crowther limit).</td>
         <td>2&deg; to 3&deg; steps. The limit is far less strict for a small box around one
@@ -412,17 +446,17 @@
         <td>Measure the defocus of every tilt picture and correct for it.</td></tr>
   </table>
 
-  <p>Put together, these limits give two very different numbers. A <strong>raw tomogram</strong>
-  of a cell is interpretable to a few nanometres, typically 2 to 4: enough to trace membranes
-  and filaments and to recognise large complexes by their outline. A <strong>subtomogram
-  average</strong> of a few thousand to a few hundred thousand copies routinely goes below one
-  nanometre, and the best cases, ribosomes and virus coats among them, have reached 3 to
-  4&nbsp;&Aring;, where the chain of a protein can be followed.</p>
+  <p>A <strong>raw tomogram</strong> is commonly interpreted at a few nanometres
+  (<a href="../ch10-cryo-et-tilt-series/index.html">chapter&nbsp;10</a>), but has no single
+  orientation-independent resolution. A <strong>subtomogram average</strong> can go much
+  further. Turo&#328;ov&aacute; and Wan (chapter&nbsp;8, opening section) describe a
+  3.1&nbsp;&Aring; example and explicitly caution that such resolution is exceptional.
+  Neither subnanometre resolution nor complete wedge filling follows merely from averaging.</p>
 
   <h3>Handedness: is the tomogram a mirror image?</h3>
 
-  <p>Biological molecules have a hand. An &alpha;-helix is right-handed, and its mirror image
-  does not exist in nature. Go back to the first widget of this chapter. Object&nbsp;B there was
+  <p>Biological structures have a hand. The familiar protein &alpha;-helix is right-handed
+  (Jensen, &ldquo;Parameters and handedness&rdquo;). Go back to the first widget. Object&nbsp;B was
   the mirror image of object&nbsp;A, and a single picture could not tell them apart. The readout
   says something stronger: the mirrored object at tilt +&theta; gives exactly the picture that
   the original gives at &minus;&theta;. A whole tilt series therefore fits two objects equally well:
@@ -457,9 +491,9 @@
     along the beam and hides flat features that face the beam.</li>
     <li>The pictures of a series must be lined up to within the resolution you hope for, with
     gold beads or by tracking patches of the image.</li>
-    <li>Template matching finds copies of a known molecule in a tomogram. Averaging the copies
-    removes noise and fills the wedge, and takes the resolution from nanometres to
-    &aring;ngstr&ouml;ms.</li>
+    <li>Template matching proposes candidate positions. Averaging reduces independent noise;
+    diverse orientations can fill missing directions and, in favourable cases, reveal
+    &aring;ngstr&ouml;m-scale detail.</li>
     <li>A tomogram can come out mirrored if a convention is wrong. Check the hand against
     something known.</li>
   </ul>
@@ -513,14 +547,33 @@
     working settings for tilt range, increment, dose and gold fiducials.</li>
     <li>R. A. Crowther, D. J. DeRosier and A. Klug, &ldquo;The reconstruction of a
     three-dimensional structure from projections and its application to electron
-    microscopy&rdquo;, <em>Proceedings of the Royal Society A</em> 317 (1970) 319&ndash;340: the
-    origin of the sampling limit of section&nbsp;5.</li>
+    microscopy&rdquo;, <em>Proceedings of the Royal Society of London. A. Mathematical and
+    Physical Sciences</em> 317(1530) (1970) 319&ndash;340.
+    <a href="https://doi.org/10.1098/rspa.1970.0119">doi:10.1098/rspa.1970.0119</a>.
+    Angular sampling; the relation used here is also explained in Frangakis, chapter&nbsp;2.</li>
     <li>W. J. H. Hagen, W. Wan and J. A. G. Briggs, &ldquo;Implementation of a cryo-electron
     tomography tilt-scheme optimized for high resolution subtomogram averaging&rdquo;,
-    <em>Journal of Structural Biology</em> 197 (2017) 191&ndash;198: the dose-symmetric
-    scheme.</li>
-    <li>Density shown in the widgets: EMDB entry EMD-57666, an 80S ribosome determined inside
-    yeast cells, used here at 6&nbsp;&Aring; per voxel.</li>
+    <em>Journal of Structural Biology</em> 197(2) (2017) 191&ndash;198.
+    <a href="https://doi.org/10.1016/j.jsb.2016.06.007">doi:10.1016/j.jsb.2016.06.007</a>:
+    the dose-symmetric scheme and its acquisition implementation.</li>
+    <li>A. M. Roseman, &ldquo;Particle finding in electron micrographs using a fast local
+    correlation algorithm&rdquo;, <em>Ultramicroscopy</em> 94(3&ndash;4) (2003) 225&ndash;236.
+    <a href="https://doi.org/10.1016/S0304-3991(02)00333-9">doi:10.1016/S0304-3991(02)00333-9</a>:
+    Fourier-based local correlation and local scaling.</li>
+    <li>Numerical settings: Serwas and Davies, chapter&nbsp;1, Table&nbsp;1 (100&ndash;120
+    e<sup>&minus;</sup>/&Aring;<sup>2</sup>, 4&ndash;6&nbsp;&micro;m defocus), introductory
+    discussion (2&ndash;3&deg; increments and &plusmn;60&deg;), and section&nbsp;2.2
+    (10&nbsp;nm fiducials); Kaplan et al., chapter&nbsp;4 (120 total, &plusmn;60&deg;,
+    3&deg; steps). D. Singh and E. Villa, &ldquo;Cryo-Focused Ion Beam Milling of Cells&rdquo;,
+    chapter&nbsp;4 of F&ouml;rster and Briegel, supports 100&ndash;200&nbsp;nm
+    lamellae. The in-depth chapter&nbsp;10 supplies the 350&nbsp;nm inelastic mean-free-path
+    convention and derives the elongation estimate. Widget frames of 256&nbsp;nm are
+    128 pixels &times; 2&nbsp;nm; the ribosome frame is 64 &times; 5.95&nbsp;&Aring; &asymp; 38.1&nbsp;nm.</li>
+    <li>Density: <a href="https://www.ebi.ac.uk/emdb/EMD-57666">EMD-57666</a>,
+    &ldquo;In-situ structure of the 80S yeast ribosome frozen in HPF Autogrid Planchettes&rdquo;:
+    the EMDB record identifies subtomogram averaging of cytoplasmic <em>Saccharomyces
+    cerevisiae</em> ribosomes, deposited resolution 8.8&nbsp;&Aring;.
+    The teaching asset is resampled to approximately 5.95&nbsp;&Aring; per voxel.</li>
   </ul>
 </article>
 </main>

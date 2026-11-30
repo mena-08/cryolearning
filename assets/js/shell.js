@@ -52,13 +52,15 @@ const nav = document.createElement('nav'); nav.id = 'nav'; nav.innerHTML = h;
 const bar = document.createElement('div'); bar.id = 'topbar';
 bar.innerHTML = '<button id="navbtn" type="button">\u2630 Contents</button>' +
   '<span class="tb-title">' + esc(cur ? cur.short : C.title) + '</span><button id="themebtn" type="button"></button>';
-const shade = document.createElement('div'); shade.id = 'navshade';
+const shade = document.createElement('button'); shade.id = 'navshade'; shade.type = 'button'; shade.setAttribute('aria-label', 'Close contents');
 const read = document.createElement('div'); read.id = 'readbar'; read.innerHTML = '<i></i>';
 document.body.prepend(nav, bar, shade, read);
 
 function openNav(on) { nav.classList.toggle('open', on); shade.classList.toggle('open', on); }
 document.getElementById('navbtn').onclick = () => openNav(!nav.classList.contains('open'));
 shade.onclick = () => openNav(false);
+/* Touch browsers may suppress the compatibility click after a page scroll. */
+shade.addEventListener('pointerup', e => { if (e.pointerType === 'touch') openNav(false); });
 const act = nav.querySelector('a.active'); if (act) act.scrollIntoView({ block: 'center' });
 
 /* -------------------------------------------------------------- theme --- */
@@ -135,6 +137,12 @@ document.querySelectorAll('.quiz').forEach(q => {
 
 /* external links open in a new tab */
 document.querySelectorAll('main a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+
+/* wide tables scroll sideways inside their own box instead of widening the page */
+document.querySelectorAll('main table').forEach(t => {
+  const w = document.createElement('div'); w.className = 'tablewrap';
+  t.parentNode.insertBefore(w, t); w.appendChild(t);
+});
 
 /* typesetting changes heights: re-anchor a deep link once layout has settled */
 if (location.hash.length > 1) {

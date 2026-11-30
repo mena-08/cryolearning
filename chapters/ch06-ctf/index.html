@@ -80,7 +80,7 @@
   modulator in the Fourier plane</strong>:</p>
 
   \[ \Psi_i(\mathbf k) = \Psi_e(\mathbf k)\, A(\mathbf k)\, E(\mathbf k)\,
-     \exp\!\big[i\chi(\mathbf k)\big] , \]
+     \exp\!\big[-i\chi(\mathbf k)\big] , \]
 
   <p>with \(A\) the (usually open) objective aperture, \(E\) the envelope functions of
   Section&nbsp;5, and \(\chi\) the <em>wave aberration function</em> in radians. Everything in this
@@ -93,8 +93,8 @@
     <div class="bd">
       <p>Let \(W(\theta)\) be the <em>wave aberration</em>: the optical path difference, in units of
       length, between the actual wavefront leaving the lens at angle \(\theta\) and the ideal
-      spherical wavefront converging on the Gaussian image point. The corresponding phase is
-      \(\chi = 2\pi W/\lambda\). We need \(W\) for the two dominant aberrations.</p>
+      spherical wavefront converging on the Gaussian image point. We define the signed aberration
+      parameter \(\chi=2\pi W/\lambda\); the lens propagator in our wave convention is \(e^{-i\chi}\).</p>
 
       <p><b>Spherical aberration.</b> A round magnetic lens is always too strong for off-axis rays.
       To leading order the transverse ray aberration in the image plane is</p>
@@ -148,16 +148,16 @@
       <p>Propagate through the lens and form the intensity, keeping only terms linear in
       \(\sigma V_p\):</p>
       \[ \begin{aligned}
-        \Psi_i(\mathbf k) &amp;= \delta(\mathbf k) + c\,\sigma \tilde V_p(\mathbf k)\,e^{i\chi(\mathbf k)}, \\
+        \Psi_i(\mathbf k) &amp;= \delta(\mathbf k) + c\,\sigma \tilde V_p(\mathbf k)\,e^{-i\chi(\mathbf k)}, \\
         I(\mathbf r) = |\psi_i|^2 &amp;\approx 1 + 2\,\mathrm{Re}\!\left\{\sigma\,
-            \mathcal F^{-1}\!\big[c\,\tilde V_p\,e^{i\chi}\big]\right\} .
+            \mathcal F^{-1}\!\big[c\,\tilde V_p\,e^{-i\chi}\big]\right\} .
       \end{aligned} \]
       <p>Transform back to Fourier space. Because \(V_p\) is real, \(\tilde V_p(-\mathbf k) =
       \tilde V_p^*(\mathbf k)\), and \(\chi\) is even, so the two conjugate contributions combine to</p>
       \[ I(\mathbf k) = \delta(\mathbf k) + 2\sigma \tilde V_p(\mathbf k)\,
-         \mathrm{Re}\!\left\{c\,e^{i\chi}\right\}
-       = \delta(\mathbf k) - 2\sigma \tilde V_p(\mathbf k)\big[\sin\chi + w'\cos\chi\big] . \]
-      <p>Now write \(\sin\chi + w'\cos\chi = \sqrt{1+w'^2}\,\sin(\chi + \varphi)\) with
+         \mathrm{Re}\!\left\{c\,e^{-i\chi}\right\}
+       = \delta(\mathbf k) + 2\sigma \tilde V_p(\mathbf k)\big[\sin\chi - w'\cos\chi\big] . \]
+      <p>Now write \(\sin\chi - w'\cos\chi = \sqrt{1+w'^2}\,\sin(\chi - \varphi)\) with
       \(\tan\varphi = w'\). Defining the <em>amplitude contrast fraction</em>
       \(w \equiv \sin\varphi = w'/\sqrt{1+w'^2}\) and absorbing the constant
       \(\sqrt{1+w'^2}\) into the overall scale, we arrive at the standard form.</p>
@@ -166,50 +166,54 @@
 
   <div class="keyeq">
     <span class="tag">Contrast transfer function and the linear image</span>
-    \[ \boxed{\ \mathrm{CTF}(\mathbf k) = -\sin\!\big[\chi(\mathbf k) + \arcsin w + \Delta\phi\big]\ }
+    \[ \boxed{\ \mathrm{CTF}(\mathbf k) = -\sin\!\big[\chi(\mathbf k) - \arcsin w - \Delta\phi\big]\ }
        \qquad
-       I(\mathbf k) = \delta(\mathbf k) + 2\sigma \tilde V_p(\mathbf k)\,\mathrm{CTF}(\mathbf k)\,E(\mathbf k) \]
+       I(\mathbf k) = \delta(\mathbf k) - 2\sigma \tilde V_p(\mathbf k)\,\mathrm{CTF}(\mathbf k)\,E(\mathbf k) \]
   </div>
 
-  <p>Here \(\Delta\phi\) is an additional phase shift supplied by a phase plate (Section&nbsp;9),
-  zero on a conventional instrument. The amplitude contrast fraction \(w\) is conventionally taken
-  as 0.07&ndash;0.10 for unstained cryo specimens (0.07 for ice-embedded protein with an energy
-  filter, 0.10 is the common default in RELION and cryoSPARC); it is a fitted fudge factor that
-  stands in for several different physical losses, not a measured constant. Its only effect on the
+  <p>Here positive \(\Delta\phi\) means that, after factoring out the unscattered reference wave,
+  the scattered wave acquires a relative factor \(e^{+i\Delta\phi}\). It is zero without a phase plate.
+  The amplitude contrast fraction \(w\) is an effective model
+  parameter, not a measured material constant; it stands in for several physical losses.
+  For the illustrative calculations here we use \(w=0.10\). Its only effect on the
   curve is a small rigid shift of the whole oscillation, worth \(\arcsin(0.1) = 0.100\) rad, which
-  makes \(\mathrm{CTF}(0) = -w\): there <em>is</em> contrast at zero frequency, and it is negative.</p>
+  makes \(\mathrm{CTF}(0)=w\) without a phase plate. The minus sign in the image equation therefore
+  makes absorption <em>dark</em>; at low non-zero frequencies, underfocus also makes positive protein potential dark.</p>
 
   <div class="callout warn">
     <span class="lbl">Common pitfall</span>
-    <p>The overall sign of the CTF is a convention, and packages disagree. CTFFIND4 and RELION write
-    \(\chi_{\mathrm{CTFFIND}} = \pi\lambda k^2(\Delta f - \tfrac12 C_s\lambda^2k^2) = -\chi\) and then
-    \(\mathrm{CTF} = -\sin(\chi_{\mathrm{CTFFIND}} + \arcsin w)\), which for a pure phase object is the
-    exact negative of ours. This matters not at all for CTF <em>estimation</em> &mdash; a power
-    spectrum measures \(\mathrm{CTF}^2\) and is blind to the sign &mdash; and matters entirely for the
-    polarity of the final map, which is why every package carries an "invert contrast" switch at
-    particle extraction. When comparing a formula with a paper, check two things first: the sign
-    attached to \(\Delta f\) inside \(\chi\), and the sign in front of the sine.</p>
+    <p>A CTF sign convention includes the wave, the aberration phase, amplitude contrast,
+    phase-plate shift <em>and</em> the sign in the image equation. For example, define
+    \(\gamma=-\chi\). Then our transfer is
+    \(\mathrm{CTF}=\sin(\gamma+\arcsin w+\Delta\phi)\) with \(I-\delta=-2\sigma\tilde V_p\,\mathrm{CTF}E\).
+    Equivalently one can define \(H=-\mathrm{CTF}\) and write \(I-\delta=+2\sigma\tilde V_pHE\).
+    These complete conventions give identical intensities and zeros. Changing only the sign
+    of \(\arcsin w\) or \(\Delta\phi\) while keeping \(\chi\) fixed changes the zeros;
+    it is not merely an image inversion. Check absorption at focus as a useful sanity test.</p>
   </div>
 
   <h2 id="ch06-s3">3. Zeros, passbands and Scherzer defocus</h2>
 
-  <p>The CTF vanishes whenever \(\chi(k) + \arcsin w = -n\pi\) for integer \(n\). Substituting
-  \(u = k^2\) makes this a quadratic:</p>
+  <p>The CTF vanishes whenever \(\chi(k)-\arcsin w-\Delta\phi=-n\pi\) for integer \(n\).
+  Set \(\beta=\arcsin w+\Delta\phi\) and \(u=k^2\):</p>
 
-  \[ \tfrac12 C_s\lambda^3 u^2 - \lambda \Delta f\,u + \left(n + \frac{\arcsin w}{\pi}\right) = 0 ,
+  \[ \tfrac12 C_s\lambda^3u^2-\lambda\Delta f\,u+\left(n-\frac{\beta}{\pi}\right)=0,
      \qquad
-     u_n = \frac{\lambda\Delta f - \sqrt{\lambda^2\Delta f^2 - 2C_s\lambda^3\!\left(n + \frac{\arcsin w}{\pi}\right)}}{C_s\lambda^3} . \]
+     u_{n,\pm}=\frac{\lambda\Delta f\pm\sqrt{\lambda^2\Delta f^2-2C_s\lambda^3(n-\beta/\pi)}}{C_s\lambda^3}. \]
+  <p>Keep only real, positive roots, then sort them by \(k=\sqrt u\). Both branches can matter
+  near focus; on the defocus-dominated branch with no phase plate the first positive zero has \(n=1\).</p>
 
   <p>At the defocus values cryo-EM actually uses, the \(C_s\) term is a small correction for the
-  first few zeros, and the useful approximation is</p>
+  first few zeros. Neglecting \(C_s\),</p>
 
   <div class="keyeq">
     <span class="tag">Zero positions, \(C_s\) neglected</span>
-    \[ k_n \approx \sqrt{\frac{n}{\lambda\Delta f}}, \qquad\text{equivalently}\qquad
-       d_n \approx \sqrt{\frac{\lambda\Delta f}{n}} . \]
+    \[ k_n\approx\sqrt{\frac{n-\beta/\pi}{\lambda\Delta f}},\qquad
+       d_n\approx\sqrt{\frac{\lambda\Delta f}{n-\beta/\pi}}\quad(n>\beta/\pi). \]
   </div>
 
-  <p>Three consequences follow immediately. <strong>(i)</strong> Zeros crowd together as \(k\) grows
+  <p>When \(\beta\) is also neglected, this reduces to \(k_n\approx\sqrt{n/(\lambda\Delta f)}\).
+  Three consequences follow immediately. <strong>(i)</strong> Zeros crowd together as \(k\) grows
   &mdash; the spacing \(k_{n+1}-k_n \propto n^{-1/2}\) &mdash; which is why Thon rings get finer
   towards the edge of a power spectrum. <strong>(ii)</strong> The first zero moves to lower
   resolution as defocus increases, so high defocus buys low-frequency contrast at the cost of an
@@ -228,16 +232,15 @@
       <p><b>Solution.</b> \(\lambda = 0.01969\ \mathrm{\mathring A}\) and
       \(\lambda\Delta f = 0.01969 \times 12000 = 236.2\ \mathrm{\mathring A^2}\). The approximation
       \(d_n = \sqrt{236.2/n}\) gives 15.4, 10.9, 8.9 and 7.7&nbsp;&#8491;. Solving the full quadratic
-      with \(C_s\) included gives <b>15.12, 10.76, 8.80 and 7.63&nbsp;&#8491;</b> &mdash; the
-      \(C_s\) correction is under 2&nbsp;% out to the fourth ring. There is also a low-frequency
-      crossing at 86&nbsp;&#8491; where the amplitude-contrast term changes the sign of the
-      transfer.</p>
+      with \(C_s\) and \(w\) included gives <b>15.61, 10.94, 8.90 and 7.69&nbsp;&#8491;</b>.
+      There is no extra low-frequency crossing: amplitude contrast and the low-frequency
+      underfocus phase contrast have the same dark-protein polarity.</p>
       <p>Ring spacing near 3&nbsp;&#8491; (\(k = 0.333\ \mathrm{\mathring A^{-1}}\)): from
       \(k_n = \sqrt{n/\lambda\Delta f}\), \(\mathrm dk/\mathrm dn = 1/(2k\lambda\Delta f) =
       1/(2\times0.333\times236.2) = 6.35\times10^{-3}\ \mathrm{\mathring A^{-1}}\). The exact
       calculation gives \(7.6\times10^{-3}\). Nyquist is \(k = 0.5\ \mathrm{\mathring A^{-1}}\), and
-      counting sign changes of the full expression gives <b>53 zeros</b> below Nyquist.</p>
-      <p><b>Answer.</b> First zero at 15.1&nbsp;&#8491;; 53 zeros inside Nyquist; rings about
+      counting sign changes of the full expression gives <b>52 zeros</b> below Nyquist.</p>
+      <p><b>Answer.</b> First zero at 15.6&nbsp;&#8491;; 52 zeros inside Nyquist; rings about
       0.0076&nbsp;&#8491;&#8315;&#185; apart at 3&nbsp;&#8491;. <b>Sanity check.</b> With a 512-pixel
       box at 1&nbsp;&#8491;/px the Fourier sampling is \(1/512 = 1.95\times10^{-3}\
       \mathrm{\mathring A^{-1}}\), so a ring period at 3&nbsp;&#8491; is only about 4 Fourier pixels
@@ -253,20 +256,20 @@
   \(u = k^2\), \(\chi = \pi\lambda(\tfrac12 C_s\lambda^2u^2 - \Delta f u)\) has its minimum at
   \(u^* = \Delta f/(C_s\lambda^2)\), where</p>
 
-  \[ \chi_{\min} = -\frac{\pi\,\Delta f^{2}}{2 C_s \lambda} . \]
+  \[ \chi_{\mathrm{min}} = -\frac{\pi\,\Delta f^{2}}{2 C_s \lambda} . \]
 
-  <p>Setting \(\chi_{\min} = -\pi/2\) &mdash; so the transfer just touches unity &mdash; gives the
-  classical <strong>Scherzer defocus</strong> \(\Delta f_{\mathrm{Sch}} = \sqrt{C_s\lambda}\). Allowing
+  <p>Setting \(\chi_{\mathrm{min}} = -\pi/2\) &mdash; so the transfer just touches unity &mdash; gives
+  \(\Delta f = \sqrt{C_s\lambda}\). Allowing
   \(\chi\) to dip a little further, to \(-0.72\pi\), widens the band at the cost of a shallow dimple
-  in the middle; this is the <em>extended</em> Scherzer condition
+  in the middle; this gives the usual <a class="cite" href="../../resources/references.html#ref-scherzer-1949-theoretical">Scherzer (1949)</a> condition
   \(\Delta f = 1.2\sqrt{C_s\lambda}\), and the frequency at which \(\chi\) returns to zero defines the
   <strong>point resolution</strong></p>
 
   <div class="keyeq">
     <span class="tag">Extended Scherzer defocus and point resolution</span>
     \[ \Delta f_{\mathrm{Sch}} = 1.2\sqrt{C_s\lambda}\,, \qquad
-       d_{\mathrm{Sch}} = \left(\frac{1}{1.2}\right)^{\!1/2}\!\!\sqrt{2}\;(C_s\lambda^3)^{1/4}
-       \;\approx\; 0.66\,(C_s\lambda^{3})^{1/4} . \]
+       d_{\mathrm{Sch}} = (2\times1.2)^{-1/2}\,(C_s\lambda^3)^{1/4}
+       \;\approx\; 0.65\,(C_s\lambda^{3})^{1/4} . \]
   </div>
 
   <div class="box worked">
@@ -278,19 +281,19 @@
       <p><b>Solution.</b> \(C_s\lambda = 2.7\times10^7 \times 0.01969 = 5.32\times10^5\
       \mathrm{\mathring A^2}\), so \(\sqrt{C_s\lambda} = 729\ \mathrm{\mathring A}\) and
       \(\Delta f_{\mathrm{Sch}} = 1.2\times729 = 875\ \mathrm{\mathring A} = 0.087\ \mathrm{\mu m}\).
-      The point resolution is \(0.66\,(2.7\times10^7 \times 0.01969^3)^{1/4} = 0.66\times 3.79 =
-      \mathbf{2.50\ \mathring A}\) (the exact first-zero calculation gives 2.45&nbsp;&#8491;).</p>
+      The point resolution from the stated first-zero condition is
+      \((2.4)^{-1/2}(2.7\times10^7\times0.01969^3)^{1/4} = \mathbf{2.45\ \mathring A}\).</p>
       <p>Now the contrast at 50&nbsp;&#8491;, \(k = 0.02\ \mathrm{\mathring A^{-1}}\). At Scherzer,
       \(\chi \approx -\pi\lambda\Delta f k^2 = -\pi\times0.01969\times875\times4\times10^{-4} =
-      -0.0217\) rad, so \(\mathrm{CTF} = -\sin(-0.0217 + 0.100) = -0.078\). At
-      \(\Delta f = 1.2\ \mathrm{\mu m}\), \(\chi = -0.297\) rad and
-      \(\mathrm{CTF} = -\sin(-0.297+0.100) = +0.196\) &mdash; two and a half times larger, and of the
-      opposite sign.</p>
+      -0.0217\) rad, so \(\mathrm{CTF}=-\sin(-0.0217-0.100)=+0.122\). At
+      \(\Delta f=1.2\ \mathrm{\mu m}\), \(\chi=-0.297\) rad and
+      \(\mathrm{CTF}=-\sin(-0.297-0.100)=+0.387\), about 3.2 times larger.
+      Both give dark-protein contrast because the image contains \(-2\sigma V_p\,\mathrm{CTF}\).</p>
       <p><b>Answer.</b> Scherzer defocus is 0.087&nbsp;&micro;m with a 2.5&nbsp;&#8491; point
       resolution; cryo-EM works 10&ndash;25&times; further out. <b>Sanity check.</b> The reason is
-      visible in the arithmetic: at Scherzer the transfer at 50&nbsp;&#8491; is essentially zero, and
-      50&nbsp;&#8491; is precisely where the <em>envelope</em> of a protein particle lives. You cannot
-      pick, align or classify particles you cannot see. Cryo-EM buys low-frequency contrast with
+      visible in the arithmetic: the phase contribution at 50&nbsp;&#8491; is weak at Scherzer focus,
+      so much of the remaining contrast in this example comes from the assumed amplitude term.
+      You cannot pick, align or classify particles you cannot see. Cryo-EM buys low-frequency contrast with
       defocus and then repairs the resulting early zeros computationally by combining many images at
       different defocus &mdash; a trade that only makes sense because we have thousands of images and
       a materials scientist imaging one grain boundary does not.</p>
@@ -407,16 +410,13 @@
       300&nbsp;kV. At 3&nbsp;&#8491; (\(k = 0.333\)) it evaluates to 0.244&nbsp;rad for
       \(\tau = 0.1\ \mathrm{mrad}\), 1.22&nbsp;rad for 0.5&nbsp;mrad and 2.44&nbsp;rad for
       1&nbsp;mrad. A phase error of 1&nbsp;rad at 3&nbsp;&#8491; is catastrophic; 0.24&nbsp;rad costs
-      about a 3&nbsp;% amplitude loss on averaging and is tolerable. Residual beam tilt on a
-      well-aligned Krios is of order 0.1&ndash;0.3&nbsp;mrad, and it changes whenever the beam is
-      shifted for image-shift-based multi-hole acquisition &mdash; which is exactly why RELION groups
-      micrographs into <em>optics groups</em> by beam-shift position and refines one beam tilt per
-      group (Zivanov et al., 2018; Zivanov, Nakane &amp; Scheres, 2020). cryoSPARC's "global CTF
-      refinement" does the same job, fitting \(B_2\) (tilt/coma), \(A_2\) (trefoil), a \(C_s\) offset
-      and tetrafoil per exposure group. The gain on a 2.5&nbsp;&#8491; dataset collected with
-      &plusmn;5&nbsp;&micro;m image shift is routinely 0.1&ndash;0.3&nbsp;&#8491;; the cost is a few
-      minutes of CPU. Trefoil of \(A_2 = 1\ \mathrm{\mu m}\) contributes 0.30&nbsp;rad at
-      3&nbsp;&#8491; by the same arithmetic, and is the next term worth fitting.</p>
+      about a 3&nbsp;% amplitude loss for a fixed phase error, from \(1-\cos(0.24)\).
+      Beam tilt can vary with beam-shift position. RELION can refine beam tilt and higher-order
+      aberrations for groups of images
+      (<a class="cite" href="../../resources/references.html#ref-zivanov-2018-tools">Zivanov et al., 2018</a>;
+      <a class="cite" href="../../resources/references.html#ref-zivanov-2020-estimation">Zivanov, Nakane &amp; Scheres, 2020</a>).
+      The improvement depends on the aberrations present in the data, not on a universal
+      resolution gain or computation time.</p>
     </div>
   </div>
 
@@ -502,11 +502,12 @@
   as Thon rings faded along one axis. Mechanical vibration behaves like the Gaussian case with
   \(\sigma_v\) the r.m.s. vibration amplitude. The detector contributes its modulation transfer
   function, \(E_{\mathrm{MTF}}(k) = \mathrm{MTF}(k/k_{\mathrm{Nyq}})\), covered in
-  <a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>; for a K3 or Falcon&nbsp;4 in counting mode the MTF is near 0.9
-  at half-Nyquist and 0.3&ndash;0.5 at Nyquist. Finally, everything unmodelled &mdash; alignment
-  errors, conformational heterogeneity, the specimen's own disorder &mdash; is swept into an
-  empirical \(E_B(k) = \exp(-Bk^2/4)\) whose \(B\) is measured from the data by the Rosenthal and
-  Henderson procedure of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>.</p>
+  <a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>; its measured values depend on the detector and acquisition mode.
+  Finally, unmodelled alignment errors, conformational heterogeneity and specimen disorder can
+  be represented by an empirical \(E_B(k) = \exp(-Bk^2/4)\). The
+  <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal and Henderson (2003)</a>
+  procedure estimates an effective \(B\) from particle-number scaling
+  (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>).</p>
 
   <table>
     <caption>Table 6.1 &mdash; the envelope budget at 300&nbsp;kV, \(C_s = 2.7\ \mathrm{mm}\),
@@ -567,11 +568,10 @@
   \[ \big|I(\mathbf k)\big|^2 = 4\sigma^2\big|\tilde V_p(\mathbf k)\big|^2\,
       \mathrm{CTF}^2(\mathbf k)\,E^2(\mathbf k) \;+\; N(\mathbf k) . \]
 
-  <p>The specimen's own power spectrum \(|\tilde V_p|^2\) and the noise \(N\) are both smooth,
-  featureless, monotonically decaying functions of \(|\mathbf k|\) &mdash; vitreous ice and protein
-  are amorphous, so they have no sharp spectral features except the broad ~3.7&nbsp;&#8491; water
-  ring. The only <em>structured</em> factor is \(\mathrm{CTF}^2\), and its oscillation printed on
-  that smooth background is what we see as <strong>Thon rings</strong> (Thon, 1966). The rings are
+  <p>Over a suitable fitting range the specimen and noise spectra can be approximated by a smooth
+  background. This is an approximation: ice, contaminants and detector artefacts can introduce
+  their own features. The oscillation of \(\mathrm{CTF}^2\) on that background gives
+  <strong>Thon rings</strong>. The CTF-fitting approach is described by <a class="cite" href="../../resources/references.html#ref-rohou-2015-ctffind">Rohou &amp; Grigorieff (2015)</a>. The rings are
   not a property of the specimen; they are the instrument's fingerprint, and that is exactly why
   they can be used to measure the instrument.</p>
 
@@ -591,30 +591,26 @@
   subtract, and divide by a running envelope estimate so the oscillation lives in \([-1,1]\)
   irrespective of \(k\). Everything downstream is a fit to this flattened spectrum \(\tilde S\).</p>
 
-  <p><strong>The score.</strong> CTFFIND4 (Rohou &amp; Grigorieff, 2015) scores a parameter set
+  <p><strong>The score.</strong> CTFFIND4 (<a class="cite" href="../../resources/references.html#ref-rohou-2015-ctffind">Rohou &amp; Grigorieff, 2015</a>) scores a parameter set
   \(\boldsymbol\theta = (\Delta f_u, \Delta f_v, \phi_{\mathrm{ast}}, \Delta\phi)\) by the normalised
-  cross-correlation between the flattened spectrum and the <em>modulus</em> of the model CTF &mdash;
-  the modulus, not the square, because the background-subtracted spectrum has already had its
-  envelope divided out:</p>
+  cross-correlation between the background-subtracted <em>amplitude</em> spectrum and the
+  modulus of the model CTF. Dividing an intensity spectrum by an envelope would not, by itself,
+  turn \(\mathrm{CTF}^2\) into \(|\mathrm{CTF}|\):</p>
 
   <div class="keyeq">
     <span class="tag">CTF fitting score</span>
-    \[ \mathrm{CC}(\boldsymbol\theta) = \frac{\displaystyle\sum_{k_{\min} \le |\mathbf k| \le k_{\max}}
+    \[ \mathrm{CC}(\boldsymbol\theta) = \frac{\displaystyle\sum_{k_{\mathrm{min}} \le |\mathbf k| \le k_{\mathrm{max}}}
          \tilde S(\mathbf k)\,\big|\mathrm{CTF}(\mathbf k;\boldsymbol\theta)\big|}
        {\sqrt{\displaystyle\sum \tilde S^2(\mathbf k)\;\sum \mathrm{CTF}^2(\mathbf k;\boldsymbol\theta)}} \]
   </div>
 
-  <p>The search is a coarse exhaustive scan over defocus (typically 5000&ndash;50000&nbsp;&#8491; in
-  500&nbsp;&#8491; steps) followed by a local conjugate-gradient refinement of all four parameters.
-  The fitting annulus matters: \(k_{\min}\) is set around 1/30&nbsp;&#8491;&#8315;&#185; to exclude the
-  region where background subtraction is unreliable, and \(k_{\max}\) around
-  1/4&nbsp;&#8491;&#8315;&#185; or wherever rings stop being visible. Setting \(k_{\max}\) too high
-  does not add information &mdash; it adds noise that the correlation happily fits. gCTF (Zhang,
-  2016) implements the same objective on a GPU and adds equiphase averaging, which averages along
-  the <em>elliptical</em> iso-\(\chi\) contours rather than circles, preserving ring contrast in the
-  presence of astigmatism. Warp and cryoSPARC's patch CTF fit an independent defocus in each of
-  5&times;5 or 7&times;7 tiles and then fit a smooth surface through them, which captures both the
-  tilt of the stage and the buckling of the support film.</p>
+  <p>A coarse defocus search is followed by local refinement. Search limits, step sizes and the
+  fitting annulus must be chosen for the data: \(k_{\mathrm{min}}\) excludes unreliable background
+  subtraction, while \(k_{\mathrm{max}}\) should not extend far beyond visible rings.
+  Gctf (<a class="cite" href="../../resources/references.html#ref-zhang-2016-gctf">Zhang, 2016</a>)
+  uses GPU acceleration and equiphase averaging to preserve ring contrast in the presence of
+  astigmatism. <a class="cite" href="../../resources/references.html#ref-tegunov-2019-real">Warp (Tegunov &amp; Cramer, 2019)</a>
+  models spatially varying defocus, rather than assuming one height across the whole field.</p>
 
   <p>Use the widget below as a CTF-fitting trainer. The left half of the power spectrum is
   simulated data with a hidden true defocus and astigmatism; the right half is your current model.
@@ -626,13 +622,11 @@
     <div class="hd">Example 6.7 &mdash; Per-particle and per-tile defocus: when a single number is not enough</div>
     <div class="bd">
       <p>A single defocus per micrograph assumes the specimen is a plane perpendicular to the beam
-      at a single height. It never is. Ice in a 1.2&nbsp;&micro;m hole is thicker at the rim than at
-      the centre, carbon films buckle by tens of nanometres under the beam, and particles are
-      distributed through the ice thickness. The observable consequences are measurable: refining a
-      defocus for each particle against the current 3D reference (RELION's
-      <code>relion_ctf_refine</code>, cryoSPARC's "local CTF refinement") typically finds a spread of
-      \(\pm100\) to \(\pm400\ \mathrm{\mathring A}\) around the micrograph value, and recovers
-      0.1&ndash;0.3&nbsp;&#8491; of resolution on a dataset already past 3&nbsp;&#8491;.</p>
+      at a single height. Particles can instead be distributed through the ice thickness.
+      Refining a defocus for each particle against the current 3D reference can improve
+      reconstructions when this variation matters
+      (<a class="cite" href="../../resources/references.html#ref-zivanov-2018-tools">Zivanov et al., 2018</a>).
+      Neither the defocus spread nor the resolution gain is universal.</p>
       <p>Two cautions. First, per-particle defocus is a <em>refinement</em>, not an estimation: it
       needs a reference good enough that the phase agreement is meaningful, so it is run late and
       iterated with 3D refinement, never before the first map exists. Second, a defocus parameter
@@ -651,9 +645,10 @@
   catastrophically, because at every zero we would divide noise by zero. There are three sensible
   options, in increasing order of optimality.</p>
 
-  <p><strong>Phase flipping</strong> multiplies the image Fourier transform by
-  \(\mathrm{sign}[\mathrm{CTF}(\mathbf k)]\). This restores all phases to their correct values and
-  leaves amplitudes untouched. It is <em>unitary</em>: it cannot amplify noise, and the result is
+  <p><strong>Phase flipping</strong> multiplies the background-subtracted image Fourier transform by
+  \(\mathrm{sign}[\mathrm{CTF}]\) to retain dark-protein polarity, or by its negative to recover
+  positive projected-potential polarity, as in the demonstration below. It leaves amplitudes
+  untouched and is <em>unitary</em>: it cannot amplify noise. The result is
   still a legitimate (if amplitude-distorted) image. That property makes it the right choice for the
   early stages of processing, where particles are being picked and 2D-classified and robustness
   matters more than optimality. It is also what IMOD's <code>ctfphaseflip</code> does to tomographic
@@ -670,8 +665,8 @@
     <div class="hd">Derivation &mdash; the Wiener filter for CTF correction</div>
     <div class="bd">
       <p>Model one observation at frequency \(\mathbf k\) as
-      \(D = C S + N\), with \(C = \mathrm{CTF}(\mathbf k)E(\mathbf k)\) known, \(S\) the unknown signal
-      with power spectrum \(P_S = \langle|S|^2\rangle\), and \(N\) zero-mean noise with power
+      \(D=CS+N\), with \(D=I-\delta\), \(C=-\mathrm{CTF}E\) and \(S=2\sigma\tilde V_p\).
+      The unknown signal has power \(P_S=\langle|S|^2\rangle\), and \(N\) is zero-mean noise with power
       \(P_N\), uncorrelated with \(S\). Seek the linear estimator \(\hat S = W D\) minimising the
       mean squared error:</p>
       \[ \begin{aligned}
@@ -693,8 +688,10 @@
       \(\hat S = \sum_i W_i D_i\) gives</p>
       \[ \boxed{\ \hat S(\mathbf k) = \frac{\sum_{i=1}^{M} C_i^*(\mathbf k)\,D_i(\mathbf k)}
                    {\sum_{i=1}^{M} |C_i(\mathbf k)|^2 + 1/\mathrm{SSNR}(\mathbf k)}\ } \]
-      <p>which is <em>exactly</em> the 3D reconstruction step in RELION (with
-      \(1/\mathrm{SSNR}\) supplied by the regularisation parameter \(\tau^2\)) and in cryoSPARC.</p>
+      <p>This is the Wiener-filter structure underlying regularised reconstruction in
+      <a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">RELION (Scheres, 2012)</a>.
+      <a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">cryoSPARC (Punjani et al., 2017)</a>
+      also performs CTF-aware likelihood reconstruction; implementation details need not be identical.</p>
     </div>
   </div>
 
@@ -782,8 +779,9 @@
       ~240&nbsp;px for 4&nbsp;&#8491; work. <b>Sanity check.</b> A 240-pixel strip at 1&nbsp;&#8491;/px
       is 24&nbsp;nm &mdash; smaller than many of the complexes one wants to average. This is why
       high-resolution subtomogram averaging abandons strips altogether and assigns a defocus to each
-      <em>particle</em> from its 3D position in the tomogram, which is what Warp/M, emClarity and
-      RELION-4 tomo all do (<a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a>).</p>
+      <em>particle</em> from its 3D position, as in
+      <a class="cite" href="../../resources/references.html#ref-zivanov-2022-bayesian">RELION-4 tomography (Zivanov et al., 2022)</a>
+      (<a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a>).</p>
     </div>
   </div>
 
@@ -807,18 +805,19 @@
   plane is only its tangent at the origin. The sagitta of the sphere at spatial frequency \(k\) is
   \(\lambda k^2/2\), so a specimen of thickness \(t\) accrues a phase error
   \(\sim\pi\lambda k^2 t\) between its top and bottom &mdash; identical in form to a defocus error of
-  \(t\). DeRosier (2000) turned this into a usable criterion: the projection approximation holds to
-  resolution \(d\) for particle thickness up to</p>
+  \(t\). <a class="cite" href="../../resources/references.html#ref-derosier-2000-correction">DeRosier (2000)</a>
+  describes why curvature must be considered when specimen thickness exceeds the depth of field.
+  For an illustrative tolerance of \(0.7\pi\) on the phase difference above, our estimate gives</p>
 
-  \[ t_{\max} \approx \frac{0.7\,d^{2}}{\lambda}, \]
+  \[ t_{\mathrm{max}} \approx \frac{0.7\,d^{2}}{\lambda}, \]
 
-  <p>which at 300&nbsp;kV gives 569&nbsp;&#8491; at 4&nbsp;&#8491;, 320&nbsp;&#8491; at
-  3&nbsp;&#8491; and only 142&nbsp;&#8491; at 2&nbsp;&#8491;. A 250&nbsp;&#8491; ribosome at
-  2&nbsp;&#8491; is therefore well past the limit. The correction is cheap: the "simple insertion"
-  method (Wolf, DeRosier &amp; Grigorieff, 2006; Russo &amp; Henderson, 2018) splits each particle
-  image into its two Friedel-related halves and inserts them onto the two sides of the curved
-  surface in the 3D Fourier volume rather than onto a flat plane. Both RELION and cryoSPARC expose
-  it as a switch, and it is worth turning on for large particles beyond about 2.5&nbsp;&#8491;.
+  <p>which, using \(\lambda=0.01969\ \mathrm{\mathring A}\) at 300&nbsp;kV, gives
+  569&nbsp;&#8491; at 4&nbsp;&#8491;, 320&nbsp;&#8491; at 3&nbsp;&#8491; and
+  142&nbsp;&#8491; at 2&nbsp;&#8491;. These are consequences of the chosen tolerance, not a sharp
+  experimental cutoff. Curvature-corrected reconstruction
+  (<a class="cite" href="../../resources/references.html#ref-wolf-2006-ewald">Wolf, DeRosier &amp; Grigorieff, 2006</a>;
+  <a class="cite" href="../../resources/references.html#ref-russo-2018-ewald">Russo &amp; Henderson, 2018</a>)
+  accounts for curved Fourier surfaces rather than inserting flat central slices.
   The underlying scattering physics is in <a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>; note that Ewald
   curvature and multiple scattering are different effects that happen to switch on at similar
   thicknesses.</p>
@@ -828,22 +827,24 @@
   <p>Return to the image formula. The reason defocus is needed at all is that a weak phase object
   puts its information in the imaginary part of the exit wave, 90&deg; out of phase with the
   unscattered beam, and intensity detection is blind to that. Defocus works by rotating the relative
-  phase <em>gradually</em>, as \(\chi \propto k^2\), which is why the transfer is zero at \(k=0\) and
-  oscillates thereafter. A <strong>phase plate</strong> does the rotation directly and at once, by
-  retarding the unscattered beam by a fixed \(\Delta\phi\) relative to everything else.</p>
+  phase <em>gradually</em>, as \(\chi\propto k^2\), so pure phase contrast vanishes at \(k=0\).
+  For a phase plate we define the unscattered reference factor as \(e^{-i\Delta\phi}\);
+  dividing the scattered wave by that reference changes its lens factor to
+  \(e^{-i\chi}e^{+i\Delta\phi}=e^{-i(\chi-\Delta\phi)}\).</p>
 
-  <p>The Volta phase plate (Danev &amp; Baumeister, 2016) is a continuous amorphous carbon film,
-  10&ndash;20&nbsp;nm thick, held at 200&nbsp;&deg;C and placed in the back focal plane. The intense
-  unscattered beam locally modifies the film's potential &mdash; the "Volta" effect, a beam-induced
-  change in surface dipole &mdash; creating a self-aligning phase shift that develops over the first
-  few seconds of illumination at each new spot. Its effect on our formula is a single extra term:</p>
+  <p>The Volta phase plate is a heated, continuous amorphous-carbon film in the back focal plane.
+  <a class="cite" href="../../resources/references.html#ref-danev-2014-volta">Danev et al. (2014)</a>
+  describe a 12&nbsp;nm film heated to approximately 200&nbsp;&deg;C. Illumination creates a
+  local Volta potential and an exposure-dependent phase shift. Its use for single-particle
+  analysis is demonstrated by <a class="cite" href="../../resources/references.html#ref-danev-2016-cryo">Danev &amp; Baumeister (2016)</a>.
+  In the idealised phase-plate model its effect is an extra phase term:</p>
 
-  \[ \mathrm{CTF}(k) = -\sin\!\big[\chi(k) + \arcsin w + \Delta\phi\big] . \]
+  \[ \mathrm{CTF}(k)=-\sin\!\big[\chi(k)-\arcsin w-\Delta\phi\big]. \]
 
-  <p>At \(\Delta\phi = \pi/2\) and \(\Delta f = 0\), \(\mathrm{CTF}(k) = -\cos[\chi(k)+\arcsin w]
-  \approx -1\) over the entire low-frequency range: full phase contrast, in focus, down to
-  arbitrarily low frequency. That is transformative for cryo-ET and for small complexes, where
-  the particles are otherwise invisible in the raw image.</p>
+  <p>At \(\Delta\phi=\pi/2\) and \(\Delta f=0\),
+  \(\mathrm{CTF}(k)=\cos[\chi(k)-\arcsin w]\approx+1\) at low frequency in this ideal model.
+  The image term is negative, giving strong dark-protein contrast. A real phase plate has a
+  finite cut-on, so this approximation does not extend to arbitrarily small non-zero frequency.</p>
 
   <div class="box example">
     <div class="hd">Example 6.10 &mdash; The three things that go wrong with a phase plate</div>
@@ -852,20 +853,19 @@
       a disc of finite radius set by the illumination convergence and the source size. Scattered
       electrons that land inside that disc get the same phase shift as the unscattered beam and
       therefore acquire no relative shift at all. The result is a <em>cut-on</em> frequency below
-      which the phase plate does nothing, typically in the 1/300 to 1/1000&nbsp;&#8491;&#8315;&#185;
-      range. Features larger than a few hundred &aring;ngstr&ouml;ms are still lost.</p>
+      which this idealised phase-plate model ceases to apply. The cut-on depends on the beam and
+      phase-plate conditions rather than a universal spatial-frequency range.</p>
       <p><b>(ii) The shift drifts.</b> \(\Delta\phi\) develops with accumulated exposure on the
       plate, passing through \(\pi/2\) and continuing past it. In practice the shift is fitted per
-      micrograph exactly like defocus (CTFFIND4 and gCTF both accept a phase-shift search range),
-      and the operator moves to a fresh spot on the plate every few hundred exposures. A micrograph
-      whose fitted phase shift has crept to \(0.9\pi\) has <em>inverted</em> contrast relative to one
-      at \(0.1\pi\), and mixing the two without fitting them destroys the average.</p>
-      <p><b>(iii) It is a film, and films scatter.</b> Roughly 10&ndash;20&nbsp;% of electrons are
-      lost or inelastically scattered in the plate, costing signal, and the plate adds its own
-      B-factor. Phase-plate data therefore rarely matches conventional defocus-contrast data at the
-      very highest resolutions. The standard compromise is a small residual defocus
-      (0.3&ndash;0.5&nbsp;&micro;m) together with \(\Delta\phi \approx \pi/2\), which keeps enough
-      ring structure for a reliable CTF fit while retaining most of the low-frequency gain. Explore
+      micrograph. The operator periodically moves to a fresh spot on the plate.
+      Phase shifts of \(0.1\pi\) and \(0.9\pi\) do <em>not</em> invert the low-frequency contrast:
+      both give \(\mathrm{CTF}=\sin\Delta\phi&gt;0\), hence dark image contrast, when \(\chi=w=0\). Nevertheless, their different
+      transfer at higher frequencies must be accounted for before averaging.</p>
+      <p><b>(iii) It is a film, and films scatter.</b> Scattering in the plate costs signal.
+      The in-focus approach also becomes limited by spherical aberration at high resolution,
+      as discussed by <a class="cite" href="../../resources/references.html#ref-danev-2016-cryo">Danev &amp; Baumeister (2016)</a>.
+      A small residual defocus together with \(\Delta\phi\approx\pi/2\) retains ring structure
+      for CTF fitting while improving low-frequency transfer. Explore
       this by setting the phase-shift slider in the first widget to \(\pi/2\) and then dialling
       defocus up from zero.</p>
     </div>
@@ -894,13 +894,13 @@
 
   <ul class="chk-list">
     <li>The objective lens is a phase modulator in the Fourier plane: it multiplies by
-    \(\exp[i\chi(\mathbf k)]\) with
+    \(\exp[-i\chi(\mathbf k)]\) with
     \(\chi = \pi\lambda k^2(\tfrac12C_s\lambda^2k^2 - \Delta f)\), derived from the optical path
     difference with underfocus positive.</li>
     <li>For a weak phase object with amplitude contrast \(w\),
-    \(I(\mathbf k) = \delta(\mathbf k) + 2\sigma\tilde V_p(\mathbf k)\,\mathrm{CTF}(\mathbf k)E(\mathbf k)\)
-    with \(\mathrm{CTF} = -\sin(\chi + \arcsin w + \Delta\phi)\). The overall sign is a convention;
-    check it against any paper you compare with.</li>
+    \(I(\mathbf k)=\delta(\mathbf k)-2\sigma\tilde V_p(\mathbf k)\,\mathrm{CTF}(\mathbf k)E(\mathbf k)\)
+    with \(\mathrm{CTF}=-\sin(\chi-\arcsin w-\Delta\phi)\). Compare complete wave and intensity
+    conventions, not just the overall sign of a quoted CTF.</li>
     <li>Zeros sit at \(k_n \approx \sqrt{n/\lambda\Delta f}\). Scherzer defocus
     \(1.2\sqrt{C_s\lambda}\) is 0.087&nbsp;&micro;m at 300&nbsp;kV and is 10&ndash;25&times; smaller
     than what cryo-EM uses, because cryo-EM needs low-frequency contrast more than it needs a
@@ -928,7 +928,7 @@
       <li>At 300&nbsp;kV and \(\Delta f = 2.0\ \mathrm{\mu m}\), where is the first zero, and how does
       it compare with 1.2&nbsp;&micro;m? <em>(answer: \(d_1 \approx \sqrt{\lambda\Delta f} =
       \sqrt{0.01969\times20000} = 19.8\ \mathrm{\mathring A}\); the exact value including \(C_s\) and
-      \(w=0.1\) is 19.5&nbsp;&#8491;, versus 15.1&nbsp;&#8491; at 1.2&nbsp;&micro;m &mdash; the first
+      \(w=0.1\) is 20.2&nbsp;&#8491;, versus 15.6&nbsp;&#8491; at 1.2&nbsp;&micro;m &mdash; the first
       zero moves out as \(\sqrt{\Delta f}\))</em></li>
       <li>Why does a power spectrum tell you nothing about coma? <em>(answer: the power spectrum is
       \(|\mathrm{CTF}|^2\), an even function of \(\mathbf k\); coma is an odd term in \(\chi\) and
@@ -942,10 +942,10 @@
       the correct estimator weights by \(C^*\) in the numerator and accumulates \(\sum C^2\) in the
       denominator across images, so the zeros of one image are filled by others)</em></li>
       <li>A phase plate is developing a shift of \(0.8\pi\) rather than \(0.5\pi\). What does the
-      transfer at low frequency look like? <em>(answer: \(\mathrm{CTF}(0) = -\sin(\arcsin w + 0.8\pi)
-      \approx -0.52\); still substantial but of the same sign as conventional amplitude contrast and
-      about half the magnitude of the optimal \(-1\). Past \(\Delta\phi = \pi\) the sign inverts
-      entirely)</em></li>
+      transfer at low frequency look like? <em>(answer: \(\mathrm{CTF}(0)=\sin(\arcsin w+0.8\pi)
+      \approx+0.504\) for \(w=0.1\); the image contrast is still dark, with about half the
+      optimal magnitude. It crosses zero at \(\Delta\phi=\pi-\arcsin w\), not exactly at
+      \(\pi\) unless \(w=0\))</em></li>
       <li>Why must CTF estimation be done on the <em>unweighted</em> motion-corrected sum rather than
       the dose-weighted one? <em>(answer: dose weighting deliberately suppresses exactly the
       high-frequency Thon rings the fit needs; see <a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>)</em></li>

@@ -141,10 +141,10 @@ const FEATURES = [
   [37, 'lipid bilayer'], [100, 'ribosome subunit'], [250, 'ribosome'],
 ];
 
-/* smallest k > 0 with chi(k) + asin(w) = -n*pi, i.e. the n-th CTF zero
+/* smallest k > 0 with chi(k) - asin(w) = -n*pi, i.e. the n-th CTF zero
    counting only the crossings beyond the central passband */
 function ctfZero(n, lam, cs, dfA, w) {
-  const target = -n * Math.PI - Math.asin(w);
+  const target = -n * Math.PI + Math.asin(w);
   const Cs = cs * 1e7;
   /* chi/(pi lam) = k^2 (0.5 Cs lam^2 k^2 - df) ; solve for u = k^2 */
   /* A u^2 + B u + C = 0  with u = k^2 */

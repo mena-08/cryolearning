@@ -58,11 +58,12 @@
 
   <div id="wp04-fates"></div>
 
-  <p>Two lessons are already visible. The sample must be <strong>thin</strong>: in a slab a few
-  hundred nanometres thick most electrons have lost energy, and many have been scattered more than
-  once, which scrambles the record of where they went. And the useful events are the rarer ones:
-  for every two electrons that scatter elastically in ice, about three scatter inelastically and
-  do damage.</p>
+  <p>Two lessons are already visible. The sample must be <strong>thin</strong>: at 300&nbsp;nm
+  in this model, most electrons have lost energy and many have scattered more than once.
+  The widget uses independent Poisson scattering with illustrative ice mean free paths of
+  575&nbsp;nm (elastic) and 350&nbsp;nm (inelastic), as derived in
+  <a href="../ch04-phase-object/index.html">chapter&nbsp;4</a>. Their ratio gives about 1.6
+  inelastic events per elastic event; it is not a universal ratio for every specimen.</p>
 
   <h2 id="p04-s2">2. The puzzle: nothing is blocked</h2>
 
@@ -72,10 +73,9 @@
   and it is how a gold bead or a heavy-metal stain shows up.</p>
 
   <p>Protein and ice, though, are made of the same light atoms at nearly the same density. Protein
-  removes barely more electrons than the water it displaces. If shadows were all we had, an
-  unstained protein in ice would be a faint smudge worth less than a tenth of the signal we
-  actually get. The rest comes from somewhere else, and to find it we have to stop thinking of the
-  electron as a particle.</p>
+  removes relatively few additional electrons compared with the water it displaces. If shadows
+  were all we had, an unstained protein in ice would be a faint smudge. Much of the useful contrast
+  comes from somewhere else, and to find it we have to stop thinking of the electron as a particle.</p>
 
   <h2 id="p04-s3">3. Think in waves: the sample dents the wavefront</h2>
 
@@ -88,9 +88,11 @@
 
   <p>The amount by which a wave is out of step is its <strong>phase</strong>, measured as an angle:
   360&deg; is one whole wavelength. A sample that changes only the phase is called a
-  <strong>phase object</strong>, and a frozen protein is a weak one. A wave passing through the wall
-  of an apoferritin molecule is shifted by about 5&deg; relative to a wave passing through ice
-  alone.</p>
+  <strong>phase object</strong>. For an illustrative protein&ndash;ice potential difference of
+  3.4&nbsp;V, a 5&nbsp;nm protein path at 300&nbsp;kV shifts the phase by about 6.4&deg;
+  (interaction constant 6.53&times;10<sup>&minus;4</sup>&nbsp;rad/(V&nbsp;&Aring;)).
+  This is a calculated scale estimate, not a measured phase shift for every protein.
+  <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> derives the approximation.</p>
 
   <div id="wp04-phaseobject"></div>
 
@@ -322,14 +324,15 @@
   <h2 id="p04-s10">10. Putting it right: CTF correction</h2>
 
   <p>A raw micrograph is therefore not a faithful picture. Some sizes of detail are inverted, some
-  are weakened, some are missing. All three faults can be repaired in the computer, because the
-  CTF is known once the defocus has been measured from the Thon rings.</p>
+  are weakened, some are missing. CTF correction restores the signs and weights the available
+  signal once defocus has been estimated from the Thon rings. A zero in one exposure cannot
+  be recovered from that exposure alone.</p>
 
   <div id="wp04-correct"></div>
 
-  <p>This is the reason a data set is never collected at a single defocus. Every micrograph has
-  holes in what it recorded, but the holes fall in different places, and thousands of micrographs
-  together leave none.</p>
+  <p>This is why data are collected across a range of defocus values. Frequencies lost at one
+  defocus can be recorded at another. Combining them improves coverage, but cannot restore
+  information lost to damage, sampling or an envelope that has fallen into the noise.</p>
 
   <h2 id="p04-s11">Recap</h2>
 

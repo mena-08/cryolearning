@@ -229,7 +229,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   CX.widget('wp08-transform', {
     title: 'A crystal and its transform', hint: 'drag the sliders',
     caption: 'Left: a round patch of crystal. Middle: its Fourier transform, computed from the left-hand picture. Right: the transform of a single molecule. ' +
-             'Stretch the lattice and the spots move together; rotate it and they rotate with it. Then compare the brightness of each spot with what lies under the same ring on the right.',
+             'Stretch the lattice and the spots move together; rotate it and they rotate with it. Compare the brightness of each spot with the matching point on the right. Transform brightness is normalised amplitude to the power 0.3, not a logarithm.',
     width: 880, height: 342,
     controls: [
       { id: 'a', label: 'Length of a', min: 100, max: 200, step: 5, value: 125, unit: '\u00c5' },
@@ -296,7 +296,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       best = Math.min(best, Math.hypot(u - h * AS[0] - k * BS[0], w - h * AS[1] - k * BS[1]));
     DIST[y * N + x] = best;
   }
-  const truths = {}, noises = {};
+  const truths = {};
   function truth(mot, bend) {
     const k = mot + (bend ? 1 : 0); if (truths[k]) return truths[k];
     const img = new Float64Array(NN), M = MOT[mot].m16;
@@ -305,29 +305,27 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       if (bend) { const x0 = x; x += 2 * Math.sin(TAU * y / N); y += 2 * Math.sin(TAU * x0 / N + 1); }
       stamp(img, N, M, 16, x, y, true);
     }
-    let m = 0, sd = 0; for (let i = 0; i < NN; i++) m += img[i]; m /= NN;
-    for (let i = 0; i < NN; i++) { img[i] -= m; sd += img[i] * img[i]; }
+    const phase = CXV.toPhase(img, 0.2, 0);
+    const ideal = CXV.expose(phase, N, PX, { defocus: 0.75 });
+    let sd = 0;
+    for (let i = 0; i < NN; i++) { ideal[i] -= 1; sd += ideal[i] * ideal[i]; }
     sd = Math.sqrt(sd / NN);
-    const re = Float64Array.from(img), im = new Float64Array(NN); CX.fft2(re, im, N);
+    const re = Float64Array.from(ideal), im = new Float64Array(NN); CX.fft2(re, im, N);
     let amax = 0; for (let i = 0; i < NN; i++) amax = Math.max(amax, Math.hypot(re[i], im[i]));
-    return (truths[k] = { img: img, sd: sd, re: re, im: im, amax: amax });
-  }
-  function noise(seed) {
-    if (noises[seed]) return noises[seed];
-    const r = CX.rng(977 + seed * 131), img = new Float64Array(NN);
-    for (let i = 0; i < NN; i++) img[i] = CX.gaussian(r);
-    const re = Float64Array.from(img), im = new Float64Array(NN); CX.fft2(re, im, N);
-    return (noises[seed] = { img: img, re: re, im: im });
+    return (truths[k] = { img: ideal, phase: phase, sd: sd, amax: amax });
   }
   const zoom = img => { const o = new Float32Array(Z * Z), o0 = (N - Z) / 2; for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) o[y * Z + x] = img[(y + o0) * N + x + o0]; return o; };
   let key = '', cur = null;
   function compute(v) {
-    const t = truth(v.mot, v.bend), nz = noise(v.again), sg = v.noise * t.sd;
-    const noisy = new Float32Array(NN), re = new Float64Array(NN), im = new Float64Array(NN), L = new Float32Array(C * C), Lm = new Float32Array(C * C);
+    const t = truth(v.mot, v.bend), per = v.dose * PX * PX, sg = 1 / Math.sqrt(per);
+    const noisy = CXV.expose(t.phase, N, PX, { defocus: 0.75, dose: v.dose, rng: CX.rng(977 + v.again * 131) });
+    for (let i = 0; i < NN; i++) noisy[i] = noisy[i] / per - 1;
+    const nr = Float64Array.from(noisy), ni = new Float64Array(NN);
+    CX.fft2(nr, ni, N);
+    const re = new Float64Array(NN), im = new Float64Array(NN), L = new Float32Array(C * C), Lm = new Float32Array(C * C);
     let kept = 0;
     for (let i = 0; i < NN; i++) {
-      noisy[i] = t.img[i] + sg * nz.img[i];
-      const fr = t.re[i] + sg * nz.re[i], fi = t.im[i] + sg * nz.im[i], inside = DIST[i] <= v.rad;
+      const fr = nr[i], fi = ni[i], inside = DIST[i] <= v.rad;
       const x = i % N, y = (i / N) | 0, u = x < N / 2 ? x : x - N, w = y < N / 2 ? y : y - N;
       if (u >= -C / 2 && u < C / 2 && w >= -C / 2 && w < C / 2) {
         const p = (w + C / 2) * C + u + C / 2;
@@ -347,10 +345,10 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   CX.widget('wp08-filter', {
     title: 'Averaging a noisy crystal in Fourier space',
     caption: 'A crystal of ' + CELLS + ' unit cells, recorded with heavy noise. Step through: the transform still shows spots, a mask keeps only small discs around them, ' +
-             'and the inverse transform returns a clean crystal. Then raise the noise until the spots drown, and try wide and narrow discs.',
+             'and the inverse transform averages the image. Lower the dose to increase counting noise. The transform uses log amplitude. The weak-phase image includes the CTF at 300 kV, 0.75 µm underfocus and Cs = 2.7 mm; the model peak phase is 0.2 rad.',
     width: 880, height: 332,
     controls: [
-      { id: 'noise', label: 'Noise, as a multiple of the signal', min: 0, max: 12, step: 0.5, value: 3, unit: '\u00d7' },
+      { id: 'dose', label: 'Electron dose', min: 0.1, max: 40, step: 0.1, value: 1, unit: 'e−/Å²' },
       { id: 'rad', label: 'Radius of the mask discs', min: 0.5, max: 6, step: 0.5, value: 1.5, unit: 'samples' },
       { id: 'bend', type: 'check', label: 'Bend the lattice a little (a real crystal)', value: false },
       { id: 'truth', type: 'check', label: 'Last panel: show the noise-free crystal instead', value: false },
@@ -358,13 +356,13 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       { id: 'again', type: 'button', label: 'New noise' },
     ],
     steps: [
-      { title: 'A crystal buried in noise', text: 'This is what a low-dose image of a 2-D crystal looks like: the molecules are there, ' + CELLS + ' of them on a regular lattice, but each one is hidden under noise several times stronger than itself. No single molecule could be traced.' },
+      { title: 'A crystal buried in noise', text: 'This model crystal contains ' + CELLS + ' unit cells. The detector counts electrons with Poisson statistics. Reduce the dose until individual motifs are hard to see.' },
       { title: 'Its transform still has spots', text: 'Take the Fourier transform. The crystal repeats, so <b>all</b> of its signal lands on the points of the reciprocal lattice. The noise does not repeat, so it is spread evenly over every sample. A spot therefore stands far above the noise around it, even when the picture itself looks hopeless.' },
       { title: 'Keep only the spots', text: 'Set everything to zero except a small disc around each lattice point. Almost all of the signal survives, and almost all of the noise is thrown away. The readout says how much of the transform, and so how much of the noise, is kept.' },
-      { title: 'Transform back', text: 'The inverse transform of the masked pattern is a clean crystal. Every unit cell in it is the <b>average</b> of all the unit cells in the image: keeping only the lattice points is exactly the same as averaging over all the copies. Tick the box to compare with the true crystal.' },
+      { title: 'Transform back', text: 'The inverse transform averages the repeating image. Compare it with the noise-free image, which has the same CTF: filtering reduces noise but does not undo the lens transfer.' },
     ],
     draw(g, v, api) {
-      const T = CX.theme(), k = [v.mot, v.bend, v.noise, v.again, v.rad].join('|');
+      const T = CX.theme(), k = [v.mot, v.bend, v.dose, v.again, v.rad].join('|');
       if (k !== key) { key = k; cur = compute(v); }
       const p1 = api.image([6, 4, 284, 324], cur.noisy, N, N, { title: 'The recorded image', xlabel: CELLS + ' unit cells, each ' + BOX.toFixed(0) + ' \u00c5 wide', vmin: -cur.lim, vmax: cur.lim });
       if (v.step >= 3) {
@@ -392,8 +390,8 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       if (v.step < 3) blank(g, 590, T, v.step < 2 ? 'the result\n(step 4)' : 'the inverse transform\n(next step)');
       else if (v.truth) api.image([590, 4, 284, 324], cur.zt, Z, Z, { title: 'The noise-free crystal, enlarged', xlabel: 'what was hidden in the first panel' });
       else api.image([590, 4, 284, 324], cur.zf, Z, Z, { title: 'Transformed back, enlarged', xlabel: '16 of the ' + CELLS + ' cells; each is now an average' });
-      const snr = v.noise > 0 ? '1 : ' + (v.noise * v.noise).toFixed(v.noise < 1 ? 2 : 0) : 'no noise';
-      api.readout('<span class="k">signal-to-noise ratio of the image (power)</span> <b>' + snr + '</b> \u00b7 <span class="k">resemblance of the image to the true crystal</span> <b>' + (cur.c0 * 100).toFixed(0) + ' %</b>' +
+      const snr = (cur.t.sd * cur.t.sd * v.dose * PX * PX).toFixed(3);
+      api.readout('<span class="k">dose</span> <b>' + v.dose + ' e−/Å²</b> · <span class="k">expected signal/noise power</span> <b>' + snr + '</b> · <span class="k">correlation with the noise-free image</span> <b>' + (cur.c0 * 100).toFixed(0) + ' %</b>' +
         (v.step >= 2 ? '<br><span class="k">the mask keeps</span> <b>' + (cur.kept * 100).toFixed(1) + ' %</b> <span class="k">of the transform, and with it that share of the noise</span>' +
           (v.step >= 3 ? ' \u00b7 <span class="k">resemblance after filtering</span> <b>' + (cur.c1 * 100).toFixed(0) + ' %</b>' : '') : '') +
         (v.bend ? '<br>The lattice is bent by up to 13 \u00c5. The spots far from the centre smear out, so very small discs now cut away real detail. Correcting the bend first is called <b>unbending</b>.' : '') +
@@ -415,6 +413,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   CX.fft2(F0r, F0i, N);
   let amax = 0; for (let i = 0; i < NN; i++) amax = Math.max(amax, Math.hypot(F0r[i], F0i[i]));
   const bmm = CX.minmax(base), VMIN = bmm[0] - mean, VMAX = bmm[1] - mean;
+  const phaseScale = 0.2 / bmm[1];
   /* the diffraction pattern: intensities only. It never changes, so it is computed once. */
   const DIFF = new Float32Array(NN);
   for (let i = 0; i < NN; i++) {
@@ -425,19 +424,29 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   const now = new Float32Array(NN), rec = new Float32Array(NN), rgb = new Uint8ClampedArray(NN * 3), grey = new Float32Array(NN);
   let cv = null;
   const XS = [8, 226, 444, 662], W = 210;
+  const transfer = new Float64Array(NN);
+  let lastDefocus = null;
+  function updateTransfer(df) {
+    if (df === lastDefocus) return;
+    lastDefocus = df;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
+      transfer[y * N + x] = CXV.ctf1(Math.hypot(x < N / 2 ? x : x - N, y < N / 2 ? y : y - N) / (N * PX), { defocus: df });
+  }
 
   CX.widget('wp08-modes', {
     title: 'The same crystal, recorded as an image and as a diffraction pattern', animate: true,
     caption: 'During one exposure the crystal drifts (red arrow). The <b>image</b> smears along the drift, and in its transform the spots in that direction fade. ' +
-             'The <b>diffraction pattern</b> does not change at all. In the third panel brightness is amplitude and colour is phase; the diffraction pattern has no colour because a detector cannot record phase. Change the drift.',
+             'Defocus modulates image-spot amplitudes and flips their phases across CTF zeros; the diffraction pattern changes with neither defocus nor drift. Colour is phase, brightness is clipped log amplitude (with a 0.7 display power in colour); diffraction uses half-log intensity. Noise is omitted to isolate lens transfer and drift.',
     width: 880, height: 338,
     controls: [
+      { id: 'df', label: 'Underfocus', min: 0.5, max: 6, step: 0.1, value: 2.5, unit: 'µm' },
       { id: 'drift', label: 'Drift during the exposure', min: 0, max: 60, step: 2, value: 28, unit: '\u00c5' },
       { id: 'dir', label: 'Direction of the drift', min: 0, max: 180, step: 5, value: 25, unit: '\u00b0' },
       { id: 'col', type: 'check', label: 'Colour the image transform by phase', value: true },
     ],
     draw(g, v, api) {
       const T = CX.theme();
+      updateTransfer(v.df);
       if (!cv) cv = offscreen(N);
       const u = (v.t % (EXPO + HOLD)), prog = Math.min(1, u / EXPO);
       const D = v.drift / PX * prog, ux = Math.cos(v.dir * DEG), uy = -Math.sin(v.dir * DEG);
@@ -452,8 +461,10 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
           const h = Math.PI * q * D, sinc = Math.abs(h) < 1e-9 ? 1 : Math.sin(h) / h;
           a = -h; c = Math.cos(a) * sinc; s = Math.sin(a) * sinc;
           r2[i] = F0r[i] * c - F0i[i] * s; i2[i] = F0r[i] * s + F0i[i] * c;
+          /* Recorded weak-phase contrast: 1 - 2 CTF * phase; DC background omitted. */
+          r2[i] *= -2 * phaseScale * transfer[i]; i2[i] *= -2 * phaseScale * transfer[i];
           const p = ((y + N / 2) % N) * N + ((x + N / 2) % N), amp = Math.hypot(r2[i], i2[i]);
-          const val = CX.clamp((Math.log10(amp / amax + 1e-4) - LO) / (-LO), 0, 1);
+          const val = CX.clamp((Math.log10(amp / (2 * phaseScale * amax) + 1e-4) - LO) / (-LO), 0, 1);
           grey[p] = val;
           if (v.col) hsv(rgb, 3 * p, (Math.atan2(i2[i], r2[i]) / TAU + 1) % 1, Math.pow(val, 0.7));
         }
@@ -471,7 +482,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       head('DIFFRACTION MODE', XS[3], XS[3] + W, T.ac3);
       const o = { vmin: VMIN, vmax: VMAX };
       const a = api.image([XS[0], 24, W, 248], now, N, N, Object.assign({ title: 'The crystal at this instant', xlabel: 'field of view ' + (N * PX / 10).toFixed(0) + ' nm' }, o));
-      api.image([XS[1], 24, W, 248], rec, N, N, Object.assign({ title: 'Image recorded so far', xlabel: 'the sum of every position visited' }, o));
+      api.image([XS[1], 24, W, 248], rec, N, N, { title: 'Image recorded so far', xlabel: 'CTF and drift; mean background removed', vmin: -0.25, vmax: 0.25 });
       if (v.col) {
         titleAt(g, 'Transform of that image', XS[2] + W / 2, 26, T);
         paintRGB(g, XS[2], 44, W, rgb, N, cv);
@@ -506,9 +517,8 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       }
       S.text(g, 'unchanged by drift', XS[3] + W / 2, 302, { size: 12, color: T.ac3, align: 'center', bold: true });
       api.readout('<span class="k">drift so far</span> <b>' + (v.drift * prog).toFixed(0) + ' \u00c5</b> of <b>' + v.drift + ' \u00c5</b> \u00b7 ' +
-        (v.drift > 0 ? '<span class="k">detail finer than about</span> <b>' + v.drift + ' \u00c5</b> <span class="k">along the drift is averaged away in the image</span>' : 'no drift: image and diffraction pattern hold the same amplitudes') +
-        '<br>A shift multiplies every Fourier component by a phase factor and leaves its amplitude alone. A diffraction pattern records only the squared amplitude, so it cannot see the shift. ' +
-        'The drift is exaggerated here so that you can see it: at the microscope, 3 \u00c5 of uncorrected drift already wipes out 3 \u00c5 detail along its direction.' + PROV());
+        (v.drift > 0 ? 'Uniform drift multiplies the image transform by a sinc envelope.' : 'No drift: the CTF still modifies the image.') +
+        '<br>300 kV · Cs 2.7 mm · amplitude contrast 0.07 · underfocus <b>' + v.df + ' µm</b> · model peak phase 0.2 rad. Set drift to zero and vary defocus: spot colours reverse by 180° when the transfer changes sign. The larger defocus settings bring zeros into this coarse image; practical 2-D crystal imaging often uses 0.5–0.75 µm (Chan et al., chapter 11). Diffraction intensities need no image-CTF correction.' + PROV());
     },
   });
 })();
@@ -734,8 +744,8 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
 
   CX.widget('wp08-helix', {
     title: 'A helix, its projection and its layer lines', animate: true,
-    caption: 'Left: a helical tube built from identical subunits, each with a small knob so you can see which way it faces; one subunit is amber. Middle: the projection a microscope would record. ' +
-             'Right: the Fourier transform of that projection. Change the rise and the number of subunits per turn and watch the horizontal <b>layer lines</b> move.',
+    caption: 'Left: an invented helical tube built from identical subunits; one subunit is amber. Middle: its ideal density projection, not a microscope exposure (no CTF or noise). ' +
+             'Right: the transform of that projection, displayed as normalised amplitude to the power 0.4, not a logarithm. Change rise and subunits per turn to move the layer lines.',
     width: 880, height: 392,
     controls: [
       { id: 'rise', label: 'Rise per subunit', min: 16, max: 48, step: 1, value: 27, unit: '\u00c5' },
@@ -781,7 +791,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       g.restore();
 
       /* ---------- projection and transform ---------- */
-      api.image([300, 26, 284, 340], project(v.rise, v.upt, phi0, N), N, N, { title: 'Its projection: one micrograph', xlabel: 'a segment ' + (FIELD / 10).toFixed(0) + ' nm long' });
+      api.image([300, 26, 284, 340], project(v.rise, v.upt, phi0, N), N, N, { title: 'Ideal density projection', xlabel: 'a segment ' + (FIELD / 10).toFixed(0) + ' nm long' });
       const p = api.image([598, 26, 262, 340], L, CW, CH, { title: 'Fourier transform of the projection', xlabel: 'from a segment four times as long as shown', vmin: LO, vmax: HI });
       const s = p.side / CH, cy = p.y + (CH / 2 + 0.5) * s, dl = LONG * PX / pitch * s, dm = LONG * PX / v.rise * s;
       if (dl >= 9) for (let nn = -6; nn <= 6; nn++) {
@@ -814,7 +824,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   const CELL = [16, 20, 26], KMAX = 1 / 3, BF = 18, SPEED = 10, HOLD = 2.2;      /* cell edges (angstrom), resolution limit, B factor, deg/s on screen */
   const SCX = 262, SCY = 232, SC = 450, AL = 27 * DEG, EL = 9 * DEG;             /* scene centre, pixels per 1/angstrom, viewing angles */
   const DXC = 705, DYC = 196, RD = 150;
-  const RADS = { e300: { lam: P.lambda(300e3), name: '300 keV electrons' }, x1: { lam: 1.5418, name: 'Copper K\u03b1 X-rays' } };
+  const RADS = { e300: { lam: P.lambda(300e3), name: '300 keV electrons' }, x1: { lam: 1.5406, name: 'Copper Kα1 X-rays' } };
   /* a small invented molecule: 18 equal atoms at fixed random places in the unit cell */
   const r = CX.rng(2024), ATOMS = [];
   for (let i = 0; i < 18; i++) ATOMS.push([r(), r(), r()]);
@@ -852,25 +862,75 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
     }
     return (crossCache[name] = [c1, c2]);
   }
+  /* Integral of sinc²(pi x), odd about zero. Its total integral is 1.
+     Tabulated once; the far-tail expression averages the tiny oscillations. */
+  const STEP = 0.002, LIMIT = 64, integral = new Float64Array(LIMIT / STEP + 1);
+  const sinc2 = x => Math.abs(x) < 1e-8 ? 1 : (Math.sin(Math.PI * x) / (Math.PI * x)) ** 2;
+  for (let j = 1; j < integral.length; j++)
+    integral[j] = integral[j - 1] + STEP * (sinc2((j - 1) * STEP) + sinc2(j * STEP)) / 2;
+  function primitive(x) {
+    const a = Math.abs(x), j = Math.floor(a / STEP), f = a / STEP - j;
+    return Math.sign(x) * (a >= LIMIT ? 0.5 - 1 / (2 * Math.PI ** 2 * a) : integral[j] * (1 - f) + integral[j + 1] * f);
+  }
+  function excitation(p, angle, K) {
+    const c = Math.cos(angle * DEG), s = Math.sin(angle * DEG);
+    const y = p.y * c - p.z * s, z = p.y * s + p.z * c;
+    /* Distance along the beam to the sphere, avoiding cancellation for electrons. */
+    const q2 = p.x * p.x + y * y;
+    return z - q2 / (K + Math.sqrt(K * K - q2));
+  }
+  function rocking(p, start, end, K, thickness) {
+    let sum = 0, a = thickness * excitation(p, start, K);
+    /* Eight linear pieces resolve curvature; the primitive resolves arbitrarily narrow peaks. */
+    for (let j = 1; j <= 8; j++) {
+      const b = thickness * excitation(p, start + (end - start) * j / 8, K);
+      sum += Math.abs(b - a) < 1e-7 ? sinc2((a + b) / 2) : (primitive(b) - primitive(a)) / (b - a);
+      a = b;
+    }
+    return Math.max(0, sum / 8);
+  }
+  let frameKey = '', counts = new Float64Array(NP);
+  const curveX = Float64Array.from({ length: 401 }, (_, j) => -2 + j / 100), curveY = new Float64Array(401);
+  let curveThickness = null;
+  function frame(v, index, start, end, K) {
+    const key = [v.rad, v.thick, v.rng, v.wedge, index].join('|');
+    if (key === frameKey) return;
+    frameKey = key;
+    if (curveThickness !== v.thick) {
+      curveThickness = v.thick;
+      for (let j = 0; j < curveX.length; j++) curveY[j] = sinc2(v.thick * Math.sin(curveX[j] * DEG));
+    }
+    const random = CX.rng(2024 + index), dose = 0.01 * (end - start) / 0.5;
+    for (let i = 0; i < NP; i++) {
+      const weight = rocking(PTS[i], start, end, K, v.thick * 10);
+      /* Invented absolute scale: 3000 counts at exact Bragg for a 300 nm
+         crystal and 0.02 e-/A²; all relative intensities follow the model. */
+      counts[i] = CX.poisson(random, 3000 * dose / 0.02 * (v.thick / 300) ** 2 * PTS[i].I * weight);
+    }
+  }
   /* lab coordinates -> screen: x is the rotation axis, z points up towards the gun */
   const ca = Math.cos(AL), sa = Math.sin(AL), ce = Math.cos(EL), se = Math.sin(EL);
   const view = (x, y, z) => { const d = x * ca - y * sa; return [SCX + SC * (y * ca + x * sa), SCY - SC * (z * ce + d * se), d]; };
 
   CX.widget('wp08-microed', {
     title: 'MicroED: rotate the crystal, film the spots', animate: true,
-    caption: 'Left: the reciprocal lattice of a small crystal, turning with the crystal about the stage axis. The violet surface is the <b>Ewald sphere</b>: a lattice point gives a spot only while it lies on that surface. ' +
-             'Amber points are diffracting now and appear on the camera (right); green points have been recorded earlier in the sweep. Change the rotation range, then switch to X-rays to see a sphere that really is curved. ' +
-             'The unit cell is deliberately small (' + CELL.join(' \u00d7 ') + ' \u00c5, a short peptide) so that the lattice is coarse enough to draw, and the sweep runs at ' + SPEED + '\u00b0 per second, far faster than a real one.',
-    width: 880, height: 452,
+    caption: 'The violet surface is the Ewald sphere. A finite crystal gives each reciprocal point a beam-direction rod with intensity sinc²(πst), where s is excitation error and t is beam-path thickness. ' +
+             'Each camera frame integrates that shape over its rotation wedge. Thin crystals have broader rocking curves: try a narrow wedge and reduce thickness. Amber marks detected counts; green marks centres that have crossed the sphere. ' +
+             'The orthogonal cell (' + CELL.join(' × ') + ' Å) and its 18 equal scatterers are an invented small molecule, not a measured peptide. The animation runs at ' + SPEED + '°/s; model exposures use 0.5°/s.',
+    width: 880, height: 620,
     controls: [
       { id: 'rng', label: 'Rotation range of the sweep', min: 20, max: 140, step: 10, value: 100, fmt: x => '\u2212' + x / 2 + '\u00b0 to +' + x / 2 + '\u00b0' },
-      { id: 'wedge', label: 'Rotation during one movie frame', min: 0.5, max: 4, step: 0.5, value: 1.5, unit: '\u00b0' },
+      { id: 'wedge', label: 'Rotation during one movie frame', min: 0.1, max: 3, step: 0.1, value: 0.4, unit: '°' },
+      { id: 'thick', label: 'Crystal beam-path thickness', min: 100, max: 500, step: 25, value: 300, unit: 'nm' },
       { id: 'rad', type: 'select', label: 'Radiation', value: 'e300', options: [['e300', '300 keV electrons (wavelength 0.0197 \u00c5)'], ['x1', 'X-rays from a copper source (1.54 \u00c5), for comparison']] },
     ],
     draw(g, v, api) {
       const T = CX.theme(), R = RADS[v.rad] || RADS.e300, K = 1 / R.lam, cr = crossings(RADS[v.rad] ? v.rad : 'e300'), c1 = cr[0], c2 = cr[1];
-      const half = v.rng / 2, sweep = v.rng / SPEED, u = v.t % (sweep + HOLD), ang = -half + Math.min(u, sweep) * SPEED, done = u >= sweep;
-      const c = Math.cos(ang * DEG), s = Math.sin(ang * DEG), hw = v.wedge / 2;
+      const half = v.rng / 2, sweep = v.rng / SPEED, u = v.t % (sweep + HOLD), done = u >= sweep;
+      const index = Math.min(Math.ceil(v.rng / v.wedge) - 1, Math.floor(Math.min(u, sweep) * SPEED / v.wedge));
+      const start = -half + index * v.wedge, end = Math.min(half, start + v.wedge), ang = (start + end) / 2;
+      frame(v, index, start, end, K);
+      const c = Math.cos(ang * DEG), s = Math.sin(ang * DEG);
 
       /* ---------- scene ---------- */
       S.panel(g, 8, 8, 516, 436, {});
@@ -884,11 +944,11 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       for (let i = 0; i < NP; i++) {
         const p = PTS[i], y = p.y * c - p.z * s, z = p.y * s + p.z * c, q = view(p.x, y, z), dep = 0.45 + 0.55 * (q[2] / KMAX + 1) / 2;
         const a1 = c1[i], a2 = c2[i];
-        const on = Math.abs(a1 - ang) <= hw || Math.abs(a2 - ang) <= hw;
+        const on = counts[i] > 0;
         const got = (a1 >= -half && a1 <= ang) || (a2 >= -half && a2 <= ang);
         if ((a1 >= -half && a1 <= half) || (a2 >= -half && a2 <= half)) nAll++;
         if (got) nGot++;
-        if (on) { hot.push([q, p, y, z]); continue; }
+        if (on) { hot.push([q, p, y, z, counts[i]]); continue; }
         g.globalAlpha = dep * (got ? 1 : 0.8); g.fillStyle = got ? T.ac3 : T.tx2;
         if (got) g.fillRect(q[0] - 1.6, q[1] - 1.6, 3.2, 3.2); else g.fillRect(q[0] - 1.2, q[1] - 1.2, 2.4, 2.4);
       }
@@ -928,7 +988,8 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       S.circle(g, DXC, DYC, RD, { color: T.tx3, width: 1, dash: [3, 5], alpha: 0.7 });
       hot.forEach(e => {
         const p = e[1], f = 1 / (1 - R.lam * e[3]), x = DXC + SC * p.x * f, y = DYC - SC * e[2] * f;
-        S.glow(g, x, y, p.rad, T.ac2, 1); S.circle(g, x, y, Math.min(2.4, p.rad / 3), { fill: T.ac2 });
+        const radius = Math.min(9, 1 + Math.sqrt(e[4]) / 2);
+        S.glow(g, x, y, radius, T.ac2, Math.min(1, 0.2 + e[4] / 30)); S.circle(g, x, y, Math.min(2.4, radius / 3), { fill: T.ac2 });
       });
       S.line(g, DXC, DYC, DXC, DYC + 165, { color: T.tx3, width: 3, cap: 'butt' });
       S.circle(g, DXC, DYC, 7, { fill: T.tx3 });
@@ -938,17 +999,24 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       S.text(g, 'rotation axis', DXC - 160, DYC - 9, { size: 11, color: T.tx3 });
       /* how much of the lattice has been recorded */
       const fNow = nGot / NP, fEnd = nAll / NP, bx = DXC - 165, bw = 330, by = 398;
-      S.text(g, 'Reflections recorded in this sweep', bx, by - 12, { size: 11.5, color: T.tx2 });
+      S.text(g, 'Reflection centres crossing the sphere', bx, by - 12, { size: 11.5, color: T.tx2 });
       S.rrect(g, bx, by, bw, 14, 3, { fill: S.rgba(T.ac4, 0.25), color: T.line });
       S.rrect(g, bx, by, bw * fEnd, 14, 3, { fill: S.rgba(T.ac3, 0.28) });
       S.rrect(g, bx, by, bw * fNow, 14, 3, { fill: T.ac3 });
       S.text(g, (fNow * 100).toFixed(0) + ' % so far' + (done ? ': sweep finished' : ''), bx, by + 28, { size: 11.5, color: T.ac3 });
       S.text(g, ((1 - fEnd) * 100).toFixed(0) + ' % never cross the sphere', bx + bw, by + 28, { size: 11.5, color: T.ac4, align: 'right' });
 
+      const plot = api.plot({ rect: [16, 452, 848, 164], xlim: [-2, 2], ylim: [0, 1.05],
+        title: 'Example rocking curve: a 10 Å reflection, beam-path thickness ' + v.thick + ' nm',
+        xlabel: 'rotation from the Bragg condition (°)', ylabel: 'relative intensity', yticks: [0, 0.5, 1] });
+      plot.rect(-v.wedge / 2, 0, v.wedge, 1, { fill: T.ac5, alpha: 0.14 });
+      plot.line(curveX, curveY, { color: T.ac2, width: 2 });
       api.readout('<span class="k">' + R.name + ':</span> wavelength <b>' + R.lam.toFixed(4) + ' \u00c5</b> \u00b7 <span class="k">stage</span> <b>' + ang.toFixed(0) + '\u00b0</b> \u00b7 <span class="k">spots in this frame</span> <b>' + hot.length +
         '</b> \u00b7 <span class="k">a sweep of ' + v.rng + '\u00b0 records</span> <b>' + (fEnd * 100).toFixed(0) + ' %</b> <span class="k">of the ' + NP + ' reflections to 3 \u00c5</span>' +
-        (v.rad === 'e300' ? '<br>With a flat sphere the share is simply the rotation range divided by 180\u00b0. The rest is a missing wedge, filled in practice by the symmetry of the crystal and by merging crystals that lie differently on the grid.'
-          : '<br>A sphere this small curves away from the lattice, so each frame catches spots on arcs instead of whole planes. X-ray crystals are large enough to mount on a pin and turn through a full 180\u00b0.'));
+        '<br><b>Kinematic intensities (single scattering)</b>; ' +
+        (v.rad === 'e300' ? 'Poisson electron counts at 0.01 e−/Å²/s × ' + ((end - start) / 0.5).toFixed(2) + ' s = <b>' + (0.01 * (end - start) / 0.5).toFixed(3) + ' e−/Å² per frame</b>.' : 'Poisson photon counts on the same illustrative numerical scale, not a calibrated X-ray exposure.') +
+        ' Absolute electron-count scale is illustrative: the strongest reflection at exact Bragg gives 3000 expected counts at 300 nm and 0.02 e−/Å²; counts scale with thickness squared and the integrated rocking curve. Spot glyph radius uses square-root counts, capped for display. No detector background, damage, mosaicity or multiple scattering.' +
+        '<br>The shaded band is one frame centred on the example peak. The first zeros have |s| = 1/t, so reducing thickness broadens excitation. Thickness here means path along the beam, held fixed during rotation; an actual tilted plate also changes path length. The small finite lattice need not have exactly rotation-range/180° completeness.');
     },
   });
 })();

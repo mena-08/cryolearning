@@ -16,6 +16,29 @@
 const S = CXS, TAU = S.TAU, RAD = Math.PI / 180;
 const MFP = 350;                 /* inelastic mean free path in vitreous ice at 300 kV, nm (approx.) */
 const sdeg = a => (a > 0 ? '+' : a < 0 ? '\u2212' : '') + Math.abs(a) + '\u00b0';
+/* Chosen teaching-model inputs, not measured phase shifts of the deposited map. */
+const PEAK_PHASE = 0.3, DEFOCUS = 4;
+/* One detector row in the separable 2-D experiment. Same weak-phase transfer as CXV.expose:
+   intensity = 1 - 2 CTF(phase); Poisson counts; sign-only CTF correction before reconstruction.
+   apix also specifies the detector-row height used to compute electrons per square pixel.
+   Uniform defocus and no coupling between rows are assumed. */
+function recordedProfile(p, scale, apix, dose, rng) {
+  const n = p.length, re = Float64Array.from(p), im = new Float64Array(n), ctf = new Float64Array(n);
+  let mean = 0; for (let i = 0; i < n; i++) mean += re[i]; mean /= n;
+  for (let i = 0; i < n; i++) re[i] = (re[i] - mean) * scale;
+  CX.fft1(re, im, false);
+  for (let k = 0; k < n; k++) {
+    ctf[k] = CXV.ctf1(Math.min(k, n - k) / (n * apix), { defocus: DEFOCUS });
+    re[k] *= ctf[k]; im[k] *= ctf[k];
+  }
+  CX.fft1(re, im, true);
+  const per = dose * apix * apix;
+  for (let i = 0; i < n; i++) { re[i] = (1 - CX.poisson(rng, Math.max(0, per * (1 - 2 * re[i]))) / per) / (2 * scale); im[i] = 0; }
+  CX.fft1(re, im, false);
+  for (let k = 0; k < n; k++) { const sign = ctf[k] < 0 ? -1 : 1; re[k] *= sign; im[k] *= sign; }
+  CX.fft1(re, im, true);
+  return Float32Array.from(re);
+}
 
 /* The real density used throughout: an 80S ribosome averaged from tomograms of yeast cells.
    The deposited box also holds solvent noise and the edges of neighbouring density, which would turn
@@ -202,7 +225,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   CX.widget('wp06-projection', {
     title: 'One picture cannot tell front from back', animate: true,
     caption: 'Top row: two objects seen from the side, with the beam coming down. Object B is object A reflected top to bottom, as in a mirror lying flat. ' +
-             'Bottom row: the picture each one leaves on the detector, and the difference between the two pictures. ' +
+             'Bottom row: ideal line-integral projections (not microscope recordings), and their difference. ' +
              'At zero tilt the pictures are identical. Untick the rocking and drag the tilt to see when they start to differ.',
     width: 880, height: 536,
     controls: [
@@ -223,8 +246,8 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       const rel = Math.sqrt(sd / (sv || 1));
       const a1 = dens(api, [X[0], 8, W, 240], sideView(tilt, false), n, sMax, { title: 'Object A, seen from the side' });
       dens(api, [X[1], 8, W, 240], sideView(tilt, true), n, sMax, { title: 'Object B: A mirrored top to bottom' });
-      dens(api, [X[0], 290, W, 240], pa, n, pMax, { title: 'Picture of A on the detector' });
-      dens(api, [X[1], 290, W, 240], pb, n, pMax, { title: 'Picture of B on the detector' });
+      dens(api, [X[0], 290, W, 240], pa, n, pMax, { title: 'Ideal projection of A' });
+      dens(api, [X[1], 290, W, 240], pb, n, pMax, { title: 'Ideal projection of B' });
       api.image([X[2], 290, W, 240], diff, n, n, { cmap: 'coolwarm', vmin: -0.6 * pMax, vmax: 0.6 * pMax, title: 'Picture of A minus picture of B' });
       [X[0], X[1]].forEach(x => {
         for (let k = 0; k < 7; k++) S.arrow(g, x + 20 + k * 30, 254, x + 20 + k * 30, 284, { color: T.ac, width: 1.3, head: 7, alpha: 0.8 });
@@ -247,6 +270,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       S.text(g, 'The side views look along the tilt axis,\nwhich points into the screen.', tx, 228, { size: 11, color: T.tx3 });
       api.readout('<span class="k">tilt</span> <b>' + sdeg(tilt) + '</b> \u00b7 <span class="k">difference between the two pictures</span> <b>' + (rel * 100).toFixed(0) +
         ' %</b> of the contrast in one picture \u00b7 the picture of B at ' + sdeg(tilt) + ' is exactly the picture of A at ' + sdeg(-tilt) +
+        '<br>Ideal line integrals omit the CTF and noise to isolate depth ambiguity. Difference = RMS(A \u2212 B) / standard deviation(A).' +
         '<br><span class="k">' + CXV.provenance(NAME) + ' \u00b7 surrounding solvent masked out</span>');
     },
   });
@@ -357,7 +381,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       p2.legend({ loc: 'bl' });
       api.readout('<span class="k">viewing angle</span> <b>' + sdeg(ang) + '</b> \u00b7 <span class="k">the two curves on the right differ by</span> <b>' + (c.err * 100).toFixed(1) +
         ' %</b> (the small remainder is interpolation between pixels) \u00b7 <span class="k">directions measured</span> <b>' + nSeen + ' / 60</b>' +
-        '<br>Both curves are computed, not drawn: one from the 128 \u00d7 128 object, the other from its 128-point profile. That they agree is the projection-slice theorem.');
+        '<br>Both curves are computed: one from the 128 \u00d7 128 object, the other from its 128-point profile. Ideal line integrals omit the CTF and noise to isolate the projection-slice theorem.');
     },
   });
 })();
@@ -367,7 +391,6 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
 /* ====================================================================== */
 (function () {
   const NAME = PNAME, vol = ribo(), n = vol ? vol.n : 64, NN = n * n;
-  const CON = 0.22;                 /* contrast of the densest point of the projection: generous for a real cell */
   const TL = []; for (let a = -60; a <= 60; a += 3) TL.push(a);
   const NT = TL.length, DT = 0.36, HOLD = 3.5;
   const bidi = [], dsym = [0];
@@ -378,13 +401,19 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   const BLOB = [[-92, 2, 5], [-60, -3, 4], [-24, 3, 5], [14, -2, 4], [52, 2, 5], [86, -1, 4]];
   const XT = CX.linspace(-70, 70, 141);
   let pRef = 0, lastKey = '', lastImg = null;
-  const clean = new Float32Array(NN);
+  const phases = {}, clean = {};
+  function phase(q) {
+    if (phases[q]) return phases[q];
+    if (!pRef) pRef = CX.minmax(vol.rotproj(0, 0, 0))[1];
+    return (phases[q] = Float32Array.from(vol.rotproj(0, q, 0), x => PEAK_PHASE * x / pRef));
+  }
   function picture(q, th, dose) {
     const key = q + '|' + th + '|' + dose; if (key === lastKey) return lastImg;
-    const pr = vol.rotproj(0, q, 0), o = new Float32Array(NN), r = CX.rng(911 + (q + 90) * 131);
-    const nb = dose / NT * vol.apix * vol.apix * Math.exp(-th / (MFP * Math.cos(q * RAD)));
-    for (let i = 0; i < NN; i++) o[i] = CX.poisson(r, nb * (1 - CON * Math.min(1.2, pr[i] / pRef)));
-    lastKey = key; lastImg = o; return o;
+    lastImg = CXV.expose(phase(q), n, vol.apix, {
+      defocus: DEFOCUS, dose: dose / NT * Math.exp(-th / (MFP * Math.cos(q * RAD))),
+      rng: CX.rng(911 + (q + 90) * 131),
+    });
+    lastKey = key; return lastImg;
   }
   const dcol = (T, f) => f < 0.5 ? S.mix(T.ac3, T.ac2, 2 * f) : S.mix(T.ac2, T.ac4, 2 * f - 1);
 
@@ -400,15 +429,14 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
     ],
     steps: [
       { title: 'One sample, many directions', text: 'The beam never moves. The <b>stage tilts</b> the sample about an axis that points into the screen, and each tilt shows the same object from a new direction. The middle panel shows what an unlimited dose would record: watch the ribosome change shape as it turns.' },
-      { title: 'Tilt, stop, expose', text: 'In practice the stage stops every <b>3\u00b0</b> from \u221260\u00b0 to +60\u00b0: <b>41 pictures</b>. The sample tolerates only about 100 to 120 e\u207b/\u00c5\u00b2 in total before its fine detail is destroyed, so every picture gets about a fortieth of that. Each one is very noisy. The beam is switched off (blanked) while the stage moves.' },
-      { title: 'A tilted slab is a thick slab', text: 'Tilt a slab and the beam has further to go through it: thickness \u00f7 cos(tilt). At <b>60\u00b0 the path is doubled</b>, at 70\u00b0 it is nearly tripled. Fewer electrons get through without losing energy, so the high-tilt pictures are darker and noisier. This, and the stage hitting the lens, is why a series stops near \u00b160\u00b0. Try a 300 nm sample.' },
+      { title: 'Tilt, stop, expose', text: 'For this example the stage stops every <b>3\u00b0</b> from \u221260\u00b0 to +60\u00b0: (120/3) + 1 = <b>41 pictures</b>. A chosen total exposure of 120 e\u207b/\u00c5\u00b2 gives 120/41 = 2.93 per picture. This is an acquisition budget, not a damage-free threshold: fine detail is lost progressively. The beam is blanked while the stage moves.' },
+      { title: 'A tilted slab is a thick slab', text: 'The beam path is thickness \u00f7 cos(tilt). At <b>60\u00b0 it doubles</b>; at 70\u00b0 the multiplier is 1/cos(70\u00b0) = 2.92. Fewer electrons cross without losing energy, making filtered high-tilt pictures darker and noisier. Thickness and obstruction by the grid and holder limit the usable range. Try a 300 nm sample.' },
       { title: 'Order 1: bidirectional', text: 'Start flat, tilt step by step to +60\u00b0, come back and do the other half. The first half is recorded from a fresh sample. But the low tilts of the second half, which are among the best views, are taken after <b>half the budget</b> has already been spent.' },
       { title: 'Order 2: dose-symmetric', text: 'Alternate: 0\u00b0, +3\u00b0, \u22123\u00b0, \u22126\u00b0, +6\u00b0, and so on outward. Now the <b>low tilts</b>, where the path through the ice is shortest and the picture is best, are all taken <b>first</b>, while the sample is fresh. The damaged sample is left for the high tilts, which were poor anyway. This is the standard order today.' },
     ],
     draw(g, v, api) {
       const T = CX.theme();
       if (!vol) { S.text(g, 'density map not loaded', 30, 40, { color: T.ac4 }); return; }
-      if (!pRef) pRef = CX.minmax(vol.rotproj(0, 0, 0))[1];
       const th = v.th, per = v.dose / NT, n0 = per * vol.apix * vol.apix, seq = SEQ[v.step] || null;
       let tilt, nrec = 0, beamOn = true, cur = 0;
       if (!seq) { tilt = 60 * Math.sin(v.stepT * (v.step === 0 ? 0.55 : 0.4)); cur = 3 * Math.round(tilt / 3); }
@@ -440,13 +468,12 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
 
       /* ---- the picture ---- */
       if (v.step === 0) {
-        const pr = vol.rotproj(0, cur, 0);
-        for (let i = 0; i < NN; i++) clean[i] = 1 - CON * pr[i] / pRef;
-        api.image([302, 6, 282, 322], clean, n, n, { cmap: 'gray', vmin: 1 - 1.3 * CON, vmax: 1 + 0.3 * CON, title: 'View at ' + sdeg(cur) + ', unlimited dose', xlabel: 'dark = more matter along the beam' });
+        if (!clean[cur]) clean[cur] = CXV.expose(phase(cur), n, vol.apix, { defocus: DEFOCUS });
+        api.image([302, 6, 282, 322], clean[cur], n, n, { cmap: 'gray', vmin: 0.85, vmax: 1.15, title: 'View at ' + sdeg(cur) + ', no counting noise', xlabel: '4 \u00b5m underfocus \u00b7 weak-phase image' });
       } else {
         api.image([302, 6, 282, 322], picture(cur, th, v.dose), n, n, { cmap: 'gray', vmin: 0, vmax: 1.05 * n0, smooth: false,
-          title: seq ? 'Picture ' + nrec + ' of ' + NT + ': tilt ' + sdeg(cur) : 'One picture at ' + sdeg(cur),
-          xlabel: 'white = every electron arrived' });
+          title: 'Tilt ' + sdeg(cur) + ' at 4 \u00b5m underfocus',
+          xlabel: 'brightness = electron counts per pixel' });
       }
       S.text(g, 'each square is one ' + vol.apix.toFixed(1) + ' \u00c5 pixel; the frame is 38 nm wide', 443, 344, { align: 'center', size: 11, color: T.tx3 });
 
@@ -490,7 +517,9 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       }
       api.readout('<span class="k">tilt</span> <b>' + sdeg(Math.round(tilt)) + '</b> \u00b7 <span class="k">path</span> <b>' + path.toFixed(0) + ' nm</b> = ' + th + ' nm \u00f7 cos(tilt) \u00b7 ' +
         '<span class="k">dose per picture</span> <b>' + per.toFixed(1) + ' e\u207b/\u00c5\u00b2</b> \u00b7 <span class="k">electrons counted per pixel</span> <b>about ' +
-        (n0 * Math.exp(-th / (MFP * Math.cos(cur * RAD)))).toFixed(0) + '</b><br><span class="k">' + CXV.provenance(NAME) + '</span>');
+        (n0 * Math.exp(-th / (MFP * Math.cos(cur * RAD)))).toFixed(0) + '</b> = dose/41 \u00d7 pixel area \u00d7 exp(\u2212path/350 nm).' +
+        '<br>300 kV, 4 \u00b5m underfocus; the shared CTF and counting-noise model. The arbitrary map density is scaled to a chosen ' + PEAK_PHASE + ' rad peak phase at zero tilt, not a measured contrast. Energy filtering removes inelastic electrons. Damage is shown in the dose meter, not simulated in the map.' +
+        '<br><span class="k">' + CXV.provenance(NAME) + '</span>');
     },
   });
 })();
@@ -546,7 +575,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       dens(api, [590, 2, 286, 326], st.disp, n, st.max, { title: 'Sum of ' + k + (k === 1 ? ' view' : ' views'),
         xlabel: w ? 'sharp: coarse detail is no longer over-counted' : 'right shapes, wrapped in fog' });
       api.readout('<span class="k">views added</span> <b>' + k + ' of ' + NA + '</b>, 3\u00b0 apart over a full half turn \u00b7 <span class="k">method</span> <b>' +
-        (w ? 'weighted' : 'simple') + ' back-projection</b><br>' +
+        (w ? 'weighted' : 'simple') + ' back-projection</b><br>Ideal line integrals omit the CTF and noise to isolate reconstruction weighting. ' +
         (w ? 'Before smearing, each view is filtered: coarse detail is turned down and fine detail up, in proportion to its spatial frequency (a ramp). That undoes the crowding of the spokes at the centre of Fourier space.'
            : 'Where the object really is, every smear agrees and the sum piles up. But every spoke of Fourier space passes through the centre, so coarse detail is counted 60 times and fine detail once: the result is a blurred object.'));
     },
@@ -557,7 +586,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
 /* 5. The missing wedge                                                   */
 /* ====================================================================== */
 (function () {
-  const n = 128, NM = 2, DCELL = 2 * CELL_B * n / 2 * NM;     /* thickness of the cartoon cell along the beam: about 143 nm */
+  const n = 128, NM = 2, DCELL = n * NM;     /* chosen bounding frame extent: 128 x 2 nm */
   const pc = new Map();
   let key = '', rec = null, ft = null, nT = 0, top = 0;
   const NAMES = { cell: 'A slice through a cell', rods: 'Rods in every direction', dots: 'Three small dots' };
@@ -608,10 +637,10 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       const elong = top >= 89.9 ? 1 : Math.sqrt((a + Math.sin(a) * Math.cos(a)) / (a - Math.sin(a) * Math.cos(a)));
       const dC = DCELL * inc * RAD;
       api.readout('<span class="k">views</span> <b>' + nT + '</b>, every ' + inc + '\u00b0 up to \u00b1' + top + '\u00b0 \u00b7 <span class="k">Fourier space never measured</span> <b>' + (miss * 100).toFixed(0) +
-        ' %</b> \u00b7 <span class="k">features stretched along the beam by</span> <b>\u00d7' + elong.toFixed(2) + '</b> \u00b7 <span class="k">path through a slab at the top tilt</span> <b>' +
+        ' %</b> \u00b7 <span class="k">ideal elongation estimate</span> <b>\u00d7' + elong.toFixed(2) + '</b> \u00b7 <span class="k">path through a slab at the top tilt</span> <b>' +
         (top >= 89.9 ? 'unlimited (edge-on)' : '\u00d7' + (1 / Math.cos(a)).toFixed(2) + ' its thickness, t \u00f7 cos(tilt)') + '</b>' +
-        '<br><span class="k">Crowther limit</span> d = \u03c0D / N = <b>' + dC.toFixed(1) + ' nm</b> for this object, D = ' + DCELL.toFixed(0) + ' nm thick, with N = ' + (180 / inc).toFixed(0) +
-        ' views per half turn (' + inc + '\u00b0 apart). Detail finer than d falls into the gaps between the spokes.');
+        '<br><span class="k">Crowther estimate</span> d \u2248 D \u0394\u03b8 = \u03c0D / N = <b>' + dC.toFixed(1) + ' nm</b>, using the chosen frame extent D = 128 \u00d7 2 = ' + DCELL.toFixed(0) + ' nm, with N = 180/' + inc +
+        ' directions per complete half turn. This samples the measured region, not the missing wedge. The CTF and noise are omitted to isolate angular coverage. Elongation uses the formula in section 5.');
     },
   });
 })();
@@ -677,8 +706,8 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
     ],
     steps: [
       { title: 'Beads on a perfect stage', text: 'Gold beads 10 nm across are mixed into the sample before freezing. Gold scatters strongly, so each bead is a sharp black dot even in a noisy picture. As the stage tilts, every bead slides sideways, at right angles to the tilt axis. Plotted against the tilt angle its position is a <b>smooth arc</b>, whose shape depends only on where the bead sits in the ice: beads at different heights move differently.' },
-      { title: 'A real stage jumps', text: 'A stage is a mechanical device, good to a fraction of a micrometre; the detail we want is a thousand times finer. Between one tilt and the next the whole picture <b>jumps sideways</b> by a random amount. All beads jump together, so every track shows the same wobble. Back-project these pictures as they are and the smears no longer meet: the tomogram is <b>blurred</b>.' },
-      { title: 'Solve for the jumps', text: 'The software knows the tracks must be smooth arcs. It searches for the position of each bead in three dimensions and for one shift per picture which, together, best reproduce all the measured dots. Green arcs: the fitted bead model. Green dots below: the jump it worked out for each picture, on top of the true jumps in red.' },
+      { title: 'A real stage jumps', text: 'Between tilts the whole picture can <b>jump sideways</b>. This demonstration adds only translations, not angle errors. All beads jump together, so every track shows the same wobble. Back-project these pictures as they are and the smears no longer meet: the tomogram is <b>blurred</b>.' },
+      { title: 'Solve for the jumps', text: 'This solve estimates the two coordinates (x, z) of each bead and one sideways shift per picture, with the tilt angles held exact. Green arcs: the fitted bead model. Green dots below: the shifts inferred from the bead tracks, over the true shifts in red. Real alignment can also refine tilt angles, rotation and magnification.' },
       { title: 'Shift every picture back', text: 'Each picture is moved back by its own jump. The tracks are smooth again, the smears meet, and the tomogram is <b>sharp</b>. Real alignment also solves for a small rotation, a change of magnification and the exact tilt angle of every picture, in the same way.' },
     ],
     draw(g, v, api) {
@@ -728,20 +757,25 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       api.readout('<span class="k">beads</span> <b>' + J + '</b> \u00b7 <span class="k">pictures</span> <b>' + K + '</b> \u00b7 <span class="k">random jump (r.m.s.)</span> <b>' + err.toFixed(0) +
         ' nm</b> \u00b7 <span class="k">error left after this step</span> <b>' + left.toFixed(1) + ' nm</b>' +
         '<br>A bead at sideways position x and height z appears at x\u00b7cos(tilt) + z\u00b7sin(tilt), plus the jump of that picture. ' + (K * J) + ' measured dots are more than enough to find ' +
-        (2 * J) + ' bead coordinates and ' + K + ' jumps.');
+        (2 * J) + ' bead coordinates and ' + K + ' jumps, up to an arbitrary translation of the whole object. Tilt angles are held exact. The chosen bead-localisation noise is 0.5 nm; it is not an instrument specification. Ideal projections omit the CTF and counting noise to isolate registration errors.');
     },
   });
 })();
 
 /* ====================================================================== */
-/* The 2-D "particle" used by widgets 7 and 8: a real ribosome map,       */
-/* projected along one axis                                               */
+/* The 2-D particle used by widgets 7 and 8: a three-voxel central slab    */
+/* through the ribosome map, not a projection through its full depth.      */
 /* ====================================================================== */
 let PART = null;
 function particle() {
   if (PART) return PART;
   const vol = ribo(); if (!vol) return null;
-  const n = vol.n, o = Float32Array.from(vol.project(1)), mx = CX.minmax(o)[1];
+  const n = vol.n, o = new Float32Array(n * n);
+  for (let k = n / 2 - 1; k <= n / 2 + 1; k++) {
+    const s = vol.slice(1, k);
+    for (let i = 0; i < n * n; i++) o[i] += s[i];
+  }
+  const mx = CX.minmax(o)[1];
   for (let i = 0; i < n * n; i++) o[i] /= mx;
   return (PART = { img: o, n: n, apix: vol.apix });
 }
@@ -750,7 +784,7 @@ function particle() {
 /* 7. Template matching                                                   */
 /* ====================================================================== */
 (function () {
-  const n = 128, NM = 2, TS = 24, NPHI = 24, CON = 0.3, NRIB = 7;      /* CON: contrast of the densest ray, a membrane seen edge-on */
+  const n = 128, NM = 2, TS = 24, NPHI = 24, NRIB = 7;
   const TL = []; for (let a = -60; a <= 60; a += 3) TL.push(a);
   let tpls = null, tplShow = null, maskF = null, maskN = 0;    /* template spectra, one per orientation */
   let sceneKey = -1, scene = null, truth = null, sino = null, smax = 0;
@@ -778,7 +812,7 @@ function particle() {
       const re = new Float64Array(n * n), im = new Float64Array(n * n); maskN = 0;
       for (let j = -TS / 2; j < TS / 2; j++) for (let i = -TS / 2; i < TS / 2; i++) if (Math.hypot(i, j) <= 10) { re[((j + n) % n) * n + ((i + n) % n)] = 1; maskN++; }
       CX.fft2(re, im, n, false);
-      maskF = [Float32Array.from(re), Float32Array.from(im, x => -x)];
+      maskF = [re, Float64Array.from(im, x => -x)];
     }
     for (let k = 0; k < NPHI; k++) {
       const st = stamp(k * 360 / NPHI), re = new Float64Array(n * n), im = new Float64Array(n * n);
@@ -788,15 +822,28 @@ function particle() {
       for (let j = 0; j < TS; j++) for (let i = 0; i < TS; i++) if (Math.hypot(i - TS / 2, j - TS / 2) <= 10)
         re[((j - TS / 2 + n) % n) * n + ((i - TS / 2 + n) % n)] = st[j * TS + i] - m;
       CX.fft2(re, im, n, false);
-      /* give the template the same missing wedge as the tomogram, then normalise it */
-      let e = 0;
+      /* Apply the same missing wedge and sign-corrected CTF, THEN restrict to the
+         spatial mask. Filtering spreads a template beyond its original support. */
       for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
         const kx = x > h ? x - n : x, kz = z > h ? z - n : z, p = z * n + x;
-        if (Math.abs(kz) > Math.abs(kx) * t60 + 0.5) { re[p] = 0; im[p] = 0; } else e += re[p] * re[p] + im[p] * im[p];
+        const transfer = Math.abs(kz) > Math.abs(kx) * t60 + 0.5 ? 0 :
+          Math.abs(CXV.ctf1(Math.hypot(kx, kz) / (n * NM * 10), { defocus: DEFOCUS }));
+        re[p] *= transfer; im[p] *= transfer;
       }
-      e = Math.sqrt(e) / n;
-      const fr = new Float32Array(n * n), fi = new Float32Array(n * n);
-      for (let p = 0; p < n * n; p++) { fr[p] = re[p] / e; fi[p] = -im[p] / e; }          /* complex conjugate: correlation, not convolution */
+      CX.fft2(re, im, n, true);
+      m = 0;
+      const support = [];
+      for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) if (i * i + j * j <= 100) {
+        const p = ((j + n) % n) * n + ((i + n) % n); support.push(p); m += re[p];
+      }
+      m /= maskN;
+      const fr = new Float64Array(n * n), fi = new Float64Array(n * n);
+      let e = 0;
+      support.forEach(p => { fr[p] = re[p] - m; e += fr[p] * fr[p]; });
+      e = Math.sqrt(e);
+      support.forEach(p => { fr[p] /= e; });
+      CX.fft2(fr, fi, n, false);
+      for (let p = 0; p < n * n; p++) fi[p] = -fi[p];
       tpls.push([fr, fi]);
     }
   }
@@ -832,12 +879,10 @@ function particle() {
   function makeTomo(dose) {
     const key = sceneKey + '|' + dose; if (key === tomoKey) return;
     tomoKey = key;
-    const n0 = dose * NM * NM * 100;                     /* electrons per 2 nm pixel in one tilt picture */
-    const r = CX.rng(31 + sceneKey * 13 + Math.round(dose * 100)), est = new Float32Array(n);
+    const r = CX.rng(31 + sceneKey * 13 + Math.round(dose * 100));
     tomo = new Float32Array(n * n);
     TL.forEach((a, i) => {
-      const p = sino[i];
-      for (let u = 0; u < n; u++) est[u] = (n0 - CX.poisson(r, n0 * (1 - CON * p[u] / smax))) / (CON * n0) * smax;     /* counting noise, then back to density */
+      const est = recordedProfile(sino[i], PEAK_PHASE / smax, NM * 10, dose, r);
       smear(tomo, n, rampFilter(est, n, true), a, 3 * RAD);
     });
     /* cross-correlate with the template in every orientation and keep the best score at each position.
@@ -854,14 +899,15 @@ function particle() {
     for (let p = 0; p < n * n; p++) { tr[p] = tomo[p] - mean; ti[p] = 0; }
     CX.fft2(tr, ti, n, false);
     const lsd = new Float64Array(n * n), s1 = corr(tr, ti, maskF[0], maskF[1]);
-    let mv = 0;
-    for (let p = 0; p < n * n; p++) { lsd[p] = Math.max(0, s2[p] - s1[p] * s1[p] / maskN); mv += lsd[p]; }
-    mv /= n * n;
-    for (let p = 0; p < n * n; p++) lsd[p] = Math.sqrt(Math.max(lsd[p], mv));        /* floor: featureless regions are not promoted */
+    for (let p = 0; p < n * n; p++) lsd[p] = Math.sqrt(Math.max(0, s2[p] - s1[p] * s1[p] / maskN));
     score = new Float32Array(n * n).fill(-1);
     tpls.forEach(t => {
       const c = corr(tr, ti, t[0], t[1]);
-      for (let p = 0; p < n * n; p++) { const s = c[p] / lsd[p]; if (s > score[p]) score[p] = s; }
+      for (let p = 0; p < n * n; p++) {
+        /* Constant patches have undefined correlation: assign zero; no variance floor. */
+        const s = lsd[p] > 1e-12 ? CX.clamp(c[p] / lsd[p], -1, 1) : 0;
+        if (s > score[p]) score[p] = s;
+      }
     });
     scMax = 0; for (let p = 0; p < n * n; p++) if (score[p] > scMax) scMax = score[p];
     /* peaks: local maxima, best first, no two closer than a particle radius */
@@ -883,13 +929,13 @@ function particle() {
 
   CX.widget('wp06-match', {
     title: 'Template matching: where are the ribosomes?',
-    caption: 'Left: a slice of a tomogram of a crowded cartoon cell, reconstructed from noisy views between \u221260\u00b0 and +60\u00b0. It contains seven ribosomes in ' +
-             'random orientations and four look-alikes. Middle: how well a ribosome template matches at every position. Circles mark the peaks above the threshold. ' +
+    caption: 'Left: a reconstructed plane of a crowded cartoon cell, from noisy 1-D projections between \u221260\u00b0 and +60\u00b0 at 4 \u00b5m underfocus. It contains seven ribosome slabs in ' +
+             'random in-plane orientations and four look-alikes. Middle: locally normalised correlation at every position. Circles mark peaks above the threshold. ' +
              'Set the threshold, then tick the box to see how many picks were right.',
     width: 880, height: 400,
     controls: [
       { id: 'dose', label: 'Dose in each tilt picture', min: 0.2, max: 6, step: 0.2, value: 3, unit: 'e\u207b/\u00c5\u00b2' },
-      { id: 'thr', label: 'Score needed to count as a hit', min: 0.2, max: 1, step: 0.01, value: 0.7 },
+      { id: 'thr', label: 'Correlation needed to count as a hit', min: 0.1, max: 1, step: 0.01, value: 0.28 },
       { id: 'truth', type: 'check', label: 'Show which picks are right', value: false },
       { id: 'again', type: 'button', label: 'Another cell' },
     ],
@@ -906,12 +952,12 @@ function particle() {
         nPick++; if (p.hit) nHit++;
         const col = v.truth ? (p.hit ? T.ac3 : T.ac4) : T.ac2;
         S.circle(g, a.x + (p.x + 0.5) * sc, a.y + (p.z + 0.5) * sc, 7.5 * sc, { color: col, width: 2 });
-        S.circle(g, b.x + (p.x + 0.5) * sc, b.y + (p.z + 0.5) * sc, 7.5 * sc, { color: v.truth ? col : '#fff', width: 1.6 });
+        S.circle(g, b.x + (p.x + 0.5) * sc, b.y + (p.z + 0.5) * sc, 7.5 * sc, { color: v.truth ? col : T.ac2, width: 1.6 });
       });
       if (v.truth) truth.forEach(t => S.line(g, a.x + (t[0] + 0.5) * sc - 4, a.y + (t[1] + 0.5) * sc, a.x + (t[0] + 0.5) * sc + 4, a.y + (t[1] + 0.5) * sc, { color: T.ac3, width: 2 }));
       /* template and the ranked peaks */
       dens(api, [600, 2, 104, 124], tplShow, TS, 1.0, { title: 'Template' });
-      S.text(g, 'a ribosome at the\npixel size of the\ntomogram (2 nm),\ntried every 15\u00b0', 716, 70, { size: 11.5, color: T.tx2 });
+      S.text(g, 'a central slab of the\nribosome, 1.8 nm thick,\nat 2 nm pixels,\ntried every 15\u00b0', 716, 70, { size: 11.5, color: T.tx2 });
       const top = 1;
       const p = api.plot({ rect: [596, 132, 284, 264], xlim: [0, 31], ylim: [0, top], xlabel: 'peaks, best first', ylabel: 'match score', title: 'The 30 highest peaks',
         margin: { l: 46, r: 12, b: 42 }, nxticks: 4, nyticks: 5 });
@@ -920,15 +966,15 @@ function particle() {
       if (v.truth) {
         p.points(xs.filter((x, i) => peaks[i].hit), peaks.filter(q => q.hit).map(q => q.s), { color: T.ac3, size: 4, label: 'ribosome' });
         p.points(xs.filter((x, i) => !peaks[i].hit), peaks.filter(q => !q.hit).map(q => q.s), { color: T.ac4, size: 4, label: 'something else' });
-        p.legend({ loc: 'bl' });
+        p.legend({ loc: 'tr' });
       } else p.points(xs, peaks.map(q => q.s), { color: T.ac2, size: 4 });
       p.hline(v.thr, { color: T.ac2, label: 'threshold' });
       api.readout('<span class="k">picks above the threshold</span> <b>' + nPick + '</b>' +
         (v.truth ? ' \u00b7 <span class="k">ribosomes found</span> <b>' + nHit + ' of ' + truth.length + '</b> \u00b7 <span class="k">false alarms</span> <b>' + (nPick - nHit) + '</b>'
                  : ' \u00b7 tick \u201cShow which picks are right\u201d to check them against the truth') +
-        '<br>The score is the cross-correlation of the template with the density under it, scaled so that about 1 would be a perfect match and 0 no likeness at all. ' +
-        'The template has been given the same missing wedge as the tomogram, as real programs do.' +
-        '<br><span class="k">' + CXV.provenance(PNAME) + '</span>');
+        '<br>Roseman local normalisation: subtract the mean under the circular template mask and divide by both masked standard deviations. Scores are correlation coefficients from \u22121 to 1; constant patches are assigned zero. The mean and variance are computed by FFT, without a variance floor.' +
+        '<br>Each 1-D detector row uses the 300 kV, 4 \u00b5m CTF and counting noise, with sign correction before reconstruction. The template receives the same wedge and transfer. Uniform defocus and independent rows are assumed; the chosen phase scale is ' + PEAK_PHASE + ' rad at the densest ray. ' +
+        '<br><span class="k">' + CXV.provenance(PNAME) + ' \u00b7 central slab: 3 \u00d7 ' + particle().apix.toFixed(2) + ' \u00c5 \u2248 1.8 nm</span>');
     },
   });
 })();
@@ -937,7 +983,7 @@ function particle() {
 /* 8. Subtomogram averaging fills the wedge                               */
 /* ====================================================================== */
 (function () {
-  const n = 64, CON = 0.2, CUT = 0.25, LIST = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];   /* CUT: reconstructions are low-passed to 4 pixels = 2.4 nm */
+  const n = 64, CUT = 0.25, LIST = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];   /* chosen cutoff: 4 pixels = 2.4 nm */
   const TL = []; for (let a = -60; a <= 60; a += 3) TL.push(a);
   const PHI = []; { const r = CX.rng(606); for (let j = 0; j < 128; j++) PHI.push(Math.floor(r() * 360)); }
   let table = null, tmax = 0, ideal = null;
@@ -949,6 +995,17 @@ function particle() {
     /* the best that could be had: every direction, no noise, the same low-pass filter */
     ideal = new Float32Array(n * n);
     for (let a = 0; a < 180; a++) smear(ideal, n, rampFilter(table[a], n, true, CUT), a, RAD);
+    /* Compare with the same radial transfer, not an unfiltered object. The demo isolates
+       wedge coverage and noise reduction; it does not invert CTF amplitudes or fill CTF zeros. */
+    const re = Float64Array.from(ideal), im = new Float64Array(n * n);
+    CX.fft2(re, im, n, false);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const k = Math.hypot(Math.min(x, n - x), Math.min(y, n - y)) / (n * P.apix);
+      const t = Math.abs(CXV.ctf1(k, { defocus: DEFOCUS })), i = y * n + x;
+      re[i] *= t; im[i] *= t;
+    }
+    CX.fft2(re, im, n, true);
+    for (let i = 0; i < n * n; i++) ideal[i] = re[i];
   }
   /* Average of N copies. Each direction of Fourier space was measured only by the copies whose wedge did not
      cover it, so the sum is divided, direction by direction, by the number of copies that did measure it. */
@@ -970,10 +1027,10 @@ function particle() {
   }
   /* the noisy, filtered tilt series of copy j */
   function series(j, n0, same) {
-    const r = CX.rng(5000 + 37 * j), phi = same ? 0 : PHI[j], est = new Float32Array(n);
+    const r = CX.rng(5000 + 37 * j), phi = same ? 0 : PHI[j], apix = particle().apix;
     return TL.map(a => {
       const p = table[((a + phi) % 360 + 360) % 360];
-      for (let u = 0; u < n; u++) est[u] = (n0 - CX.poisson(r, n0 * (1 - CON * p[u] / tmax))) / (CON * n0) * tmax;
+      const est = recordedProfile(p, PEAK_PHASE / tmax, apix, n0 / (apix * apix), r);
       return rampFilter(est, n, true, CUT);
     });
   }
@@ -1030,9 +1087,9 @@ function particle() {
         oneKey = (same ? 0 : PHI[j]) + '\u00b0';
       }
       const W = 212, X = [6, 226, 446, 666];
-      dens(api, [X[0], 2, W, 252], ideal, n, 0.9, { title: 'The molecule (a ribosome)', xlabel: 'the goal, at 2.4 nm resolution' });
-      const b = dens(api, [X[1], 2, W, 252], one, n, 0.9, { title: 'Copy ' + N + ', cut from the tomogram', xlabel: 'it lies turned by ' + oneKey, });
-      dens(api, [X[2], 2, W, 252], avg, n, 0.9, { title: 'Average of ' + N + (N === 1 ? ' copy' : ' copies'), xlabel: 'after rotating each into register' });
+      dens(api, [X[0], 2, W, 252], ideal, n, 0.3, { title: 'Ribosome slab, transferred goal', xlabel: 'same CTF; 2.4 nm filter cutoff' });
+      const b = dens(api, [X[1], 2, W, 252], one, n, 0.3, { title: 'Copy ' + N + ', cut from the tomogram', xlabel: 'it lies turned by ' + oneKey, });
+      dens(api, [X[2], 2, W, 252], avg, n, 0.3, { title: 'Average of ' + N + (N === 1 ? ' copy' : ' copies'), xlabel: 'after rotating each into register' });
       four(api, [X[3], 2, W, 252], ftA, n, { title: 'Fourier transform of the average', xlabel: same ? 'the wedge stays empty' : N < 4 ? 'dark wedges: never measured' : 'the wedges fill in', vmin: -2.4, vmax: -0.1 });
       S.arrow(g, b.x + 10, b.y + 8, b.x + 10, b.y + 40, { color: T.ac, width: 1.8, head: 8 });
       S.text(g, 'beam', b.x + 18, b.y + 15, { size: 11, color: T.ac, box: true });
@@ -1041,6 +1098,7 @@ function particle() {
         '</b> \u00b7 <span class="k">noise in the average</span> <b>about 1/\u221a' + N + ' = ' + (1 / Math.sqrt(N)).toFixed(2) + '</b> of one copy \u00b7 all pictures are smoothed to 2.4 nm' +
         (same ? '<br>All copies have their wedge in the same place, so averaging lowers the noise but the smear along the beam stays. This happens to molecules that all sit the same way up, for example in a flat membrane.'
               : '<br>The orientations of the copies are taken as known here. Finding them is the alignment step of subtomogram averaging, and it is done by the same cross-correlation as template matching.') +
+        '<br>Central slab: 3 \u00d7 ' + P.apix.toFixed(2) + ' \u00c5 \u2248 1.8 nm. Each projection uses the 1-D 300 kV, 4 \u00b5m CTF and counting noise, with a chosen ' + PEAK_PHASE + ' rad peak phase. Only the CTF sign is corrected; the goal has the same transfer. Angular diversity fills wedges, not common CTF zeros. The 2.4 nm cutoff is approximately 4 pixels \u00d7 0.6 nm, not a measured resolution. Noise scaling assumes independent, equally informative copies.' +
         '<br><span class="k">' + CXV.provenance(PNAME) + '</span>');
     },
   });

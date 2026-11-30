@@ -213,7 +213,7 @@
 
       <p>Converting to the units the field actually uses, the <em>maximum</em> exposure rate is</p>
 
-      \[ \dot D_{\max}\ \left[\mathrm{e^-\,\mathring{A}^{-2}\,s^{-1}}\right]
+      \[ \dot D_{\mathrm{max}}\ \left[\mathrm{e^-\,\mathring{A}^{-2}\,s^{-1}}\right]
         = \frac{B_r V^{*}\pi\alpha^{2}}{e}\times 10^{-20}. \]
 
       <p>Meanwhile the transverse coherence width at the specimen is \(x_c \simeq \lambda/(2\alpha)\)
@@ -407,7 +407,7 @@
   axis is fixed by \(B_z(z)\) alone, \(B_r \approx -\tfrac12 r\,B_z'(z)\).</p>
 
   <div class="box derivation">
-    <div class="hd">Derivation &mdash; the paraxial ray equation and Busch's lens formula</div>
+    <div class="hd">Derivation &mdash; the paraxial ray equation and <a class="cite" href="../../resources/references.html#ref-busch-1926-berechnung">Busch's (1926)</a> lens formula</div>
     <div class="bd">
       <p>Write the Lorentz force for an electron of charge \(-e\) moving with
       \(\mathbf v \approx v\hat z\) through \((B_r, 0, B_z)\). The azimuthal force
@@ -490,7 +490,7 @@
 
   <h3>3.1 Scherzer's theorem</h3>
 
-  <p>In 1936 Otto Scherzer proved the single most consequential negative result in electron optics.</p>
+  <p><a class="cite" href="../../resources/references.html#ref-scherzer-1936-uber">Scherzer (1936)</a> established a fundamental limitation of round electron lenses.</p>
 
   <div class="callout insight">
     <span class="lbl">Scherzer's theorem</span>
@@ -500,44 +500,26 @@
     both strictly positive. They can be made small, but never zero and never negative.</p>
   </div>
 
-  <p>The proof works by writing the third-order aberration integral in terms of the paraxial ray
-  \(r_\alpha(z)\), then using the paraxial ray equation itself plus integration by parts to
-  eliminate the terms of indefinite sign. What is left has the structure</p>
+  <p>The proof uses the paraxial ray equation to rewrite the aberration coefficients in a form
+  that establishes their sign. The result constrains the complete aberration integral:
+  reshaping a static, rotationally symmetric, charge-free lens cannot eliminate its spherical
+  and chromatic aberration while retaining the assumptions above.</p>
 
-  \[ C_s \;=\; \int_{z_o}^{z_i}
-      \Big[\,a_1(z)\,r_\alpha^{4} \;+\; a_2(z)\,r_\alpha^{2}r_\alpha'^{\,2}
-      \;+\; a_3(z)\,r_\alpha'^{\,4}\,\Big]\,\mathrm dz,
-      \qquad a_i(z)\ \ge\ 0 , \]
-
-  <p>with the \(a_i\) built from \(B_z\), \(B_z'\) and \(V^{*}\). The integrand is a sum of
-  non-negative terms, so the integral cannot vanish for any non-trivial field. The content of the
-  theorem is not the particular coefficients but that <em>no choice of \(B_z(z)\) can make the
-  integrand change sign.</em></p>
-
-  <p>Every escape route from Scherzer's theorem consists of breaking one of its four hypotheses,
-  and all four have been tried:</p>
+  <p>Ways around the theorem must violate one of its assumptions:</p>
 
   <ul class="chk-list">
-    <li><strong>Break rotational symmetry</strong> &mdash; multipole correctors (hexapole
-    &ldquo;Rose&rdquo; or quadrupole&ndash;octupole &ldquo;CEOS/Nion&rdquo; designs). This is the
-    one that works, and \(C_s\)-corrected cryo instruments exist; in cryo-EM the gain is modest
-    because the resolution is set by dose, not by \(C_s\).</li>
-    <li><strong>Break staticity</strong> &mdash; time-varying (RF) lenses. Experimentally awkward,
-    but laser-driven and RF correctors are an active research line.</li>
-    <li><strong>Introduce space charge</strong> &mdash; impractical at cryo-EM currents.</li>
-    <li><strong>Use a mirror</strong> &mdash; electron mirrors genuinely do give negative \(C_s\)
-    and are used in low-energy electron microscopy; they are impossible to fold into a
-    transmission column.</li>
+    <li><strong>Break rotational symmetry</strong> &mdash; use multipole correctors.</li>
+    <li><strong>Break staticity</strong> &mdash; consider time-dependent fields.</li>
+    <li><strong>Introduce space charge</strong> &mdash; no longer a charge-free lens.</li>
+    <li><strong>Use a mirror</strong> &mdash; allow the electrons to turn around rather than
+    pass through a conventional transmission lens.</li>
   </ul>
 
-  <p>What Scherzer's theorem forces on the <em>design</em> is this. Since \(C_s\) scales roughly
-  with \(f\), and \(f\) shrinks as the field is squeezed into a narrower gap, you minimise
-  aberrations by making the pole-piece gap as small as possible. But the specimen sits
-  <em>inside</em> that gap. The entire ergonomics of cryo-EM &mdash; a specimen chamber a few
-  millimetres high, a tilt range limited to roughly \(\pm70^{\circ}\) before the holder fouls the
-  pole piece, cartridge-style autoloaders instead of side-entry rods &mdash; is a direct
-  consequence of a 1936 theorem. The missing wedge of cryo-ET
-  (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>) is, at root, Scherzer's fault.</p>
+  <p>A practical design trade-off is that a narrow pole-piece gap can provide a strong objective
+  lens, but also restricts specimen access and tilting. This helps explain why objective-lens
+  design matters for tomography. The missing wedge
+  (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>) is not, however, a direct
+  mathematical consequence of Scherzer's theorem.</p>
 
   <h2 id="ch01-s4">4. Aberrations, the disc of least confusion and the optimum aperture</h2>
 
@@ -590,31 +572,31 @@
     <div class="hd">Derivation &mdash; the disc of least confusion and the optimum aperture</div>
     <div class="bd">
       <p>Take a lens with spherical aberration only, and an aperture admitting rays out to
-      \(\alpha_{\max}\). The geometric blur radius at a plane defocused by \(\Delta f\) is</p>
+      \(\alpha_{\mathrm{max}}\). The geometric blur radius at a plane defocused by \(\Delta f\) is</p>
 
       \[ r_{\mathrm{geo}}(\Delta f)
-        = \max_{0\le\alpha\le\alpha_{\max}} \left| C_s\alpha^{3} - \Delta f\,\alpha \right| . \]
+        = \max_{0\le\alpha\le\alpha_{\mathrm{max}}} \left| C_s\alpha^{3} - \Delta f\,\alpha \right| . \]
 
       <p>The function \(g(\alpha) = C_s\alpha^{3}-\Delta f\alpha\) has an interior minimum at
       \(\alpha_\ast = \sqrt{\Delta f/3C_s}\) with
       \(g(\alpha_\ast) = -\tfrac{2}{3}\Delta f\sqrt{\Delta f/3C_s}\), and endpoint value
-      \(g(\alpha_{\max})\). The blur is smallest when these two are equal in magnitude, which
+      \(g(\alpha_{\mathrm{max}})\). The blur is smallest when these two are equal in magnitude, which
       happens at</p>
 
       <div class="keyeq">
         <span class="tag">Disc of least confusion</span>
-        \[ \Delta f_{\mathrm{LC}} = \tfrac34\,C_s\alpha_{\max}^{2},
-           \qquad r_{\mathrm{LC}} = \tfrac14\,C_s\alpha_{\max}^{3} \]
+        \[ \Delta f_{\mathrm{LC}} = \tfrac34\,C_s\alpha_{\mathrm{max}}^{2},
+           \qquad r_{\mathrm{LC}} = \tfrac14\,C_s\alpha_{\mathrm{max}}^{3} \]
       </div>
 
-      <p>&mdash; check it: at this defocus \(g(\alpha_{\max}) = C_s\alpha_{\max}^{3}(1-\tfrac34)
-      = +\tfrac14 C_s\alpha_{\max}^{3}\), while \(\alpha_\ast = \tfrac12\alpha_{\max}\) gives
-      \(g = C_s\alpha_{\max}^{3}(\tfrac18-\tfrac38) = -\tfrac14C_s\alpha_{\max}^{3}\). The ray
+      <p>&mdash; check it: at this defocus \(g(\alpha_{\mathrm{max}}) = C_s\alpha_{\mathrm{max}}^{3}(1-\tfrac34)
+      = +\tfrac14 C_s\alpha_{\mathrm{max}}^{3}\), while \(\alpha_\ast = \tfrac12\alpha_{\mathrm{max}}\) gives
+      \(g = C_s\alpha_{\mathrm{max}}^{3}(\tfrac18-\tfrac38) = -\tfrac14C_s\alpha_{\mathrm{max}}^{3}\). The ray
       bundle is symmetric about zero and the disc is four times smaller than the
-      \(C_s\alpha_{\max}^{3}\) you would get at exact Gaussian focus. <em>Deliberate defocus has
+      \(C_s\alpha_{\mathrm{max}}^{3}\) you would get at exact Gaussian focus. <em>Deliberate defocus has
       already bought you a factor of four, before any phase-contrast argument.</em></p>
 
-      <p>Now add diffraction. The aperture contributes an Airy radius \(0.61\lambda/\alpha_{\max}\),
+      <p>Now add diffraction. The aperture contributes an Airy radius \(0.61\lambda/\alpha_{\mathrm{max}}\),
       and the two blurs are independent, so add them in quadrature:</p>
 
       \[ r^{2}(\alpha) = \left(\tfrac14C_s\alpha^{3}\right)^{2}
@@ -738,7 +720,7 @@
 
   <p>The widget below draws the actual ray fan. Set \(C_s\) and the aperture, then sweep the
   defocus: the caustic cusp is the envelope of the marginal rays, and the vertical line sits at the
-  disc of least confusion when you reach \(\Delta f = \tfrac34 C_s\alpha_{\max}^{2}\). Turn
+  disc of least confusion when you reach \(\Delta f = \tfrac34 C_s\alpha_{\mathrm{max}}^{2}\). Turn
   \(C_s\) to zero and the caustic collapses to a single crossing point &mdash; a perfect lens.</p>
 
   <div id="w01-rays"></div>
@@ -751,7 +733,7 @@
   a cusp: that fold <em>is</em> spherical aberration, drawn as a wave rather than as a bundle of
   lines. Third, nothing resembling a point ever forms. The right-hand panels run the same optics
   in real units: as the plane sweeps through the caustic the geometric spot contracts to its
-  tightest at \(\Delta f = \tfrac34 C_s\alpha_{\max}^{2}\), then opens again into the bright ring
+  tightest at \(\Delta f = \tfrac34 C_s\alpha_{\mathrm{max}}^{2}\), then opens again into the bright ring
   of the marginal focus. Read the last line of the readout before you move on &mdash; the entire
   caustic is tens of nanometres long, yet the wavefront strays from a sphere by less than one
   wavelength, which is exactly why \(C_s\) is treated as a phase error in
@@ -924,7 +906,7 @@
   \(\sim\!200^{\circ}\mathrm{C}\) and placed in the back focal plane. The intense unscattered beam
   locally modifies the film's surface potential (the Volta potential), creating a self-aligned
   phase shift that grows towards \(\pi/2\) as the spot is &ldquo;conditioned&rdquo;. The CTF then
-  becomes approximately \(-\cos\chi\) instead of \(-\sin\chi\), with near-maximal contrast at low
+  becomes approximately \(+\cos\chi\) instead of \(-\sin\chi\), with near-maximal dark-object contrast at low
   frequency and no need for high defocus. The costs are real: the phase shift drifts during a
   session and must be tracked, there is a low-frequency cut-on where the shift is incomplete, and
   high-resolution performance has generally been slightly worse than conventional defocus
@@ -936,10 +918,14 @@
   charging, no contamination and no drift. Prototypes have demonstrated a stable, tunable
   \(\pi/2\) shift and in-focus phase-contrast imaging of biological specimens.</p>
 
-  <p><a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> derives the modified CTF for an arbitrary additional phase
-  shift \(\varphi\),
-  \(\mathrm{CTF}(k) = -\sin\!\left[\chi(k) + \arcsin w + \varphi\right]\), and shows
-  quantitatively what the Volta phase plate does to the low-frequency passband.</p>
+  <p><a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> derives the modified transfer function
+  \(T(k)=-\sin[\chi(k)-\arcsin w-\varphi]\), where \(w\ge0\) is the normalised amplitude-contrast
+  fraction and positive phase-plate shift \(\varphi\) is subtracted from \(\chi\).
+  With the exit-wave convention \(1+i\phi\) and propagation \(e^{-i\chi}\), the intensity
+  modulation is \(-2\mathcal F^{-1}\{\widehat\phi\,T\}\) for a weak pure phase object.
+  Thus \(T&gt;0\) gives dark contrast for a positive phase modulation; at \(\chi=0\),
+  \(\varphi=\pi/2\) and \(w=0\), \(T=1\). For amplitude contrast, the phase-field
+  normalisation is specified in <a href="../ch04-phase-object/index.html#ch04-s5">Chapter&nbsp;4</a>.</p>
 
   <h2 id="ch01-s8">Recap and self-test</h2>
   <ul class="chk-list">
@@ -956,8 +942,8 @@
     coefficient: all round magnetic lenses converge, and Scherzer's theorem says all of them have
     \(C_s, C_c &gt; 0\). The small pole-piece gap that minimises \(C_s\) is what limits specimen
     tilt and gives cryo-ET its missing wedge.</li>
-    <li>Disc of least confusion: \(r_{\mathrm{LC}} = \tfrac14C_s\alpha_{\max}^{3}\) at
-    \(\Delta f = \tfrac34C_s\alpha_{\max}^{2}\); optimum aperture
+    <li>Disc of least confusion: \(r_{\mathrm{LC}} = \tfrac14C_s\alpha_{\mathrm{max}}^{3}\) at
+    \(\Delta f = \tfrac34C_s\alpha_{\mathrm{max}}^{2}\); optimum aperture
     \(\alpha_{\mathrm{opt}}\approx1.09(\lambda/C_s)^{1/4}\). But cryo-EM is coherent phase contrast,
     so these geometric-optics limits are not what sets your resolution.</li>
     <li>Nominal magnification is a label. Calibrate pixel size against a known lattice.</li>

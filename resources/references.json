@@ -1,0 +1,4551 @@
+[
+  {
+    "key": "ref-rosenthal-2003-optimal",
+    "authors": "P. B. Rosenthal, R. Henderson",
+    "year": 2003,
+    "title": "Optimal Determination of Particle Orientation, Absolute Hand, and Contrast Loss in Single-particle Electron Cryomicroscopy",
+    "container": "Journal of Molecular Biology",
+    "volume": "333",
+    "issue": "4",
+    "pages": "721-745",
+    "doi": "10.1016/j.jmb.2003.07.013",
+    "url": "https://doi.org/10.1016/j.jmb.2003.07.013",
+    "type": "article",
+    "citedIn": [
+      "ch00",
+      "ch02",
+      "ch04",
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch00",
+        "claim": "Particle count from B-factor",
+        "status": "corrected",
+        "note": "Removed unsupported absolute mass-prefactor formula and empirical override. Replaced with stated pilot inputs N1=10000,d1=4 A,B=100 A², d2=3 A: exp[50(1/9-1/16)]=11.365 ->114000 particles,570 micrographs at assumed200 particles/micrograph. Scaling is a model extrapolation, not measured universal counts."
+      },
+      {
+        "chapter": "ch02",
+        "claim": "Rosenthal–Henderson particle-number relation",
+        "status": "confirmed",
+        "note": "Linked the named relation; general signal averaging rationale, not a measured particle-count guarantee."
+      },
+      {
+        "chapter": "ch04",
+        "claim": "Particle-number relation",
+        "status": "confirmed",
+        "note": "Linked reference to Chapter 9 treatment."
+      },
+      {
+        "chapter": "ch90",
+        "claim": "Guinier slope and sharpening",
+        "status": "corrected",
+        "note": "Distinguished Gaussian-envelope slope -B/4 from universal straight-line behaviour; sharpening amplifies noise and cannot restore absent information. Crossref and Europe PMC abstract verify contrast-loss/B-factor study."
+      }
+    ]
+  },
+  {
+    "key": "ref-cooley-1965-algorithm",
+    "authors": "J. W. Cooley, J. W. Tukey",
+    "year": 1965,
+    "title": "An algorithm for the machine calculation of complex Fourier series",
+    "container": "Mathematics of Computation",
+    "volume": "19",
+    "issue": "90",
+    "pages": "297-301",
+    "doi": "10.1090/s0025-5718-1965-0178586-1",
+    "url": "https://doi.org/10.1090/s0025-5718-1965-0178586-1",
+    "type": "article",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "FFT computes same DFT more efficiently",
+        "status": "confirmed",
+        "note": "Bibliographic record verified in Crossref. The 2D N×N cost follows applying 1D O(N log N) transforms to N rows and columns rather than N² direct sums each with N² terms; not an empirical performance claim."
+      }
+    ]
+  },
+  {
+    "key": "ref-oppenheim-1981-importance",
+    "authors": "A. V. Oppenheim, J. S. Lim",
+    "year": 1981,
+    "title": "The importance of phase in signals",
+    "container": "Proceedings of the IEEE",
+    "volume": "69",
+    "issue": "5",
+    "pages": "529-541",
+    "doi": "10.1109/proc.1981.12022",
+    "url": "https://doi.org/10.1109/proc.1981.12022",
+    "type": "article",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "Phase/amplitude interchange resembles phase donor",
+        "status": "confirmed",
+        "note": "Author-hosted full text, Fig.3 and p.531: https://dsp-group.mit.edu/wp-content/uploads/2024/11/ImportancePhaseSignals_1981.pdf"
+      }
+    ]
+  },
+  {
+    "key": "ref-chen-2013-highresolution",
+    "authors": "S. Chen, G. McMullan, A. R. Faruqi, G. N. Murshudov, J. M. Short, S. H. W. Scheres, R. Henderson",
+    "year": 2013,
+    "title": "High-resolution noise substitution to measure overfitting and validate resolution in 3D structure determination by single particle electron cryomicroscopy",
+    "container": "Ultramicroscopy",
+    "volume": "135",
+    "issue": "",
+    "pages": "24-35",
+    "doi": "10.1016/j.ultramic.2013.06.004",
+    "url": "https://doi.org/10.1016/j.ultramic.2013.06.004",
+    "type": "article",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "Phase randomisation tests overfitting and mask-induced correlation",
+        "status": "corrected",
+        "note": "PMC3834153 abstract/full text: primary procedure substitutes high-resolution noise in particle images; paper also discusses masking. Clarified rather than presenting only half-map masking as entire method. Removed false claim that FSC is a phase-only/square-root statistic."
+      }
+    ]
+  },
+  {
+    "key": "ref-lewis-1995-fast",
+    "authors": "J. P. Lewis",
+    "year": 1995,
+    "title": "Fast Template Matching",
+    "container": "Vision Interface",
+    "volume": "",
+    "issue": "",
+    "pages": "120-123",
+    "doi": "",
+    "url": "https://scribblethink.org/Work/nvisionInterface/nip.html",
+    "type": "other",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "Fast local normalisation of cross-correlation",
+        "status": "corrected",
+        "note": "No Crossref DOI record found. Author-hosted Fast Normalized Cross-Correlation text explicitly cites Fast Template Matching, Vision Interface,120–123 (1995), reference10. Corrected attribution: Lewis uses running-sum tables for local sums/squares, not a handful of FFTs for denominator; removed claim every picker uses NCC. DOI-less authoritative-source exception, not DOI-verified."
+      }
+    ]
+  },
+  {
+    "key": "ref-henderson-2013-avoiding",
+    "authors": "R. Henderson",
+    "year": 2013,
+    "title": "Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "18037-18041",
+    "doi": "10.1073/pnas.1314449110",
+    "url": "https://doi.org/10.1073/pnas.1314449110",
+    "type": "article",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "Einstein from noise/reference bias",
+        "status": "confirmed",
+        "note": "Europe PMC abstract explicitly describes template selection producing template-like maps from pure noise."
+      }
+    ]
+  },
+  {
+    "key": "ref-subramaniam-2013-structure",
+    "authors": "S. Subramaniam",
+    "year": 2013,
+    "title": "Structure of trimeric HIV-1 envelope glycoproteins",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "E4172-E4174",
+    "doi": "10.1073/pnas.1313802110",
+    "url": "https://doi.org/10.1073/pnas.1313802110",
+    "type": "article",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "Reference-bias trap in particle selection",
+        "status": "confirmed",
+        "note": "PMC3831457 full text explicitly discusses recovering a reference-like structure from random noise. Pages supplied by Europe PMC/PubMed E4172–E4174; Crossref lacks pages."
+      }
+    ]
+  },
+  {
+    "key": "ref-welch-1967-fast",
+    "authors": "P. Welch",
+    "year": 1967,
+    "title": "The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms",
+    "container": "IEEE Transactions on Audio and Electroacoustics",
+    "volume": "15",
+    "issue": "2",
+    "pages": "70-73",
+    "doi": "10.1109/tau.1967.1161901",
+    "url": "https://doi.org/10.1109/tau.1967.1161901",
+    "type": "article",
+    "citedIn": [
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch90",
+        "claim": "Averaged periodograms reduce variance",
+        "status": "corrected",
+        "note": "Publisher abstract confirms sectioning and averaging modified periodograms. Removed unsourced fixed CTFFIND4/Gctf tile-size attribution. Stated example:512px tiles,256px stride in5760×4092 gives21×14=294; independent estimate1/sqrt294=5.8%,with overlap dependence explicitly qualified. https://ieeexplore.ieee.org/document/1161901"
+      }
+    ]
+  },
+  {
+    "key": "ref-scherzer-1936-uber",
+    "authors": "O. Scherzer",
+    "year": 1936,
+    "title": "Über einige Fehler von Elektronenlinsen",
+    "container": "Zeitschrift für Physik",
+    "volume": "101",
+    "issue": "9-10",
+    "pages": "593-603",
+    "doi": "10.1007/bf01349606",
+    "url": "https://doi.org/10.1007/bf01349606",
+    "type": "article",
+    "citedIn": [
+      "ch01"
+    ],
+    "checks": [
+      {
+        "chapter": "ch01",
+        "claim": "1936 no-go theorem for round static charge-free lenses",
+        "status": "corrected",
+        "note": "Publisher German abstract confirms unavoidable spherical/chromatic aberration. Removed invented schematic proof coefficients and assertion that missing wedge/autoloaders follow directly from theorem; removed unsupported claims about particular corrector designs and impossibility of transmission mirrors. https://link.springer.com/article/10.1007/BF01349606"
+      }
+    ]
+  },
+  {
+    "key": "ref-busch-1926-berechnung",
+    "authors": "H. Busch",
+    "year": 1926,
+    "title": "Berechnung der Bahn von Kathodenstrahlen im axialsymmetrischen elektromagnetischen Felde",
+    "container": "Annalen der Physik",
+    "volume": "386",
+    "issue": "25",
+    "pages": "974-993",
+    "doi": "10.1002/andp.19263862507",
+    "url": "https://doi.org/10.1002/andp.19263862507",
+    "type": "article",
+    "citedIn": [
+      "ch01"
+    ],
+    "checks": [
+      {
+        "chapter": "ch01",
+        "claim": "Busch lens formula",
+        "status": "confirmed",
+        "note": "Crossref verifies original paper on trajectories in axisymmetric electromagnetic fields. Numerical/formula content is derived explicitly from the Lorentz force and thin-lens approximation in the chapter, not a quoted measurement."
+      }
+    ]
+  },
+  {
+    "key": "ref-mcmullan-2014-comparison",
+    "authors": "G. McMullan, A. R. Faruqi, D. Clare, R. Henderson",
+    "year": 2014,
+    "title": "Comparison of optimal performance at 300keV of three direct electron detectors for use in low dose electron microscopy",
+    "container": "Ultramicroscopy",
+    "volume": "147",
+    "issue": "",
+    "pages": "156-163",
+    "doi": "10.1016/j.ultramic.2014.08.002",
+    "url": "https://doi.org/10.1016/j.ultramic.2014.08.002",
+    "type": "article",
+    "citedIn": [
+      "ch02"
+    ],
+    "checks": [
+      {
+        "chapter": "ch02",
+        "claim": "Direct detectors improve DQE; camera dimensions/readout",
+        "status": "corrected",
+        "note": "PMC4199116 abstract and Table1: replaced unsupported 2012–2015 tripling claim and untraceable seven-camera DQE table with documented K2 Summit5um,3838×3710,400fps;FalconII14um,4096²,18fps;DE20 6.4um,5120×3840,25fps used in study. K2 best low-frequency DQE, FalconII above half Nyquist. Historical comparison explicitly labelled."
+      }
+    ]
+  },
+  {
+    "key": "ref-guo-2020-electronevent",
+    "authors": "H. Guo, E. Franken, Y. Deng, S. Benlekbir, G. Singla Lezcano, B. Janssen, L. Yu, Z. A. Ripstein, Y. Z. Tan, J. L. Rubinstein",
+    "year": 2020,
+    "title": "Electron-event representation data enable efficient cryoEM file storage with full preservation of spatial and temporal resolution",
+    "container": "IUCrJ",
+    "volume": "7",
+    "issue": "5",
+    "pages": "860-869",
+    "doi": "10.1107/s205225252000929x",
+    "url": "https://doi.org/10.1107/s205225252000929x",
+    "type": "article",
+    "citedIn": [
+      "ch02"
+    ],
+    "checks": [
+      {
+        "chapter": "ch02",
+        "claim": "EER frame rate/encoding",
+        "status": "corrected",
+        "note": "PMC7467176 methods: prototype Falcon4 ran250fps, not Falcon4i. 5s×250fps×4096² bytes=20.97GB derived. Full text confirms run-length encoding and4×4 subpixel positions; EER preserves detected-event data, not raw analogue frames."
+      }
+    ]
+  },
+  {
+    "key": "ref-dubochet-1988-cryoelectron",
+    "authors": "J. Dubochet, M. Adrian, J. J. Chang, J. C. Homo, J. Lepault, A. W. McDowall, P. Schultz",
+    "year": 1988,
+    "title": "Cryo-electron microscopy of vitrified specimens",
+    "container": "Quarterly Reviews of Biophysics",
+    "volume": "21",
+    "issue": "2",
+    "pages": "129-228",
+    "doi": "10.1017/s0033583500004297",
+    "url": "https://doi.org/10.1017/s0033583500004297",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Vitrification preserves hydrated specimens",
+        "status": "corrected",
+        "note": "Crossref/publisher abstract confirms review of vitrified-specimen cryoEM. Softened unsupported LDA hydration/conformation equivalence and claim every cryoEM structure is a solution structure. Removed unsupported sole-cause historical ethane assertion from numerical heat-transfer example."
+      }
+    ]
+  },
+  {
+    "key": "ref-russo-2014-ultrastable",
+    "authors": "C. J. Russo, L. A. Passmore",
+    "year": 2014,
+    "title": "Ultrastable gold substrates for electron cryomicroscopy",
+    "container": "Science",
+    "volume": "346",
+    "issue": "6215",
+    "pages": "1377-1380",
+    "doi": "10.1126/science.1259530",
+    "url": "https://doi.org/10.1126/science.1259530",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "All-gold supports reduce motion",
+        "status": "corrected",
+        "note": "Europe PMC abstract: nearly eliminates substrate motion. Replaced unqualified order-of-magnitude beam/particle-motion claim with substrate-specific statement; not all particle motion is eliminated."
+      }
+    ]
+  },
+  {
+    "key": "ref-taylor-1976-electron",
+    "authors": "K. A. Taylor, R. M. Glaeser",
+    "year": 1976,
+    "title": "Electron microscopy of frozen hydrated biological specimens",
+    "container": "Journal of Ultrastructure Research",
+    "volume": "55",
+    "issue": "3",
+    "pages": "448-456",
+    "doi": "10.1016/s0022-5320(76)80099-8",
+    "url": "https://doi.org/10.1016/s0022-5320(76)80099-8",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "1976 identification of irreversible interface adsorption",
+        "status": "corrected",
+        "note": "Crossref and Europe PMC metadata verify frozen-hydrated-specimen paper, but no accessible abstract settles specific interface-priority claim. Removed that claim and forty-year neglect assertion; retained only bibliographic pointer to earlier specimen preparation."
+      }
+    ]
+  },
+  {
+    "key": "ref-glaeser-2017-opinion",
+    "authors": "R. M. Glaeser, B. G. Han",
+    "year": 2017,
+    "title": "Opinion: hazards faced by macromolecules when confined to thin aqueous films",
+    "container": "Biophysics Reports",
+    "volume": "3",
+    "issue": "1-3",
+    "pages": "1-7",
+    "doi": "10.1007/s41048-016-0026-3",
+    "url": "https://doi.org/10.1007/s41048-016-0026-3",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Hazards of adsorption/unfolding in thin films",
+        "status": "confirmed",
+        "note": "Europe PMC abstract confirms preferred orientation and partial/complete unfolding risk. Print/PubMed year2017 retained; Crossref online2016 noted. No universal irreversibility claimed."
+      }
+    ]
+  },
+  {
+    "key": "ref-noble-2018-routine",
+    "authors": "A. J. Noble, V. P. Dandey, H. Wei, J. Brasch, J. Chase, P. Acharya, Y. Z. Tan, Z. Zhang, L. Y. Kim, G. Scapin, et al.",
+    "year": 2018,
+    "title": "Routine single particle CryoEM sample and grid characterization by tomography",
+    "container": "eLife",
+    "volume": "7",
+    "issue": "",
+    "pages": "e34257",
+    "doi": "10.7554/elife.34257",
+    "url": "https://doi.org/10.7554/elife.34257",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Most particles adsorb to air–water interface",
+        "status": "corrected",
+        "note": "Abstract reports approximately90% across >50preparations and >1000tomograms, not all particles. Corrected quantitative wording and independent-encounter arithmetic:1-(1-1e-4)^50000=99.3%, an illustrative diffusion/sticking model, not experiment prediction."
+      }
+    ]
+  },
+  {
+    "key": "ref-dimprima-2019-protein",
+    "authors": "E. D'Imprima, D. Floris, M. Joppe, R. Sánchez, M. Grininger, W. Kühlbrandt",
+    "year": 2019,
+    "title": "Protein denaturation at the air-water interface and how to prevent it",
+    "container": "eLife",
+    "volume": "8",
+    "issue": "",
+    "pages": "e42747",
+    "doi": "10.7554/elife.42747",
+    "url": "https://doi.org/10.7554/elife.42747",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Interface adsorption can denature proteins",
+        "status": "confirmed",
+        "note": "Europe PMC abstract: around90% of adsorbed yeast fatty-acid-synthase complexes partly denatured, prevented by hydrophilised graphene. Page retains qualitative risk, not universal denaturation fraction."
+      }
+    ]
+  },
+  {
+    "key": "ref-chen-2019-eliminating",
+    "authors": "J. Chen, A. J. Noble, J. Y. Kang, S. A. Darst",
+    "year": 2019,
+    "title": "Eliminating effects of particle adsorption to the air/water interface in single-particle cryo-electron microscopy: Bacterial RNA polymerase and CHAPSO",
+    "container": "Journal of Structural Biology: X",
+    "volume": "1",
+    "issue": "",
+    "pages": "100005",
+    "doi": "10.1016/j.yjsbx.2019.100005",
+    "url": "https://doi.org/10.1016/j.yjsbx.2019.100005",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "CHAPSO suppresses interface adsorption/orientation bias",
+        "status": "corrected",
+        "note": "Abstract explicitly says at critical micelle concentration. Removed incorrect below-CMC0.05–0.5mM recommendation and general assertion that arbitrary detergents routinely fix bias. Scoped result to bacterial RNA-polymerase complexes."
+      }
+    ]
+  },
+  {
+    "key": "ref-rice-2018-routine",
+    "authors": "W. J. Rice, A. Cheng, A. J. Noble, E. T. Eng, L. Y. Kim, B. Carragher, C. S. Potter",
+    "year": 2018,
+    "title": "Routine determination of ice thickness for cryo-EM grids",
+    "container": "Journal of Structural Biology",
+    "volume": "204",
+    "issue": "1",
+    "pages": "38-44",
+    "doi": "10.1016/j.jsb.2018.06.007",
+    "url": "https://doi.org/10.1016/j.jsb.2018.06.007",
+    "type": "article",
+    "citedIn": [
+      "ch03",
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Apparent inelastic path395nm at20eV slit",
+        "status": "corrected",
+        "note": "PMC6119488 Table1:395±11nm at15eV,435±30nm at20eV,300kV. Corrected slit and uncertainty, made350nm a course working assumption, removed assertion support-film scattering cancels."
+      },
+      {
+        "chapter": "ch05",
+        "claim": "300nm total elastic MFP and395nm inelastic anchor",
+        "status": "corrected",
+        "note": "PMC6119488 Tables1–2:~300nm ALS coefficient includes energy-filter losses; without filter Krios ALS3329nm,not total elastic MFP. Replaced with course model575nm elastic/350nm inelastic,total218nm; recalculated all dependent Poisson tables,examples,recap,self-test and widget default. Explicit beta²/log scaling gives120kV328/216/130nm and200kV461/290/178nm."
+      }
+    ]
+  },
+  {
+    "key": "ref-schaffer-2019-cryofib",
+    "authors": "M. Schaffer, S. Pfeffer, J. Mahamid, S. Kleindiek, T. Laugks, S. Albert, B. D. Engel, A. Rummel, A. J. Smith, W. Baumeister, J. M. Plitzko",
+    "year": 2019,
+    "title": "A cryo-FIB lift-out technique enables molecular-resolution cryo-ET within native Caenorhabditis elegans tissue",
+    "container": "Nature Methods",
+    "volume": "16",
+    "issue": "8",
+    "pages": "757-762",
+    "doi": "10.1038/s41592-019-0497-5",
+    "url": "https://doi.org/10.1038/s41592-019-0497-5",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Cryo lift-out provides access to tissue",
+        "status": "corrected",
+        "note": "Abstract confirms extraction of high-pressure-frozen bulk tissue, C.elegans ribosomes. Removed claim this is the only route and unsourced hours/site figure."
+      }
+    ]
+  },
+  {
+    "key": "ref-parmenter-2021-cryofibliftout",
+    "authors": "C. D. Parmenter, Z. A. Nizamudeen",
+    "year": 2021,
+    "title": "Cryo‐FIB‐lift‐out: practically impossible to practical reality",
+    "container": "Journal of Microscopy",
+    "volume": "281",
+    "issue": "2",
+    "pages": "157-174",
+    "doi": "10.1111/jmi.12953",
+    "url": "https://doi.org/10.1111/jmi.12953",
+    "type": "article",
+    "citedIn": [
+      "ch03"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Cryo-lift-out methods",
+        "status": "confirmed",
+        "note": "Europe PMC abstract confirms technique/hardware/protocol review. Print/PubMed2021 retained; online date2020."
+      }
+    ]
+  },
+  {
+    "key": "ref-grant-2015-measuring",
+    "authors": "T. Grant, N. Grigorieff",
+    "year": 2015,
+    "title": "Measuring the optimal exposure for single particle cryo-EM using a 2.6 Å reconstruction of rotavirus VP6",
+    "container": "eLife",
+    "volume": "4",
+    "issue": "",
+    "pages": "e06980",
+    "doi": "10.7554/elife.06980",
+    "url": "https://doi.org/10.7554/elife.06980",
+    "type": "article",
+    "citedIn": [
+      "ch03",
+      "ch00"
+    ],
+    "checks": [
+      {
+        "chapter": "ch03",
+        "claim": "Critical exposure curve0.245 k^-1.665+2.81",
+        "status": "confirmed",
+        "note": "PMC4471936 full text equation3/Fig5: coefficientsa=.245,b=-1.665,c=2.81 at300kV confirmed; page writes exponent-b with positiveb, equivalent. Rotavirus VP6 and2.6A title/abstract confirmed."
+      },
+      {
+        "chapter": "ch00",
+        "claim": "Citation example in protected caveat",
+        "status": "confirmed",
+        "note": "Bibliographic example only; protected callout intentionally not edited."
+      }
+    ]
+  },
+  {
+    "key": "ref-doyle-1968-relativistic",
+    "authors": "P. A. Doyle, P. S. Turner",
+    "year": 1968,
+    "title": "Relativistic Hartree–Fock X-ray and electron scattering factors",
+    "container": "Acta Crystallographica Section A",
+    "volume": "24",
+    "issue": "3",
+    "pages": "390-397",
+    "doi": "10.1107/s0567739468000756",
+    "url": "https://doi.org/10.1107/s0567739468000756",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Tabulated electron factors",
+        "status": "confirmed",
+        "note": "Crossref metadata verified. Kirkland2010 AppendixC full text TableC.1 and discussion explicitly describe Doyle–Turner1968 tables and Gaussian fits; no numerical values now attributed to this paper."
+      }
+    ]
+  },
+  {
+    "key": "ref-peng-1999-electron",
+    "authors": "L. M. Peng",
+    "year": 1999,
+    "title": "Electron atomic scattering factors and scattering potentials of crystals",
+    "container": "Micron",
+    "volume": "30",
+    "issue": "6",
+    "pages": "625-648",
+    "doi": "10.1016/s0968-4328(99)00033-5",
+    "url": "https://doi.org/10.1016/s0968-4328(99)00033-5",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Zero-angle table previously attributed to Peng1999",
+        "status": "corrected",
+        "note": "Bibliography verified with Crossref; publisher full text inaccessible. Removed unsupported numerical attribution; replaced numbers with reproducible values from accessible Kirkland2010 AppendixC. Retained Peng only as a general scattering-factor literature pointer supported by its title; not as verified source of the old table."
+      }
+    ]
+  },
+  {
+    "key": "ref-kirkland-2010-advanced",
+    "authors": "E. J. Kirkland",
+    "year": 2010,
+    "title": "Advanced Computing in Electron Microscopy",
+    "container": "Springer US",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "doi": "10.1007/978-1-4419-6533-2",
+    "url": "https://doi.org/10.1007/978-1-4419-6533-2",
+    "type": "book",
+    "citedIn": [
+      "ch04",
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Zero-angle factors and potential calculation",
+        "status": "corrected",
+        "note": "Accessible publisher AppendixC equationC.15,coefficient table pp253–254. f(0)=sum a/b+sum c givesH.529697,C2.511358,N2.218848,O1.989744,S5.172100A. Replaced old unverified Peng values, especially S3.331. Stated compositions yieldV_ice4.54V,V_protein7.92V,delta3.4V rounded. https://link.springer.com/content/pdf/10.1007/978-1-4419-6533-2_11"
+      },
+      {
+        "chapter": "ch04",
+        "claim": "Derived phase-object and shell-path examples",
+        "status": "corrected",
+        "note": "Arithmetic from stated model inputs, not additional paper measurements: pure-phase intensity |exp(i phi)|²=1, so no focus-independent quadratic darkening; omitted amplitude term relative to first-order scattering is |phi|/2. Shell R=60 A,r=35 A has central path50 A but maximum2sqrt(R²-r²)=97.5 A, phase0.216rad. A1000 A capsid diameter alone does not specify its protein path; recast as illustrative solid path. Widget V0 inputs updated4.53/7.88→4.54/7.92V; all other widget physics unchanged under numeric-only scope."
+      },
+      {
+        "chapter": "ch05",
+        "claim": "Multislice reference implementation",
+        "status": "corrected",
+        "note": "Bibliographic book record verified; multislice described as convergent discretisation of paraxial equation rather than exact finite-slice integration. computem remains software pointer, no unverified performance numbers."
+      }
+    ]
+  },
+  {
+    "key": "ref-yesibolati-2020-mean",
+    "authors": "M. N. Yesibolati, S. Laganà, H. Sun, M. Beleggia, S. M. Kathmann, T. Kasama, K. Mølhave",
+    "year": 2020,
+    "title": "Mean Inner Potential of Liquid Water",
+    "container": "Physical Review Letters",
+    "volume": "124",
+    "issue": "6",
+    "pages": "065502",
+    "doi": "10.1103/physrevlett.124.065502",
+    "url": "https://doi.org/10.1103/physrevlett.124.065502",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Holography mean inner potential",
+        "status": "corrected",
+        "note": "Abstract confirms4.48±0.19V for LIQUID water. Replaced unresolved Harscher&Lichte1998/Wang etal2013 claims4.15±.3V ice and7–8V protein. Explicitly not a vitreous-ice/protein measurement."
+      }
+    ]
+  },
+  {
+    "key": "ref-langmore-1992-quantitative",
+    "authors": "J. P. Langmore, M. F. Smith",
+    "year": 1992,
+    "title": "Quantitative energy-filtered electron microscopy of biological molecules in ice",
+    "container": "Ultramicroscopy",
+    "volume": "46",
+    "issue": "1-4",
+    "pages": "349-373",
+    "doi": "10.1016/0304-3991(92)90024-e",
+    "url": "https://doi.org/10.1016/0304-3991(92)90024-e",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Inelastic-to-elastic20/Z attribution",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms quantitative elastic/inelastic scattering in ice. Moved precise20/Z attribution to accessible Kohl&Reimer equation5.66 rather than claiming verified formula in unavailable Langmore full text."
+      }
+    ]
+  },
+  {
+    "key": "ref-kohl-2008-transmission",
+    "authors": "H. Kohl, L. Reimer",
+    "year": 2008,
+    "title": "Transmission Electron Microscopy: Physics of Image Formation",
+    "container": "Springer New York",
+    "volume": "",
+    "issue": "",
+    "pages": "XVI, 590",
+    "doi": "10.1007/978-0-387-40093-8",
+    "url": "https://doi.org/10.1007/978-0-387-40093-8",
+    "type": "book",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Empirical sigma_in/sigma_el≈20/Z",
+        "status": "confirmed",
+        "note": "Publisher full-text chapter5 equation5.66 confirms20/Z empirical approximation (preceding theoretical expression≈26/Z). Authors and book metadata from authoritative publisher bibliographic information because Crossref book/chapter records omit authors. https://link.springer.com/book/10.1007/978-0-387-40093-8 ; https://link.springer.com/content/pdf/10.1007/978-0-387-40093-8_5"
+      }
+    ]
+  },
+  {
+    "key": "ref-malis-1988-eels",
+    "authors": "T. Malis, S. C. Cheng, R. F. Egerton",
+    "year": 1988,
+    "title": "EELS log‐ratio technique for specimen‐thickness measurement in the TEM",
+    "container": "Journal of Electron Microscopy Technique",
+    "volume": "8",
+    "issue": "2",
+    "pages": "193-200",
+    "doi": "10.1002/jemt.1060080206",
+    "url": "https://doi.org/10.1002/jemt.1060080206",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Log-ratio thickness measurement and mean-free-path calibration",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms t=lambda ln(It/I0) and calibrated inelastic MFP model. Removed unsourced claim table ice MFP universally accurate±20%; paper states that accuracy for most inorganic specimens, not vitreous ice."
+      }
+    ]
+  },
+  {
+    "key": "ref-henderson-1995-potential",
+    "authors": "R. Henderson",
+    "year": 1995,
+    "title": "The potential and limitations of neutrons, electrons and X-rays for atomic resolution microscopy of unstained biological molecules",
+    "container": "Quarterly Reviews of Biophysics",
+    "volume": "28",
+    "issue": "2",
+    "pages": "171-193",
+    "doi": "10.1017/s003358350000305x",
+    "url": "https://doi.org/10.1017/s003358350000305x",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Radiation-damage-limited single-molecule imaging",
+        "status": "corrected",
+        "note": "Abstract confirms damage limitation and averaging.40–60eV now explicitly arithmetic20eV×assumed2–3events,not a measured universal Henderson number; removed fixed-information/voltage-independent claim."
+      }
+    ]
+  },
+  {
+    "key": "ref-peet-2019-energy",
+    "authors": "M. J. Peet, R. Henderson, C. J. Russo",
+    "year": 2019,
+    "title": "The energy dependence of contrast and damage in electron cryomicroscopy of biological molecules",
+    "container": "Ultramicroscopy",
+    "volume": "203",
+    "issue": "",
+    "pages": "125-131",
+    "doi": "10.1016/j.ultramic.2019.02.007",
+    "url": "https://doi.org/10.1016/j.ultramic.2019.02.007",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "100kV near-optimal below~50nm",
+        "status": "corrected",
+        "note": "Abstract supports100keV advantage for many thin single-particle specimens, not hard universal50nm boundary. Removed market/cellular300kV generalisations; changed chromatic-defocus100vs300kV ratio4→3 at fixedCc,DeltaE by stated equation."
+      }
+    ]
+  },
+  {
+    "key": "ref-yesibolati-2020-electron",
+    "authors": "M. N. Yesibolati, S. Laganá, S. Kadkhodazadeh, E. K. Mikkelsen, H. Sun, T. Kasama, O. Hansen, N. J. Zaluzec, K. Mølhave",
+    "year": 2020,
+    "title": "Electron inelastic mean free path in water",
+    "container": "Nanoscale",
+    "volume": "12",
+    "issue": "40",
+    "pages": "20649-20657",
+    "doi": "10.1039/d0nr04352d",
+    "url": "https://doi.org/10.1039/d0nr04352d",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "320nm measurement in vitreous ice",
+        "status": "corrected",
+        "note": "Abstract explicitly studies liquid water at120/300keV as function of collection angle. Removed unverified universal320nm vitreous-ice attribution; retained angle-dependence result."
+      }
+    ]
+  },
+  {
+    "key": "ref-grimm-1996-determination",
+    "authors": "R. Grimm, D. Typke, M. Bärmann, W. Baumeister",
+    "year": 1996,
+    "title": "Determination of the inelastic mean free path in ice by examination of tilted vesicles and automated most probable loss imaging",
+    "container": "Ultramicroscopy",
+    "volume": "63",
+    "issue": "3-4",
+    "pages": "169-179",
+    "doi": "10.1016/0304-3991(96)00035-6",
+    "url": "https://doi.org/10.1016/0304-3991(96)00035-6",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "120kV inelastic path203±33nm",
+        "status": "confirmed",
+        "note": "Europe PMC abstract confirms value,ice,120kV. Recalculated model comparison216nm,within measured interval."
+      }
+    ]
+  },
+  {
+    "key": "ref-egerton-2007-limits",
+    "authors": "R. F. Egerton",
+    "year": 2007,
+    "title": "Limits to the spatial, energy and momentum resolution of electron energy-loss spectroscopy",
+    "container": "Ultramicroscopy",
+    "volume": "107",
+    "issue": "8",
+    "pages": "575-586",
+    "doi": "10.1016/j.ultramic.2006.11.005",
+    "url": "https://doi.org/10.1016/j.ultramic.2006.11.005",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "Inelastic delocalisation estimate",
+        "status": "corrected",
+        "note": "Replaced unsourced unnamed Egerton formula/2.5nm number with verified article qualitative result. Abstract explicitly discusses inelastic delocalisation as resolution limit. Separately corrected thetaE arithmetic from.054to.041mrad for20eV/300kV using stated relativistic formula."
+      }
+    ]
+  },
+  {
+    "key": "ref-cowley-1957-scattering",
+    "authors": "J. M. Cowley, A. F. Moodie",
+    "year": 1957,
+    "title": "The scattering of electrons by atoms and crystals. I. A new theoretical approach",
+    "container": "Acta Crystallographica",
+    "volume": "10",
+    "issue": "10",
+    "pages": "609-619",
+    "doi": "10.1107/s0365110x57002194",
+    "url": "https://doi.org/10.1107/s0365110x57002194",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "Multislice elastic scattering method",
+        "status": "corrected",
+        "note": "Crossref original paper verified; page derives paraxial propagation itself. Reworded finite-step solver as convergent discretisation,not exact integration with only slice-thickness errors; transverse sampling also matters."
+      }
+    ]
+  },
+  {
+    "key": "ref-wolf-2006-ewald",
+    "authors": "M. Wolf, D. J. DeRosier, N. Grigorieff",
+    "year": 2006,
+    "title": "Ewald sphere correction for single-particle electron microscopy",
+    "container": "Ultramicroscopy",
+    "volume": "106",
+    "issue": "4-5",
+    "pages": "376-382",
+    "doi": "10.1016/j.ultramic.2005.11.001",
+    "url": "https://doi.org/10.1016/j.ultramic.2005.11.001",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "Ewald correction first shown on large viruses",
+        "status": "corrected",
+        "note": "Abstract explicitly says SYNTHETIC large-virus data. Removed implied experimental first demonstration and unsupported software-algorithm equivalence/implementation claims."
+      }
+    ]
+  },
+  {
+    "key": "ref-downing-2008-restoration",
+    "authors": "K. H. Downing, R. M. Glaeser",
+    "year": 2008,
+    "title": "Restoration of weak phase-contrast images recorded with a high degree of defocus: The “twin image” problem associated with CTF correction",
+    "container": "Ultramicroscopy",
+    "volume": "108",
+    "issue": "9",
+    "pages": "921-928",
+    "doi": "10.1016/j.ultramic.2008.03.004",
+    "url": "https://doi.org/10.1016/j.ultramic.2008.03.004",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "Single-sideband Ewald correction attribution",
+        "status": "corrected",
+        "note": "Abstract studies twin-image loss with conventional CTF restoration,not Russo2018 Ewald algorithm. Separated related problem from later method."
+      }
+    ]
+  },
+  {
+    "key": "ref-russo-2018-ewald",
+    "authors": "C. J. Russo, R. Henderson",
+    "year": 2018,
+    "title": "Ewald sphere correction using a single side-band image processing algorithm",
+    "container": "Ultramicroscopy",
+    "volume": "187",
+    "issue": "",
+    "pages": "26-33",
+    "doi": "10.1016/j.ultramic.2017.11.001",
+    "url": "https://doi.org/10.1016/j.ultramic.2017.11.001",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "Single-sideband reconstruction",
+        "status": "corrected",
+        "note": "Abstract: separate correction of BOTH Friedel-related sidebands with distinct complex transforms. Removed claim reconstructs from only one sideband and unsourced relative cost/general-use assertion."
+      }
+    ]
+  },
+  {
+    "key": "ref-vulovic-2013-image",
+    "authors": "M. Vulović, R. B. G. Ravelli, L. J. van Vliet, A. J. Koster, I. Lazić, U. Lücken, H. Rullgård, O. Öktem, B. Rieger",
+    "year": 2013,
+    "title": "Image formation modeling in cryo-electron microscopy",
+    "container": "Journal of Structural Biology",
+    "volume": "183",
+    "issue": "1",
+    "pages": "19-32",
+    "doi": "10.1016/j.jsb.2013.05.008",
+    "url": "https://doi.org/10.1016/j.jsb.2013.05.008",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "InSilicoTEM forward model",
+        "status": "confirmed",
+        "note": "Europe PMC abstract confirms multislice,CTF,DQE,inelastic scattering,fluence and validation against20S proteasome,haemoglobin,GroEL; page uses qualitative model description."
+      }
+    ]
+  },
+  {
+    "key": "ref-rullgard-2011-simulation",
+    "authors": "H. Rullgård, L. G. Öfverstedt, S. Masich, B. Daneholt, O. Öktem",
+    "year": 2011,
+    "title": "Simulation of transmission electron microscope images of biological specimens",
+    "container": "Journal of Microscopy",
+    "volume": "243",
+    "issue": "3",
+    "pages": "234-256",
+    "doi": "10.1111/j.1365-2818.2011.03497.x",
+    "url": "https://doi.org/10.1111/j.1365-2818.2011.03497.x",
+    "type": "article",
+    "citedIn": [
+      "ch05"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "TEM-simulator includes specimen optics and noise",
+        "status": "confirmed",
+        "note": "Europe PMC abstract confirms scalarSchrodinger interaction,CTF,shot/detector noise and blurring; page no longer implies identical implementation toInSilicoTEM."
+      }
+    ]
+  },
+  {
+    "key": "ref-tegunov-2021-multiparticle",
+    "authors": "D. Tegunov, L. Xue, C. Dienemann, P. Cramer, J. Mahamid",
+    "year": 2021,
+    "title": "Multi-particle cryo-EM refinement with M visualizes ribosome-antibiotic complex at 3.5 Å in cells",
+    "container": "Nature Methods",
+    "volume": "18",
+    "issue": "2",
+    "pages": "186-193",
+    "doi": "10.1038/s41592-020-01054-7",
+    "url": "https://doi.org/10.1038/s41592-020-01054-7",
+    "type": "article",
+    "citedIn": [
+      "ch00"
+    ],
+    "checks": [
+      {
+        "chapter": "ch00",
+        "claim": "3.5A cellular ribosome–antibiotic result in protected caveat",
+        "status": "confirmed",
+        "note": "Crossref/PubMed record and abstract/title confirm3.5A and in-cell70S antibiotic-bound ribosome. Protected About citations callout intentionally unchanged; EMD11603 not independently checked in this audit."
+      }
+    ]
+  },
+  {
+    "key": "ref-schur-2016-atomic",
+    "authors": "F. K. M. Schur, M. Obr, W. J. H. Hagen, W. Wan, A. J. Jakobi, J. M. Kirkpatrick, C. Sachse, H. G. Kräusslich, J. A. G. Briggs",
+    "year": 2016,
+    "title": "An atomic model of HIV-1 capsid-SP1 reveals structures regulating assembly and maturation",
+    "container": "Science",
+    "volume": "353",
+    "issue": "6298",
+    "pages": "506-508",
+    "doi": "10.1126/science.aaf9620",
+    "url": "https://doi.org/10.1126/science.aaf9620",
+    "type": "article",
+    "citedIn": [
+      "ch00"
+    ],
+    "checks": [
+      {
+        "chapter": "ch00",
+        "claim": "3.9A HIV-1 immature capsid–SP1 result in protected caveat",
+        "status": "confirmed",
+        "note": "Europe PMC abstract explicitly confirms3.9A. Protected callout intentionally unchanged; PDB5L93/EMD4015 not independently checked in this audit."
+      }
+    ]
+  },
+  {
+    "key": "ref-hagen-2017-implementation",
+    "authors": "W. J. H. Hagen, W. Wan, J. A. G. Briggs",
+    "year": 2017,
+    "title": "Implementation of a cryo-electron tomography tilt-scheme optimized for high resolution subtomogram averaging",
+    "container": "Journal of Structural Biology",
+    "volume": "197",
+    "issue": "2",
+    "pages": "191-198",
+    "doi": "10.1016/j.jsb.2016.06.007",
+    "url": "https://doi.org/10.1016/j.jsb.2016.06.007",
+    "type": "article",
+    "citedIn": [
+      "ch00"
+    ],
+    "checks": [
+      {
+        "chapter": "ch00",
+        "claim": "Author-year example in protected caveat",
+        "status": "confirmed",
+        "note": "Crossref and Europe PMC verify paper,print year2017,197(2):191–198; abstract confirms dose-symmetric tilt order. Protected callout intentionally unchanged."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2018-tools",
+    "authors": "J. Zivanov, T. Nakane, B. O. Forsberg, D. Kimanius, W. J. Hagen, E. Lindahl, S. H. Scheres",
+    "year": 2018,
+    "title": "New tools for automated high-resolution cryo-EM structure determination in RELION-3",
+    "container": "eLife",
+    "volume": "7",
+    "issue": "",
+    "pages": "e42166",
+    "doi": "10.7554/elife.42166",
+    "url": "https://doi.org/10.7554/elife.42166",
+    "type": "article",
+    "citedIn": [
+      "ch06",
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "RELION beam-tilt/per-particle CTF refinement and LoG picking",
+        "status": "corrected",
+        "note": "Abstract confirms all three functions. Removed universal defocus spread, beam-tilt residuals and resolution-gain claims; removed undocumented LoG implementation equation attribution."
+      },
+      {
+        "chapter": "ch08",
+        "claim": "RELION beam-tilt/per-particle CTF refinement and LoG picking",
+        "status": "corrected",
+        "note": "Abstract confirms all three functions. Removed universal defocus spread, beam-tilt residuals and resolution-gain claims; removed undocumented LoG implementation equation attribution."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2020-estimation",
+    "authors": "J. Zivanov, T. Nakane, S. H. W. Scheres",
+    "year": 2020,
+    "title": "Estimation of high-order aberrations and anisotropic magnification from cryo-EM data sets in RELION -3.1",
+    "container": "IUCrJ",
+    "volume": "7",
+    "issue": "2",
+    "pages": "253-267",
+    "doi": "10.1107/s2052252520000081",
+    "url": "https://doi.org/10.1107/s2052252520000081",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Grouped refinement of optical aberrations",
+        "status": "corrected",
+        "note": "Crossref abstract confirms symmetric/antisymmetric aberration and magnification refinement. Removed universal gains and timings."
+      }
+    ]
+  },
+  {
+    "key": "ref-rohou-2015-ctffind",
+    "authors": "A. Rohou, N. Grigorieff",
+    "year": 2015,
+    "title": "CTFFIND4: Fast and accurate defocus estimation from electron micrographs",
+    "container": "Journal of Structural Biology",
+    "volume": "192",
+    "issue": "2",
+    "pages": "216-221",
+    "doi": "10.1016/j.jsb.2015.08.008",
+    "url": "https://doi.org/10.1016/j.jsb.2015.08.008",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "CTFFIND4 fits an amplitude spectrum, not a flattened intensity spectrum",
+        "status": "corrected",
+        "note": "Europe PMC abstract explicitly specifies amplitude spectrum. Corrected rationale for modulus CTF; removed untraced search limits and defaults."
+      }
+    ]
+  },
+  {
+    "key": "ref-zhang-2016-gctf",
+    "authors": "K. Zhang",
+    "year": 2016,
+    "title": "Gctf: Real-time CTF determination and correction",
+    "container": "Journal of Structural Biology",
+    "volume": "193",
+    "issue": "1",
+    "pages": "1-12",
+    "doi": "10.1016/j.jsb.2015.11.003",
+    "url": "https://doi.org/10.1016/j.jsb.2015.11.003",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Gctf GPU CTF estimation and equiphase averaging",
+        "status": "corrected",
+        "note": "Europe PMC abstract and PMC4711343 full text confirm LAS fitting and equi-phase averaging. Removed assertion that objective is identical to CTFFIND4."
+      }
+    ]
+  },
+  {
+    "key": "ref-derosier-2000-correction",
+    "authors": "D. J. DeRosier",
+    "year": 2000,
+    "title": "Correction of high-resolution data for curvature of the Ewald sphere",
+    "container": "Ultramicroscopy",
+    "volume": "81",
+    "issue": "2",
+    "pages": "83-98",
+    "doi": "10.1016/s0304-3991(99)00120-5",
+    "url": "https://doi.org/10.1016/s0304-3991(99)00120-5",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Depth of field and Ewald curvature; t=0.7 d²/lambda",
+        "status": "corrected",
+        "note": "PubMed abstract confirms depth-of-field limitation. Could not verify attribution of coefficient 0.7: removed that attribution and explicitly derived it from a chosen 0.7 pi phase tolerance. 569,320,142 A follow from lambda=0.01969 A and d=4,3,2 A."
+      }
+    ]
+  },
+  {
+    "key": "ref-wolf-2006-ewald",
+    "authors": "M. Wolf, D. J. DeRosier, N. Grigorieff",
+    "year": 2006,
+    "title": "Ewald sphere correction for single-particle electron microscopy",
+    "container": "Ultramicroscopy",
+    "volume": "106",
+    "issue": "4-5",
+    "pages": "376-382",
+    "doi": "10.1016/j.ultramic.2005.11.001",
+    "url": "https://doi.org/10.1016/j.ultramic.2005.11.001",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Curvature-corrected reconstruction",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms two correction methods and synthetic-virus tests. Removed inaccurate shared simple-insertion/single-sideband description and universal 2.5 A recommendation."
+      }
+    ]
+  },
+  {
+    "key": "ref-russo-2018-ewald",
+    "authors": "C. J. Russo, R. Henderson",
+    "year": 2018,
+    "title": "Ewald sphere correction using a single side-band image processing algorithm",
+    "container": "Ultramicroscopy",
+    "volume": "187",
+    "issue": "",
+    "pages": "26-33",
+    "doi": "10.1016/j.ultramic.2017.11.001",
+    "url": "https://doi.org/10.1016/j.ultramic.2017.11.001",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Curved Fourier surfaces and sidebands",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms distinct complex sideband transforms. Text now gives the common principle rather than conflating algorithms."
+      }
+    ]
+  },
+  {
+    "key": "ref-danev-2016-cryo",
+    "authors": "R. Danev, W. Baumeister",
+    "year": 2016,
+    "title": "Cryo-EM single particle analysis with the Volta phase plate",
+    "container": "eLife",
+    "volume": "5",
+    "issue": "",
+    "pages": "e13046",
+    "doi": "10.7554/elife.13046",
+    "url": "https://doi.org/10.7554/elife.13046",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Volta phase plate single-particle analysis; spherical-aberration limit in focus",
+        "status": "confirmed",
+        "note": "eLife full text and abstract confirm SPA and spherical-aberration limitation below 3 A. Removed unsupported universal high-resolution penalty and practical defocus range."
+      }
+    ]
+  },
+  {
+    "key": "ref-danev-2014-volta",
+    "authors": "R. Danev, B. Buijsse, M. Khoshouei, J. M. Plitzko, W. Baumeister",
+    "year": 2014,
+    "title": "Volta potential phase plate for in-focus phase contrast transmission electron microscopy",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "111",
+    "issue": "44",
+    "pages": "15635-15640",
+    "doi": "10.1073/pnas.1418377111",
+    "url": "https://doi.org/10.1073/pnas.1418377111",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "VPP film thickness and temperature; exposure-dependent phase shift",
+        "status": "corrected",
+        "note": "Publisher full text Materials and Methods: 12 +/-1 nm film, approximately 200 C. Replaced 10–20 nm and asserted surface-dipole mechanism with supported account; removed universal cut-on and exposure counts. Corrected 0.1 pi/0.9 pi contrast claim directly from sine."
+      }
+    ]
+  },
+  {
+    "key": "ref-tegunov-2019-real",
+    "authors": "D. Tegunov, P. Cramer",
+    "year": 2019,
+    "title": "Real-time cryo-electron microscopy data preprocessing with Warp",
+    "container": "Nature Methods",
+    "volume": "16",
+    "issue": "11",
+    "pages": "1146-1152",
+    "doi": "10.1038/s41592-019-0580-y",
+    "url": "https://doi.org/10.1038/s41592-019-0580-y",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Warp local defocus estimation",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms local defocus and motion. Removed unsupported fixed tile counts and patch-CTF equivalence."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2022-bayesian",
+    "authors": "J. Zivanov, J. Otón, Z. Ke, A. von Kügelgen, E. Pyle, K. Qu, D. Morado, D. Castaño-Díez, G. Zanetti, T. A. Bharat, J. A. Briggs, S. H. Scheres",
+    "year": 2022,
+    "title": "A Bayesian approach to single-particle electron cryo-tomography in RELION-4.0",
+    "container": "eLife",
+    "volume": "11",
+    "issue": "",
+    "pages": "e83724",
+    "doi": "10.7554/elife.83724",
+    "url": "https://doi.org/10.7554/elife.83724",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "RELION-4 tomography optimises individual particle defocus",
+        "status": "confirmed",
+        "note": "Crossref/Europe PMC abstracts explicitly confirm individual particle defoci. Replaced blanket Warp/M/emClarity software list with this documented example."
+      }
+    ]
+  },
+  {
+    "key": "ref-scherzer-1949-theoretical",
+    "authors": "O. Scherzer",
+    "year": 1949,
+    "title": "The Theoretical Resolution Limit of the Electron Microscope",
+    "container": "Journal of Applied Physics",
+    "volume": "20",
+    "issue": "1",
+    "pages": "20-29",
+    "doi": "10.1063/1.1698233",
+    "url": "https://doi.org/10.1063/1.1698233",
+    "type": "article",
+    "citedIn": [
+      "ch06"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Scherzer focus and point-resolution prefactor",
+        "status": "corrected",
+        "note": "Crossref abstract confirms focus/aberration resolution treatment. 1.2 sqrt(Cs lambda) also in source book foerster-ch01.txt Eq1.8. Derived zero from chi=0: d=(2*1.2)^(-1/2)(Cs lambda³)^(1/4), not erroneous sqrt(2/1.2). Example now 2.45 A from stated inputs."
+      }
+    ]
+  },
+  {
+    "key": "ref-brilot-2012-beam",
+    "authors": "A. F. Brilot, J. Z. Chen, A. Cheng, J. Pan, S. C. Harrison, C. S. Potter, B. Carragher, R. Henderson, N. Grigorieff",
+    "year": 2012,
+    "title": "Beam-induced motion of vitrified specimen on holey carbon film",
+    "container": "Journal of Structural Biology",
+    "volume": "177",
+    "issue": "3",
+    "pages": "630-637",
+    "doi": "10.1016/j.jsb.2012.02.003",
+    "url": "https://doi.org/10.1016/j.jsb.2012.02.003",
+    "type": "article",
+    "citedIn": [
+      "ch07"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "Correlated particle motion and rotations consistent with doming",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms correlated motion and rotations. Removed unsupported claim that tracking uniquely establishes hydrogen-driven inflation mechanism."
+      }
+    ]
+  },
+  {
+    "key": "ref-campbell-2012-movies",
+    "authors": "M. G. Campbell, A. Cheng, A. F. Brilot, A. Moeller, D. Lyumkis, D. Veesler, J. Pan, S. C. Harrison, C. S. Potter, B. Carragher, N. Grigorieff",
+    "year": 2012,
+    "title": "Movies of Ice-Embedded Particles Enhance Resolution in Electron Cryo-Microscopy",
+    "container": "Structure",
+    "volume": "20",
+    "issue": "11",
+    "pages": "1823-1828",
+    "doi": "10.1016/j.str.2012.08.026",
+    "url": "https://doi.org/10.1016/j.str.2012.08.026",
+    "type": "article",
+    "citedIn": [
+      "ch07"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "Movie alignment reduces beam-induced blurring",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms frame alignment and resolution enhancement. Removed unsupported pre-2012 universal 8 A cap and over-specific buckling-mechanism claim."
+      }
+    ]
+  },
+  {
+    "key": "ref-russo-2014-ultrastable",
+    "authors": "C. J. Russo, L. A. Passmore",
+    "year": 2014,
+    "title": "Ultrastable gold substrates for electron cryomicroscopy",
+    "container": "Science",
+    "volume": "346",
+    "issue": "6215",
+    "pages": "1377-1380",
+    "doi": "10.1126/science.1259530",
+    "url": "https://doi.org/10.1126/science.1259530",
+    "type": "article",
+    "citedIn": [
+      "ch07"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "All-gold support reduces substrate motion",
+        "status": "corrected",
+        "note": "Crossref, Europe PMC and PMC4296556 full text: authors Russo and Passmore, not Henderson. Removed conflation of substrate/particle motion, increased damage tolerance and stage thermal-expansion match; foil and mesh are same material."
+      }
+    ]
+  },
+  {
+    "key": "ref-zheng-2017-motioncor",
+    "authors": "S. Q. Zheng, E. Palovcak, J. P. Armache, K. A. Verba, Y. Cheng, D. A. Agard",
+    "year": 2017,
+    "title": "MotionCor2: anisotropic correction of beam-induced motion for improved cryo-electron microscopy",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "4",
+    "pages": "331-332",
+    "doi": "10.1038/nmeth.4193",
+    "url": "https://doi.org/10.1038/nmeth.4193",
+    "type": "article",
+    "citedIn": [
+      "ch07"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "MotionCor2 local patch alignment and time-dependent polynomial",
+        "status": "corrected",
+        "note": "PMC5494038 full text confirms iterative patch shifts and smooth time-dependent polynomials. All-pairs least squares is now explicitly a teaching model; removed B-spline attribution and undocumented default patch counts/polynomial orders."
+      }
+    ]
+  },
+  {
+    "key": "ref-grant-2015-measuring",
+    "authors": "T. Grant, N. Grigorieff",
+    "year": 2015,
+    "title": "Measuring the optimal exposure for single particle cryo-EM using a 2.6 Å reconstruction of rotavirus VP6",
+    "container": "eLife",
+    "volume": "4",
+    "issue": "",
+    "pages": "e06980",
+    "doi": "10.7554/elife.06980",
+    "url": "https://doi.org/10.7554/elife.06980",
+    "type": "article",
+    "citedIn": [
+      "ch07",
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "Critical exposure law, frame grouping, voltage scaling, dose weighting",
+        "status": "corrected",
+        "note": "eLife full text: groups of 3 frames; a=.245,b=-1.665,c=2.81 at 300 kV; reliable fits 22–3.8 A; estimated 200-kV critical exposure about 25% lower. Changed 0.8 scaling to paper estimate 0.75; removed extrapolation of c to infinitely fine detail. Amplitude exponent has factor 2; optimal unweighted exposure 2.51 Nc is also derived on page. Unblur smooths trajectories and exposure filtering uses noise-preserving normalisation."
+      },
+      {
+        "chapter": "ch09",
+        "claim": "Critical exposure law, frame grouping, voltage scaling, dose weighting",
+        "status": "corrected",
+        "note": "eLife full text: groups of 3 frames; a=.245,b=-1.665,c=2.81 at 300 kV; reliable fits 22–3.8 A; estimated 200-kV critical exposure about 25% lower. Changed 0.8 scaling to paper estimate 0.75; removed extrapolation of c to infinitely fine detail. Amplitude exponent has factor 2; optimal unweighted exposure 2.51 Nc is also derived on page. Unblur smooths trajectories and exposure filtering uses noise-preserving normalisation."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2019-bayesian",
+    "authors": "J. Zivanov, T. Nakane, S. H. W. Scheres",
+    "year": 2019,
+    "title": "A Bayesian approach to beam-induced motion correction in cryo-EM single-particle analysis",
+    "container": "IUCrJ",
+    "volume": "6",
+    "issue": "1",
+    "pages": "5-17",
+    "doi": "10.1107/s205225251801463x",
+    "url": "https://doi.org/10.1107/s205225251801463x",
+    "type": "article",
+    "citedIn": [
+      "ch07"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "Bayesian polishing smoothness prior and parameter optimisation",
+        "status": "corrected",
+        "note": "PMC6327179 full text confirms Gaussian-process spatial/temporal regularisation and held-out Fourier evaluation ring with Nelder–Mead search. Removed grid-search/hundreds-of-micrographs and numerical default claims. Displayed penalty labelled schematic."
+      }
+    ]
+  },
+  {
+    "key": "ref-guizarsicairos-2008-efficient",
+    "authors": "M. Guizar-Sicairos, S. T. Thurman, J. R. Fienup",
+    "year": 2008,
+    "title": "Efficient subpixel image registration algorithms",
+    "container": "Optics Letters",
+    "volume": "33",
+    "issue": "2",
+    "pages": "156-158",
+    "doi": "10.1364/ol.33.000156",
+    "url": "https://doi.org/10.1364/ol.33.000156",
+    "type": "article",
+    "citedIn": [
+      "ch07"
+    ],
+    "checks": [
+      {
+        "chapter": "ch07",
+        "claim": "Subpixel image registration via matrix-multiply DFT",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms method. Removed claim that MotionCor2 uses this method and universal 0.1-pixel accuracy. Crossref page 156 supplemented by Europe PMC 156–158."
+      }
+    ]
+  },
+  {
+    "key": "ref-roseman-2003-particle",
+    "authors": "A. M. Roseman",
+    "year": 2003,
+    "title": "Particle finding in electron micrographs using a fast local correlation algorithm",
+    "container": "Ultramicroscopy",
+    "volume": "94",
+    "issue": "3-4",
+    "pages": "225-236",
+    "doi": "10.1016/s0304-3991(02)00333-9",
+    "url": "https://doi.org/10.1016/s0304-3991(02)00333-9",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "FFT-based local correlation with local normalisation",
+        "status": "confirmed",
+        "note": "Europe PMC abstract describes local real-space correlation and Fourier implementation with local numerical scaling."
+      }
+    ]
+  },
+  {
+    "key": "ref-henderson-2013-avoiding",
+    "authors": "R. Henderson",
+    "year": 2013,
+    "title": "Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "18037-18041",
+    "doi": "10.1073/pnas.1314449110",
+    "url": "https://doi.org/10.1073/pnas.1314449110",
+    "type": "article",
+    "citedIn": [
+      "ch08",
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Selection bias can reconstruct reference-like features from noise",
+        "status": "corrected",
+        "note": "Crossref/Europe PMC abstract confirms. Replaced fabricated beta-gal example with labelled thought experiment; removed 2000 particles, guaranteed 0.143 crossing and exact 10 A ceiling."
+      },
+      {
+        "chapter": "ch09",
+        "claim": "Selection bias can reconstruct reference-like features from noise",
+        "status": "corrected",
+        "note": "Crossref/Europe PMC abstract confirms. Replaced fabricated beta-gal example with labelled thought experiment; removed 2000 particles, guaranteed 0.143 crossing and exact 10 A ceiling."
+      }
+    ]
+  },
+  {
+    "key": "ref-vanheel-2013-finding",
+    "authors": "M. van Heel",
+    "year": 2013,
+    "title": "Finding trimeric HIV-1 envelope glycoproteins in random noise",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "E4175-E4177",
+    "doi": "10.1073/pnas.1314353110",
+    "url": "https://doi.org/10.1073/pnas.1314353110",
+    "type": "article",
+    "citedIn": [
+      "ch08",
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Reference-biased particle picking from random noise",
+        "status": "confirmed",
+        "note": "Publisher full text explicitly demonstrates picking/classification/3D recovery from random noise. Pages missing in Crossref supplemented by Europe PMC and PNAS: E4175–E4177."
+      },
+      {
+        "chapter": "ch09",
+        "claim": "Reference-biased particle picking from random noise",
+        "status": "confirmed",
+        "note": "Publisher full text explicitly demonstrates picking/classification/3D recovery from random noise. Pages missing in Crossref supplemented by Europe PMC and PNAS: E4175–E4177."
+      }
+    ]
+  },
+  {
+    "key": "ref-wagner-2019-sphire",
+    "authors": "T. Wagner, F. Merino, M. Stabrin, T. Moriya, C. Antoni, A. Apelbaum, P. Hagel, O. Sitsel, T. Raisch, D. Prumbaum, et al.",
+    "year": 2019,
+    "title": "SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM",
+    "container": "Communications Biology",
+    "volume": "2",
+    "issue": "1",
+    "pages": "218",
+    "doi": "10.1038/s42003-019-0437-z",
+    "url": "https://doi.org/10.1038/s42003-019-0437-z",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "crYOLO YOLO-based picker and training set size",
+        "status": "corrected",
+        "note": "Crossref/Europe PMC abstract confirms 200–2500 particles per dataset and general model. Replaced vague few-hundred claim; removed immunity to selection bias based on coordinate output."
+      }
+    ]
+  },
+  {
+    "key": "ref-bepler-2019-positive",
+    "authors": "T. Bepler, A. Morin, M. Rapp, J. Brasch, L. Shapiro, A. J. Noble, B. Berger",
+    "year": 2019,
+    "title": "Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs",
+    "container": "Nature Methods",
+    "volume": "16",
+    "issue": "11",
+    "pages": "1153-1160",
+    "doi": "10.1038/s41592-019-0575-8",
+    "url": "https://doi.org/10.1038/s41592-019-0575-8",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Topaz positive-unlabeled learning",
+        "status": "corrected",
+        "note": "PMC6858545 full text confirms soft generalized-expectation constraint, not standard PU risk formulation. Removed most-unlabelled-are-particles and unsupported most-common-failure assertion."
+      }
+    ]
+  },
+  {
+    "key": "ref-tan-2017-addressing",
+    "authors": "Y. Z. Tan, P. R. Baldwin, J. H. Davis, J. R. Williamson, C. S. Potter, B. Carragher, D. Lyumkis",
+    "year": 2017,
+    "title": "Addressing preferred specimen orientation in single-particle cryo-EM through tilting",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "8",
+    "pages": "793-796",
+    "doi": "10.1038/nmeth.4347",
+    "url": "https://doi.org/10.1038/nmeth.4347",
+    "type": "article",
+    "citedIn": [
+      "ch08",
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Tilted acquisition, directional FSC and sphericity",
+        "status": "corrected",
+        "note": "Europe PMC abstract and PMC5533649 full text confirm all methods; full text gives sphericity formula. Removed universal 30–40 degree tilt range, 20-degree cone and 0.9/0.8 pass/fail cutoffs."
+      },
+      {
+        "chapter": "ch09",
+        "claim": "Tilted acquisition, directional FSC and sphericity",
+        "status": "corrected",
+        "note": "Europe PMC abstract and PMC5533649 full text confirm all methods; full text gives sphericity formula. Removed universal 30–40 degree tilt range, 20-degree cone and 0.9/0.8 pass/fail cutoffs."
+      }
+    ]
+  },
+  {
+    "key": "ref-penczek-1994-ribosome",
+    "authors": "P. A. Penczek, R. A. Grassucci, J. Frank",
+    "year": 1994,
+    "title": "The ribosome at improved resolution: New techniques for merging and orientation refinement in 3D cryo-electron microscopy of biological particles",
+    "container": "Ultramicroscopy",
+    "volume": "53",
+    "issue": "3",
+    "pages": "251-270",
+    "doi": "10.1016/0304-3991(94)90038-8",
+    "url": "https://doi.org/10.1016/0304-3991(94)90038-8",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Projection-matching orientation refinement",
+        "status": "confirmed",
+        "note": "Europe PMC abstract confirms projection alignment/orientation refinement. Hard-assignment EM is explicitly framed as an interpretation, not the authors terminology."
+      }
+    ]
+  },
+  {
+    "key": "ref-punjani-2017-cryosparc",
+    "authors": "A. Punjani, J. L. Rubinstein, D. J. Fleet, M. A. Brubaker",
+    "year": 2017,
+    "title": "cryoSPARC: algorithms for rapid unsupervised cryo-EM structure determination",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "3",
+    "pages": "290-296",
+    "doi": "10.1038/nmeth.4169",
+    "url": "https://doi.org/10.1038/nmeth.4169",
+    "type": "article",
+    "citedIn": [
+      "ch06",
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "cryoSPARC branch-and-bound and SGD",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms algorithms; removed logarithmic complexity claim, generic speedups, fixed minibatch/run-time/resolution expectations, and no-regularisation assertion."
+      },
+      {
+        "chapter": "ch08",
+        "claim": "cryoSPARC branch-and-bound and SGD",
+        "status": "corrected",
+        "note": "Europe PMC abstract confirms algorithms; removed logarithmic complexity claim, generic speedups, fixed minibatch/run-time/resolution expectations, and no-regularisation assertion."
+      }
+    ]
+  },
+  {
+    "key": "ref-scheres-2012-relion",
+    "authors": "S. H. W. Scheres",
+    "year": 2012,
+    "title": "RELION: Implementation of a Bayesian approach to cryo-EM structure determination",
+    "container": "Journal of Structural Biology",
+    "volume": "180",
+    "issue": "3",
+    "pages": "519-530",
+    "doi": "10.1016/j.jsb.2012.09.006",
+    "url": "https://doi.org/10.1016/j.jsb.2012.09.006",
+    "type": "article",
+    "citedIn": [
+      "ch06",
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "RELION Bayesian MAP reconstruction and adaptive orientation sampling",
+        "status": "confirmed",
+        "note": "PMC3690530 full text confirms learned map/noise variances, MAP update, adaptive posterior-mass sampling (typically 99.9%). Universal software identity in ch06 softened to Wiener-filter structure."
+      },
+      {
+        "chapter": "ch08",
+        "claim": "RELION Bayesian MAP reconstruction and adaptive orientation sampling",
+        "status": "confirmed",
+        "note": "PMC3690530 full text confirms learned map/noise variances, MAP update, adaptive posterior-mass sampling (typically 99.9%). Universal software identity in ch06 softened to Wiener-filter structure."
+      }
+    ]
+  },
+  {
+    "key": "ref-nakane-2018-characterisation",
+    "authors": "T. Nakane, D. Kimanius, E. Lindahl, S. H. Scheres",
+    "year": 2018,
+    "title": "Characterisation of molecular motions in cryo-EM single-particle data by multi-body refinement in RELION",
+    "container": "eLife",
+    "volume": "7",
+    "issue": "",
+    "pages": "e36861",
+    "doi": "10.7554/elife.36861",
+    "url": "https://doi.org/10.7554/elife.36861",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Multi-body refinement, subtraction and PCA",
+        "status": "corrected",
+        "note": "Crossref/Europe PMC abstract confirms rigid bodies, iterative partial signal subtraction and PCA motion movies. Removed unsupported count 6(n-1) of implementation PCA coordinates."
+      }
+    ]
+  },
+  {
+    "key": "ref-punjani-2021-variability",
+    "authors": "A. Punjani, D. J. Fleet",
+    "year": 2021,
+    "title": "3D variability analysis: Resolving continuous flexibility and discrete heterogeneity from single particle cryo-EM",
+    "container": "Journal of Structural Biology",
+    "volume": "213",
+    "issue": "2",
+    "pages": "107702",
+    "doi": "10.1016/j.jsb.2021.107702",
+    "url": "https://doi.org/10.1016/j.jsb.2021.107702",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "3DVA linear-subspace heterogeneity model",
+        "status": "confirmed",
+        "note": "Europe PMC abstract explicitly confirms linear subspace modelling of continuous and discrete heterogeneity; limitations follow from displayed linear model."
+      }
+    ]
+  },
+  {
+    "key": "ref-zhong-2021-cryodrgn",
+    "authors": "E. D. Zhong, T. Bepler, B. Berger, J. H. Davis",
+    "year": 2021,
+    "title": "CryoDRGN: reconstruction of heterogeneous cryo-EM structures using neural networks",
+    "container": "Nature Methods",
+    "volume": "18",
+    "issue": "2",
+    "pages": "176-185",
+    "doi": "10.1038/s41592-020-01049-4",
+    "url": "https://doi.org/10.1038/s41592-020-01049-4",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "cryoDRGN variational encoder and coordinate density decoder",
+        "status": "confirmed",
+        "note": "PMC8183613 full text confirms VAE encoder/coordinate-network decoder and supplied particle poses. Failure modes are consequences of stated assumptions, not claimed performance numbers."
+      }
+    ]
+  },
+  {
+    "key": "ref-punjani-2023-dflex",
+    "authors": "A. Punjani, D. J. Fleet",
+    "year": 2023,
+    "title": "3DFlex: determining structure and motion of flexible proteins from cryo-EM",
+    "container": "Nature Methods",
+    "volume": "20",
+    "issue": "6",
+    "pages": "860-870",
+    "doi": "10.1038/s41592-023-01853-8",
+    "url": "https://doi.org/10.1038/s41592-023-01853-8",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "3DFlex density transport deformation model",
+        "status": "confirmed",
+        "note": "Crossref/Europe PMC abstract confirms motion-based density transport and local geometry preservation. Table limitations follow from the stated deformation model."
+      }
+    ]
+  },
+  {
+    "key": "ref-crowther-1970-reconstruction",
+    "authors": "R. A. Crowther, D. J. DeRosier, A. Klug",
+    "year": 1970,
+    "title": "The reconstruction of a three-dimensional structure from projections and its application to electron microscopy",
+    "container": "Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences",
+    "volume": "317",
+    "issue": "1530",
+    "pages": "319-340",
+    "doi": "10.1098/rspa.1970.0119",
+    "url": "https://doi.org/10.1098/rspa.1970.0119",
+    "type": "article",
+    "citedIn": [
+      "ch08"
+    ],
+    "checks": [
+      {
+        "chapter": "ch08",
+        "claim": "Crowther angular sampling criterion",
+        "status": "corrected",
+        "note": "Crossref abstract confirms sampling/reconstruction framework. Page explicitly derives pi D/d from k delta-theta <=1/D for complete single-axis coverage; removed claim of a universal random-SPA particle count."
+      }
+    ]
+  },
+  {
+    "key": "ref-frank-1975-signal",
+    "authors": "J. Frank, L. Al-Ali",
+    "year": 1975,
+    "title": "Signal-to-noise ratio of electron micrographs obtained by cross correlation",
+    "container": "Nature",
+    "volume": "256",
+    "issue": "5516",
+    "pages": "376-379",
+    "doi": "10.1038/256376a0",
+    "url": "https://doi.org/10.1038/256376a0",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Cross correlation relates to signal-to-noise ratio",
+        "status": "confirmed",
+        "note": "Nature publisher abstract confirms SNR via cross correlation. Formula follows from equal signal variance and independent noise in the displayed model; Crossref metadata verified."
+      }
+    ]
+  },
+  {
+    "key": "ref-rosenthal-2003-optimal",
+    "authors": "P. B. Rosenthal, R. Henderson",
+    "year": 2003,
+    "title": "Optimal Determination of Particle Orientation, Absolute Hand, and Contrast Loss in Single-particle Electron Cryomicroscopy",
+    "container": "Journal of Molecular Biology",
+    "volume": "333",
+    "issue": "4",
+    "pages": "721-745",
+    "doi": "10.1016/j.jmb.2003.07.013",
+    "url": "https://doi.org/10.1016/j.jmb.2003.07.013",
+    "type": "article",
+    "citedIn": [
+      "ch06",
+      "ch08",
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "FSC .143 and Rosenthal–Henderson B-factor particle-number scaling",
+        "status": "confirmed",
+        "note": "Primary full text obtained at http://cdn.fraserlab.com/courses/methods/2003_rosenthal.pdf: pp725 and733 and Appendix confirm Cref=sqrt(2FSC/(1+FSC)) and .143 at Cref=.5. Guinier/contrast-loss analysis and particle-number scaling confirmed. Chapter explicitly derives 1/7, half-map SNR1/6, full-map SNR1/3, and logN slope B/2."
+      },
+      {
+        "chapter": "ch08",
+        "claim": "FSC .143 and Rosenthal–Henderson B-factor particle-number scaling",
+        "status": "confirmed",
+        "note": "Primary full text obtained at http://cdn.fraserlab.com/courses/methods/2003_rosenthal.pdf: pp725 and733 and Appendix confirm Cref=sqrt(2FSC/(1+FSC)) and .143 at Cref=.5. Guinier/contrast-loss analysis and particle-number scaling confirmed. Chapter explicitly derives 1/7, half-map SNR1/6, full-map SNR1/3, and logN slope B/2."
+      },
+      {
+        "chapter": "ch09",
+        "claim": "FSC .143 and Rosenthal–Henderson B-factor particle-number scaling",
+        "status": "confirmed",
+        "note": "Primary full text obtained at http://cdn.fraserlab.com/courses/methods/2003_rosenthal.pdf: pp725 and733 and Appendix confirm Cref=sqrt(2FSC/(1+FSC)) and .143 at Cref=.5. Guinier/contrast-loss analysis and particle-number scaling confirmed. Chapter explicitly derives 1/7, half-map SNR1/6, full-map SNR1/3, and logN slope B/2."
+      }
+    ]
+  },
+  {
+    "key": "ref-vanheel-2005-fourier",
+    "authors": "M. van Heel, M. Schatz",
+    "year": 2005,
+    "title": "Fourier shell correlation threshold criteria",
+    "container": "Journal of Structural Biology",
+    "volume": "151",
+    "issue": "3",
+    "pages": "250-262",
+    "doi": "10.1016/j.jsb.2005.05.009",
+    "url": "https://doi.org/10.1016/j.jsb.2005.05.009",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Half-bit threshold formula and effective independent samples",
+        "status": "corrected",
+        "note": "Author-uploaded full text on Academia, Eq17, confirms .2071,1.9102,1.2071,.9102. Caption now specifies independent effective samples; removed naive information-per-stored-voxel interpretation."
+      }
+    ]
+  },
+  {
+    "key": "ref-scheres-2012-prevention",
+    "authors": "S. H. W. Scheres, S. Chen",
+    "year": 2012,
+    "title": "Prevention of overfitting in cryo-EM structure determination",
+    "container": "Nature Methods",
+    "volume": "9",
+    "issue": "9",
+    "pages": "853-854",
+    "doi": "10.1038/nmeth.2115",
+    "url": "https://doi.org/10.1038/nmeth.2115",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Independent half-set refinement and overfitting",
+        "status": "corrected",
+        "note": "PMC4912033 full text verifies independent refinement. Corrected historical claim that .5 absorbs shared-reference correlations or guarantees good maps; no cutoff repairs shared noise."
+      }
+    ]
+  },
+  {
+    "key": "ref-henderson-2012-outcome",
+    "authors": "R. Henderson, A. Sali, M. L. Baker, B. Carragher, B. Devkota, K. H. Downing, E. H. Egelman, Z. Feng, J. Frank, N. Grigorieff, et al.",
+    "year": 2012,
+    "title": "Outcome of the First Electron Microscopy Validation Task Force Meeting",
+    "container": "Structure",
+    "volume": "20",
+    "issue": "2",
+    "pages": "205-214",
+    "doi": "10.1016/j.str.2011.12.014",
+    "url": "https://doi.org/10.1016/j.str.2011.12.014",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Independent validation of cryo-EM maps",
+        "status": "confirmed",
+        "note": "Europe PMC abstract identifies validation-task-force recommendations; independent-data refinement recommendation also directly documented by Scheres & Chen cited alongside."
+      }
+    ]
+  },
+  {
+    "key": "ref-shatsky-2009-method",
+    "authors": "M. Shatsky, R. J. Hall, S. E. Brenner, R. M. Glaeser",
+    "year": 2009,
+    "title": "A method for the alignment of heterogeneous macromolecules from electron microscopy",
+    "container": "Journal of Structural Biology",
+    "volume": "166",
+    "issue": "1",
+    "pages": "67-78",
+    "doi": "10.1016/j.jsb.2008.12.008",
+    "url": "https://doi.org/10.1016/j.jsb.2008.12.008",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Einstein-from-noise alignment demonstration",
+        "status": "corrected",
+        "note": "PMC2740748 full text Fig2: 1000 Gaussian-noise images aligned/averaged against Einstein. Original chapter conflated selection and alignment; now gives general bias demonstration without fabricated combined protocol."
+      }
+    ]
+  },
+  {
+    "key": "ref-chen-2013-high",
+    "authors": "S. Chen, G. McMullan, A. R. Faruqi, G. N. Murshudov, J. M. Short, S. H. W. Scheres, R. Henderson",
+    "year": 2013,
+    "title": "High-resolution noise substitution to measure overfitting and validate resolution in 3D structure determination by single particle electron cryomicroscopy",
+    "container": "Ultramicroscopy",
+    "volume": "135",
+    "issue": "",
+    "pages": "24-35",
+    "doi": "10.1016/j.ultramic.2013.06.004",
+    "url": "https://doi.org/10.1016/j.ultramic.2013.06.004",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Noise substitution and mask-corrected FSC",
+        "status": "corrected",
+        "note": "PMC3834153 full text confirms overfitting test and mask artefact measurement. Separated particle-level rerun from half-map phase randomisation; retained (FSCobs-FSCrand)/(1-FSCrand)."
+      }
+    ]
+  },
+  {
+    "key": "ref-kucukelbir-2014-quantifying",
+    "authors": "A. Kucukelbir, F. J. Sigworth, H. D. Tagare",
+    "year": 2014,
+    "title": "Quantifying the local resolution of cryo-EM density maps",
+    "container": "Nature Methods",
+    "volume": "11",
+    "issue": "1",
+    "pages": "63-65",
+    "doi": "10.1038/nmeth.2727",
+    "url": "https://doi.org/10.1038/nmeth.2727",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "ResMap local sinusoid likelihood-ratio test",
+        "status": "confirmed",
+        "note": "PMC3903095 full text confirms per-voxel sinusoidal feature test. Year 2014 from Crossref printed volume11 issue1, despite online 2013 date."
+      }
+    ]
+  },
+  {
+    "key": "ref-cardone-2013-number",
+    "authors": "G. Cardone, J. B. Heymann, A. C. Steven",
+    "year": 2013,
+    "title": "One number does not fit all: Mapping local variations in resolution in cryo-EM reconstructions",
+    "container": "Journal of Structural Biology",
+    "volume": "184",
+    "issue": "2",
+    "pages": "226-236",
+    "doi": "10.1016/j.jsb.2013.08.002",
+    "url": "https://doi.org/10.1016/j.jsb.2013.08.002",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "blocres local-window FSC",
+        "status": "confirmed",
+        "note": "Europe PMC abstract and PMC3837392 full text confirm windowed local resolution estimator. Removed universal 20–30 A window setting."
+      }
+    ]
+  },
+  {
+    "key": "ref-naydenova-2017-measuring",
+    "authors": "K. Naydenova, C. J. Russo",
+    "year": 2017,
+    "title": "Measuring the effects of particle orientation to improve the efficiency of electron cryomicroscopy",
+    "container": "Nature Communications",
+    "volume": "8",
+    "issue": "1",
+    "pages": "629",
+    "doi": "10.1038/s41467-017-00782-3",
+    "url": "https://doi.org/10.1038/s41467-017-00782-3",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Orientation efficiency from point-spread function",
+        "status": "corrected",
+        "note": "PMC5607000 full text confirms PSF-based orientation efficiency; removed unsupported universal E<.5 visibility cutoff and over-simple endpoint assertions."
+      }
+    ]
+  },
+  {
+    "key": "ref-jakobi-2017-model",
+    "authors": "A. J. Jakobi, M. Wilmanns, C. Sachse",
+    "year": 2017,
+    "title": "Model-based local density sharpening of cryo-EM maps",
+    "container": "eLife",
+    "volume": "6",
+    "issue": "",
+    "pages": "e27131",
+    "doi": "10.7554/elife.27131",
+    "url": "https://doi.org/10.7554/elife.27131",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "LocScale local model-based amplitude scaling",
+        "status": "corrected",
+        "note": "Crossref/Europe PMC abstract explicitly specifies radially averaged amplitude scaling from windowed reference model; corrected local-B-factor-only description."
+      }
+    ]
+  },
+  {
+    "key": "ref-brown-2015-tools",
+    "authors": "A. Brown, F. Long, R. A. Nicholls, J. Toots, P. Emsley, G. Murshudov",
+    "year": 2015,
+    "title": "Tools for macromolecular model building and refinement into electron cryo-microscopy reconstructions",
+    "container": "Acta Crystallographica Section D Biological Crystallography",
+    "volume": "71",
+    "issue": "1",
+    "pages": "136-153",
+    "doi": "10.1107/s1399004714021683",
+    "url": "https://doi.org/10.1107/s1399004714021683",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Atomic model cross-validation against independent half-maps",
+        "status": "corrected",
+        "note": "PMC4304694 full text describes FSCwork/FSCtest, independent coordinate perturbation/refinement and divergence as overfit diagnostic. Removed exact curve equality and direct quantitative-error claim."
+      }
+    ]
+  },
+  {
+    "key": "ref-barad-2015-emringer",
+    "authors": "B. A. Barad, N. Echols, R. Y. R. Wang, Y. Cheng, F. DiMaio, P. D. Adams, J. S. Fraser",
+    "year": 2015,
+    "title": "EMRinger: side chain–directed model and map validation for 3D cryo-electron microscopy",
+    "container": "Nature Methods",
+    "volume": "12",
+    "issue": "10",
+    "pages": "943-946",
+    "doi": "10.1038/nmeth.3541",
+    "url": "https://doi.org/10.1038/nmeth.3541",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "EMRinger side-chain peak enrichment diagnoses backbone placement",
+        "status": "corrected",
+        "note": "PMC4589481 full text explicitly explains dependence on N,Calpha,Cbeta positions, independent of modelled side-chain angle. Corrected backbone-independent assertion and removed universal score>1 at3A threshold."
+      }
+    ]
+  },
+  {
+    "key": "ref-pintilie-2020-measurement",
+    "authors": "G. Pintilie, K. Zhang, Z. Su, S. Li, M. F. Schmid, W. Chiu",
+    "year": 2020,
+    "title": "Measurement of atom resolvability in cryo-EM maps with Q-scores",
+    "container": "Nature Methods",
+    "volume": "17",
+    "issue": "3",
+    "pages": "328-334",
+    "doi": "10.1038/s41592-020-0731-1",
+    "url": "https://doi.org/10.1038/s41592-020-0731-1",
+    "type": "article",
+    "citedIn": [
+      "ch09"
+    ],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Q-score compares atomic radial map profile to Gaussian and depends on resolution",
+        "status": "confirmed",
+        "note": "PMC7446556 full text Eq6 confirms normalised correlation and fixed reference Gaussian; average Q correlates with resolution."
+      }
+    ]
+  },
+  {
+    "key": "ref-thon-1966-notizen",
+    "authors": "F. Thon",
+    "year": 1966,
+    "title": "Notizen: Zur Defokussierungsabhängigkeit des Phasenkontrastes bei der elektronenmikroskopischen Abbildung",
+    "container": "Zeitschrift für Naturforschung A",
+    "volume": "21",
+    "issue": "4",
+    "pages": "476-478",
+    "doi": "10.1515/zna-1966-0417",
+    "url": "https://doi.org/10.1515/zna-1966-0417",
+    "type": "article",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "Thon (1966) attribution for rings",
+        "status": "unverifiable",
+        "note": "REMOVED: Original full text inaccessible through publisher; metadata verified. Historical citation removed; CTF rings described by verified CTFFIND4 source; name also appears in source book foerster-ch01.txt."
+      }
+    ]
+  },
+  {
+    "key": "ref-baker-2010-radiation",
+    "authors": "L. A. Baker, J. L. Rubinstein",
+    "year": 2010,
+    "title": "Radiation Damage in Electron Cryomicroscopy",
+    "container": "Methods in Enzymology",
+    "volume": "481",
+    "issue": "",
+    "pages": "371-388",
+    "doi": "10.1016/s0076-6879(10)81015-8",
+    "url": "https://doi.org/10.1016/s0076-6879(10)81015-8",
+    "type": "chapter",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Baker & Rubinstein analysis of optimal exposure",
+        "status": "unverifiable",
+        "note": "REMOVED: Bibliography supplemented from Europe PMC: Baker LA, Rubinstein JL, Methods Enzymology481 pp371–388. Specific formula not settled by available abstract; attribution replaced by Grant & Grigorieff and explicit derivation."
+      }
+    ]
+  },
+  {
+    "key": "ref-amunts-2014-structure",
+    "authors": "A. Amunts, A. Brown, X. c. Bai, J. L. Llácer, T. Hussain, P. Emsley, F. Long, G. Murshudov, S. H. W. Scheres, V. Ramakrishnan",
+    "year": 2014,
+    "title": "Structure of the Yeast Mitochondrial Large Ribosomal Subunit",
+    "container": "Science",
+    "volume": "343",
+    "issue": "6178",
+    "pages": "1485-1489",
+    "doi": "10.1126/science.1249410",
+    "url": "https://doi.org/10.1126/science.1249410",
+    "type": "article",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Amunts et al. (2014) half-map cross-validation",
+        "status": "unverifiable",
+        "note": "REMOVED: Main full text reached, but method is in supplementary material. Brown2015 explicitly describes the test and cites Amunts; removed redundant Amunts citation rather than claim direct verification."
+      }
+    ]
+  },
+  {
+    "key": "ref-tegunov-2021-multi",
+    "authors": "D. Tegunov, L. Xue, C. Dienemann, P. Cramer, J. Mahamid",
+    "year": 2021,
+    "title": "Multi-particle cryo-EM refinement with M visualizes ribosome-antibiotic complex at 3.5 Å in cells",
+    "container": "Nature Methods",
+    "volume": "18",
+    "issue": "2",
+    "pages": "186-193",
+    "doi": "10.1038/s41592-020-01054-7",
+    "url": "https://doi.org/10.1038/s41592-020-01054-7",
+    "type": "article",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "M per-particle tomography defocus example",
+        "status": "unverifiable",
+        "note": "REMOVED: Metadata and abstract verified; particular defocus implementation not established by abstract. Removed blanket software list in favour of RELION4 tomography whose abstract explicitly states individual particle defoci."
+      }
+    ]
+  },
+  {
+    "key": "ref-himes-2018-emclarity",
+    "authors": "B. A. Himes, P. Zhang",
+    "year": 2018,
+    "title": "emClarity: software for high-resolution cryo-electron tomography and subtomogram averaging",
+    "container": "Nature Methods",
+    "volume": "15",
+    "issue": "11",
+    "pages": "955-961",
+    "doi": "10.1038/s41592-018-0167-z",
+    "url": "https://doi.org/10.1038/s41592-018-0167-z",
+    "type": "article",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch06",
+        "claim": "emClarity per-particle tomography defocus example",
+        "status": "unverifiable",
+        "note": "REMOVED: Metadata and abstract verified; particular defocus implementation not established by abstract. Removed blanket software list in favour of documented RELION4 tomography example."
+      }
+    ]
+  },
+  {
+    "key": "ref-wadell-1935-volume",
+    "authors": "H. Wadell",
+    "year": 1935,
+    "title": "Volume, Shape, and Roundness of Quartz Particles",
+    "container": "The Journal of Geology",
+    "volume": "43",
+    "issue": "3",
+    "pages": "250-280",
+    "doi": "10.1086/624298",
+    "url": "https://doi.org/10.1086/624298",
+    "type": "article",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch09",
+        "claim": "Wadell named sphericity result",
+        "status": "unverifiable",
+        "note": "REMOVED: Crossref metadata verified; original full text not reached. Removed historical attribution; geometric formula derived as sphere area/actual area and application sourced to Tan2017 full text."
+      }
+    ]
+  },
+  {
+    "key": "ref-punjani-2023-dflex",
+    "authors": "A. Punjani, D. J. Fleet",
+    "year": 2023,
+    "title": "3DFlex: determining structure and motion of flexible proteins from cryo-EM",
+    "container": "Nature Methods",
+    "volume": "20",
+    "issue": "6",
+    "pages": "860-870",
+    "doi": "10.1038/s41592-023-01853-8",
+    "url": "https://doi.org/10.1038/s41592-023-01853-8",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "3DFlex structure and motion of flexible proteins",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text verifies the flexible-refinement method."
+      }
+    ]
+  },
+  {
+    "key": "ref-punjani-2021-variability",
+    "authors": "A. Punjani, D. J. Fleet",
+    "year": 2021,
+    "title": "3D variability analysis: Resolving continuous flexibility and discrete heterogeneity from single particle cryo-EM",
+    "container": "Journal of Structural Biology",
+    "volume": "213",
+    "issue": "2",
+    "pages": "107702",
+    "doi": "10.1016/j.jsb.2021.107702",
+    "url": "https://doi.org/10.1016/j.jsb.2021.107702",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "3D variability analysis for continuous/discrete heterogeneity",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies these uses."
+      }
+    ]
+  },
+  {
+    "key": "ref-allegretti-2020-cell",
+    "authors": "M. Allegretti, C. E. Zimmerli, V. Rantos, F. Wilfling, P. Ronchi, H. K. H. Fung, C. W. Lee, W. Hagen, B. Turoňová, K. Karius, et al.",
+    "year": 2020,
+    "title": "In-cell architecture of the nuclear pore and snapshots of its turnover",
+    "container": "Nature",
+    "volume": "586",
+    "issue": "7831",
+    "pages": "796-800",
+    "doi": "10.1038/s41586-020-2670-5",
+    "url": "https://doi.org/10.1038/s41586-020-2670-5",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Species in the in-cell nuclear-pore study",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract specifies Saccharomyces cerevisiae, not Chlamydomonas. Corrected species and removed conflated attributions."
+      }
+    ]
+  },
+  {
+    "key": "ref-lander-2009-appion",
+    "authors": "G. C. Lander, S. M. Stagg, N. R. Voss, A. Cheng, D. Fellmann, J. Pulokas, C. Yoshioka, C. Irving, A. Mulder, P. W. Lau, et al.",
+    "year": 2009,
+    "title": "Appion: An integrated, database-driven pipeline to facilitate EM image processing",
+    "container": "Journal of Structural Biology",
+    "volume": "166",
+    "issue": "1",
+    "pages": "95-102",
+    "doi": "10.1016/j.jsb.2009.01.002",
+    "url": "https://doi.org/10.1016/j.jsb.2009.01.002",
+    "type": "article",
+    "citedIn": [
+      "ch14"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "Appion database-driven image-processing pipeline",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies the processing pipeline and integration with acquisition metadata."
+      }
+    ]
+  },
+  {
+    "key": "ref-basler-2012-type",
+    "authors": "M. Basler, M. Pilhofer, G. P. Henderson, G. J. Jensen, J. J. Mekalanos",
+    "year": 2012,
+    "title": "Type VI secretion requires a dynamic contractile phage tail-like structure",
+    "container": "Nature",
+    "volume": "483",
+    "issue": "7388",
+    "pages": "182-186",
+    "doi": "10.1038/nature10846",
+    "url": "https://doi.org/10.1038/nature10846",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Type VI secretion sheath conformations in Vibrio cholerae",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract distinguishes time-lapse live fluorescence from whole-cell cryo-ET of extended/contracted sheaths. Replaced mid-contraction in living cells and removed unrelated uncited injectisome/flagellar claims from this example."
+      }
+    ]
+  },
+  {
+    "key": "ref-chen-2013-high",
+    "authors": "S. Chen, G. McMullan, A. R. Faruqi, G. N. Murshudov, J. M. Short, S. H. W. Scheres, R. Henderson",
+    "year": 2013,
+    "title": "High-resolution noise substitution to measure overfitting and validate resolution in 3D structure determination by single particle electron cryomicroscopy",
+    "container": "Ultramicroscopy",
+    "volume": "135",
+    "issue": "",
+    "pages": "24-35",
+    "doi": "10.1016/j.ultramic.2013.06.004",
+    "url": "https://doi.org/10.1016/j.ultramic.2013.06.004",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "High-resolution noise substitution to diagnose overfitting and masking artefacts",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text support noise substitution, half-map phase randomisation and estimating mask-induced correlation."
+      }
+    ]
+  },
+  {
+    "key": "ref-chen-2019-eliminating",
+    "authors": "J. Chen, A. J. Noble, J. Y. Kang, S. A. Darst",
+    "year": 2019,
+    "title": "Eliminating effects of particle adsorption to the air/water interface in single-particle cryo-electron microscopy: Bacterial RNA polymerase and CHAPSO",
+    "container": "Journal of Structural Biology: X",
+    "volume": "1",
+    "issue": "",
+    "pages": "100005",
+    "doi": "10.1016/j.yjsbx.2019.100005",
+    "url": "https://doi.org/10.1016/j.yjsbx.2019.100005",
+    "type": "article",
+    "citedIn": [
+      "ch13"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "CHAPSO improves orientation distribution",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Title/full text identify bacterial RNA polymerase, not membrane-protein work. Corrected the example system."
+      }
+    ]
+  },
+  {
+    "key": "ref-crowther-1970-reconstruction",
+    "authors": "R. A. Crowther, D. J. DeRosier, A. Klug",
+    "year": 1970,
+    "title": "The reconstruction of a three-dimensional structure from projections and its application to electron microscopy",
+    "container": "Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences",
+    "volume": "317",
+    "issue": "1530",
+    "pages": "319-340",
+    "doi": "10.1098/rspa.1970.0119",
+    "url": "https://doi.org/10.1098/rspa.1970.0119",
+    "type": "article",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Angular-sampling criterion d≈DΔα=πD/N",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Crossref abstract describes determining the required number of views from object size and resolution. The chapter independently derives the stated approximation from slice separation and Fourier spacing."
+      }
+    ]
+  },
+  {
+    "key": "ref-buchholz-2019-cryo",
+    "authors": "T. O. Buchholz, M. Jordan, G. Pigino, F. Jug",
+    "year": 2019,
+    "title": "Cryo-CARE: Content-Aware Image Restoration for Cryo-Transmission Electron Microscopy Data",
+    "container": "2019 IEEE 16th International Symposium on Biomedical Imaging (ISBI 2019)",
+    "volume": "",
+    "issue": "",
+    "pages": "502-506",
+    "doi": "10.1109/isbi.2019.8759519",
+    "url": "https://doi.org/10.1109/isbi.2019.8759519",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "cryoCARE denoising from independently noisy observations",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Crossref proceedings record verified (2019, pp. 502–506); author manuscript arXiv:1810.05420 Methods describes even/odd movie-frame sums and independent tomographic training pairs. https://arxiv.org/pdf/1810.05420"
+      },
+      {
+        "chapter": "ch16",
+        "claim": "cryoCARE denoising from independently noisy observations",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Crossref proceedings record verified (2019, pp. 502–506); author manuscript arXiv:1810.05420 Methods describes even/odd movie-frame sums and independent tomographic training pairs. https://arxiv.org/pdf/1810.05420"
+      }
+    ]
+  },
+  {
+    "key": "ref-wagner-2019-sphire",
+    "authors": "T. Wagner, F. Merino, M. Stabrin, T. Moriya, C. Antoni, A. Apelbaum, P. Hagel, O. Sitsel, T. Raisch, D. Prumbaum, et al.",
+    "year": 2019,
+    "title": "SPHIRE-crYOLO is a fast and accurate fully automated particle picker for cryo-EM",
+    "container": "Communications Biology",
+    "volume": "2",
+    "issue": "1",
+    "pages": "218",
+    "doi": "10.1038/s42003-019-0437-z",
+    "url": "https://doi.org/10.1038/s42003-019-0437-z",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "crYOLO neural particle picking",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text supports automated neural particle picking in micrographs. The unsupported reference to a 3D mode was removed from ch11 rather than attributing it to the 2019 paper."
+      }
+    ]
+  },
+  {
+    "key": "ref-rohou-2015-ctffind",
+    "authors": "A. Rohou, N. Grigorieff",
+    "year": 2015,
+    "title": "CTFFIND4: Fast and accurate defocus estimation from electron micrographs",
+    "container": "Journal of Structural Biology",
+    "volume": "192",
+    "issue": "2",
+    "pages": "216-221",
+    "doi": "10.1016/j.jsb.2015.08.008",
+    "url": "https://doi.org/10.1016/j.jsb.2015.08.008",
+    "type": "article",
+    "citedIn": [
+      "ch14",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "CTFFIND4 defocus estimation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies defocus estimation from micrographs. Unsupported CTFFIND4 tilt-aware-mode claims were removed from ch10/ch16, which now cite CTFPLOTTER/Warp instead."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "CTFFIND4 defocus estimation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies defocus estimation from micrographs. Unsupported CTFFIND4 tilt-aware-mode claims were removed from ch10/ch16, which now cite CTFPLOTTER/Warp instead."
+      }
+    ]
+  },
+  {
+    "key": "ref-xiong-2009-determination",
+    "authors": "Q. Xiong, M. K. Morphew, C. L. Schwartz, A. H. Hoenger, D. N. Mastronarde",
+    "year": 2009,
+    "title": "CTF determination and correction for low dose tomographic tilt series",
+    "container": "Journal of Structural Biology",
+    "volume": "168",
+    "issue": "3",
+    "pages": "378-387",
+    "doi": "10.1016/j.jsb.2009.08.016",
+    "url": "https://doi.org/10.1016/j.jsb.2009.08.016",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "CTFPLOTTER estimates tilted-image CTFs with defocus gradients",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes periodogram averaging and shifting spectra from differently defocused regions."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "CTFPLOTTER estimates tilted-image CTFs with defocus gradients",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes periodogram averaging and shifting spectra from differently defocused regions."
+      }
+    ]
+  },
+  {
+    "key": "ref-deteresatrueba-2023-convolutional",
+    "authors": "I. de Teresa-Trueba, S. K. Goetz, A. Mattausch, F. Stojanovska, C. E. Zimmerli, M. Toro-Nahuelpan, D. W. C. Cheng, F. Tollervey, C. Pape, M. Beck, et al.",
+    "year": 2023,
+    "title": "Convolutional networks for supervised mining of molecular patterns within cellular context",
+    "container": "Nature Methods",
+    "volume": "20",
+    "issue": "2",
+    "pages": "284-294",
+    "doi": "10.1038/s41592-022-01746-2",
+    "url": "https://doi.org/10.1038/s41592-022-01746-2",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "DeePiCt supervised segmentation and molecular localisation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe supervised molecular localisation and contextual segmentation."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "DeePiCt supervised segmentation and molecular localisation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe supervised molecular localisation and contextual segmentation."
+      }
+    ]
+  },
+  {
+    "key": "ref-schwab-2024-dynamight",
+    "authors": "J. Schwab, D. Kimanius, A. Burt, T. Dendooven, S. H. W. Scheres",
+    "year": 2024,
+    "title": "DynaMight: estimating molecular motions with improved reconstruction from cryo-EM images",
+    "container": "Nature Methods",
+    "volume": "21",
+    "issue": "10",
+    "pages": "1855-1862",
+    "doi": "10.1038/s41592-024-02377-5",
+    "url": "https://doi.org/10.1038/s41592-024-02377-5",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "DynaMight molecular-motion estimation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text verifies motion estimation from cryo-EM images; linked at its pipeline job."
+      }
+    ]
+  },
+  {
+    "key": "ref-eisenstein-2023-parallel",
+    "authors": "F. Eisenstein, H. Yanagisawa, H. Kashihara, M. Kikkawa, S. Tsukita, R. Danev",
+    "year": 2023,
+    "title": "Parallel cryo electron tomography on in situ lamellae",
+    "container": "Nature Methods",
+    "volume": "20",
+    "issue": "1",
+    "pages": "131-138",
+    "doi": "10.1038/s41592-022-01690-1",
+    "url": "https://doi.org/10.1038/s41592-022-01690-1",
+    "type": "article",
+    "citedIn": [
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch16",
+        "claim": "PACE-tomo uses a geometric specimen model and parallel image-shift acquisition",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly describes geometric modelling and parallel recording; publication issue is 2023 (online December 2022). No unsupported paper-specific throughput number was added."
+      }
+    ]
+  },
+  {
+    "key": "ref-chen-2017-convolutional",
+    "authors": "M. Chen, W. Dai, S. Y. Sun, D. Jonasch, C. Y. He, M. F. Schmid, W. Chiu, S. J. Ludtke",
+    "year": 2017,
+    "title": "Convolutional neural networks for automated annotation of cellular cryo-electron tomograms",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "10",
+    "pages": "983-985",
+    "doi": "10.1038/nmeth.4405",
+    "url": "https://doi.org/10.1038/nmeth.4405",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "EMAN2 convolutional-network annotation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text explicitly describe automated annotation of cellular tomograms."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "EMAN2 convolutional-network annotation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text explicitly describe automated annotation of cellular tomograms."
+      }
+    ]
+  },
+  {
+    "key": "ref-forster-2010-visual",
+    "authors": "F. Förster, B. G. Han, M. Beck",
+    "year": 2010,
+    "title": "Visual Proteomics",
+    "container": "Methods in Enzymology",
+    "volume": "483",
+    "issue": "",
+    "pages": "215-243",
+    "doi": "10.1016/s0076-6879(10)83011-3",
+    "url": "https://doi.org/10.1016/s0076-6879(10)83011-3",
+    "type": "chapter",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Visual proteomics by positional and angular template searches",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Europe PMC abstract explicitly describes volume-wide cross-correlation template searches. Volume 483 and pp. 215–243 are supplied by its indexed record where Crossref omits volume."
+      }
+    ]
+  },
+  {
+    "key": "ref-frangakis-2002-identification",
+    "authors": "A. S. Frangakis, J. Böhm, F. Förster, S. Nickell, D. Nicastro, D. Typke, R. Hegerl, W. Baumeister",
+    "year": 2002,
+    "title": "Identification of macromolecular complexes in cryoelectron tomograms of phantom cells",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "99",
+    "issue": "22",
+    "pages": "14153-14158",
+    "doi": "10.1073/pnas.172520299",
+    "url": "https://doi.org/10.1073/pnas.172520299",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Template matching in cryoelectron tomograms",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract identifies the automated nonlinear cross-correlation template-matching algorithm in phantom cells."
+      }
+    ]
+  },
+  {
+    "key": "ref-zhang-2016-gctf",
+    "authors": "K. Zhang",
+    "year": 2016,
+    "title": "Gctf: Real-time CTF determination and correction",
+    "container": "Journal of Structural Biology",
+    "volume": "193",
+    "issue": "1",
+    "pages": "1-12",
+    "doi": "10.1016/j.jsb.2015.11.003",
+    "url": "https://doi.org/10.1016/j.jsb.2015.11.003",
+    "type": "article",
+    "citedIn": [
+      "ch14",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "Gctf CTF determination",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies fast CTF determination and local refinement."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "Gctf CTF determination",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies fast CTF determination and local refinement."
+      }
+    ]
+  },
+  {
+    "key": "ref-grant-2015-measuring",
+    "authors": "T. Grant, N. Grigorieff",
+    "year": 2015,
+    "title": "Measuring the optimal exposure for single particle cryo-EM using a 2.6 Å reconstruction of rotavirus VP6",
+    "container": "eLife",
+    "volume": "4",
+    "issue": "",
+    "pages": "e06980",
+    "doi": "10.7554/elife.06980",
+    "url": "https://doi.org/10.7554/elife.06980",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Critical exposure Ne(k)=0.245 k^-1.665 +2.81 at 300 kV; exponential attenuation",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text Eq. 3 gives all three fitted coefficients. At 3.5 Å the stated expression gives 4.782 e-/Å² (rounded 4.8). Removed wording implying a hard sub-5 Å dose cutoff; exponential loss is continuous."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "Critical exposure Ne(k)=0.245 k^-1.665 +2.81 at 300 kV; exponential attenuation",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text Eq. 3 gives all three fitted coefficients. At 3.5 Å the stated expression gives 4.782 e-/Å² (rounded 4.8). Removed wording implying a hard sub-5 Å dose cutoff; exponential loss is continuous."
+      }
+    ]
+  },
+  {
+    "key": "ref-grimm-1996-determination",
+    "authors": "R. Grimm, D. Typke, M. Bärmann, W. Baumeister",
+    "year": 1996,
+    "title": "Determination of the inelastic mean free path in ice by examination of tilted vesicles and automated most probable loss imaging",
+    "container": "Ultramicroscopy",
+    "volume": "63",
+    "issue": "3-4",
+    "pages": "169-179",
+    "doi": "10.1016/0304-3991(96)00035-6",
+    "url": "https://doi.org/10.1016/0304-3991(96)00035-6",
+    "type": "article",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Ice inelastic mean free path and accelerating voltage",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract reports 203 ± 33 nm at 120 kV. Removed its use as support for a 300 kV calibration and the unsupported 200 kV percentage."
+      }
+    ]
+  },
+  {
+    "key": "ref-hagen-2017-implementation",
+    "authors": "W. J. H. Hagen, W. Wan, J. A. G. Briggs",
+    "year": 2017,
+    "title": "Implementation of a cryo-electron tomography tilt-scheme optimized for high resolution subtomogram averaging",
+    "container": "Journal of Structural Biology",
+    "volume": "197",
+    "issue": "2",
+    "pages": "191-198",
+    "doi": "10.1016/j.jsb.2016.06.007",
+    "url": "https://doi.org/10.1016/j.jsb.2016.06.007",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Dose-symmetric acquisition reserves low tilts for low accumulated dose",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text describes the dose-symmetric scheme and its high-resolution advantage."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "Dose-symmetric acquisition reserves low tilts for low accumulated dose",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text describes the dose-symmetric scheme and its high-resolution advantage."
+      }
+    ]
+  },
+  {
+    "key": "ref-henderson-2013-avoiding",
+    "authors": "R. Henderson",
+    "year": 2013,
+    "title": "Avoiding the pitfalls of single particle cryo-electron microscopy: Einstein from noise",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "18037-18041",
+    "doi": "10.1073/pnas.1314449110",
+    "url": "https://doi.org/10.1073/pnas.1314449110",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch15",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Einstein-from-noise/reference-selection bias",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly states that cross-correlation selection from noise can generate maps resembling the selecting model. Historical demonstration wording softened to discussed by Henderson, not claimed as his original discovery."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "Einstein-from-noise/reference-selection bias",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly states that cross-correlation selection from noise can generate maps resembling the selecting model. Historical demonstration wording softened to discussed by Henderson, not claimed as his original discovery."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "Einstein-from-noise/reference-selection bias",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly states that cross-correlation selection from noise can generate maps resembling the selecting model. Historical demonstration wording softened to discussed by Henderson, not claimed as his original discovery."
+      }
+    ]
+  },
+  {
+    "key": "ref-himes-2018-emclarity",
+    "authors": "B. A. Himes, P. Zhang",
+    "year": 2018,
+    "title": "emClarity: software for high-resolution cryo-electron tomography and subtomogram averaging",
+    "container": "Nature Methods",
+    "volume": "15",
+    "issue": "11",
+    "pages": "955-961",
+    "doi": "10.1038/s41592-018-0167-z",
+    "url": "https://doi.org/10.1038/s41592-018-0167-z",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "emClarity iterative tilt-series refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe subtomograms as fiducial markers and iterative reconstruction. Removed the claim that emClarity simply discards tomograms and performs the same joint 2D optimisation as M."
+      },
+      {
+        "chapter": "ch11",
+        "claim": "emClarity iterative tilt-series refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe subtomograms as fiducial markers and iterative reconstruction. Removed the claim that emClarity simply discards tomograms and performs the same joint 2D optimisation as M."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "emClarity iterative tilt-series refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe subtomograms as fiducial markers and iterative reconstruction. Removed the claim that emClarity simply discards tomograms and performs the same joint 2D optimisation as M."
+      }
+    ]
+  },
+  {
+    "key": "ref-kremer-1996-computer",
+    "authors": "J. R. Kremer, D. N. Mastronarde, J. R. McIntosh",
+    "year": 1996,
+    "title": "Computer Visualization of Three-Dimensional Image Data Using IMOD",
+    "container": "Journal of Structural Biology",
+    "volume": "116",
+    "issue": "1",
+    "pages": "71-76",
+    "doi": "10.1006/jsbi.1996.0013",
+    "url": "https://doi.org/10.1006/jsbi.1996.0013",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "IMOD/3dmod visualisation and manual contouring",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes IMOD visualisation and model-based 3D image analysis."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "IMOD/3dmod visualisation and manual contouring",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes IMOD visualisation and model-based 3D image analysis."
+      }
+    ]
+  },
+  {
+    "key": "ref-mastronarde-2017-automated",
+    "authors": "D. N. Mastronarde, S. R. Held",
+    "year": 2017,
+    "title": "Automated tilt series alignment and tomographic reconstruction in IMOD",
+    "container": "Journal of Structural Biology",
+    "volume": "197",
+    "issue": "2",
+    "pages": "102-113",
+    "doi": "10.1016/j.jsb.2016.07.011",
+    "url": "https://doi.org/10.1016/j.jsb.2016.07.011",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "IMOD automated tilt-series alignment and reconstruction",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes automated alignment/reconstruction, robust fitting and SIRT-like filtering; software cited at alignment/reconstruction uses."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "IMOD automated tilt-series alignment and reconstruction",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes automated alignment/reconstruction, robust fitting and SIRT-like filtering; software cited at alignment/reconstruction uses."
+      }
+    ]
+  },
+  {
+    "key": "ref-liu-2022-isotropic",
+    "authors": "Y. T. Liu, H. Zhang, H. Wang, C. L. Tao, G. Q. Bi, Z. H. Zhou",
+    "year": 2022,
+    "title": "Isotropic reconstruction for electron tomography with deep learning",
+    "container": "Nature Communications",
+    "volume": "13",
+    "issue": "1",
+    "pages": "6482",
+    "doi": "10.1038/s41467-022-33957-8",
+    "url": "https://doi.org/10.1038/s41467-022-33957-8",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "IsoNet learns missing-wedge restoration from tomograms",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text documents self-supervised missing-wedge restoration. The chapter correctly distinguishes predicted missing information from measured Fourier data."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "IsoNet learns missing-wedge restoration from tomograms",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text documents self-supervised missing-wedge restoration. The chapter correctly distinguishes predicted missing information from measured Fourier data."
+      }
+    ]
+  },
+  {
+    "key": "ref-kastner-2008-grafix",
+    "authors": "B. Kastner, N. Fischer, M. M. Golas, B. Sander, P. Dube, D. Boehringer, K. Hartmuth, J. Deckert, F. Hauer, E. Wolf, et al.",
+    "year": 2008,
+    "title": "GraFix: sample preparation for single-particle electron cryomicroscopy",
+    "container": "Nature Methods",
+    "volume": "5",
+    "issue": "1",
+    "pages": "53-55",
+    "doi": "10.1038/nmeth1139",
+    "url": "https://doi.org/10.1038/nmeth1139",
+    "type": "article",
+    "citedIn": [
+      "ch12"
+    ],
+    "checks": [
+      {
+        "chapter": "ch12",
+        "claim": "GraFix gradient centrifugation with increasing fixative",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract confirms stabilisation during a glycerol gradient containing increasing chemical fixation reagent. Removed an unsourced universal 10–30% gradient range. Citation uses 2008 issue year; online publication was December 2007."
+      }
+    ]
+  },
+  {
+    "key": "ref-ke-2020-structures",
+    "authors": "Z. Ke, J. Oton, K. Qu, M. Cortese, V. Zila, L. McKeane, T. Nakane, J. Zivanov, C. J. Neufeldt, B. Cerikan, et al.",
+    "year": 2020,
+    "title": "Structures and distributions of SARS-CoV-2 spike proteins on intact virions",
+    "container": "Nature",
+    "volume": "588",
+    "issue": "7838",
+    "pages": "498-502",
+    "doi": "10.1038/s41586-020-2665-2",
+    "url": "https://doi.org/10.1038/s41586-020-2665-2",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "SARS-CoV-2 spike proteins on intact virions",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies intact-virion structural analysis and conformational variability. Paired with Turoňová for stalk hinges, rather than attributing every detail to both studies."
+      }
+    ]
+  },
+  {
+    "key": "ref-suloway-2005-automated",
+    "authors": "C. Suloway, J. Pulokas, D. Fellmann, A. Cheng, F. Guerra, J. Quispe, S. Stagg, C. S. Potter, B. Carragher",
+    "year": 2005,
+    "title": "Automated molecular microscopy: The new Leginon system",
+    "container": "Journal of Structural Biology",
+    "volume": "151",
+    "issue": "1",
+    "pages": "41-60",
+    "doi": "10.1016/j.jsb.2005.03.010",
+    "url": "https://doi.org/10.1016/j.jsb.2005.03.010",
+    "type": "article",
+    "citedIn": [
+      "ch14"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "Leginon automated microscopy",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies acquisition automation and flexible application configuration."
+      }
+    ]
+  },
+  {
+    "key": "ref-mahamid-2016-visualizing",
+    "authors": "J. Mahamid, S. Pfeffer, M. Schaffer, E. Villa, R. Danev, L. Kuhn Cuellar, F. Förster, A. A. Hyman, J. M. Plitzko, W. Baumeister",
+    "year": 2016,
+    "title": "Visualizing the molecular sociology at the HeLa cell nuclear periphery",
+    "container": "Science",
+    "volume": "351",
+    "issue": "6276",
+    "pages": "969-972",
+    "doi": "10.1126/science.aad8857",
+    "url": "https://doi.org/10.1126/science.aad8857",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "HeLa nuclear periphery and native ribosome organisation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract confirms HeLa nuclear-periphery cryo-ET and ribosome averaging/classification. Removed assertion that any failure to reach sub-nanometre cellular ribosomes necessarily diagnoses a bad pipeline."
+      }
+    ]
+  },
+  {
+    "key": "ref-weber-2026-simplified",
+    "authors": "M. S. Weber, T. Epprecht, C. Bousquet, J. Xu, G. L. Weiss",
+    "year": 2026,
+    "title": "A simplified high-pressure freezing workflow in Autogrids",
+    "container": "Structure",
+    "volume": "",
+    "issue": "",
+    "pages": "S0969-2126(26)00324-2",
+    "doi": "10.1016/j.str.2026.10.006",
+    "url": "https://doi.org/10.1016/j.str.2026.10.006",
+    "type": "article",
+    "citedIn": [
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch16",
+        "claim": "EMD-57666 identity, resolution and primary citation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. EMDB API entry title: In-situ structure of the 80S yeast ribosome frozen in HPF Autogrid Planchettes Reported resolution 8.8 Å. Primary DOI 10.1016/j.str.2026.10.006. https://www.ebi.ac.uk/emdb/api/entry/EMD-57666 Primary paper is advance-online: Crossref does not yet supply volume/issue/pages; Europe PMC supplies article identifier S0969-2126(26)00324-2."
+      }
+    ]
+  },
+  {
+    "key": "ref-gao-2026-structures",
+    "authors": "Y. H. Gao, Y. Z. Huang, Z. X. Li, X. Y. Chen, C. Y. Shao, H. W. Li, B. Liu, F. Yang, M. R. Chen, M. L. Lu, et al.",
+    "year": 2026,
+    "title": "Structures of TRPV1 bound by hyperthermia-inducing analgesics",
+    "container": "Cell Reports",
+    "volume": "45",
+    "issue": "1",
+    "pages": "116765",
+    "doi": "10.1016/j.celrep.2025.116765",
+    "url": "https://doi.org/10.1016/j.celrep.2025.116765",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "EMD-65644 identity, resolution and primary citation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. EMDB API entry title: ratTRPV1 bound with antagonist AMG9810 Reported resolution 2.87 Å. Primary DOI 10.1016/j.celrep.2025.116765. https://www.ebi.ac.uk/emdb/api/entry/EMD-65644"
+      }
+    ]
+  },
+  {
+    "key": "ref-yang-2026-ultra",
+    "authors": "Q. Yang, X. Huang, C. Wu, Y. Zeng, X. Zhang",
+    "year": 2026,
+    "title": "Ultra-rapid cryo-EM data acquisition method enabled by continuous recording based beam image shift",
+    "container": "Nature Communications",
+    "volume": "17",
+    "issue": "1",
+    "pages": "7470",
+    "doi": "10.1038/s41467-026-74373-6",
+    "url": "https://doi.org/10.1038/s41467-026-74373-6",
+    "type": "article",
+    "citedIn": [
+      "ch14",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "EMD-68809 identity, resolution and primary citation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. EMDB API entry title: Cryo-EM structure of human apoferritin at 1.64 Angstrom resolution(using CR-BIS data collection on Falcon4i). Reported resolution 1.64 Å. Primary DOI 10.1038/s41467-026-74373-6. https://www.ebi.ac.uk/emdb/api/entry/EMD-68809"
+      },
+      {
+        "chapter": "ch15",
+        "claim": "EMD-68809 identity, resolution and primary citation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. EMDB API entry title: Cryo-EM structure of human apoferritin at 1.64 Angstrom resolution(using CR-BIS data collection on Falcon4i). Reported resolution 1.64 Å. Primary DOI 10.1038/s41467-026-74373-6. https://www.ebi.ac.uk/emdb/api/entry/EMD-68809"
+      }
+    ]
+  },
+  {
+    "key": "ref-lamm-2026-membrain",
+    "authors": "L. Lamm, S. Zufferey, H. Zhang, R. D. Righetto, F. Waltz, W. Wietrzynski, K. A. Yamauchi, A. Burt, Y. Liu, A. Martinez-Sanchez, et al.",
+    "year": 2026,
+    "title": "MemBrain v2: an end-to-end tool for the analysis of membranes in cryo-electron tomography",
+    "container": "Nature Methods",
+    "volume": "",
+    "issue": "",
+    "pages": "",
+    "doi": "10.1038/s41592-026-03178-8",
+    "url": "https://doi.org/10.1038/s41592-026-03178-8",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "MemBrain-seg membrane segmentation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Europe PMC abstract describes membrane segmentation in MemBrain v2. Crossref and Europe PMC currently list this as an advance-online Nature Methods paper without volume, issue or pagination; those fields are deliberately empty. Removed the unsupported assertion that it is the default method."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "MemBrain-seg membrane segmentation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Europe PMC abstract describes membrane segmentation in MemBrain v2. Crossref and Europe PMC currently list this as an advance-online Nature Methods paper without volume, issue or pagination; those fields are deliberately empty. Removed the unsupported assertion that it is the default method."
+      }
+    ]
+  },
+  {
+    "key": "ref-moebel-2021-deep",
+    "authors": "E. Moebel, A. Martinez-Sanchez, L. Lamm, R. D. Righetto, W. Wietrzynski, S. Albert, D. Larivière, E. Fourmentin, S. Pfeffer, J. Ortiz, et al.",
+    "year": 2021,
+    "title": "Deep learning improves macromolecule identification in 3D cellular cryo-electron tomograms",
+    "container": "Nature Methods",
+    "volume": "18",
+    "issue": "11",
+    "pages": "1386-1394",
+    "doi": "10.1038/s41592-021-01275-4",
+    "url": "https://doi.org/10.1038/s41592-021-01275-4",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "DeepFinder multi-class particle localisation and faster inference than template matching",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract supports both claims. Removed extension of the speed claim to every learned picker."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "DeepFinder multi-class particle localisation and faster inference than template matching",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract supports both claims. Removed extension of the speed claim to every learned picker."
+      }
+    ]
+  },
+  {
+    "key": "ref-mosalaganti-2022-based",
+    "authors": "S. Mosalaganti, A. Obarska-Kosinska, M. Siggel, R. Taniguchi, B. Turoňová, C. E. Zimmerli, K. Buczak, F. H. Schmidt, E. Margiotta, M. T. Mackmull, et al.",
+    "year": 2022,
+    "title": "AI-based structure prediction empowers integrative structural analysis of human nuclear pores",
+    "container": "Science",
+    "volume": "376",
+    "issue": "6598",
+    "pages": "eabm9506",
+    "doi": "10.1126/science.abm9506",
+    "url": "https://doi.org/10.1126/science.abm9506",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Integrative structure of human nuclear pores",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract supports human nuclear-pore structural analysis. Removed attribution of yeast energy-depletion experiments to this human study."
+      }
+    ]
+  },
+  {
+    "key": "ref-zheng-2017-motioncor",
+    "authors": "S. Q. Zheng, E. Palovcak, J. P. Armache, K. A. Verba, Y. Cheng, D. A. Agard",
+    "year": 2017,
+    "title": "MotionCor2: anisotropic correction of beam-induced motion for improved cryo-electron microscopy",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "4",
+    "pages": "331-332",
+    "doi": "10.1038/nmeth.4193",
+    "url": "https://doi.org/10.1038/nmeth.4193",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "MotionCor2 patch-based anisotropic motion correction",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Crossref record verifies authors/year/title/volume/pages; title identifies the anisotropic beam-induced-motion correction implementation named in the pipeline table."
+      }
+    ]
+  },
+  {
+    "key": "ref-nakane-2018-characterisation",
+    "authors": "T. Nakane, D. Kimanius, E. Lindahl, S. H. W. Scheres",
+    "year": 2018,
+    "title": "Characterisation of molecular motions in cryo-EM single-particle data by multi-body refinement in RELION",
+    "container": "eLife",
+    "volume": "7",
+    "issue": "",
+    "pages": "e36861",
+    "doi": "10.7554/elife.36861",
+    "url": "https://doi.org/10.7554/elife.36861",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "RELION multi-body refinement",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe multiple-body refinement and characterising continuous motions."
+      }
+    ]
+  },
+  {
+    "key": "ref-lehtinen-2018-noise",
+    "authors": "J. Lehtinen, J. Munkberg, J. Hasselgren, S. Laine, T. Karras, M. Aittala, T. Aila",
+    "year": 2018,
+    "title": "Noise2Noise: Learning Image Restoration without Clean Data",
+    "container": "Proceedings of the 35th International Conference on Machine Learning, PMLR",
+    "volume": "80",
+    "issue": "",
+    "pages": "2965-2974",
+    "doi": "",
+    "url": "https://proceedings.mlr.press/v80/lehtinen18a.html",
+    "type": "other",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "L2 training with conditionally zero-mean target noise preserves the expected optimum",
+        "status": "confirmed",
+        "note": "Primary PMLR proceedings page and PDF verified; section 2 gives the conditional-expectation argument. No DOI is assigned on the publisher record; DOI left empty rather than invented. https://proceedings.mlr.press/v80/lehtinen18a.html"
+      }
+    ]
+  },
+  {
+    "key": "ref-naydenova-2017-measuring",
+    "authors": "K. Naydenova, C. J. Russo",
+    "year": 2017,
+    "title": "Measuring the effects of particle orientation to improve the efficiency of electron cryomicroscopy",
+    "container": "Nature Communications",
+    "volume": "8",
+    "issue": "1",
+    "pages": "629",
+    "doi": "10.1038/s41467-017-00782-3",
+    "url": "https://doi.org/10.1038/s41467-017-00782-3",
+    "type": "article",
+    "citedIn": [
+      "ch13"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "Orientation-distribution efficiency Eod",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text define Eod using the point-spread function and ability to provide uniform directional information."
+      }
+    ]
+  },
+  {
+    "key": "ref-noble-2018-routine",
+    "authors": "A. J. Noble, V. P. Dandey, H. Wei, J. Brasch, J. Chase, P. Acharya, Y. Z. Tan, Z. Zhang, L. Y. Kim, G. Scapin, et al.",
+    "year": 2018,
+    "title": "Routine single particle CryoEM sample and grid characterization by tomography",
+    "container": "eLife",
+    "volume": "7",
+    "issue": "",
+    "pages": "e34257",
+    "doi": "10.7554/elife.34257",
+    "url": "https://doi.org/10.7554/elife.34257",
+    "type": "article",
+    "citedIn": [
+      "ch13"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "Particle adsorption at the air–water interface",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text reports approximately 90% adsorption across more than 50 samples. Replaced universal adsorption, a few-nanometre distance and generic 3 Å claims with the actual survey result."
+      }
+    ]
+  },
+  {
+    "key": "ref-turonova-2017-efficient",
+    "authors": "B. Turoňová, F. K. M. Schur, W. Wan, J. A. G. Briggs",
+    "year": 2017,
+    "title": "Efficient 3D-CTF correction for cryo-electron tomography using NovaCTF improves subtomogram averaging resolution to 3.4 Å",
+    "container": "Journal of Structural Biology",
+    "volume": "199",
+    "issue": "3",
+    "pages": "187-195",
+    "doi": "10.1016/j.jsb.2017.07.007",
+    "url": "https://doi.org/10.1016/j.jsb.2017.07.007",
+    "type": "article",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "novaCTF three-dimensional CTF correction",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text Methods: each tilt image is corrected at multiple defocus values; the correct version is selected for each back-projected voxel. Replaced the inaccurate account of reconstructing many tomograms and stitching them."
+      }
+    ]
+  },
+  {
+    "key": "ref-pfeffer-2015-structure",
+    "authors": "S. Pfeffer, L. Burbaum, P. Unverdorben, M. Pech, Y. Chen, R. Zimmermann, R. Beckmann, F. Förster",
+    "year": 2015,
+    "title": "Structure of the native Sec61 protein-conducting channel",
+    "container": "Nature Communications",
+    "volume": "6",
+    "issue": "1",
+    "pages": "8403",
+    "doi": "10.1038/ncomms9403",
+    "url": "https://doi.org/10.1038/ncomms9403",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Native ER ribosome–Sec61 structure and picking procedure",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text states that 105,500 candidates came from six-dimensional ribosome-template cross-correlation followed by classification. Replaced the false attribution to geometric membrane picking."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2019-bayesian",
+    "authors": "J. Zivanov, T. Nakane, S. H. W. Scheres",
+    "year": 2019,
+    "title": "A Bayesian approach to beam-induced motion correction in cryo-EM single-particle analysis",
+    "container": "IUCrJ",
+    "volume": "6",
+    "issue": "1",
+    "pages": "5-17",
+    "doi": "10.1107/s205225251801463x",
+    "url": "https://doi.org/10.1107/s205225251801463x",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "Bayesian polishing for per-particle beam-induced motion",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe probabilistic motion estimation from particle movie images."
+      }
+    ]
+  },
+  {
+    "key": "ref-punjani-2017-cryosparc",
+    "authors": "A. Punjani, J. L. Rubinstein, D. J. Fleet, M. A. Brubaker",
+    "year": 2017,
+    "title": "cryoSPARC: algorithms for rapid unsupervised cryo-EM structure determination",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "3",
+    "pages": "290-296",
+    "doi": "10.1038/nmeth.4169",
+    "url": "https://doi.org/10.1038/nmeth.4169",
+    "type": "article",
+    "citedIn": [
+      "ch13",
+      "ch14",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "cryoSPARC unsupervised ab-initio reconstruction and accelerated refinement",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies both de-novo and refinement methods. Original paper’s branch-and-bound/stochastic optimisation is the algorithm citation, not current UI documentation."
+      },
+      {
+        "chapter": "ch14",
+        "claim": "cryoSPARC unsupervised ab-initio reconstruction and accelerated refinement",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies both de-novo and refinement methods. Original paper’s branch-and-bound/stochastic optimisation is the algorithm citation, not current UI documentation."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "cryoSPARC unsupervised ab-initio reconstruction and accelerated refinement",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies both de-novo and refinement methods. Original paper’s branch-and-bound/stochastic optimisation is the algorithm citation, not current UI documentation."
+      }
+    ]
+  },
+  {
+    "key": "ref-radermacher-1988-threedimensional",
+    "authors": "M. Radermacher",
+    "year": 1988,
+    "title": "Three‐Dimensional reconstruction of single particles from random and nonrandom tilt series",
+    "container": "Journal of Electron Microscopy Technique",
+    "volume": "9",
+    "issue": "4",
+    "pages": "359-394",
+    "doi": "10.1002/jemt.1060090405",
+    "url": "https://doi.org/10.1002/jemt.1060090405",
+    "type": "article",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Weighted back-projection for irregular tilt directions",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly discusses weighted back-projection extended to randomly spaced tilt directions. Replaces ambiguous Radermacher 1986 and Harauz & van Heel 1986 references. The chapter derives its simplified overlap-counting model separately; it is not an exact numerical filter quoted from this paper."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2018-tools",
+    "authors": "J. Zivanov, T. Nakane, B. O. Forsberg, D. Kimanius, W. J. H. Hagen, E. Lindahl, S. H. W. Scheres",
+    "year": 2018,
+    "title": "New tools for automated high-resolution cryo-EM structure determination in RELION-3",
+    "container": "eLife",
+    "volume": "7",
+    "issue": "",
+    "pages": "e42166",
+    "doi": "10.7554/elife.42166",
+    "url": "https://doi.org/10.7554/elife.42166",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "RELION stochastic-gradient initial-model generation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text explicitly says RELION-3 adopted an SGD procedure following cryoSPARC. Added missing implementation citation."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2022-bayesian",
+    "authors": "J. Zivanov, J. Otón, Z. Ke, A. von Kügelgen, E. Pyle, K. Qu, D. Morado, D. Castaño-Díez, G. Zanetti, T. A. M. Bharat, J. A. G. Briggs, S. H. W. Scheres",
+    "year": 2022,
+    "title": "A Bayesian approach to single-particle electron cryo-tomography in RELION-4.0",
+    "container": "eLife",
+    "volume": "11",
+    "issue": "",
+    "pages": "e83724",
+    "doi": "10.7554/elife.83724",
+    "url": "https://doi.org/10.7554/elife.83724",
+    "type": "article",
+    "citedIn": [
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch16",
+        "claim": "RELION-4 pseudo-subtomograms",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text defines explicitly constructed 3D data arrays, squared-CTF sums and observation counts. Corrected the false description of pseudo-subtomograms as merely 2D stacks."
+      }
+    ]
+  },
+  {
+    "key": "ref-burt-2024-image",
+    "authors": "A. Burt, B. Toader, R. Warshamanage, A. von Kügelgen, E. Pyle, J. Zivanov, D. Kimanius, T. A. M. Bharat, S. H. W. Scheres",
+    "year": 2024,
+    "title": "An image processing pipeline for electron cryo‐tomography in RELION ‐5",
+    "container": "FEBS Open Bio",
+    "volume": "14",
+    "issue": "11",
+    "pages": "1788-1804",
+    "doi": "10.1002/2211-5463.13873",
+    "url": "https://doi.org/10.1002/2211-5463.13873",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "RELION-5 supports 2D particle-stack refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text distinguishes new direct CTF-premultiplied 2D particle stacks from RELION-4’s 3D pseudo-subtomograms; corrected conflation and linked both papers."
+      },
+      {
+        "chapter": "ch11",
+        "claim": "RELION-5 supports 2D particle-stack refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text distinguishes new direct CTF-premultiplied 2D particle stacks from RELION-4’s 3D pseudo-subtomograms; corrected conflation and linked both papers."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "RELION-5 supports 2D particle-stack refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text distinguishes new direct CTF-premultiplied 2D particle stacks from RELION-4’s 3D pseudo-subtomograms; corrected conflation and linked both papers."
+      }
+    ]
+  },
+  {
+    "key": "ref-kucukelbir-2014-quantifying",
+    "authors": "A. Kucukelbir, F. J. Sigworth, H. D. Tagare",
+    "year": 2014,
+    "title": "Quantifying the local resolution of cryo-EM density maps",
+    "container": "Nature Methods",
+    "volume": "11",
+    "issue": "1",
+    "pages": "63-65",
+    "doi": "10.1038/nmeth.2727",
+    "url": "https://doi.org/10.1038/nmeth.2727",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "ResMap local-resolution estimation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies voxel-level local-resolution estimation."
+      }
+    ]
+  },
+  {
+    "key": "ref-rice-2018-routine",
+    "authors": "W. J. Rice, A. Cheng, A. J. Noble, E. T. Eng, L. Y. Kim, B. Carragher, C. S. Potter",
+    "year": 2018,
+    "title": "Routine determination of ice thickness for cryo-EM grids",
+    "container": "Journal of Structural Biology",
+    "volume": "204",
+    "issue": "1",
+    "pages": "38-44",
+    "doi": "10.1016/j.jsb.2018.06.007",
+    "url": "https://doi.org/10.1016/j.jsb.2018.06.007",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch14"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Apparent ice inelastic mean free path versus energy slit",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text Table 1: 395 ± 11 nm at 300 kV/15 eV and 435 ± 30 nm at 300 kV/20 eV. Retained 350 nm only as an explicit teaching input. https://pmc.ncbi.nlm.nih.gov/articles/PMC6119488/"
+      },
+      {
+        "chapter": "ch14",
+        "claim": "Apparent ice inelastic mean free path versus energy slit",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text Table 1: 395 ± 11 nm at 300 kV/15 eV and 435 ± 30 nm at 300 kV/20 eV. Retained 350 nm only as an explicit teaching input. https://pmc.ncbi.nlm.nih.gov/articles/PMC6119488/"
+      }
+    ]
+  },
+  {
+    "key": "ref-rosenthal-2003-optimal",
+    "authors": "P. B. Rosenthal, R. Henderson",
+    "year": 2003,
+    "title": "Optimal Determination of Particle Orientation, Absolute Hand, and Contrast Loss in Single-particle Electron Cryomicroscopy",
+    "container": "Journal of Molecular Biology",
+    "volume": "333",
+    "issue": "4",
+    "pages": "721-745",
+    "doi": "10.1016/j.jmb.2003.07.013",
+    "url": "https://doi.org/10.1016/j.jmb.2003.07.013",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch12",
+      "ch14",
+      "ch15",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Guinier B-factor and particle-number/resolution scaling",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes B-factor-dependent particle requirements and sharpening. Equations and worked numbers are derived in the chapters; removed unsupported universal sharpening range and fixed fitting band from ch15."
+      },
+      {
+        "chapter": "ch12",
+        "claim": "Guinier B-factor and particle-number/resolution scaling",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes B-factor-dependent particle requirements and sharpening. Equations and worked numbers are derived in the chapters; removed unsupported universal sharpening range and fixed fitting band from ch15."
+      },
+      {
+        "chapter": "ch14",
+        "claim": "Guinier B-factor and particle-number/resolution scaling",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes B-factor-dependent particle requirements and sharpening. Equations and worked numbers are derived in the chapters; removed unsupported universal sharpening range and fixed fitting band from ch15."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "Guinier B-factor and particle-number/resolution scaling",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes B-factor-dependent particle requirements and sharpening. Equations and worked numbers are derived in the chapters; removed unsupported universal sharpening range and fixed fitting band from ch15."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "Guinier B-factor and particle-number/resolution scaling",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes B-factor-dependent particle requirements and sharpening. Equations and worked numbers are derived in the chapters; removed unsupported universal sharpening range and fixed fitting band from ch15."
+      }
+    ]
+  },
+  {
+    "key": "ref-russo-2014-ultrastable",
+    "authors": "C. J. Russo, L. A. Passmore",
+    "year": 2014,
+    "title": "Ultrastable gold substrates for electron cryomicroscopy",
+    "container": "Science",
+    "volume": "346",
+    "issue": "6215",
+    "pages": "1377-1380",
+    "doi": "10.1126/science.1259530",
+    "url": "https://doi.org/10.1126/science.1259530",
+    "type": "article",
+    "citedIn": [
+      "ch13"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "All-gold specimen support",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract identifies the gold support and reduced motion. The chapter’s equal-material contraction cancellation is an explicitly derived idealised model, not a measured zero-motion claim."
+      }
+    ]
+  },
+  {
+    "key": "ref-andersen-1984-simultaneous",
+    "authors": "A. H. Andersen, A. C. Kak",
+    "year": 1984,
+    "title": "Simultaneous Algebraic Reconstruction Technique (SART): A Superior Implementation of the Art Algorithm",
+    "container": "Ultrasonic Imaging",
+    "volume": "6",
+    "issue": "1",
+    "pages": "81-94",
+    "doi": "10.1177/016173468400600107",
+    "url": "https://doi.org/10.1177/016173468400600107",
+    "type": "article",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "SART updates all rays of one projection together",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract specifies simultaneous correction of all rays in a given projection and longitudinal weighting."
+      }
+    ]
+  },
+  {
+    "key": "ref-saxton-1984-three",
+    "authors": "W. O. Saxton, W. Baumeister, M. Hahn",
+    "year": 1984,
+    "title": "Three-dimensional reconstruction of imperfect two-dimensional crystals",
+    "container": "Ultramicroscopy",
+    "volume": "13",
+    "issue": "1-2",
+    "pages": "57-70",
+    "doi": "10.1016/0304-3991(84)90057-3",
+    "url": "https://doi.org/10.1016/0304-3991(84)90057-3",
+    "type": "article",
+    "citedIn": [
+      "ch10"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Optimising angular sampling of tilt series",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract supports optimisation of tilt increments, not the dose rule attributed here. Removed Saxton attribution from inverse-cosine dose compensation and the unsupported claim of increasing angular steps at high tilt."
+      }
+    ]
+  },
+  {
+    "key": "ref-scheres-2012-relion",
+    "authors": "S. H. W. Scheres",
+    "year": 2012,
+    "title": "RELION: Implementation of a Bayesian approach to cryo-EM structure determination",
+    "container": "Journal of Structural Biology",
+    "volume": "180",
+    "issue": "3",
+    "pages": "519-530",
+    "doi": "10.1016/j.jsb.2012.09.006",
+    "url": "https://doi.org/10.1016/j.jsb.2012.09.006",
+    "type": "article",
+    "citedIn": [
+      "ch13",
+      "ch14",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "RELION Bayesian/regularised likelihood reconstruction",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text verify Bayesian modelling, learned noise parameters and application to reconstruction/classification. Citation identifies the software; current GUI job labels are not claims about the 2012 release."
+      },
+      {
+        "chapter": "ch14",
+        "claim": "RELION Bayesian/regularised likelihood reconstruction",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text verify Bayesian modelling, learned noise parameters and application to reconstruction/classification. Citation identifies the software; current GUI job labels are not claims about the 2012 release."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "RELION Bayesian/regularised likelihood reconstruction",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text verify Bayesian modelling, learned noise parameters and application to reconstruction/classification. Citation identifies the software; current GUI job labels are not claims about the 2012 release."
+      }
+    ]
+  },
+  {
+    "key": "ref-schur-2016-atomic",
+    "authors": "F. K. M. Schur, M. Obr, W. J. H. Hagen, W. Wan, A. J. Jakobi, J. M. Kirkpatrick, C. Sachse, H. G. Kräusslich, J. A. G. Briggs",
+    "year": 2016,
+    "title": "An atomic model of HIV-1 capsid-SP1 reveals structures regulating assembly and maturation",
+    "container": "Science",
+    "volume": "353",
+    "issue": "6298",
+    "pages": "506-508",
+    "doi": "10.1126/science.aaf9620",
+    "url": "https://doi.org/10.1126/science.aaf9620",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "3.9 Å immature HIV-1 CA–SP1 lattice",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract confirms 3.9 Å within assembled immature HIV-1 particles. Number unchanged; specified immature CA–SP1 and removed attribution of mature capsid near-atomic structures to this paper. Removed unsupported generic resolution/particle-count tiers."
+      }
+    ]
+  },
+  {
+    "key": "ref-mastronarde-2005-automated",
+    "authors": "D. N. Mastronarde",
+    "year": 2005,
+    "title": "Automated electron microscope tomography using robust prediction of specimen movements",
+    "container": "Journal of Structural Biology",
+    "volume": "152",
+    "issue": "1",
+    "pages": "36-51",
+    "doi": "10.1016/j.jsb.2005.07.007",
+    "url": "https://doi.org/10.1016/j.jsb.2005.07.007",
+    "type": "article",
+    "citedIn": [
+      "ch14",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "SerialEM automated acquisition with prediction and tracking",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes low-dose imaging and movement prediction with fallback tracking/focus measurements. Citation placed on the acquisition software, not the later coma-calibration feature."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "SerialEM automated acquisition with prediction and tracking",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes low-dose imaging and movement prediction with fallback tracking/focus measurements. Citation placed on the acquisition software, not the later coma-calibration feature."
+      }
+    ]
+  },
+  {
+    "key": "ref-subramaniam-2013-structure",
+    "authors": "S. Subramaniam",
+    "year": 2013,
+    "title": "Structure of trimeric HIV-1 envelope glycoproteins",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "E4172-4",
+    "doi": "10.1073/pnas.1313802110",
+    "url": "https://doi.org/10.1073/pnas.1313802110",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Reference-biased selection can recapitulate a starting template",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text discusses the reference-bias trap and circular refinement. It is a critique rather than the source of a separate Einstein simulation. Page range verified as E4172–E4174. https://pmc.ncbi.nlm.nih.gov/articles/PMC3831457/"
+      },
+      {
+        "chapter": "ch15",
+        "claim": "Reference-biased selection can recapitulate a starting template",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text discusses the reference-bias trap and circular refinement. It is a critique rather than the source of a separate Einstein simulation. Page range verified as E4172–E4174. https://pmc.ncbi.nlm.nih.gov/articles/PMC3831457/"
+      }
+    ]
+  },
+  {
+    "key": "ref-tan-2017-addressing",
+    "authors": "Y. Z. Tan, P. R. Baldwin, J. H. Davis, J. R. Williamson, C. S. Potter, B. Carragher, D. Lyumkis",
+    "year": 2017,
+    "title": "Addressing preferred specimen orientation in single-particle cryo-EM through tilting",
+    "container": "Nature Methods",
+    "volume": "14",
+    "issue": "8",
+    "pages": "793-796",
+    "doi": "10.1038/nmeth.4347",
+    "url": "https://doi.org/10.1038/nmeth.4347",
+    "type": "article",
+    "citedIn": [
+      "ch13",
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "Directional resolution from 3DFSC and sphericity",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes 3D-FSC volumes and tilted collection to address preferred orientations; chapter cites the method, not a universal sphericity cutoff."
+      },
+      {
+        "chapter": "ch15",
+        "claim": "Directional resolution from 3DFSC and sphericity",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes 3D-FSC volumes and tilted collection to address preferred orientations; chapter cites the method, not a universal sphericity cutoff."
+      }
+    ]
+  },
+  {
+    "key": "ref-tegunov-2021-multi",
+    "authors": "D. Tegunov, L. Xue, C. Dienemann, P. Cramer, J. Mahamid",
+    "year": 2021,
+    "title": "Multi-particle cryo-EM refinement with M visualizes ribosome-antibiotic complex at 3.5 Å in cells",
+    "container": "Nature Methods",
+    "volume": "18",
+    "issue": "2",
+    "pages": "186-193",
+    "doi": "10.1038/s41592-020-01054-7",
+    "url": "https://doi.org/10.1038/s41592-020-01054-7",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "M joint multi-particle refinement; 3.5 Å in-cell ribosome–antibiotic structure",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text reports 17,890 ribosomes from 65 tomograms of chloramphenicol-treated Mycoplasma pneumoniae, refined to 3.5 Å. The printed 3.5 Å, organism and antibiotic statement are confirmed."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "M joint multi-particle refinement; 3.5 Å in-cell ribosome–antibiotic structure",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text reports 17,890 ribosomes from 65 tomograms of chloramphenicol-treated Mycoplasma pneumoniae, refined to 3.5 Å. The printed 3.5 Å, organism and antibiotic statement are confirmed."
+      }
+    ]
+  },
+  {
+    "key": "ref-martinezsanchez-2014-robust",
+    "authors": "A. Martinez-Sanchez, I. Garcia, S. Asano, V. Lucic, J. J. Fernandez",
+    "year": 2014,
+    "title": "Robust membrane detection based on tensor voting for electron tomography",
+    "container": "Journal of Structural Biology",
+    "volume": "186",
+    "issue": "1",
+    "pages": "49-61",
+    "doi": "10.1016/j.jsb.2014.02.015",
+    "url": "https://doi.org/10.1016/j.jsb.2014.02.015",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "TomoSegMemTV tensor-voting membrane detection",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract verifies membrane detection using tensor voting."
+      }
+    ]
+  },
+  {
+    "key": "ref-rice-2023-tomotwin",
+    "authors": "G. Rice, T. Wagner, M. Stabrin, O. Sitsel, D. Prumbaum, S. Raunser",
+    "year": 2023,
+    "title": "TomoTwin: generalized 3D localization of macromolecules in cryo-electron tomograms with structural data mining",
+    "container": "Nature Methods",
+    "volume": "20",
+    "issue": "6",
+    "pages": "871-880",
+    "doi": "10.1038/s41592-023-01878-z",
+    "url": "https://doi.org/10.1038/s41592-023-01878-z",
+    "type": "article",
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "TomoTwin metric-learning embeddings and example-based localisation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe general picking with deep metric learning and reference/example-based localisation in embedding space."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "TomoTwin metric-learning embeddings and example-based localisation",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe general picking with deep metric learning and reference/example-based localisation in embedding space."
+      }
+    ]
+  },
+  {
+    "key": "ref-bepler-2019-positive",
+    "authors": "T. Bepler, A. Morin, M. Rapp, J. Brasch, L. Shapiro, A. J. Noble, B. Berger",
+    "year": 2019,
+    "title": "Positive-unlabeled convolutional neural networks for particle picking in cryo-electron micrographs",
+    "container": "Nature Methods",
+    "volume": "16",
+    "issue": "11",
+    "pages": "1153-1160",
+    "doi": "10.1038/s41592-019-0575-8",
+    "url": "https://doi.org/10.1038/s41592-019-0575-8",
+    "type": "article",
+    "citedIn": [
+      "ch15"
+    ],
+    "checks": [
+      {
+        "chapter": "ch15",
+        "claim": "Topaz neural particle picking",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text describe positive-unlabelled convolutional picking from limited annotations."
+      }
+    ]
+  },
+  {
+    "key": "ref-bepler-2020-topaz",
+    "authors": "T. Bepler, K. Kelley, A. J. Noble, B. Berger",
+    "year": 2020,
+    "title": "Topaz-Denoise: general deep denoising models for cryoEM and cryoET",
+    "container": "Nature Communications",
+    "volume": "11",
+    "issue": "1",
+    "pages": "5208",
+    "doi": "10.1038/s41467-020-18952-1",
+    "url": "https://doi.org/10.1038/s41467-020-18952-1",
+    "type": "article",
+    "citedIn": [
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch16",
+        "claim": "Topaz denoising for cryo-EM and cryo-ET",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text explicitly address denoising both modalities; this is the denoising paper, not the particle-picking paper."
+      }
+    ]
+  },
+  {
+    "key": "ref-tuijtel-2024-thinner",
+    "authors": "M. W. Tuijtel, S. Cruz-León, J. P. Kreysing, S. Welsch, G. Hummer, M. Beck, B. Turoňová",
+    "year": 2024,
+    "title": "Thinner is not always better: Optimizing cryo-lamellae for subtomogram averaging",
+    "container": "Science Advances",
+    "volume": "10",
+    "issue": "17",
+    "pages": "eadk6285",
+    "doi": "10.1126/sciadv.adk6285",
+    "url": "https://doi.org/10.1126/sciadv.adk6285",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Cryo-lamella thickness and gallium-induced surface damage",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Identified unnamed Science Advances study as Tuijtel et al. 2024, 10(17), eadk6285. Abstract/full text: no adverse resolution effect up to ~180 nm in the tested ribosome dataset; no detectable damage beyond 30 nm from either surface. Replaced unsourced universal 100 nm and 120–200 nm prescriptions with study-specific results."
+      }
+    ]
+  },
+  {
+    "key": "ref-turonova-2020-situ",
+    "authors": "B. Turoňová, M. Sikora, C. Schürmann, W. J. H. Hagen, S. Welsch, F. E. C. Blanc, S. von Bülow, M. Gecht, K. Bagola, C. Hörner, et al.",
+    "year": 2020,
+    "title": "In situ structural analysis of SARS-CoV-2 spike reveals flexibility mediated by three hinges",
+    "container": "Science",
+    "volume": "370",
+    "issue": "6513",
+    "pages": "203-208",
+    "doi": "10.1126/science.abd5223",
+    "url": "https://doi.org/10.1126/science.abd5223",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "SARS-CoV-2 spike stalk flexibility through three hinges",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text confirms in-situ spike flexibility mediated by three hinges. Removed the categorical claim that isolated ectodomains cannot show flexibility."
+      }
+    ]
+  },
+  {
+    "key": "ref-vanheel-2013-finding",
+    "authors": "M. van Heel",
+    "year": 2013,
+    "title": "Finding trimeric HIV-1 envelope glycoproteins in random noise",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume": "110",
+    "issue": "45",
+    "pages": "E4175-7",
+    "doi": "10.1073/pnas.1314353110",
+    "url": "https://doi.org/10.1073/pnas.1314353110",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Reference picking from random noise recovers the reference",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text Figures 1–2 explicitly demonstrate this in 2D and 3D. Page range verified as E4175–E4177. https://pmc.ncbi.nlm.nih.gov/articles/PMC3831429/"
+      }
+    ]
+  },
+  {
+    "key": "ref-tegunov-2019-real",
+    "authors": "D. Tegunov, P. Cramer",
+    "year": 2019,
+    "title": "Real-time cryo-electron microscopy data preprocessing with Warp",
+    "container": "Nature Methods",
+    "volume": "16",
+    "issue": "11",
+    "pages": "1146-1152",
+    "doi": "10.1038/s41592-019-0580-y",
+    "url": "https://doi.org/10.1038/s41592-019-0580-y",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Warp preprocessing, local CTF estimation and deconvolution",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text describes preprocessing and tilt-series/particle-aware CTF treatment. Citation identifies the software rather than prescribing a universal filter strength."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "Warp preprocessing, local CTF estimation and deconvolution",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text describes preprocessing and tilt-series/particle-aware CTF treatment. Citation identifies the software rather than prescribing a universal filter strength."
+      }
+    ]
+  },
+  {
+    "key": "ref-wolff-2019-mind",
+    "authors": "G. Wolff, R. W. A. L. Limpens, S. Zheng, E. J. Snijder, D. A. Agard, A. J. Koster, M. Bárcena",
+    "year": 2019,
+    "title": "Mind the gap: Micro-expansion joints drastically decrease the bending of FIB-milled cryo-lamellae",
+    "container": "Journal of Structural Biology",
+    "volume": "208",
+    "issue": "3",
+    "pages": "107389",
+    "doi": "10.1016/j.jsb.2019.09.006",
+    "url": "https://doi.org/10.1016/j.jsb.2019.09.006",
+    "type": "article",
+    "citedIn": [
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch16",
+        "claim": "Micro-expansion joints reduce lamella bending",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract confirms reduced bending and breakage during FIB milling. Removed an unsupported 1–2 degree TEM tilt-gradient number."
+      }
+    ]
+  },
+  {
+    "key": "ref-xue-2022-visualizing",
+    "authors": "L. Xue, S. Lenz, M. Zimmermann-Kogadeeva, D. Tegunov, P. Cramer, P. Bork, J. Rappsilber, J. Mahamid",
+    "year": 2022,
+    "title": "Visualizing translation dynamics at atomic detail inside a bacterial cell",
+    "container": "Nature",
+    "volume": "610",
+    "issue": "7930",
+    "pages": "205-211",
+    "doi": "10.1038/s41586-022-05255-2",
+    "url": "https://doi.org/10.1038/s41586-022-05255-2",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Structural populations of translation states in bacterial cells",
+        "status": "confirmed",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text resolve translation states in Mycoplasma pneumoniae. Added attribution; changed the unsupported direct equivalence of class populations to dwell times to populations of structural states."
+      }
+    ]
+  },
+  {
+    "key": "ref-yesibolati-2020-electron",
+    "authors": "M. N. Yesibolati, S. Laganá, S. Kadkhodazadeh, E. K. Mikkelsen, H. Sun, T. Kasama, O. Hansen, N. J. Zaluzec, K. Mølhave",
+    "year": 2020,
+    "title": "Electron inelastic mean free path in water",
+    "container": "Nanoscale",
+    "volume": "12",
+    "issue": "40",
+    "pages": "20649-20657",
+    "doi": "10.1039/d0nr04352d",
+    "url": "https://doi.org/10.1039/d0nr04352d",
+    "type": "article",
+    "citedIn": [
+      "ch14"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "Material used for electron inelastic mean-free-path measurements",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly studies liquid water. Removed its use as a 320 nm calibration for vitreous ice and the derived ±12% ice-thickness uncertainty."
+      }
+    ]
+  },
+  {
+    "key": "ref-zheng-2022-aretomo",
+    "authors": "S. Zheng, G. Wolff, G. Greenan, Z. Chen, F. G. A. Faas, M. Bárcena, A. J. Koster, Y. Cheng, D. A. Agard",
+    "year": 2022,
+    "title": "AreTomo: An integrated software package for automated marker-free, motion-corrected cryo-electron tomographic alignment and reconstruction",
+    "container": "Journal of Structural Biology: X",
+    "volume": "6",
+    "issue": "",
+    "pages": "100068",
+    "doi": "10.1016/j.yjsbx.2022.100068",
+    "url": "https://doi.org/10.1016/j.yjsbx.2022.100068",
+    "type": "article",
+    "citedIn": [
+      "ch10",
+      "ch16"
+    ],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "AreTomo marker-free alignment and local motion correction",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text supports projection matching and local motion correction. Removed unsupported local-thickness estimation and the attribution of later-version CTF estimation to the original 2022 paper."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "AreTomo marker-free alignment and local motion correction",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text supports projection matching and local motion correction. Removed unsupported local-thickness estimation and the attribution of later-version CTF estimation to the original 2022 paper."
+      }
+    ]
+  },
+  {
+    "key": "ref-zila-2021-cone",
+    "authors": "V. Zila, E. Margiotta, B. Turoňová, T. G. Müller, C. E. Zimmerli, S. Mattei, M. Allegretti, K. Börner, J. Rada, B. Müller, et al.",
+    "year": 2021,
+    "title": "Cone-shaped HIV-1 capsids are transported through intact nuclear pores",
+    "container": "Cell",
+    "volume": "184",
+    "issue": "4",
+    "pages": "1032-1046.e18",
+    "doi": "10.1016/j.cell.2021.01.025",
+    "url": "https://doi.org/10.1016/j.cell.2021.01.025",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "HIV-1 capsids traversing intact nuclear pores",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract/full text confirms cone-shaped capsids in nuclear pores. Softened settling where uncoating happens to support for nuclear entry before complete disassembly."
+      }
+    ]
+  },
+  {
+    "key": "ref-zimmerli-2021-nuclear",
+    "authors": "C. E. Zimmerli, M. Allegretti, V. Rantos, S. K. Goetz, A. Obarska-Kosinska, I. Zagoriy, A. Halavatyi, G. Hummer, J. Mahamid, J. Kosinski, M. Beck",
+    "year": 2021,
+    "title": "Nuclear pores dilate and constrict in cellulo",
+    "container": "Science",
+    "volume": "374",
+    "issue": "6573",
+    "pages": "eabd9776",
+    "doi": "10.1126/science.abd9776",
+    "url": "https://doi.org/10.1126/science.abd9776",
+    "type": "article",
+    "citedIn": [
+      "ch11"
+    ],
+    "checks": [
+      {
+        "chapter": "ch11",
+        "claim": "Nuclear pore constriction under energy depletion or hyperosmotic stress",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract describes reversible constriction; study is fission yeast, not human cells. Corrected species and separated this physiology result from human NPC structural work."
+      }
+    ]
+  },
+  {
+    "key": "ref-zivanov-2020-estimation",
+    "authors": "J. Zivanov, T. Nakane, S. H. W. Scheres",
+    "year": 2020,
+    "title": "Estimation of high-order aberrations and anisotropic magnification from cryo-EM data sets in RELION -3.1",
+    "container": "IUCrJ",
+    "volume": "7",
+    "issue": "2",
+    "pages": "253-267",
+    "doi": "10.1107/s2052252520000081",
+    "url": "https://doi.org/10.1107/s2052252520000081",
+    "type": "article",
+    "citedIn": [
+      "ch14"
+    ],
+    "checks": [
+      {
+        "chapter": "ch14",
+        "claim": "Anisotropic magnification refinement",
+        "status": "corrected",
+        "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Full text gives data-specific 1.35% and 0.54% anisotropy. Removed unsupported claim that it establishes a routine 0.13% correction; retained method attribution."
+      }
+    ]
+  },
+  {
+    "key": "ref-radermacher-1986-reconstruction",
+    "authors": "M. Radermacher, T. Wagenknecht, A. Verschoor, J. Frank",
+    "year": 1986,
+    "title": "A NEW 3‐D RECONSTRUCTION SCHEME APPLIED TO THE 50S RIBOSOMAL SUBUNIT OF E. COLI",
+    "container": "Journal of Microscopy",
+    "volume": "141",
+    "issue": "1",
+    "pages": "RP1-RP2",
+    "doi": "10.1111/j.1365-2818.1986.tb02693.x",
+    "url": "https://doi.org/10.1111/j.1365-2818.1986.tb02693.x",
+    "type": "article",
+    "citedIn": [],
+    "checks": [
+      {
+        "chapter": "ch10",
+        "claim": "Exact weighting attributed to Radermacher 1986",
+        "status": "corrected",
+        "note": "Verified record is a short four-author reconstruction note, pp. RP1–RP2 (Europe PMC). The ambiguous lone-author citation was replaced by the explicit 1988 weighted-back-projection review. Harauz & van Heel 1986 was removed because no DOI record or accessible primary text was verified."
+      }
+    ]
+  }
+]

@@ -118,21 +118,27 @@
     </div>
   </div>
 
-  <p>Tabulated \(f_e(s)\) for all elements (Doyle &amp; Turner 1968; Peng 1999; Kirkland 2010) are
-  fitted as sums of Gaussians and Lorentzians and are what every simulation package uses. The
-  zero-angle values are worth knowing:</p>
+  <p>Electron scattering factors are tabulated by
+  <a class="cite" href="../../resources/references.html#ref-doyle-1968-relativistic">Doyle &amp; Turner (1968)</a>,
+  <a class="cite" href="../../resources/references.html#ref-peng-1999-electron">Peng (1999)</a> and
+  <a class="cite" href="../../resources/references.html#ref-kirkland-2010-advanced">Kirkland (2010)</a>.
+  Parameterisations use sums of Gaussians or combinations of Gaussians and Lorentzians.</p>
 
   <table class="sym">
-    <caption>Table 4.1 &mdash; zero-angle electron scattering factors (Peng, 1999) and what they
-    build. \(\tilde V(0) = 47.878\,f_e(0)\) in \(\mathrm{V\,\mathring{A}^{3}}\).</caption>
+    <caption>Table 4.1 &mdash; zero-angle factors calculated from
+    <a class="cite" href="../../resources/references.html#ref-kirkland-2010-advanced">Kirkland (2010)</a>,
+    Appendix C, equation C.15 and the neutral-atom coefficient table:
+    \(f_e(0)=\sum_{i=1}^3 a_i/b_i+\sum_{i=1}^3 c_i\).
+    The potential integral is \(\tilde V(0)=47.878\,f_e(0)\) in
+    \(\mathrm{V\,\mathring{A}^{3}}\). Isolated atoms neglect bonding and charge redistribution.</caption>
     <thead><tr><th>Atom</th><th>\(Z\)</th><th>\(f_e(0)\) (&#8491;)</th>
       <th>\(\tilde V(0)\) (V&#183;&#8491;&#179;)</th></tr></thead>
     <tbody>
       <tr><td>H</td><td class="num">1</td><td class="num">0.530</td><td class="num">25.4</td></tr>
-      <tr><td>C</td><td class="num">6</td><td class="num">2.509</td><td class="num">120.1</td></tr>
-      <tr><td>N</td><td class="num">7</td><td class="num">2.211</td><td class="num">105.8</td></tr>
-      <tr><td>O</td><td class="num">8</td><td class="num">1.983</td><td class="num">94.9</td></tr>
-      <tr><td>S</td><td class="num">16</td><td class="num">3.331</td><td class="num">159.5</td></tr>
+      <tr><td>C</td><td class="num">6</td><td class="num">2.511</td><td class="num">120.2</td></tr>
+      <tr><td>N</td><td class="num">7</td><td class="num">2.219</td><td class="num">106.2</td></tr>
+      <tr><td>O</td><td class="num">8</td><td class="num">1.990</td><td class="num">95.3</td></tr>
+      <tr><td>S</td><td class="num">16</td><td class="num">5.172</td><td class="num">247.6</td></tr>
     </tbody>
   </table>
 
@@ -160,24 +166,24 @@
       <p>with \(n\) the number density of atoms per \(\mathrm{\mathring{A}^{3}}\).</p>
       <p><em>Ice.</em> \(n_{\mathrm{H_2O}} = \rho N_A/M = (0.93)(6.022\times10^{23})/18.015
       = 3.11\times10^{22}\ \mathrm{cm^{-3}} = 0.0311\ \mathrm{\mathring{A}^{-3}}\). Per molecule
-      \(\sum f_e(0) = 2(0.530)+1.983 = 3.043\ \mathrm{\mathring{A}}\). Hence
-      \(V_0 = 47.878\times0.0311\times3.043 = 4.53\ \mathrm{V}\).</p>
+      \(\sum f_e(0) = 2(0.530)+1.990 = 3.050\ \mathrm{\mathring{A}}\). Hence
+      \(V_0 = 47.878\times0.0311\times3.050 = 4.54\ \mathrm{V}\).</p>
       <p><em>Protein.</em> Mean atomic mass
       \(\bar M = 0.498(1.008)+0.314(12.011)+0.086(14.007)+0.098(15.999)+0.003(32.06)
       = 7.142\ \mathrm{g\,mol^{-1}}\) per atom, so
       \(n = (1.35)(6.022\times10^{23})/7.142 = 0.1138\ \mathrm{\mathring{A}^{-3}}\). Mean
-      \(f_e(0) = 0.498(0.530)+0.314(2.509)+0.086(2.211)+0.098(1.983)+0.003(3.331)
-      = 1.446\ \mathrm{\mathring{A}}\). Hence
-      \(V_0 = 47.878\times0.1138\times1.446 = 7.88\ \mathrm{V}\).</p>
+      \(f_e(0) = 0.498(0.530)+0.314(2.511)+0.086(2.219)+0.098(1.990)+0.003(5.172)
+      = 1.454\ \mathrm{\mathring{A}}\). Hence
+      \(V_0 = 47.878\times0.1138\times1.454 = 7.92\ \mathrm{V}\).</p>
 
       <p><b>Answer.</b> \(V_0^{\mathrm{ice}} = 4.5\ \mathrm{V}\),
       \(V_0^{\mathrm{protein}} = 7.9\ \mathrm{V}\),
-      \(\Delta V = 3.4\ \mathrm{V}\). <b>Sanity check.</b> Electron holography measurements give
-      \(4.15 \pm 0.3\ \mathrm{V}\) for vitreous ice and \(7\text{--}8\ \mathrm{V}\) for protein
-      (Harscher &amp; Lichte, 1998; Wang et al., 2013) &mdash; agreement to within the scatter of
-      the measurements, from nothing but five tabulated numbers and two densities. Everything else
-      in this chapter and in <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> rests on \(\Delta V = 3.4\)
-      volts.</p>
+      \(\Delta V = 3.4\ \mathrm{V}\), to the precision used here.
+      <b>Sanity check.</b> <a class="cite" href="../../resources/references.html#ref-yesibolati-2020-mean">Yesibolati et al. (2020)</a>
+      measured \(4.48\pm0.19\ \mathrm{V}\) for <em>liquid water</em> by electron holography.
+      This is a useful comparison, not a measurement of vitreous ice or protein.
+      The illustrative protein-minus-ice value \(\Delta V=3.4\ \mathrm{V}\) used below
+      comes from the stated composition, densities and independent-atom model.</p>
     </div>
   </div>
 
@@ -272,9 +278,11 @@
      \text{ for } E_m = 13\ \mathrm{eV},\ E_0 = 300\ \mathrm{keV}) \]
 
   <p>so <strong>essentially all inelastically scattered electrons pass through the objective
-  aperture</strong>. They cannot be removed optically; only an energy filter removes them. Taking
-  the ratio of the two cross sections, Langmore and Smith (1992) and Reimer give the widely used
-  rule</p>
+  aperture</strong>. An energy filter selects electrons by their energy loss.
+  <a class="cite" href="../../resources/references.html#ref-langmore-1992-quantitative">Langmore and Smith (1992)</a>
+  discuss quantitative elastic and inelastic scattering in ice.
+  <a class="cite" href="../../resources/references.html#ref-kohl-2008-transmission">Kohl &amp; Reimer (2008)</a>,
+  equation 5.66, give the approximate empirical rule</p>
 
   <div class="keyeq">
     <span class="tag">Inelastic-to-elastic ratio</span>
@@ -296,16 +304,16 @@
 
   <div class="callout insight">
     <span class="lbl">Key insight &mdash; the fundamental reason cryo-EM is dose-limited</span>
-    <p>Every elastic event gives you one unit of structural information. Every inelastic event
-    deposits \(\sim20\ \mathrm{eV}\) into a molecule held together by bonds of \(3\text{--}5\
-    \mathrm{eV}\) and gives you nothing but background. Since inelastic events outnumber useful
-    elastic ones by a factor of order two to three, <strong>the specimen receives roughly
-    40&ndash;60&nbsp;eV of deposited energy for every usefully scattered electron</strong>
-    (Henderson, 1995). There is no optical trick, no better detector and no brighter gun that
-    changes this ratio &mdash; it is a property of the atoms. It follows that the total information
-    obtainable from one copy of a molecule is <em>fixed</em>, and that structures must be built by
-    averaging many copies. Chapter&nbsp;9 turns this statement into the Rosenthal&ndash;Henderson
-    particle-number formula.</p>
+    <p>Elastic scattering supplies structural contrast, while inelastic interactions can damage
+    the molecule and add background. For an illustrative mean energy loss of 20&nbsp;eV and
+    two to three inelastic events per useful elastic event, the energy deposited would be
+    \(20\times(2\text{--}3)=40\text{--}60\ \mathrm{eV}\) per useful elastic event.
+    These are model inputs, not a universal measured ratio.
+    <a class="cite" href="../../resources/references.html#ref-henderson-1995-potential">Henderson (1995)</a>
+    analyses the radiation-damage limit on imaging a single biological molecule and the need to
+    average many copies. Chapter&nbsp;9 develops the
+    <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson (2003)</a>
+    particle-number relation.</p>
   </div>
 
   <h2 id="ch04-s3">3. Mean free paths and Beer&ndash;Lambert attenuation</h2>
@@ -354,9 +362,10 @@
     the Wentzel model of &sect;2 evaluated for the real compositions
     (\(n_{\mathrm{H_2O}}=0.0311\ \mathrm{\mathring{A}^{-3}}\),
     \(n_{\mathrm{protein\ atoms}}=0.1138\ \mathrm{\mathring{A}^{-3}}\)); inelastic values are
-    anchored to the measured \(\Lambda_{\mathrm{in}}\) for vitreous ice and scaled in energy with
-    the Malis relation and in composition with the electron density. Treat them as good to
-    \(\pm20\%\).</caption>
+    teaching inputs anchored at \(\Lambda_{\mathrm{in}}=350\ \mathrm{nm}\) for ice at
+    300&nbsp;kV, rather than exact instrument-independent measurements. For the log-ratio
+    thickness method and its mean-free-path calibration, see
+    <a class="cite" href="../../resources/references.html#ref-malis-1988-eels">Malis et al. (1988)</a>.</caption>
     <thead><tr><th></th><th colspan="3">Vitreous ice</th><th colspan="3">Protein</th></tr>
       <tr><th>kV</th><th>\(\Lambda_{\mathrm{el}}\)</th><th>\(\Lambda_{\mathrm{in}}\)</th>
           <th>\(\Lambda_{\mathrm{tot}}\)</th>
@@ -415,15 +424,14 @@
       \(50/218 = 0.229\) at 300&nbsp;kV, giving \(P(\ge2) = 6.4\%\) versus \(2.3\%\). For
       \(t = 200\ \mathrm{nm}\): \(\bar m = 1.65\) versus \(0.917\), so \(P(\ge2) = 49\%\) versus
       \(23\%\).</p>
-      <p><b>Answer.</b> At 50&nbsp;nm, 100&nbsp;kV wins: 42&nbsp;% more phase contrast for a small
-      increase in multiple scattering. At 200&nbsp;nm, 300&nbsp;kV wins decisively. <b>Sanity
-      check.</b> This is precisely the division of the market: 100&ndash;120&nbsp;kV instruments
-      are being revisited for small particles in thin ice (Peet, Henderson &amp; Russo, 2019,
-      argue 100&nbsp;kV is near-optimal for ice thinner than ~50&nbsp;nm), while cellular cryo-ET
-      on 150&ndash;250&nbsp;nm lamellae is done at 300&nbsp;kV and would benefit from more. Chromatic
-      aberration, which scales the inelastic blur, pushes the same way:
-      \(\Delta f_{\mathrm{chrom}} = C_c\,\Delta E/E_0\) is four times worse at 100&nbsp;kV for the
-      same energy loss.</p>
+      <p><b>Answer.</b> At 50&nbsp;nm, the model gives 42&nbsp;% more phase shift per unit
+      thickness at 100&nbsp;kV, with a small increase in multiple scattering. At 200&nbsp;nm
+      the multiple-scattering penalty is much larger. This is not by itself a comparison of
+      information per radiation damage. <a class="cite" href="../../resources/references.html#ref-peet-2019-energy">Peet, Henderson &amp; Russo (2019)</a>
+      measured energy-dependent scattering and damage and found an advantage for 100&nbsp;keV
+      for many thin single-particle specimens. Chromatic aberration also matters:
+      \(\Delta f_{\mathrm{chrom}}=C_c\Delta E/E_0\) is three times larger at 100 than at
+      300&nbsp;kV for the same \(C_c\) and energy loss.</p>
     </div>
   </div>
 
@@ -550,31 +558,36 @@
          = 1 + i\sigma V_p - \tfrac12\sigma^{2}V_p^{2} - \ldots
          \;\approx\; 1 + i\,\sigma V_p(\mathbf r) \]
       <p>Three statements follow immediately.</p>
-      <p><b>(i) The image of a pure phase object at exact focus is blank.</b> The recorded
-      intensity is</p>
+      <p><b>(i) The ideal in-focus image of a pure phase object, without aberrations or a phase plate, is blank.</b>
+      The recorded intensity is</p>
       \[ I = |\psi|^{2} = (1+i\sigma V_p)(1-i\sigma V_p) = 1 + \sigma^{2}V_p^{2} \approx 1 \]
-      <p>to first order. A detector counts \(|\psi|^{2}\); the information is entirely in the
-      \(90^\circ\)-shifted term \(i\sigma V_p\), which is orthogonal to the unscattered wave and
-      produces no interference. <em>This is why cryo-EM must defocus.</em></p>
+      <p>to first order. The scattered term \(i\sigma V_p\) is orthogonal to the unscattered wave,
+      so their first-order interference vanishes when \(\chi=0\).
+      Defocus or a phase plate converts phase modulation into intensity contrast.</p>
       <p><b>(ii) Image formation is a linear filter.</b> Writing the microscope's action in
       Fourier space as multiplication of the scattered part by
       \(e^{-i\chi(\mathbf k)}\) (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>), the recorded intensity
       becomes, to first order,</p>
-      \[ I(\mathbf r) \;\approx\; 1 + 2\,\sigma\,\Big[V_p \otimes
-         \mathcal F^{-1}\{-\sin\chi(\mathbf k)\}\Big](\mathbf r) \]
-      <p>i.e. the image is the projected potential convolved with a point-spread function, with
-      \(-\sin\chi\) acting as the transfer function. Every CTF correction scheme, every
-      Fourier-space reconstruction, assumes this line.</p>
-      <p><b>(iii) The first discarded term tells you when it fails.</b> The neglected term is
-      \(-\tfrac12\sigma^{2}V_p^{2}\), real-valued, which adds a <em>defocus-independent</em>
-      darkening proportional to \(V_p^{2}\). Its relative size is \(\tfrac12\sigma V_p\), so the
-      fractional error in the WPOA is half the phase shift.</p>
+      \[ I(\mathbf r) \approx 1+2\sigma\Big[V_p\otimes\mathcal F^{-1}\{\sin\chi\}\Big](\mathbf r)
+         =1-2\sigma\Big[V_p\otimes\mathcal F^{-1}\{T\}\Big](\mathbf r),
+         \qquad T(k)=-\sin\chi(k). \]
+      <p>The sign follows from \(\operatorname{Re}[i e^{-i\chi}]=\sin\chi\).
+      We use \(\chi(k)=\tfrac{\pi}{2}C_s\lambda^3k^4-\pi\Delta f\lambda k^2\), with underfocus
+      \(\Delta f&gt;0\). Positive \(T\) therefore gives dark contrast from positive projected
+      potential relative to solvent. This linear convolution model assumes a weak object,
+      coherent illumination and an aberration phase applied relative to the unscattered beam.</p>
+      <p><b>(iii) The first discarded term tells you when it fails.</b> The neglected exit-wave
+      term is \(-\tfrac12\sigma^2V_p^2\). Relative to the first-order <em>scattered amplitude</em>
+      \(i\sigma V_p\), its magnitude is \(\tfrac12|\sigma V_p|\).
+      This is not a defocus-independent darkening: for an ideal pure phase object
+      \(|e^{i\sigma V_p}|^2=1\) exactly. In a consistent second-order intensity expansion,
+      the quadratic real term cancels the square of the first-order imaginary term.</p>
       <table class="sym">
-        <caption>Table 4.4 &mdash; WPOA error versus phase shift.</caption>
-        <thead><tr><th>\(\sigma V_p\)</th><th>Error in \(\psi\)</th><th>Status</th></tr></thead>
+        <caption>Table 4.4 &mdash; leading omitted term relative to the first-order scattered amplitude.</caption>
+        <thead><tr><th>\(|\sigma V_p|\)</th><th>Relative term size</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td class="num">0.1 rad</td><td class="num">5 %</td><td>Excellent.</td></tr>
-          <tr><td class="num">0.3 rad</td><td class="num">15 %</td><td>Usable; refinement absorbs it.</td></tr>
+          <tr><td class="num">0.3 rad</td><td class="num">15 %</td><td>Check the required accuracy.</td></tr>
           <tr><td class="num">0.5 rad</td><td class="num">25 %</td><td>Marginal; nonlinear terms visible.</td></tr>
           <tr><td class="num">1.0 rad</td><td class="num">50 %</td><td>Broken. Use multislice.</td></tr>
         </tbody>
@@ -598,36 +611,35 @@
   <div class="box worked">
     <div class="hd">Example 4.5 &mdash; Is the WPOA valid for your particle?</div>
     <div class="bd">
-      <p><b>Problem.</b> At 300&nbsp;kV, compute the peak phase shift through the centre of
-      (a) a 150&nbsp;kDa globular protein (diameter \(\approx 65\ \mathrm{\mathring{A}}\)),
-      (b) apoferritin (outer diameter \(120\ \mathrm{\mathring{A}}\), but a hollow shell of
-      wall thickness \(\approx 25\ \mathrm{\mathring{A}}\), so the maximum protein path through
-      the shell is about \(2\times25 = 50\ \mathrm{\mathring{A}}\)), (c) a 70S ribosome
-      (\(250\ \mathrm{\mathring{A}}\) of near-solid density), and (d) a 1000&nbsp;&aring;
-      herpesvirus capsid shell traversed through its thickest chord. Use
-      \(\Delta V = 3.4\ \mathrm{V}\) and \(\sigma = 6.53\times10^{-4}\ \mathrm{rad\,V^{-1}
-      \mathring{A}^{-1}}\). Which obey the WPOA?</p>
+      <p><b>Problem.</b> At 300&nbsp;kV, compare illustrative uniform-density geometries:
+      (a) a solid sphere of diameter \(65\ \mathrm{\mathring{A}}\);
+      (b) an apoferritin-like hollow sphere with outer radius \(R=60\ \mathrm{\mathring{A}}\)
+      and wall thickness \(25\ \mathrm{\mathring{A}}\), hence inner radius \(r=35\ \mathrm{\mathring{A}}\);
+      (c) a \(250\ \mathrm{\mathring{A}}\) solid path; and (d) a
+      \(1000\ \mathrm{\mathring{A}}\) solid path. These are geometric models, not measured
+      phase shifts of particular particles. Use \(\Delta V=3.4\ \mathrm V\) and
+      \(\sigma=6.53\times10^{-4}\ \mathrm{rad\,V^{-1}\mathring{A}^{-1}}\).
+      Estimate the size of the first term omitted by the WPOA.</p>
 
       <p><b>Solution.</b> \(\sigma\Delta V = 2.22\times10^{-3}\ \mathrm{rad/\mathring{A}}\).</p>
       <ul class="chk-list">
         <li>(a) \(0.00222\times65 = 0.144\ \mathrm{rad}\) &mdash; 7&nbsp;% error. Fine.</li>
-        <li>(b) \(0.00222\times50 = 0.111\ \mathrm{rad}\) &mdash; 6&nbsp;% error. Fine, and part
-        of why apoferritin is the field's favourite test specimen.</li>
-        <li>(c) \(0.00222\times250 = 0.555\ \mathrm{rad}\) &mdash; 28&nbsp;% error. Marginal; the
-        nonlinear term is a real, measurable darkening at the particle centre. Note that
-        ribosomes are nucleoprotein, and RNA has a higher mean inner potential than protein
-        (more phosphorus and oxygen, higher density), so the true figure is worse still.</li>
-        <li>(d) \(0.00222\times1000 = 2.22\ \mathrm{rad}\) &mdash; completely broken. Thick
-        viruses and whole bacteria are strong-phase objects.</li>
+        <li>(b) The central shell path is \(2(R-r)=50\ \mathrm{\mathring{A}}\), giving
+        \(0.111\ \mathrm{rad}\). The <em>maximum</em> path is tangent to the inner surface:
+        \(2\sqrt{R^2-r^2}=97.5\ \mathrm{\mathring{A}}\), giving \(0.216\ \mathrm{rad}\)
+        and an omitted term about 11&nbsp;% of the first-order scattered amplitude.</li>
+        <li>(c) \(0.00222\times250=0.555\ \mathrm{rad}\) &mdash; a 28&nbsp;% term.</li>
+        <li>(d) \(0.00222\times1000=2.22\ \mathrm{rad}\) &mdash; the weak-phase expansion
+        is no longer controlled. A hollow capsid of this diameter would require its shell
+        thickness to calculate the path; the diameter alone is not sufficient.</li>
       </ul>
-      <p><b>Answer.</b> The WPOA is safe to about \(300\ \mathrm{\mathring{A}}\) of protein at
-      300&nbsp;kV (\(\sigma\Delta V t = 0.67\ \mathrm{rad}\)) and comfortable below
-      \(150\ \mathrm{\mathring{A}}\). <b>Sanity check.</b> The 1&nbsp;rad boundary sits at
-      \(t = 1/(\sigma\Delta V) = 450\ \mathrm{\mathring{A}} = 45\ \mathrm{nm}\), which is
-      numerically almost identical to the \(d^{2}/\lambda = 46\ \mathrm{nm}\) Fresnel limit of the
-      phase-object step at 3&nbsp;&aring;. The two independent approximations fail at
-      coincidentally the same thickness &mdash; a useful thing to remember: <em>at 300&nbsp;kV and
-      3&nbsp;&aring;, 50&nbsp;nm of protein is the edge of the linear world.</em></p>
+      <p><b>Answer.</b> The first-order approximation is best for the shorter paths. No fixed
+      thickness is universally &ldquo;safe&rdquo;: choose an error tolerance.
+      <b>Sanity check.</b> Requiring the leading omitted term to be less than 10&nbsp;% of the
+      first-order scattered amplitude gives \(|\sigma\Delta Vt|&lt;0.2\), or
+      \(t&lt;0.2/0.00222\approx90\ \mathrm{\mathring{A}}\) for these inputs.
+      The separate phase-object approximation also requires negligible propagation within
+      the specimen; neither criterion implies absorption or darkening in perfect focus.</p>
     </div>
   </div>
 
@@ -635,10 +647,10 @@
 
   <h2 id="ch04-s5">5. Amplitude contrast: where it comes from and why \(w\) is a fiction</h2>
 
-  <p>A pure phase object produces no intensity at focus. Real specimens produce a little, because
-  some electrons are genuinely <em>removed</em> from the image-forming beam rather than merely
-  retarded. Two mechanisms do this, and neither is absorption in the optical sense &mdash; nothing
-  stops an electron inside 100&nbsp;nm of ice.</p>
+  <p>A pure phase object produces no intensity <em>contrast</em> when \(\chi=0\) and there is no
+  phase plate. Real specimens can produce a shadow because electrons are removed from the
+  image-forming beam. Here &ldquo;absorption&rdquo; means loss from that selected beam, not
+  necessarily stopping an electron in the specimen.</p>
 
   <p><strong>(i) Aperture cut-off.</strong> Elastic scattering has a wide angular distribution
   (screening angle \(\theta_0 \approx 11\ \mathrm{mrad}\) for carbon at 300&nbsp;kV). An objective
@@ -657,56 +669,63 @@
   <div class="box derivation">
     <div class="hd">Derivation &mdash; the complex potential, and where \(\arcsin w\) comes from</div>
     <div class="bd">
-      <p>Represent removal by an imaginary part of the potential &mdash; the standard optical
-      potential trick. Write the exit wave as</p>
-      \[ \psi_{\mathrm{exit}} = \exp\!\big[\,i\sigma V_p(\mathbf r) - \mu_p(\mathbf r)\,\big],
-         \qquad \mu_p(\mathbf r) = \int \mu(\mathbf r,z)\,\mathrm dz \]
-      <p>with \(\mu = n\big[\sigma_{\mathrm{el}}(&gt;\!\beta) + \sigma_{\mathrm{in}}\big]\) the
-      removal coefficient per unit length. Define the amplitude contrast fraction as the ratio of
-      the two excesses over the surrounding solvent,</p>
-      \[ w \;\equiv\; \frac{\mu_p}{\sigma V_p}
-           \;=\; \frac{\Delta\mu}{\sigma\,\Delta V} \]
-      <p>so that, to first order in both small quantities,</p>
-      \[ \psi_{\mathrm{exit}} \approx 1 + i\sigma V_p - \mu_p
-         = 1 + \sigma V_p\,(\,i - w\,) \]
-      <p>The scattered part is no longer purely imaginary: it carries a phase
-      \(\arctan(i/-w)\) rotated by \(\arcsin w\) relative to pure phase contrast (for small
-      \(w\), \(\sqrt{1+w^{2}}\approx1\)). Carrying this through the imaging integral of
-      <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> gives the standard contrast transfer function</p>
+      <p>Let \(\mu_I=n[\sigma_{\mathrm{el}}(&gt;\!\beta)+\sigma_{\mathrm{in}}]\) be the
+      <em>intensity</em>-removal coefficient when an aperture and energy filter select the
+      coherent beam. Intensity attenuates as \(e^{-\int\mu_I\,dz}\), so its wave amplitude
+      attenuates with half that exponent. Relative to a uniform solvent background, write</p>
+      \[ \psi_{\mathrm{exit}}=\exp[i\phi-A],\qquad
+         \phi=\sigma\Delta V_p,\qquad A=\tfrac12\int\Delta\mu_I\,dz . \]
+      <p>Assume both \(|\phi|\ll1\) and \(|A|\ll1\), and model the absorption and phase
+      profiles as proportional, \(A=a\phi\), with a constant non-negative ratio</p>
+      \[ a=\frac{A}{\phi}=\frac{\Delta\mu_I}{2\sigma\Delta V},
+         \qquad \psi_{\mathrm{exit}}\approx1-a\phi+i\phi . \]
+      <p>Propagation by \(e^{-i\chi}\) gives
+      \(\operatorname{Re}[(i-a)e^{-i\chi}]=\sin\chi-a\cos\chi\).
+      The ratio \(a\) is not exactly the normalised CTF amplitude fraction \(w\). Define</p>
+      \[ w=\frac{a}{\sqrt{1+a^2}},\qquad
+         \Phi=\phi\sqrt{1+a^2}=\frac{\phi}{\sqrt{1-w^2}},
+         \qquad \psi_{\mathrm{exit}}\approx1+\Phi[i\sqrt{1-w^2}-w]. \]
+      <p>For small \(w\), \(a\approx w\) and \(\Phi\approx\phi\), giving the commonly used
+      approximate exit wave \(1-w\phi+i\phi\). With the normalised contrast field \(\Phi\),
+      the exact first-order form is</p>
       <div class="keyeq">
-        <span class="tag">CTF with amplitude contrast</span>
-        \[ \mathrm{CTF}(k) = -\Big[\sqrt{1-w^{2}}\,\sin\chi(k) + w\cos\chi(k)\Big]
-                           = -\sin\!\big(\chi(k) + \arcsin w\big) \]
+        <span class="tag">CTF with amplitude contrast, dark-object convention</span>
+        \[ T(k)=-\sqrt{1-w^2}\sin\chi(k)+w\cos\chi(k)
+               =-\sin[\chi(k)-\arcsin w],\qquad
+           I(\mathbf r)\approx1-2\mathcal F^{-1}\{\widehat\Phi\,T\}(\mathbf r). \]
       </div>
-      <p>Its only effect is to shift the whole CTF by a constant phase \(\arcsin w\), which lifts
-      the \(k\to0\) value from 0 to \(-w\): a little contrast survives at exact focus and at very
-      low spatial frequency.</p>
+      <p>At \(\chi=0\), \(T=w&gt;0\), so \(I\approx1-2w\Phi=1-2A\): positive removal
+      gives a <em>dark</em> shadow. A positive phase-plate shift \(\varphi\) replaces
+      \(\chi\) by \(\chi-\varphi\). For a weak pure phase object and \(\varphi=\pi/2\),
+      \(T=\cos\chi\). The unscattered reference beam is treated separately from scattered
+      frequencies; this does not turn a uniform global phase into observable contrast.</p>
     </div>
   </div>
 
   <div class="box worked">
-    <div class="hd">Example 4.6 &mdash; Deriving \(w\) from cross sections, and comparing with the fitted value</div>
+    <div class="hd">Example 4.6 &mdash; Deriving the amplitude ratio \(a\) and normalised fraction \(w\)</div>
     <div class="bd">
-      <p><b>Problem.</b> Estimate \(w\) for protein in ice at 300&nbsp;kV with a 20&nbsp;mrad
-      objective aperture and an energy filter. Compare with the 0.07&ndash;0.10 that CTFFIND4 and
-      RELION use by default.</p>
+      <p><b>Problem.</b> Estimate the normalised \(w\) for protein in ice at 300&nbsp;kV with a
+      20&nbsp;mrad objective aperture and an energy filter, using the working cross sections
+      and potentials in this chapter. Distinguish intensity loss from amplitude loss.</p>
       <p><b>Solution.</b> The denominator is the phase gradient,
-      \(\sigma\Delta V = (6.53\times10^{-4})(3.35) = 2.19\times10^{-3}\ \mathrm{rad/\mathring{A}}\).</p>
+      \(\sigma\Delta V = (6.53\times10^{-4})(3.38) = 2.21\times10^{-3}\ \mathrm{rad/\mathring{A}}\).</p>
       <p><em>Elastic term.</em> Integrating the Wentzel differential cross section beyond
-      20&nbsp;mrad for the real compositions gives a removal coefficient of
-      \(1.27\times10^{-5}\ \mathrm{\mathring{A}^{-1}}\) for protein in excess of ice, so
-      \(w_{\mathrm{el}} = 1.27\times10^{-5}/2.19\times10^{-3} = 0.006\).</p>
+      20&nbsp;mrad for the stated compositions gives an excess intensity-removal coefficient
+      \(\Delta\mu_{I,\mathrm{el}}=1.27\times10^{-5}\ \mathrm{\mathring{A}^{-1}}\).
+      Its contribution to the amplitude ratio is
+      \(a_{\mathrm{el}}=1.27\times10^{-5}/(2\times2.21\times10^{-3})=0.0029\).</p>
       <p><em>Inelastic term.</em> From Table 4.2,
-      \(\Delta\mu_{\mathrm{in}} = 1/\Lambda^{\mathrm{prot}}_{\mathrm{in}}
-      - 1/\Lambda^{\mathrm{ice}}_{\mathrm{in}} = 1/2500 - 1/3500
-      = 1.14\times10^{-4}\ \mathrm{\mathring{A}^{-1}}\) (lengths in &aring;ngstr&ouml;ms), so
-      \(w_{\mathrm{in}} = 0.052\).</p>
-      <p><b>Answer.</b> \(w \approx 0.006 + 0.052 = 0.058\) at 300&nbsp;kV, dominated by the
-      inelastic term. Repeating at 200&nbsp;kV gives 0.064 and at 100&nbsp;kV 0.081.
-      <b>Sanity check.</b> The calculation reproduces both the magnitude of the conventional value
-      and its observed trend &mdash; \(w\) is larger at lower voltage, which is exactly what
-      CTF fitting finds. It lands slightly below the fitted 0.07&ndash;0.10, which is the expected
-      direction: the fitted \(w\) is a free parameter absorbing several effects the model omits.</p>
+      \(\Delta\mu_{I,\mathrm{in}}=1/2500-1/3500
+      =1.14\times10^{-4}\ \mathrm{\mathring{A}^{-1}}\), giving
+      \(a_{\mathrm{in}}=1.14\times10^{-4}/(2\times2.21\times10^{-3})=0.0258\).</p>
+      <p><b>Answer.</b> \(a=0.0029+0.0258=0.0287\) and
+      \(w=a/\sqrt{1+a^2}\approx0.0287\), dominated by the inelastic term in this filtered model.
+      <b>Sanity check.</b> In focus, the intensity decrement is
+      \(2a\phi=\Delta\mu_I t\), exactly the first-order Beer&ndash;Lambert loss.
+      Omitting the factor of two in the amplitude exponent would double the predicted shadow.
+      A fitted amplitude-contrast fraction can absorb effects absent from this simple model;
+      it is not a direct measurement of these cross sections.</p>
     </div>
   </div>
 
@@ -733,15 +752,17 @@
   <p>Collecting the whole chapter into one number: how visible is a protein in ice?</p>
 
   <div class="keyeq">
-    <span class="tag">Fractional image contrast, WPOA</span>
-    \[ C(\mathbf r) \;\equiv\; \frac{I(\mathbf r) - \langle I\rangle}{\langle I\rangle}
-       \;=\; 2\,\sigma\,\Delta V\,t(\mathbf r)\;\big|{\sin\chi}\big|
-       \;\;\xrightarrow[\text{perfect transfer}]{}\;\; 2\sigma\Delta V t \]
+    <span class="tag">Magnitude of fractional contrast, narrow-band WPOA estimate</span>
+    \[ C=\left|\frac{I-I_{\mathrm{background}}}{I_{\mathrm{background}}}\right|
+       \approx2\sigma|\Delta V|\,t\,|T|
+       \;\xrightarrow[\text{perfect dark-object transfer}]{T=1}\;2\sigma|\Delta V|\,t . \]
   </div>
 
-  <p>and the signal-to-noise ratio of a single pixel of area \(a^{2}\) exposed to a fluence
-  \(D\ \mathrm{e^-/\mathring{A}^{2}}\), counting only shot noise
-  (\(N = Da^{2}\), \(\mathrm{noise} = \sqrt N\)):</p>
+  <p>Here the single value of \(T\) approximates transfer over the feature's frequency band,
+  with negligible amplitude contrast. In general the signed image requires the convolution
+  above, not pointwise multiplication by a CTF value. Using the magnitude \(C\), the
+  shot-noise-limited signal-to-noise ratio of a pixel of area \(a^2\), at fluence
+  \(D\ \mathrm{e^-/\mathring{A}^2}\), is (\(N=Da^2\), noise \(=\sqrt N\)):</p>
 
   \[ \mathrm{SNR}_{\mathrm{pixel}} = \frac{C\,N}{\sqrt N} = C\sqrt{D}\,a \]
 
@@ -782,9 +803,9 @@
       \(k\), \(\sin\chi \to 0\), so low-resolution contrast is lost &mdash; and low-resolution
       contrast is what you need to <em>find</em> particles. The two ways out are large defocus
       (which moves the first CTF zero down in frequency, buying low-\(k\) contrast at the price of
-      delocalisation and fast CTF oscillation) and a Volta phase plate (which adds
-      \(\pi/2\) to \(\chi\) so the transfer function becomes \(-\cos\chi\) and contrast is maximal
-      at \(k\to0\)). See <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>.</p>
+      delocalisation and fast CTF oscillation) and a phase plate with \(\varphi=\pi/2\),
+      which replaces \(\chi\) by \(\chi-\pi/2\), so \(T=\cos\chi\) for \(w=0\).
+      Positive \(T\) gives dark contrast in this convention. See <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>.</p>
       <p><b>(ii) Negative stain works because \(\Delta V\) is enormous.</b> Uranyl acetate has
       \(Z=92\) uranium at high density: the mean inner potential of the stain is tens of volts and
       the aperture-removal term is huge, so the image is amplitude-dominated and visible at exact
@@ -821,9 +842,10 @@
     \(t \lesssim d^{2}/\lambda\); expanding the exponential gives the weak-phase object,
     \(\psi \approx 1 + i\sigma V_p\), valid for \(\sigma\Delta V t \lesssim 0.3\ \mathrm{rad}\),
     i.e. about 150&nbsp;&aring; of protein at 300&nbsp;kV.</li>
-    <li>Amplitude contrast comes from aperture cut-off plus inelastic removal, gives
-    \(w \approx 0.06\) from first principles and 0.07&ndash;0.10 in practice, and enters only as a
-    constant phase shift \(\arcsin w\) in the CTF.</li>
+    <li>Aperture cut-off and energy filtering remove intensity; the wave-amplitude attenuation
+    exponent is half the intensity exponent. The illustrative calculation gives \(w\approx0.029\).
+    With \(T=-\sqrt{1-w^2}\sin\chi+w\cos\chi\) and \(I=1-2\mathcal F^{-1}\{\widehat\Phi T\}\),
+    positive \(w\) gives dark absorption contrast at \(\chi=0\).</li>
     <li>Fractional contrast \(2\sigma\Delta V t|\sin\chi|\) and
     \(\mathrm{SNR}_{\mathrm{pixel}} = C\sqrt D a\) put a typical single particle well below
     SNR&nbsp;1 per pixel.</li>

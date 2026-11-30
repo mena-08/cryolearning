@@ -16,7 +16,7 @@
   <p class="standfirst">A step-by-step walkthrough of a real single-particle project, from the
   first movie off the detector to a deposited map. For every step: what it does, which parameters
   matter, the diagnostic you actually look at, the failure mode and its exact signature in the
-  data, and what the job is called in RELION and in cryoSPARC.</p>
+  data, and what the job is called in <a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">RELION</a> and in <a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">cryoSPARC</a>.</p>
 
   <h2 id="ch15-s1">1. How to read this chapter</h2>
 
@@ -52,14 +52,14 @@
     <thead><tr><th>Step</th><th>RELION</th><th>cryoSPARC</th></tr></thead>
     <tbody>
       <tr><td>Import, gain reference</td><td>Import (movies/micrographs)</td><td>Import Movies</td></tr>
-      <tr><td>Motion correction</td><td>Motion correction (own implementation or MotionCor2 wrapper)</td>
+      <tr><td>Motion correction</td><td>Motion correction (own implementation or <a class="cite" href="../../resources/references.html#ref-zheng-2017-motioncor">MotionCor2</a> wrapper)</td>
           <td>Patch Motion Correction (multi); Full-frame Motion Correction</td></tr>
-      <tr><td>CTF estimation</td><td>CTF estimation (CTFFIND-4.1 / Gctf)</td>
+      <tr><td>CTF estimation</td><td>CTF estimation (<a class="cite" href="../../resources/references.html#ref-rohou-2015-ctffind">CTFFIND-4.1</a> / <a class="cite" href="../../resources/references.html#ref-zhang-2016-gctf">Gctf</a>)</td>
           <td>Patch CTF Estimation (multi); CTF Estimation (CTFFIND4)</td></tr>
       <tr><td>Micrograph curation</td><td>Subset selection</td><td>Curate Exposures</td></tr>
       <tr><td>Blob / reference-free picking</td><td>Auto-picking, Laplacian-of-Gaussian</td><td>Blob Picker</td></tr>
       <tr><td>Template picking</td><td>Auto-picking with 2D references</td><td>Template Picker</td></tr>
-      <tr><td>Neural picking</td><td>Topaz (external job), RELION 5 class-ranker</td><td>Topaz Train / Topaz Extract, Deep Picker</td></tr>
+      <tr><td>Neural picking</td><td><a class="cite" href="../../resources/references.html#ref-bepler-2019-positive">Topaz</a> (external job)</td><td>Topaz Train / Topaz Extract, Deep Picker</td></tr>
       <tr><td>Extraction</td><td>Particle extraction</td><td>Extract From Micrographs</td></tr>
       <tr><td>2D classification</td><td>2D classification</td><td>2D Classification</td></tr>
       <tr><td>Keeping good classes</td><td>Subset selection</td><td>Select 2D Classes</td></tr>
@@ -68,13 +68,13 @@
       <tr><td>Mask</td><td>Mask creation</td><td>built inside the refinement job; Volume Tools</td></tr>
       <tr><td>Discrete heterogeneity</td><td>3D classification (with or without alignment)</td>
           <td>Heterogeneous Refinement; 3D Classification</td></tr>
-      <tr><td>Continuous heterogeneity</td><td>Multi-body refinement; DynaMight (RELION 5)</td>
-          <td>3D Variability Analysis; 3D Flexible Refinement</td></tr>
+      <tr><td>Continuous heterogeneity</td><td><a class="cite" href="../../resources/references.html#ref-nakane-2018-characterisation">Multi-body refinement</a>; <a class="cite" href="../../resources/references.html#ref-schwab-2024-dynamight">DynaMight</a> (RELION 5)</td>
+          <td><a class="cite" href="../../resources/references.html#ref-punjani-2021-variability">3D Variability Analysis</a>; <a class="cite" href="../../resources/references.html#ref-punjani-2023-dflex">3D Flexible Refinement</a></td></tr>
       <tr><td>Per-particle defocus, aberrations</td><td>CTF refinement</td>
           <td>Local CTF Refinement; Global CTF Refinement</td></tr>
-      <tr><td>Per-particle motion</td><td>Bayesian polishing</td><td>Reference Based Motion Correction</td></tr>
+      <tr><td>Per-particle motion</td><td><a class="cite" href="../../resources/references.html#ref-zivanov-2019-bayesian">Bayesian polishing</a></td><td>Reference Based Motion Correction</td></tr>
       <tr><td>Sharpening and FSC</td><td>Post-processing</td><td>Sharpening Tools (refinement reports the FSC)</td></tr>
-      <tr><td>Local resolution</td><td>Local resolution (own or ResMap)</td><td>Local Resolution Estimation</td></tr>
+      <tr><td>Local resolution</td><td>Local resolution (own or <a class="cite" href="../../resources/references.html#ref-kucukelbir-2014-quantifying">ResMap</a>)</td><td>Local Resolution Estimation</td></tr>
     </tbody>
   </table>
 
@@ -149,7 +149,7 @@
   default, 7&times;7 for large fields &mdash; fits a trajectory per patch, and regularises them
   into a smooth polynomial deformation field in \(x\), \(y\) and time. Dose weighting then applies
   a frequency-dependent, dose-dependent filter so that late frames contribute only low
-  frequencies, the exposure-dependent amplitude attenuation of Grant &amp; Grigorieff (2015).</p>
+  frequencies, the exposure-dependent amplitude attenuation of <a class="cite" href="../../resources/references.html#ref-grant-2015-measuring">Grant &amp; Grigorieff (2015)</a>.</p>
 
   <p><strong>Parameters that matter.</strong> The patch grid, the B-factor used to regularise the
   alignment (150&nbsp;&#8491;&#178; is the usual default; raise it for very noisy data so the
@@ -304,7 +304,7 @@
   Parameters: the templates themselves, the angular step of the in-plane search, the
   cross-correlation threshold and the minimum inter-particle distance.</p>
 
-  <p><strong>Neural picking</strong> (Topaz, crYOLO, cryoSPARC's Deep Picker) trains a small
+  <p><strong>Neural picking</strong> (Topaz, <a class="cite" href="../../resources/references.html#ref-wagner-2019-sphire">crYOLO</a>, cryoSPARC's Deep Picker) trains a small
   convolutional network on a few hundred to a few thousand manually or template-picked particles,
   usually with positive-unlabelled learning so that unlabelled regions are not treated as hard
   negatives. It is now the standard for anything small, low-contrast, or in crowded ice, and it
@@ -313,9 +313,9 @@
   <div class="callout warn">
     <span class="lbl">Common pitfall</span>
     <p><em>Template bias.</em> Picking with templates derived from a model finds that model. The
-    canonical demonstration is Henderson's: template-picking pure noise with a reference of
-    Einstein's face returns, after averaging, Einstein's face (Henderson, 2013; Subramaniam,
-    2013). The practical protection is to generate the templates from your own data by a
+    demonstration discussed by Henderson is: template-picking pure noise with a reference of
+    Einstein's face returns, after averaging, Einstein's face (<a class="cite" href="../../resources/references.html#ref-henderson-2013-avoiding">Henderson, 2013</a>; <a class="cite" href="../../resources/references.html#ref-subramaniam-2013-structure">Subramaniam,
+    2013</a>). The practical protection is to generate the templates from your own data by a
     reference-free route &mdash; blob pick, 2D classify, use those class averages as templates
     &mdash; and to low-pass the templates to 20&nbsp;&#8491; so that only the particle outline,
     not its internal detail, drives the correlation.</p>
@@ -365,16 +365,16 @@
       \(10^4\)&ndash;\(3\times10^4\ \mathrm{\mathring{A}}\). Dropping it,</p>
       <div class="keyeq">
         <span class="tag">CTF delocalisation</span>
-        \[ r_{\mathrm{deloc}} \;=\; \lambda\,\Delta f\,k_{\max} \;=\;
-           \frac{\lambda\,\Delta f}{d_{\min}} \]
+        \[ r_{\mathrm{deloc}} \;=\; \lambda\,\Delta f\,k_{\mathrm{max}} \;=\;
+           \frac{\lambda\,\Delta f}{d_{\mathrm{min}}} \]
       </div>
-      <p>with \(\lambda\) and \(\Delta f\) in &#229;ngstr&#246;ms and \(d_{\min}\) the target
-      resolution. Information from the edge of the particle at resolution \(d_{\min}\) is recorded
+      <p>with \(\lambda\) and \(\Delta f\) in &#229;ngstr&#246;ms and \(d_{\mathrm{min}}\) the target
+      resolution. Information from the edge of the particle at resolution \(d_{\mathrm{min}}\) is recorded
       a distance \(r_{\mathrm{deloc}}\) <em>outside</em> the particle's geometrical outline. If the
       box does not contain it, that information is not merely unused &mdash; it is wrapped around
       by the periodic Fourier transform and lands on the opposite side of the box as a spurious
       correlated artefact. The box must therefore satisfy</p>
-      \[ B \;\ge\; D + 2\,r_{\mathrm{deloc}} \;=\; D + \frac{2\lambda \Delta f}{d_{\min}}, \]
+      \[ B \;\ge\; D + 2\,r_{\mathrm{deloc}} \;=\; D + \frac{2\lambda \Delta f}{d_{\mathrm{min}}}, \]
       <p>with \(D\) the particle diameter, and the result converted to pixels and rounded up to a
       size with small prime factors.</p>
     </div>
@@ -387,7 +387,7 @@
       defocus range 0.8&ndash;2.0&nbsp;&#181;m, target 3.0&nbsp;&#8491;. What box?</p>
       <p><b>Solution.</b> Use the worst case in the range, \(\Delta f = 2.0\ \mathrm{\mu m} =
       2\times10^4\ \mathrm{\mathring{A}}\). Then
-      \(r_{\mathrm{deloc}} = \lambda \Delta f / d_{\min} = 0.0197 \times 2\times10^{4} / 3.0 =
+      \(r_{\mathrm{deloc}} = \lambda \Delta f / d_{\mathrm{min}} = 0.0197 \times 2\times10^{4} / 3.0 =
       131\ \mathrm{\mathring{A}}\). The required box is
       \(200 + 2\times131 = 462\ \mathrm{\mathring{A}}\), i.e.
       \(462/1.08 = 428\) pixels. Round up to a Fourier-friendly size: 432
@@ -405,7 +405,7 @@
 
   <p>The widget below does this arithmetic live, and shows the delocalised fringes on a real
   projection so you can see what is being cut off. The density is the deposited human apoferritin
-  map <strong>EMD-68809</strong>; the projection is real, and the CTF modulation applied to it
+  map <strong><a class="cite" href="../../resources/references.html#ref-yang-2026-ultra">EMD-68809</a> (<a href="https://www.ebi.ac.uk/emdb/EMD-68809">entry</a>)</strong>; the projection is real, and the CTF modulation applied to it
   is simulated with the parameters you set.</p>
 
   <div id="w15-box"></div>
@@ -439,7 +439,7 @@
   rotation and translation, assigned a posterior probability over (class, rotation, shift), and
   the references are re-estimated as the probability-weighted average of the aligned particles.
   RELION's implementation is a regularised maximum-likelihood estimate with a learned noise
-  spectrum (Scheres, 2012); cryoSPARC uses a branch-and-bound accelerated version of the same
+  spectrum (<a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">Scheres, 2012</a>); cryoSPARC uses a branch-and-bound accelerated version of the same
   problem. The result is a set of high-SNR 2D averages and, with them, a verdict on your
   data.</p>
 
@@ -452,7 +452,7 @@
 
   <p>The widget below runs a genuine small expectation-maximisation 2D classification in the
   browser, on particles synthesised by projecting the real apoferritin density
-  (<strong>EMD-68809</strong>) in four directions, rotating each by a random in-plane angle and
+  (<strong><a class="cite" href="../../resources/references.html#ref-yang-2026-ultra">EMD-68809</a></strong>) in four directions, rotating each by a random in-plane angle and
   adding white noise. Press play and watch the averages emerge from the noise while the class
   occupancies settle.</p>
 
@@ -511,7 +511,7 @@
 
   <p><strong>What it does.</strong> Produces a first 3D volume with no prior structural
   information, by stochastic gradient descent on the same likelihood target used in refinement
-  (Punjani et al., 2017; Scheres' SGD implementation in RELION). Starting from a random blob, the
+  (<a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">Punjani et al., 2017</a>; <a class="cite" href="../../resources/references.html#ref-zivanov-2018-tools">Zivanov et al., 2018, for RELION's SGD implementation</a>). Starting from a random blob, the
   algorithm takes small gradient steps on mini-batches of particles, with a high initial noise
   level and a resolution limit that is raised on a schedule. The output is a 10&ndash;20&nbsp;&#8491;
   volume &mdash; that is all it needs to be.</p>
@@ -582,8 +582,8 @@
 
   <div class="callout insight">
     <span class="lbl">Key insight</span>
-    <p>The mask correction protocol (<em>high-resolution noise substitution</em>, Chen et al.,
-    2013) exists precisely to measure this. Randomise the phases of both half-maps beyond some
+    <p>The mask correction protocol (<em>high-resolution noise substitution</em>, <a class="cite" href="../../resources/references.html#ref-chen-2013-high">Chen et al.,
+    2013</a>) exists precisely to measure this. Randomise the phases of both half-maps beyond some
     frequency \(k_r\), apply the same mask, recompute the FSC, and subtract the resulting
     noise-correlation from the masked FSC. Both packages do it automatically; the diagnostic to
     look at is the gap between the masked curve and the phase-randomised curve. If the
@@ -688,13 +688,13 @@
   <p><strong>What it does.</strong> Combines the two half-maps, applies the mask with the
   phase-randomisation correction, estimates the overall B-factor from the Guinier plot and applies
   the sharpening filter \(\exp(-B k^2/4)\) with \(B\) negative, then applies a final low-pass at
-  the estimated resolution. The Rosenthal&ndash;Henderson B-factor (2003) is read off the slope of
-  \(\ln F(k)\) against \(k^2\) in the 10&ndash;4&nbsp;&#8491; band; typical values for a modern
-  dataset are \(-50\) to \(-150\ \mathrm{\mathring{A}^2}\).</p>
+  the estimated resolution. The <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson (2003)</a> Guinier analysis uses
+  the slope of \(\ln F(k)\) against \(k^2\) over a suitable high-resolution band.
+  Both the fitted band and the resulting B-factor should be reported for the actual dataset.</p>
 
   <p>The animated widget below shows a reconstruction improving and its resolution estimate
   improving with it, both computed from the same simulated half-sets. The ground truth is the real
-  deposited apoferritin density (<strong>EMD-68809</strong>); the two half-maps are made by adding
+  deposited apoferritin density (<strong><a class="cite" href="../../resources/references.html#ref-yang-2026-ultra">EMD-68809</a></strong>); the two half-maps are made by adding
   independent noise to it with a spectral signal-to-noise ratio that rises with iteration, and the
   correlation curve is then computed honestly from those two half-maps. The "noise leakage"
   control breaks the independence of the two halves, which is exactly what a too-tight mask or a
@@ -754,8 +754,8 @@
   <p>Most of the skill in running this pipeline is pattern recognition on diagnostic plots. The
   gallery below synthesises four of the classic signatures. Step through them, decide what is
   wrong before you tick <em>reveal</em>, and then read the diagnosis. Panels built from real
-  density use the deposited apoferritin map (<strong>EMD-68809</strong>) for the masking and
-  orientation cases and the deposited TRPV1 map (<strong>EMD-65644</strong>) for the two good
+  density use the deposited apoferritin map (<strong><a class="cite" href="../../resources/references.html#ref-yang-2026-ultra">EMD-68809</a></strong>) for the masking and
+  orientation cases and the deposited TRPV1 map (<strong><a class="cite" href="../../resources/references.html#ref-gao-2026-structures">EMD-65644</a> (<a href="https://www.ebi.ac.uk/emdb/EMD-65644">entry</a>)</strong>) for the two good
   class averages; everything else &mdash; the power spectra, the junk classes, the noise and the
   defects themselves &mdash; is simulated, as each readout states.</p>
 
@@ -869,7 +869,7 @@
     below the masked one.</li>
     <li>The map's resolution is not at Nyquist.</li>
     <li>The angular distribution covers the sphere, or the anisotropy is quantified (for example
-    with a 3D-FSC-style sphericity measure, Tan et al., 2017).</li>
+    with a 3D-FSC-style sphericity measure, <a class="cite" href="../../resources/references.html#ref-tan-2017-addressing">Tan et al., 2017</a>).</li>
     <li>Local resolution is structured: better in the core, worse at the periphery.</li>
     <li>The hand is right, checked against known secondary structure.</li>
     <li>A model built into the map has sensible geometry, and its model-to-map FSC at 0.5 is
@@ -887,7 +887,7 @@
   <ul class="chk-list">
     <li>Every step has a diagnostic. If you cannot name it, you are not running the pipeline, you
     are watching it run.</li>
-    <li>Box size comes from CTF delocalisation, \(r = \lambda\Delta f/d_{\min}\), not from the
+    <li>Box size comes from CTF delocalisation, \(r = \lambda\Delta f/d_{\mathrm{min}}\), not from the
     particle diameter; work binned until the particle set is clean.</li>
     <li>Pick generously and clean computationally: a missed rare view is unrecoverable, a junk
     particle is merely expensive.</li>

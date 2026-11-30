@@ -27,7 +27,7 @@
 
   <h3>The constrained cross-correlation</h3>
 
-  <p>The standard approach (Frangakis et al., 2002; Förster et al., 2010) slides a low-pass-filtered
+  <p>The standard approach (<a class="cite" href="../../resources/references.html#ref-frangakis-2002-identification">Frangakis et al., 2002</a>; <a class="cite" href="../../resources/references.html#ref-forster-2010-visual">Förster et al., 2010</a>) slides a low-pass-filtered
   reference \(T\) through the tomogram at every position \(\mathbf r\) and every orientation
   \(\Omega\) from a discrete angular search, and scores the match with a locally normalised
   cross-correlation. Two normalisations are needed, and getting them wrong is the commonest source of
@@ -107,8 +107,8 @@
   <h3>Template bias: Einstein from noise</h3>
 
   <p>The deeper problem is not false positives, it is that the procedure can <em>manufacture</em> the
-  answer. Aligning pure noise to a reference and averaging reproduces the reference (Henderson, 2013;
-  Subramaniam, 2013; van Heel, 2013). This is not a subtle effect and it does not go away with more
+  answer. Aligning pure noise to a reference and averaging reproduces the reference (<a class="cite" href="../../resources/references.html#ref-henderson-2013-avoiding">Henderson, 2013</a>;
+  <a class="cite" href="../../resources/references.html#ref-subramaniam-2013-structure">Subramaniam, 2013</a>; <a class="cite" href="../../resources/references.html#ref-vanheel-2013-finding">van Heel, 2013</a>). This is not a subtle effect and it does not go away with more
   data &mdash; it gets stronger.</p>
 
   <div class="box derivation">
@@ -173,11 +173,10 @@
   microtubule doublets are routinely picked.</p>
 
   <p><strong>Learned picking</strong> trains a convolutional network on annotated tomograms:
-  DeepFinder (Moebel et al., 2021), DeePiCt (de Teresa-Trueba et al., 2023), crYOLO's 3D mode, and
-  the metric-learning approach of TomoTwin (Rice et al., 2023), which embeds subvolumes into a space
-  where a single user-provided example suffices to retrieve the rest. These are far faster than a full
-  angular search and are much less prone to the specific failure mode above, because they are not
-  correlating against a 3D reference. They have their own failure mode: they reproduce the biases of
+  DeepFinder (<a class="cite" href="../../resources/references.html#ref-moebel-2021-deep">Moebel et al., 2021</a>) and DeePiCt (<a class="cite" href="../../resources/references.html#ref-deteresatrueba-2023-convolutional">de Teresa-Trueba et al., 2023</a>). A different strategy is
+  the metric-learning approach of TomoTwin (<a class="cite" href="../../resources/references.html#ref-rice-2023-tomotwin">Rice et al., 2023</a>), which embeds subvolumes into a space
+  where a single user-provided example suffices to retrieve the rest. DeepFinder reports faster inference than template matching. These approaches do not
+  correlate directly against a 3D reference. They have their own failure mode: they reproduce the biases of
   the training annotation, and they generalise poorly across pixel sizes, defoci and denoising
   treatments.</p>
 
@@ -191,9 +190,9 @@
       the false-positive population is essentially eliminated, the orientation prior is physically
       motivated rather than template-derived, and &mdash; crucially &mdash; the resulting average's
       relationship to the membrane is a <em>measurement</em> rather than something you built in.
-      Pfeffer and colleagues used exactly this logic to resolve the ribosome&ndash;translocon complex
-      in native ER membranes, and the geometric prior is what made the translocon density
-      interpretable as a real, consistently positioned partner rather than a smear.</p>
+      <a class="cite" href="../../resources/references.html#ref-pfeffer-2015-structure">Pfeffer et al. (2015)</a> resolved the ribosome&ndash;translocon complex
+      in native ER membranes, but used ribosome template matching and classification, not the
+      geometric picking procedure illustrated here.</p>
       <p>The failure mode of geometric picking is equally instructive: if the membrane segmentation
       has the wrong sign of the normal, every particle starts \(180^\circ\) out, and because the
       alignment is local it never recovers. Always check the first average against a known view before
@@ -305,8 +304,8 @@
   <div class="box worked">
     <div class="hd">Example 11.5 &mdash; How many particles does it take to fill the wedge?</div>
     <div class="bd">
-      <p><b>Problem.</b> With \(\alpha_{\max}=60^\circ\) a single particle measures a fraction
-      \(f = \alpha_{\max}/90^\circ = 2/3\) of Fourier space. For orientations drawn uniformly at
+      <p><b>Problem.</b> With \(\alpha_{\mathrm{max}}=60^\circ\) a single particle measures a fraction
+      \(f = \alpha_{\mathrm{max}}/90^\circ = 2/3\) of Fourier space. For orientations drawn uniformly at
       random, (a) how many particles before no voxel is left uncovered, and (b) how many before the
       coverage is uniform enough that the resolution is isotropic? Assume \(\sim 10^6\) independent
       Fourier voxels.</p>
@@ -349,17 +348,17 @@
       so its orientation is fixed except for a uniformly distributed rotation \(\varphi\) about the
       membrane normal (the lab \(z\) axis). What region of Fourier space does the average measure, and
       what is the resulting elongation?</p>
-      <p><b>Solution.</b> The lab wedge is \(W = \{|k_z| \le |k_x|\tan\alpha_{\max}\}\). Rotating by
+      <p><b>Solution.</b> The lab wedge is \(W = \{|k_z| \le |k_x|\tan\alpha_{\mathrm{max}}\}\). Rotating by
       \(-\varphi\) about \(z\) replaces \(k_x\) by \(k_x\cos\varphi + k_y\sin\varphi\); taking the
       union over all \(\varphi\) replaces \(|k_x|\) by \(\rho = \sqrt{k_x^2+k_y^2}\). The measured
-      region is therefore \(\{|k_z| \le \rho\tan\alpha_{\max}\}\): the missing region is a
-      <strong>double cone</strong> about \(k_z\) of half-angle \(90^\circ - \alpha_{\max}\). Its volume
+      region is therefore \(\{|k_z| \le \rho\tan\alpha_{\mathrm{max}}\}\): the missing region is a
+      <strong>double cone</strong> about \(k_z\) of half-angle \(90^\circ - \alpha_{\mathrm{max}}\). Its volume
       fraction is the solid-angle fraction of those caps,</p>
-      \[ \text{missing fraction} = 1 - \sin\alpha_{\max} , \]
+      \[ \text{missing fraction} = 1 - \sin\alpha_{\mathrm{max}} , \]
       <p>and repeating the second-moment calculation of
       <a href="../ch10-cryo-et-tilt-series/index.html#ch10-s7">Chapter&nbsp;10&nbsp;&sect;7</a> over the complement of the cone gives</p>
-      \[ e_{xz} = \sqrt{\frac{3-\sin^2\alpha_{\max}}{2\sin^2\alpha_{\max}}} . \]
-      <p>At \(\alpha_{\max}=60^\circ\): missing fraction \(1-0.866 = 0.134\) and
+      \[ e_{xz} = \sqrt{\frac{3-\sin^2\alpha_{\mathrm{max}}}{2\sin^2\alpha_{\mathrm{max}}}} . \]
+      <p>At \(\alpha_{\mathrm{max}}=60^\circ\): missing fraction \(1-0.866 = 0.134\) and
       \(e_{xz} = \sqrt{2.25/1.5} = 1.225\). (Both were confirmed against direct numerical integration
       over a Fourier ball.)</p>
       <p><b>Answer.</b> 13.4&nbsp;% missing and an elongation of 1.22 &mdash; better than the 33&nbsp;%
@@ -381,12 +380,12 @@
   correlation is evaluated only inside each particle's own wedge, and the search may be restricted by
   prior geometric knowledge &mdash; a membrane normal, a lattice vector, a filament axis.</p>
 
-  <p>That scheme plateaus around 1&ndash;2&nbsp;nm. The reason is that the subtomogram is not the
+  <p>Errors can become limiting because the subtomogram is not the
   measurement: it is a reconstruction, built with a fixed tilt geometry, an interpolation kernel and a
   weighting scheme, all decided before the particle was ever seen. Every error committed there is
-  frozen in. The modern approach &mdash; introduced in pieces by emClarity (Himes &amp; Zhang, 2018)
-  and carried to its conclusion by M (Tegunov et al., 2021), with equivalents now in RELION-5 and
-  Warp/AreTomo pipelines &mdash; discards the tomogram and refines against the raw 2D tilt images.</p>
+  frozen in. <a class="cite" href="../../resources/references.html#ref-himes-2018-emclarity">Himes &amp; Zhang (2018)</a> introduced iterative tilt-series refinement in emClarity,
+  using subtomograms as fiducials. <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. (2021)</a> refined particles and image geometry
+  jointly against the tilt images in M. Related tilt-image refinement is available in <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a>.</p>
 
   <div class="keyeq">
     <span class="tag">Tilt-image-level data model (multi-particle refinement)</span>
@@ -451,7 +450,7 @@
 
   <ol>
     <li><strong>Classification splits, it does not create.</strong> With \(N\) particles and \(K\)
-    classes you have \(N/K\) particles per class, and by the Rosenthal&ndash;Henderson scaling of
+    classes you have \(N/K\) particles per class, and by the <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson</a> scaling of
     &sect;7 the resolution of each class degrades as \(\sqrt{B/(2\ln(N/K))}\). Splitting 5000
     ribosomes into six classes leaves 830 each: enough to tell a rotated from an unrotated ribosome,
     nowhere near enough to see a ligand.</li>
@@ -473,9 +472,8 @@
       <p>Translating ribosomes cycle through classical and rotated states with different tRNA
       occupancies and different elongation factors bound. In-cell data sets of tens of thousands of
       70S ribosomes have been separated into classes whose tRNA and factor densities correspond to
-      recognisable steps of the elongation cycle, giving something a test tube cannot: the
-      <em>populations</em>, i.e. the relative dwell times under native conditions. Tegunov and
-      colleagues (2021) pushed in-cell 70S ribosomes to around 3.5&nbsp;&#8491; in
+      recognisable steps of the elongation cycle (<a class="cite" href="../../resources/references.html#ref-xue-2022-visualizing">Xue et al., 2022</a>), giving the
+      <em>populations</em> of structural states in their cellular context. <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. (2021)</a> pushed in-cell 70S ribosomes to around 3.5&nbsp;&#8491; in
       <em>Mycoplasma pneumoniae</em> and could place a bound antibiotic directly, which is the
       strongest possible demonstration that in-situ maps can be interpreted at the level of a small
       ligand.</p>
@@ -546,24 +544,19 @@
 
   <div class="callout practice">
     <span class="lbl">In practice &mdash; how thick should the lamella be?</span>
-    <p>The transmission argument says thinner is always better, and it is wrong, which is the point of
-    the Science Advances study titled "Thinner is not always better: optimizing cryo-lamellae for
-    subtomogram averaging". Milling thinner costs you: the ion beam damages and amorphises a surface
-    layer tens of nanometres deep on each face, very thin lamellae bend and drift under the beam, and
-    below about 100&nbsp;nm you may simply mill away most of your particles. The working compromise in
-    most laboratories is 120&ndash;200&nbsp;nm, with the particles used for averaging taken from the
-    interior rather than from the damaged surface layers. Report the thickness; it is as much a part of
-    the method as the dose.</p>
+    <p>Transmission alone does not determine the optimal thickness. <a class="cite" href="../../resources/references.html#ref-tuijtel-2024-thinner">Tuijtel et al. (2024)</a>
+    systematically tested gallium-FIB-milled lamellae for ribosome averaging. In their data, lamellae
+    up to about 180&nbsp;nm thick did not reduce the achieved resolution, and particles more than
+    30&nbsp;nm from either surface showed no detectable milling-induced resolution loss. These
+    are results for that specimen and workflow, not universal cutoffs. Choose a thickness that
+    preserves the cellular feature of interest, and report it alongside the dose.</p>
   </div>
 
-  <p>Putting the whole chain together, the honest expectations today are roughly: 3&ndash;4&nbsp;&#8491;
-  for an abundant, large, high-contrast complex such as the ribosome with tens of thousands of
-  particles and a tilt-image-level refinement; 6&ndash;10&nbsp;&#8491; for a well-behaved complex of a
-  few hundred kDa with thousands of particles; 15&ndash;30&nbsp;&#8491; for something scarce, small or
-  flexible; and 20&ndash;40&nbsp;&#8491; for a first look at a novel assembly with a few hundred
-  particles. In-vitro subtomogram averaging of ordered lattices does better than in-cell work at equal
-  particle numbers &mdash; the HIV-1 capsid lattice reached 3.9&nbsp;&#8491; as early as 2016 (Schur et
-  al.) &mdash; because the lattice supplies geometric constraints and the specimen is thin.</p>
+  <p>Achievable resolution depends on particle abundance, heterogeneity, specimen thickness and
+  alignment quality, not particle count alone. A verified landmark is the immature HIV-1
+  CA&ndash;SP1 lattice at 3.9&nbsp;&#8491; (<a class="cite" href="../../resources/references.html#ref-schur-2016-atomic">Schur et al., 2016</a>),
+  determined by subtomogram averaging within assembled immature particles. This is not a
+  resolution guarantee for an unrelated cellular complex.</p>
 
   <h2 id="ch11-s8">8. Segmentation and the limits of a 2&ndash;4&nbsp;nm map</h2>
 
@@ -575,19 +568,19 @@
     <caption>Table 11.1 &mdash; segmentation approaches and what each is actually good for.</caption>
     <thead><tr><th>Approach</th><th>Typical tools</th><th>Strength</th><th>Failure mode</th></tr></thead>
     <tbody>
-      <tr><td>Manual contouring</td><td>IMOD <code>3dmod</code>, Amira</td>
+      <tr><td>Manual contouring</td><td><a class="cite" href="../../resources/references.html#ref-kremer-1996-computer">IMOD</a> <code>3dmod</code>, Amira</td>
           <td>Uses human context; auditable</td>
           <td>Slow, irreproducible between annotators, unconsciously biased toward expectation</td></tr>
       <tr><td>Threshold + morphology</td><td>any image package</td>
           <td>Fast, transparent, one parameter</td>
           <td>Tomograms have no absolute density scale and the missing wedge makes density
               orientation-dependent, so one threshold never works across a volume</td></tr>
-      <tr><td>Membrane tracing</td><td>TomoSegMemTV (tensor voting), MemBrain-seg</td>
+      <tr><td>Membrane tracing</td><td><a class="cite" href="../../resources/references.html#ref-martinezsanchez-2014-robust">TomoSegMemTV</a> (tensor voting), <a class="cite" href="../../resources/references.html#ref-lamm-2026-membrain">MemBrain-seg</a></td>
           <td>Uses the one strong geometric prior that really holds: membranes are locally planar
               sheets of near-constant thickness</td>
           <td>Breaks at junctions, at the vanished top and bottom caps, and where two membranes come
               within a few voxels</td></tr>
-      <tr><td>Learned segmentation</td><td>EMAN2 neural segmentation, DeePiCt, MemBrain</td>
+      <tr><td>Learned segmentation</td><td><a class="cite" href="../../resources/references.html#ref-chen-2017-convolutional">EMAN2</a> neural segmentation, DeePiCt, MemBrain</td>
           <td>Fast, handles many classes, reproducible given fixed weights</td>
           <td>Reproduces the annotator's biases; silently fails on out-of-distribution data
               (different pixel size, defocus, denoiser)</td></tr>
@@ -634,28 +627,23 @@
 
   <ul class="chk-list">
     <li><strong>Ribosomes and translation.</strong> Polysome organisation in intact cells and at the
-    nuclear periphery (Mahamid et al., 2016, in FIB-milled HeLa cells); the
+    nuclear periphery (<a class="cite" href="../../resources/references.html#ref-mahamid-2016-visualizing">Mahamid et al., 2016</a>, in FIB-milled HeLa cells); the
     ribosome&ndash;translocon complex in native ER membranes; in-cell 70S ribosomes refined to about
-    3.5&nbsp;&#8491; with an antibiotic resolved in the binding site (Tegunov et al., 2021). Ribosomes
-    are also the field's internal standard: if your pipeline cannot reach sub-nanometre on cellular
-    ribosomes, the problem is the pipeline.</li>
-    <li><strong>The nuclear pore complex.</strong> In-cell structures from <em>Chlamydomonas</em>
-    (Allegretti et al., 2020) and from human cells (Zimmerli et al., 2021; Mosalaganti et al., 2022)
-    showed that the pore in a living nucleus is substantially <em>dilated</em> relative to the
-    detergent-extracted particle, and that the ring diameter responds to energy depletion and to
-    mechanical stress on the nucleus. This is the cleanest example of in-situ work overturning a
-    conclusion drawn from an isolated complex.</li>
-    <li><strong>Bacterial secretion and motility machines.</strong> The type VI secretion system caught
-    mid-contraction in living <em>Vibrio</em> (Basler et al., 2012); type III injectisomes engaged with
-    a host membrane; and in-situ flagellar motors across many species, where the number and radius of
-    the torque-generating rings &mdash; visible only in the native envelope &mdash; correlate with the
-    torque the organism needs.</li>
+    3.5&nbsp;&#8491; with an antibiotic resolved in the binding site (<a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al., 2021</a>). Ribosomes
+    are a useful benchmark, but achievable resolution also depends on specimen and data quality.</li>
+    <li><strong>The nuclear pore complex.</strong> In-cell structures have been determined in
+    <em>Saccharomyces cerevisiae</em> (<a class="cite" href="../../resources/references.html#ref-allegretti-2020-cell">Allegretti et al., 2020</a>) and human cells
+    (<a class="cite" href="../../resources/references.html#ref-mosalaganti-2022-based">Mosalaganti et al., 2022</a>). <a class="cite" href="../../resources/references.html#ref-zimmerli-2021-nuclear">Zimmerli et al. (2021)</a> showed reversible
+    constriction of pores upon energy depletion or hyperosmotic stress in fission yeast, linking
+    pore conformation to the physiological state of the cell.</li>
+    <li><strong>Bacterial secretion machines.</strong> <a class="cite" href="../../resources/references.html#ref-basler-2012-type">Basler et al. (2012)</a> combined
+    live-cell fluorescence with cryo-ET of <em>Vibrio cholerae</em>, observing type VI secretion
+    sheaths in extended and contracted conformations, not a frozen movie of mid-contraction.</li>
     <li><strong>Viral entry and assembly.</strong> SARS-CoV-2 spike proteins on intact virions, with
-    the flexible hinges that an isolated ectodomain cannot show (Ke et al., 2020; Turoňová et al.,
-    2020); HIV-1 capsids imaged intact inside the nuclear pore channel, settling a long argument about
-    where uncoating happens (Zila et al., 2021); the HIV-1 immature and mature capsid lattices solved
-    to near-atomic resolution by subtomogram averaging of assembled particles (Schur et al.,
-    2016).</li>
+    flexible orientations and stalk hinges (<a class="cite" href="../../resources/references.html#ref-ke-2020-structures">Ke et al., 2020</a>; <a class="cite" href="../../resources/references.html#ref-turonova-2020-situ">Turoňová et al.,
+    2020</a>); HIV-1 capsids imaged intact inside the nuclear pore channel, supporting nuclear entry before complete capsid disassembly (<a class="cite" href="../../resources/references.html#ref-zila-2021-cone">Zila et al., 2021</a>); the immature HIV-1 CA&ndash;SP1 lattice solved
+    to near-atomic resolution by subtomogram averaging of assembled particles (<a class="cite" href="../../resources/references.html#ref-schur-2016-atomic">Schur et al.,
+    2016</a>).</li>
     <li><strong>Visual proteomics.</strong> The ambition of the field: annotate every identifiable
     macromolecule in a tomogram by template matching against a library, and so obtain a spatial census
     of a cell. Large community data sets of <em>Chlamydomonas reinhardtii</em> and related organisms
@@ -678,7 +666,7 @@
     \(\hat F = \sum w_p c_p \tilde V_p / (\sum w_p c_p^2 + 1/\mathrm{SNR})\).</li>
     <li>About 13 randomly oriented particles plug every hole in the wedge and about 100 make the
     sampling isotropic &mdash; but particles in a flat membrane leave an irreducible missing cone of
-    fraction \(1-\sin\alpha_{\max}\).</li>
+    fraction \(1-\sin\alpha_{\mathrm{max}}\).</li>
     <li>Refining against the 2D tilt images rather than the tomogram turns the particles themselves
     into fiducials, enables per-tilt deformation and per-particle defocus, and is what took in-situ
     work from nanometres to ångströms.</li>

@@ -179,26 +179,20 @@
   <div class="box worked">
     <div class="hd">Example 0.2 &mdash; How many particles for 3&nbsp;&aring;ngstr&ouml;m?</div>
     <div class="bd">
-      <p><b>Problem.</b> Estimate the order of magnitude of the particle count needed to reach
-      3&nbsp;&aring; on a 400&nbsp;kDa complex, assuming a B-factor of
-      \(100\ \mathrm{\mathring{A}^2}\).</p>
-      <p><b>Solution.</b> The Rosenthal&ndash;Henderson relation (derived in
-      <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>) says that the number of asymmetric units \(N\) needed
-      scales as
-      \( \ln N \propto B / (2 d^{2}) \) for target resolution \(d\). Empirically, for a particle of
-      mass \(M\) in kDa, reaching resolution \(d\) needs roughly
-      \( N \approx \dfrac{3\times 10^{4}}{M/100}\exp\!\left(\dfrac{B}{2d^{2}}\right)\Big/ C\) with
-      \(C\) the point-group order. With \(B = 100\ \mathrm{\mathring{A}^2}\) and
-      \(d = 3\ \mathrm{\mathring{A}}\), the exponential factor is
-      \(\exp(100/18) = \exp(5.56) = 2.6\times10^{2}\). Scaling for the 400&nbsp;kDa mass
-      (factor 4 better than 100&nbsp;kDa) and no symmetry gives
-      \(N \sim 3\times10^{4}/4 \times 2.6\times10^{2} \approx 2\times10^{6}\) &mdash; but this
-      naive form overestimates; the practical number for a well-behaved 400&nbsp;kDa complex is
-      \(10^{4}\text{--}10^{5}\) particles.</p>
-      <p><b>Answer.</b> Tens of thousands of particles, not hundreds. <b>Sanity check.</b> At
-      roughly 200 particles per micrograph, that is a few hundred to a few thousand micrographs
-      &mdash; which is exactly what a one- to two-day session delivers. The estimate is
-      self-consistent with how the field actually operates; Chapter&nbsp;9 does this properly.</p>
+      <p><b>Problem.</b> Suppose a pilot reconstruction reaches \(4\ \mathrm{\mathring{A}}\)
+      with \(10{,}000\) particles and its fitted B-factor is \(100\ \mathrm{\mathring{A}^2}\).
+      How many particles would the same data quality require for \(3\ \mathrm{\mathring{A}}\)?</p>
+      <p><b>Solution.</b> The <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson (2003)</a>
+      relation (derived in <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>)
+      gives \(\ln N = B/(2d^2)+\mathrm{constant}\). A measured starting point is needed;
+      mass and B-factor alone do not fix the absolute particle count. For the stated pilot result,</p>
+      \[ \frac{N_2}{N_1} =
+         \exp\!\left[\frac{100}{2}\left(\frac{1}{3^2}-\frac{1}{4^2}\right)\right]
+         = 11.4 . \]
+      <p><b>Answer.</b> About \(114{,}000\) particles, assuming unchanged specimen quality,
+      alignment accuracy and processing. <b>Sanity check.</b> At an assumed 200 usable particles
+      per micrograph, that is \(114{,}000/200 = 570\) micrographs. This is an illustrative
+      extrapolation, not a universal particle-count or acquisition-time prediction.</p>
     </div>
   </div>
 
@@ -245,11 +239,12 @@
     cryo-EM argument goes wrong. This course writes the aberration function as
     \(\chi(k)=\pi\lambda k^{2}\left(\tfrac12 C_s\lambda^{2}k^{2}-\Delta f\right)\) with
     <em>underfocus positive</em>, giving
-    \(\mathrm{CTF}(k) = -\sin\!\big(\chi(k)+\arcsin w\big)\), so that a weak-phase object imaged at
-    modest underfocus appears <em>dark on light</em> at low frequency. Some texts (and the
-    scattering-theory literature) use the opposite sign for \(\Delta f\) or omit the minus sign;
-    the physics is identical, the plots are flipped. Whenever you compare a formula with a paper,
-    check these two signs first.</p>
+    \(\mathrm{CTF}(k) = -\sin\!\big(\chi(k)-\arcsin w\big)\) and
+    \(I(\mathbf k)=\delta(\mathbf k)-2\sigma\tilde V_p(\mathbf k)\mathrm{CTF}(k)\).
+    Thus positive protein&ndash;ice phase produces dark contrast at modest underfocus;
+    positive amplitude loss also darkens the image at focus. Compare the complete intensity
+    equation, the sign of defocus, and the relative signs of amplitude contrast and phase-plate
+    shift &mdash; changing only one of these is not merely an inversion of image polarity.</p>
   </div>
 
   <h2 id="ch00-s5">5. How to use this course</h2>
@@ -283,32 +278,18 @@
     and see what happens at realistic array sizes.</p>
   </div>
 
-  <div class="callout warn">
-    <span class="lbl">About the citations</span>
-    <p>Papers are cited inline in the usual author&ndash;year form &mdash; (Rosenthal &amp;
-    Henderson, 2003), (Grant &amp; Grigorieff, 2015), (Hagen et al., 2017) and so on. These are
-    <strong>pointers to the literature, written from domain knowledge rather than retrieved and
-    checked against the published text</strong>. Three were partially checked against live search
-    records while this course was assembled, and it is worth being precise about how far that
-    went, because those searches returned titles and links only, not article text:</p>
-    <ul>
-      <li><strong>Tegunov et al. 2021</strong> (Nature Methods) &mdash; confirmed, including the
-      3.5&nbsp;&#8491; in-cell ribosome&ndash;antibiotic result, because that figure appears in the
-      article title itself; the deposition EMD-11603 was also found.</li>
-      <li><strong>Schur et al. 2016</strong> (Science) &mdash; the paper, its DOI and the
-      PDB&nbsp;5L93 / EMD-4015 depositions were confirmed, but the <em>3.9&nbsp;&#8491;</em>
-      resolution quoted in <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> was <em>not</em>: that number comes
-      from domain knowledge.</li>
-      <li>The <strong>Science Advances</strong> lamella-thickness study cited in
-      <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> &mdash; title and link confirmed; no number is attributed
-      to it.</li>
-    </ul>
-    <p>Everything else, including all journal volume and page numbers, is unverified. Author, year
-    and the headline number should be right, but <em>check any citation against the paper itself
-    before it goes into your thesis or a manuscript</em>. The physics, the derivations and every
-    computed number in the text and widgets are independent of this caveat: those were calculated
-    directly and cross-checked numerically. Density shown in widgets is real deposited EMDB data
-    and carries its accession in the readout.</p>
+  <div class="callout note">
+    <span class="lbl">Sources, evidence and model limits</span>
+    <p>Inline literature citations link to the
+    <a href="../../resources/references.html">reference list and claim-check notes</a>.
+    Bibliographic metadata was checked against authoritative records; individual claims were
+    checked against available full texts, abstracts or the supplied books. Each note distinguishes
+    supported claims, corrections and specifics that could not be verified.</p>
+    <p>Derived examples and simulation settings are not experimental measurements. Widgets use
+    disclosed approximations &mdash; including weak-phase image formation, illustrative phase
+    amplitudes and simplified specimens. Deposited density carries its EMDB accession, but its
+    display sampling is often much coarser than the deposited resolution. Check the original
+    source before reusing a result in a thesis or manuscript.</p>
   </div>
 
   <h2 id="ch00-s6">Recap and self-test</h2>
@@ -319,7 +300,7 @@
     master constraint on every experimental decision.</li>
     <li>SPA recovers 3D from many randomly oriented copies; cryo-ET recovers it by tilting one
     object and pays for it with a missing wedge and a divided dose.</li>
-    <li>Underfocus is positive in this course, and \(\mathrm{CTF} = -\sin(\chi + \arcsin w)\).</li>
+    <li>Underfocus is positive; \(\mathrm{CTF}=-\sin(\chi-\arcsin w)\), with image contrast \(-2\sigma V_p\,\mathrm{CTF}\).</li>
   </ul>
 
   <div class="box example"><div class="hd">Self-test</div><div class="bd">

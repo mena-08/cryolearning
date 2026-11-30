@@ -30,8 +30,8 @@
   <p>Fix the geometry and the notation first. Let the <strong>tilt axis</strong> be the \(y\) axis,
   lying in the specimen plane, and let the beam travel along \(-z\) when the stage is flat. The
   <strong>tilt angle</strong> \(\alpha\) is the rotation of the specimen about \(y\); the
-  <strong>tilt range</strong> is \([-\alpha_{\max}, +\alpha_{\max}]\) with
-  \(\alpha_{\max}\) typically \(60^\circ\) and the <strong>tilt increment</strong>
+  <strong>tilt range</strong> is \([-\alpha_{\mathrm{max}}, +\alpha_{\mathrm{max}}]\) with
+  \(\alpha_{\mathrm{max}}\) typically \(60^\circ\) and the <strong>tilt increment</strong>
   \(\Delta\alpha\) typically \(2^\circ\) or \(3^\circ\), giving 41 or 61 images. The specimen is a slab
   of thickness \(t\) measured along its own normal: 100&ndash;300&nbsp;nm for a focused-ion-beam
   lamella (<a href="../ch03-specimens-and-ice/index.html">Chapter&nbsp;3</a>), 50&ndash;150&nbsp;nm for a thin-ice plunge-frozen
@@ -43,7 +43,7 @@
     <thead><tr><th>Symbol</th><th>Meaning</th><th>Units / convention</th></tr></thead>
     <tbody>
       <tr><td>\(\alpha\)</td><td>Tilt angle of the stage about the tilt axis</td><td>deg or rad</td></tr>
-      <tr><td>\(\alpha_{\max}\)</td><td>Maximum tilt reached</td><td>deg; \(55\text{--}70^\circ\) typical</td></tr>
+      <tr><td>\(\alpha_{\mathrm{max}}\)</td><td>Maximum tilt reached</td><td>deg; \(55\text{--}70^\circ\) typical</td></tr>
       <tr><td>\(\Delta\alpha\)</td><td>Tilt increment</td><td>deg; 1&ndash;3 typical</td></tr>
       <tr><td>\(t\)</td><td>Specimen thickness along its own normal</td><td>nm</td></tr>
       <tr><td>\(\Lambda\)</td><td>Apparent (total) electron mean free path in vitreous ice</td>
@@ -71,13 +71,13 @@
     \[ \frac{I(\alpha)}{I_0} = \exp\!\left(-\frac{t}{\Lambda\cos\alpha}\right) \]
   </div>
 
-  <p>with \(\Lambda\) the apparent mean free path for the electrons you are prepared to keep. For
-  vitreous ice at 300&nbsp;kV with a 20&nbsp;eV energy-filter slit, \(\Lambda \approx 350\
-  \mathrm{nm}\) (measured values cluster between 300 and 400&nbsp;nm; Grimm et al., 1996; Rice et al.,
-  2018). At 200&nbsp;kV it is roughly 30&nbsp;% shorter, which is the single strongest argument for
-  collecting thick cellular specimens at 300&nbsp;kV. This exponential is not a small correction: it
-  is the reason the highest-tilt images of a tilt series look so much worse than the zero-tilt image,
-  and the reason that lamella thickness is the first number anyone asks about.</p>
+  <p>with \(\Lambda\) the apparent mean free path for the electrons you are prepared to keep.
+  Here \(\Lambda = 350\ \mathrm{nm}\) is a teaching-model input for 300&nbsp;kV ice, not a
+  universal calibration. <a class="cite" href="../../resources/references.html#ref-rice-2018-routine">Rice et al. (2018)</a> measured 395&nbsp;&plusmn;&nbsp;11&nbsp;nm
+  with a 15&nbsp;eV slit and 435&nbsp;&plusmn;&nbsp;30&nbsp;nm with a 20&nbsp;eV slit.
+  <a class="cite" href="../../resources/references.html#ref-grimm-1996-determination">Grimm et al. (1996)</a> measured 203&nbsp;&plusmn;&nbsp;33&nbsp;nm at 120&nbsp;kV,
+  not 300&nbsp;kV. Calibrate the apparent mean free path for the optics in use. The exponential
+  explains why high-tilt images lose transmitted signal and why lamella thickness matters.</p>
 
   <div class="box worked">
     <div class="hd">Example 10.1 &mdash; How much signal survives to \(60^\circ\)?</div>
@@ -134,11 +134,10 @@
       are \(D\exp(-t/(\Lambda\cos\alpha))\), which falls with tilt. To hold the counted useful signal
       constant one would need</p>
       \[ D(\alpha) = D(0)\,\exp\!\left[\frac{t}{\Lambda}\left(\sec\alpha - 1\right)\right] . \]
-      <p>Saxton, Baumeister and Hahn (1984) proposed instead the far simpler
+      <p>A simpler illustrative dose rule is
       \(D(\alpha) = D(0)/\cos\alpha = D(0)\sec\alpha\), which is exact when
       \(\exp[(t/\Lambda)(\sec\alpha-1)] = \sec\alpha\). At \(\alpha=60^\circ\) that requires
-      \(t/\Lambda = \ln 2 = 0.693\), i.e. \(t \approx 240\ \mathrm{nm}\) &mdash; squarely in the
-      lamella range, which is why the cosine rule has survived as a rule of thumb.</p>
+      \(t/\Lambda = \ln 2 = 0.693\), i.e. \(t \approx 240\ \mathrm{nm}\) &mdash; one particular thickness, not a general identity.</p>
     </div>
   </div>
 
@@ -147,9 +146,9 @@
     <div class="bd">
       <p><b>Problem.</b> For \(t = 150\ \mathrm{nm}\) and \(t = 300\ \mathrm{nm}\) (both with
       \(\Lambda = 350\ \mathrm{nm}\)), compare the exact exponential compensation at \(60^\circ\) with
-      the Saxton \(\sec\alpha\) rule, and say what the mismatch costs.</p>
+      the cosine \(\sec\alpha\) rule, and say what the mismatch costs.</p>
       <p><b>Solution.</b> Exact factor \(= \exp[(t/\Lambda)(\sec 60^\circ - 1)] = \exp(t/\Lambda)\).
-      For \(t=150\): \(\exp(0.4286) = 1.535\). For \(t=300\): \(\exp(0.857) = 2.356\). The Saxton rule
+      For \(t=150\): \(\exp(0.4286) = 1.535\). For \(t=300\): \(\exp(0.857) = 2.356\). The cosine rule
       gives \(\sec 60^\circ = 2.000\) in both cases.</p>
       <p><b>Answer.</b> On a 150&nbsp;nm lamella the cosine scheme over-exposes the extreme tilts by
       \(2.000/1.535 = 1.30\times\); on a 300&nbsp;nm lamella it under-exposes them by
@@ -179,7 +178,7 @@
     lamella bending) between them. This produces the characteristic "seam" that makes tilt-series
     alignment harder, and leaves the two Fourier half-wedges with very different effective
     B-factors.</li>
-    <li><strong>Dose-symmetric</strong> (Hagen, Wan &amp; Briggs, 2017): record
+    <li><strong>Dose-symmetric</strong> (<a class="cite" href="../../resources/references.html#ref-hagen-2017-implementation">Hagen, Wan &amp; Briggs, 2017</a>): record
     \(0, +\Delta, -\Delta, -2\Delta, +2\Delta, +3\Delta, -3\Delta, \dots\), optionally in groups of
     two or three tilts per side. The accumulated dose at the time each tilt is recorded grows with
     \(|\alpha|\), so the <em>low-tilt images &mdash; the ones with the shortest electron path, the
@@ -190,13 +189,13 @@
   <div class="callout insight">
     <span class="lbl">Why dose symmetry matters so much</span>
     <p>High-resolution information decays with accumulated dose on a scale of a few
-    e&#8315;/&#8491;&#178;, not a few tens. Using the Grant &amp; Grigorieff (2015) critical-exposure
+    e&#8315;/&#8491;&#178;, not a few tens. Using the <a class="cite" href="../../resources/references.html#ref-grant-2015-measuring">Grant &amp; Grigorieff (2015)</a> critical-exposure
     curve \(N_e(k) = 0.245\,k^{-1.665} + 2.81\) (with \(k\) in &#8491;&#8315;&#185; and \(N_e\) in
     e&#8315;/&#8491;&#178;), the amplitude at spatial frequency \(k\) after accumulated dose \(D\) is
     attenuated by \(\exp[-D/(2N_e(k))]\). At 3.5&nbsp;&#8491; the critical exposure is only
     \(4.8\ \mathrm{e^-/\mathring{A}^2}\). A tilt series that spends 120&nbsp;e&#8315;/&#8491;&#178;
-    has used up its entire sub-5&nbsp;&#8491; budget in the first four or five images. The dose-symmetric
-    scheme spends those four or five images at \(0^\circ\), \(\pm 3^\circ\), \(\pm 6^\circ\) &mdash;
+    strongly attenuates sub-5&nbsp;&#8491; information during acquisition; there is no sharp dose cutoff. The dose-symmetric
+    scheme spends its earliest images at \(0^\circ\), \(\pm 3^\circ\), \(\pm 6^\circ\) &mdash;
     i.e. on the thinnest path through the specimen and closest to the untilted focus &mdash; instead
     of throwing them away at \(-60^\circ\).</p>
   </div>
@@ -250,7 +249,7 @@
       lamella relaxation of tens of nanometres are routine), so when the stage returns to
       \(0^\circ\) the two branches describe slightly different objects. Fiducial-based alignment
       handles this by allowing per-tilt shifts, but patch tracking frequently fails to bridge the
-      join, and IMOD's <code>batchruntomo</code> has a dedicated option to treat the two branches as
+      join, and <a class="cite" href="../../resources/references.html#ref-mastronarde-2017-automated">IMOD</a>'s <code>batchruntomo</code> has a dedicated option to treat the two branches as
       separate series precisely for this reason. The dose-symmetric scheme removes both problems at
       the cost of 41 extra stage movements and a few minutes per series &mdash; a trade essentially
       everyone now accepts.</p>
@@ -294,7 +293,7 @@
     preferred to 41 independent ones; magnification is often grouped or fixed; and the absolute
     position, orientation and scale of the marker set are gauge freedoms that must be constrained. In
     IMOD these choices appear as the "grouping" and "fixed/variable" options in <code>tiltalign</code>;
-    in AreTomo they are implicit in a reduced model; in Warp/M the tilt geometry is one layer of a much
+    in AreTomo they are implicit in a reduced model; in <a class="cite" href="../../resources/references.html#ref-tegunov-2019-real">Warp</a>/M the tilt geometry is one layer of a much
     larger refinement that also carries per-particle deformation.</p>
   </div>
 
@@ -335,8 +334,8 @@
   patches (typically \(5\times 5\) to \(10\times 10\)), each patch is cross-correlated between
   consecutive tilts after being pre-stretched by \(\cos\alpha_{i}/\cos\alpha_{i+1}\) perpendicular to
   the tilt axis, and the resulting displacement vectors are fed into exactly the same least-squares
-  model as the bead positions. AreTomo (Zheng et al., 2022) does the same thing in a measure-and-solve
-  loop that also estimates the specimen's local thickness and can correct for sample deformation.
+  model as the bead positions. AreTomo (<a class="cite" href="../../resources/references.html#ref-zheng-2022-aretomo">Zheng et al., 2022</a>) does the same thing in a measure-and-solve
+  loop that estimates and corrects local motion as well as global alignment.
   Patch tracking succeeds when the field contains enough textured, non-repetitive density; it fails on
   featureless vitreous ice, on flat membranes parallel to the tilt axis (the correlation is
   degenerate along the membrane), and on fields dominated by a single large object.</p>
@@ -381,7 +380,7 @@
   <strong>sinogram</strong>: a point object at radius \(r_0\) and azimuth \(\phi_0\) traces the curve
   \(u = r_0\cos(\alpha - \phi_0)\), a sinusoid, which is where the name comes from. The sinogram is
   worth learning to read: a misaligned tilt series shows as a broken or kinked sinusoid, and the
-  missing wedge shows as the sinogram simply stopping at \(\pm\alpha_{\max}\).</p>
+  missing wedge shows as the sinogram simply stopping at \(\pm\alpha_{\mathrm{max}}\).</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; the projection-slice (central-slice) theorem</div>
@@ -400,7 +399,7 @@
       <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>, and it is exactly what fails in thick specimens
       (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>).</p>
       <p>Three immediate consequences. (1) A tilt series measures a fan of central planes, all of them
-      containing the \(k_y\) axis. (2) Between \(-\alpha_{\max}\) and \(+\alpha_{\max}\) the fan leaves
+      containing the \(k_y\) axis. (2) Between \(-\alpha_{\mathrm{max}}\) and \(+\alpha_{\mathrm{max}}\) the fan leaves
       a wedge of Fourier space unmeasured &mdash; the missing wedge of
       <a href="#ch10-s7">&sect;7</a>. (3) The planes are densest near the origin and splay apart with
       radius, which is the entire origin of the ramp filter.</p>
@@ -408,7 +407,7 @@
   </div>
 
   <div class="box worked">
-    <div class="hd">Example 10.7 &mdash; The Crowther criterion: how many tilts do you need?</div>
+    <div class="hd">Example 10.7 &mdash; The <a class="cite" href="../../resources/references.html#ref-crowther-1970-reconstruction">Crowther criterion</a>: how many tilts do you need?</div>
     <div class="bd">
       <p><b>Problem.</b> Adjacent central slices separate as you move out in frequency. How fine must
       \(\Delta\alpha\) be to sample an object of diameter \(D\) out to resolution \(d\)? Evaluate for a
@@ -418,7 +417,7 @@
       finest meaningful feature is \(1/D\) wide (the Fourier-space "pixel"). At radius \(k\) two
       adjacent central slices are separated by \(k\,\Delta\alpha\). Requiring
       \(k\,\Delta\alpha \le 1/D\) gives
-      \(k_{\max} = 1/(D\,\Delta\alpha)\), i.e.</p>
+      \(k_{\mathrm{max}} = 1/(D\,\Delta\alpha)\), i.e.</p>
       \[ d_{\mathrm{Crowther}} = D\,\Delta\alpha = \frac{\pi D}{N},
          \qquad N = \frac{\pi}{\Delta\alpha}\ \text{projections over }180^\circ . \]
       <p>With \(\Delta\alpha = 3^\circ = 0.0524\ \mathrm{rad}\): for \(D = 3000\ \mathrm{\mathring{A}}\),
@@ -490,10 +489,10 @@
   Gaussian of width 0.05. This is purely a noise-control choice and should be loosened whenever the
   tomogram is going to feed subtomogram averaging rather than be looked at.</p>
 
-  <p><strong>Exact weighting</strong> (Radermacher, 1986; Harauz &amp; van Heel, 1986). The ramp assumes
+  <p><strong>Exact weighting</strong> (<a class="cite" href="../../resources/references.html#ref-radermacher-1988-threedimensional">Radermacher, 1988</a>). The ramp assumes
   a continuum of uniformly distributed projection directions. A real tilt series has a finite number of
-  them, unevenly distributed (a Saxton scheme deliberately increases \(\Delta\alpha\) at high tilt), and
-  stops at \(\pm\alpha_{\max}\). Exact weighting computes, for every Fourier point, how many measured
+  them, potentially unevenly distributed (see <a class="cite" href="../../resources/references.html#ref-saxton-1984-three">Saxton, Baumeister and Hahn, 1984</a> on optimising tilt increments), and
+  stops at \(\pm\alpha_{\mathrm{max}}\). Exact weighting computes, for every Fourier point, how many measured
   slices actually overlap there, and weights by the reciprocal.</p>
 
   <div class="box derivation">
@@ -528,8 +527,8 @@
     <span class="lbl">In practice</span>
     <p>IMOD's <code>tilt</code>, AreTomo's built-in reconstruction, novaCTF and RELION's tomogram
     reconstruction all implement weighted back-projection with some variant of the above. For
-    subtomogram averaging you generally do <em>not</em> want the tomogram at all: Warp, M, RELION-5 and
-    emClarity extract particles by back-projecting only the relevant subvolume, or skip the tomogram
+    subtomogram averaging you generally do <em>not</em> want the tomogram at all: Warp, M, <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a> and
+    <a class="cite" href="../../resources/references.html#ref-himes-2018-emclarity">emClarity</a> extract particles by back-projecting only the relevant subvolume, or skip the tomogram
     entirely and work from the 2D tilt images (<a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a>). The tomogram is
     for finding things and for looking; the averaging is done on the measurements.</p>
   </div>
@@ -569,7 +568,7 @@
   <p>\(\mathbf A\) is forward projection, \(\mathbf A^{\!\top}\) is (unfiltered) back-projection,
   \(\mathbf R\) normalises each ray by its length and \(\mathbf C\) normalises each voxel by how many
   rays touch it. The iteration converges to the weighted least-squares solution. <strong>SART</strong>
-  (Andersen &amp; Kak, 1984) applies the same update one projection at a time, cycling through views;
+  (<a class="cite" href="../../resources/references.html#ref-andersen-1984-simultaneous">Andersen &amp; Kak, 1984</a>) applies the same update one projection at a time, cycling through views;
   it converges in fewer sweeps but is sequential, so SIRT dominates on GPUs.</p>
 
   <div class="box derivation">
@@ -628,7 +627,7 @@
 
   <p>Every central slice measured by the tilt series contains the \(k_y\) axis, because the tilt axis
   is \(y\) and tilting never changes the component of the projection direction along \(y\). The
-  measured region of Fourier space is therefore the union over \(\alpha\in[-\alpha_{\max},\alpha_{\max}]\)
+  measured region of Fourier space is therefore the union over \(\alpha\in[-\alpha_{\mathrm{max}},\alpha_{\mathrm{max}}]\)
   of planes \(\{\mathbf k : k_x\sin\alpha + k_z\cos\alpha = 0\}\).</p>
 
   <div class="box derivation">
@@ -637,17 +636,17 @@
       <p>A point \(\mathbf k\) lies on the plane measured at tilt \(\alpha\) when
       \(k_x\sin\alpha + k_z\cos\alpha = 0\), i.e. \(\tan\alpha = -k_z/k_x\). Such an \(\alpha\) exists
       inside the tilt range if and only if</p>
-      \[ \left|\arctan\frac{k_z}{k_x}\right| \le \alpha_{\max}
-         \qquad\Longleftrightarrow\qquad |k_z| \le |k_x|\tan\alpha_{\max} . \]
+      \[ \left|\arctan\frac{k_z}{k_x}\right| \le \alpha_{\mathrm{max}}
+         \qquad\Longleftrightarrow\qquad |k_z| \le |k_x|\tan\alpha_{\mathrm{max}} . \]
       <p>The condition does not involve \(k_y\) at all. The <strong>missing region is therefore a
-      double wedge straddling the \(k_z\) axis, with half-opening angle \(90^\circ - \alpha_{\max}\),
+      double wedge straddling the \(k_z\) axis, with half-opening angle \(90^\circ - \alpha_{\mathrm{max}}\),
       extending to infinity along \(k_y\)</strong> &mdash; a prism, not a cone.</p>
       <p>Its volume fraction inside a band-limited ball is easy because the condition is purely angular
       in the \((k_x,k_z)\) plane: writing \(k_x = \rho\cos\phi,\ k_z = \rho\sin\phi\), the missing set is
-      \(|\phi - 90^\circ| &lt; 90^\circ - \alpha_{\max}\) together with its mirror, a total angular
-      measure of \(4(90^\circ - \alpha_{\max})\) out of \(360^\circ\). Since the \(k_y\) integration and
+      \(|\phi - 90^\circ| &lt; 90^\circ - \alpha_{\mathrm{max}}\) together with its mirror, a total angular
+      measure of \(4(90^\circ - \alpha_{\mathrm{max}})\) out of \(360^\circ\). Since the \(k_y\) integration and
       the radial integration factor out identically for measured and missing parts,</p>
-      \[ \boxed{\ \text{missing fraction} = 1 - \frac{\alpha_{\max}}{90^\circ}\ } \]
+      \[ \boxed{\ \text{missing fraction} = 1 - \frac{\alpha_{\mathrm{max}}}{90^\circ}\ } \]
       <p>exactly: one third at \(\pm 60^\circ\), 22&nbsp;% at \(\pm 70^\circ\), one half at
       \(\pm 45^\circ\).</p>
     </div>
@@ -664,16 +663,16 @@
       \[ e_{xz} \;=\; \frac{d_z}{d_x} \;=\;
          \sqrt{\frac{\langle k_x^2\rangle}{\langle k_z^2\rangle}} . \]
       <p>Over the measured wedge (uniform weight, radial part common to both and cancelling):</p>
-      \[ \langle k_x^2\rangle \propto \int_{-\alpha_{\max}}^{\alpha_{\max}}\!\cos^2\phi\,\mathrm d\phi
-          = \alpha_{\max} + \sin\alpha_{\max}\cos\alpha_{\max}, \]
-      \[ \langle k_z^2\rangle \propto \int_{-\alpha_{\max}}^{\alpha_{\max}}\!\sin^2\phi\,\mathrm d\phi
-          = \alpha_{\max} - \sin\alpha_{\max}\cos\alpha_{\max} . \]
+      \[ \langle k_x^2\rangle \propto \int_{-\alpha_{\mathrm{max}}}^{\alpha_{\mathrm{max}}}\!\cos^2\phi\,\mathrm d\phi
+          = \alpha_{\mathrm{max}} + \sin\alpha_{\mathrm{max}}\cos\alpha_{\mathrm{max}}, \]
+      \[ \langle k_z^2\rangle \propto \int_{-\alpha_{\mathrm{max}}}^{\alpha_{\mathrm{max}}}\!\sin^2\phi\,\mathrm d\phi
+          = \alpha_{\mathrm{max}} - \sin\alpha_{\mathrm{max}}\cos\alpha_{\mathrm{max}} . \]
       <p>Hence Radermacher's formula,</p>
-      \[ e_{xz} = \sqrt{\frac{\alpha_{\max} + \sin\alpha_{\max}\cos\alpha_{\max}}
-                             {\alpha_{\max} - \sin\alpha_{\max}\cos\alpha_{\max}}},
-         \qquad \alpha_{\max}\ \text{in radians}. \]
-      <p>Check the limits: \(\alpha_{\max}\to 90^\circ\) gives \(e_{xz}\to 1\) (isotropic);
-      \(\alpha_{\max}\to 0\) gives \(e_{xz}\to\infty\). Evaluating the same second-moment ratio
+      \[ e_{xz} = \sqrt{\frac{\alpha_{\mathrm{max}} + \sin\alpha_{\mathrm{max}}\cos\alpha_{\mathrm{max}}}
+                             {\alpha_{\mathrm{max}} - \sin\alpha_{\mathrm{max}}\cos\alpha_{\mathrm{max}}}},
+         \qquad \alpha_{\mathrm{max}}\ \text{in radians}. \]
+      <p>Check the limits: \(\alpha_{\mathrm{max}}\to 90^\circ\) gives \(e_{xz}\to 1\) (isotropic);
+      \(\alpha_{\mathrm{max}}\to 0\) gives \(e_{xz}\to\infty\). Evaluating the same second-moment ratio
       numerically over the full three-dimensional measured volume reproduces this formula to three
       decimal places, confirming that the single-axis problem really is two-dimensional.</p>
     </div>
@@ -683,9 +682,9 @@
     <div class="hd">Example 10.9 &mdash; The price list for tilt range</div>
     <div class="bd">
       <p><b>Problem.</b> Tabulate the missing fraction and the elongation factor for
-      \(\alpha_{\max} = 45^\circ, 60^\circ, 70^\circ\), single axis; then compare \(\pm 60^\circ\)
+      \(\alpha_{\mathrm{max}} = 45^\circ, 60^\circ, 70^\circ\), single axis; then compare \(\pm 60^\circ\)
       dual-axis (two orthogonal series).</p>
-      <p><b>Solution.</b> Missing fraction \(= 1 - \alpha_{\max}/90^\circ\): 0.500, 0.333, 0.222.
+      <p><b>Solution.</b> Missing fraction \(= 1 - \alpha_{\mathrm{max}}/90^\circ\): 0.500, 0.333, 0.222.
       Elongation: at \(60^\circ = 1.0472\ \mathrm{rad}\),
       \(\sin\alpha\cos\alpha = 0.866\times 0.5 = 0.433\), so
       \(e_{xz} = \sqrt{1.4802/0.6142} = \sqrt{2.410} = 1.552\). At \(45^\circ\):
@@ -788,11 +787,11 @@
       \(\delta\chi = \pi\lambda k^2\,\delta f\). Setting \(\delta\chi \le \pi/4\) gives
       \(\delta f \le 1/(4\lambda k^2) = d^2/(4\lambda)\). A strip of width \(w\), assigned the defocus
       at its centre, has a worst-case error \((w/2)\tan\alpha\), so
-      \(w \le 2\,\delta f_{\max}/\tan\alpha = d^2/(2\lambda\tan\alpha)\).</p>
+      \(w \le 2\,\delta f_{\mathrm{max}}/\tan\alpha = d^2/(2\lambda\tan\alpha)\).</p>
       <table>
         <caption>Table 10.4 &mdash; maximum strip width at \(60^\circ\) tilt, 300&nbsp;kV,
         1.4&nbsp;&#8491;/px.</caption>
-        <thead><tr><th>Target \(d\)</th><th>\(\delta f_{\max} = d^2/4\lambda\)</th>
+        <thead><tr><th>Target \(d\)</th><th>\(\delta f_{\mathrm{max}} = d^2/4\lambda\)</th>
           <th>Strip width \(w\)</th><th>Strips across 4096 px</th></tr></thead>
         <tbody>
           <tr><td class="num">20 &#8491;</td><td class="num">0.51 &micro;m</td><td class="num">4190 px</td><td class="num">1</td></tr>
@@ -819,14 +818,14 @@
   that slice carries its own 2D CTF evaluated at the particle's own defocus
   \(\Delta f_p(\alpha_i)\), its own dose weight and its own exposure-dependent B-factor. The result is
   a 3D CTF volume \(\mathrm{CTF}_p(\mathbf k)\) supported only inside the measured wedge. This is what
-  novaCTF (Turo&#328;ov&aacute; et al., 2017) builds by reconstructing many tomograms at different
-  defocus planes and stitching them, what emClarity and Warp build per particle, and what
+  novaCTF (<a class="cite" href="../../resources/references.html#ref-turonova-2017-efficient">Turo&#328;ov&aacute; et al., 2017</a>) builds by CTF-correcting each tilt image at multiple defoci
+  and selecting the appropriate corrected image for each voxel during back-projection, what emClarity and Warp build per particle, and what
   <a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a> plugs into the weighted average.</p>
 
   <p>There is one further, unavoidable term: even a perfectly flat, untilted specimen has a defocus
   <em>spread</em> equal to its own thickness. For a 150&nbsp;nm lamella that is 0.15&nbsp;&micro;m,
   already larger than the \(0.127\ \mathrm{\mu m}\) tolerance for 10&nbsp;&#8491; computed above. The
-  depth of field \(\delta f_{\max} = d^2/(4\lambda)\) is 203&nbsp;&#8491; at 4&nbsp;&#8491; resolution
+  depth of field \(\delta f_{\mathrm{max}} = d^2/(4\lambda)\) is 203&nbsp;&#8491; at 4&nbsp;&#8491; resolution
   &mdash; 20&nbsp;nm, an eighth of the lamella. Sub-nanometre cryo-ET therefore <em>has</em> to assign
   each particle its own \(Z\) and refine it, which is exactly what the per-particle defocus refinement
   in M and RELION does.</p>
@@ -835,8 +834,8 @@
     <span class="lbl">Common pitfall</span>
     <p>Fitting the CTF of a tilt image by averaging power spectra over the whole field at high tilt
     gives Thon rings that are smeared by the defocus gradient, which the fitting program interprets as
-    a low B-factor or as astigmatism. The correct procedure (IMOD's <code>ctfplotter</code>,
-    CTFFIND4's tilt-aware mode, Warp's per-tile fit) is to fit in strips and extrapolate to the tilt
+    a low B-factor or as astigmatism. The correct procedure (IMOD's <code><a class="cite" href="../../resources/references.html#ref-xiong-2009-determination">ctfplotter</a></code>,
+    Warp's per-tile fit) is to fit in strips and extrapolate to the tilt
     axis, or to fit \(\Delta f_0\) and \(\alpha\) jointly against the whole 2D spectrum. Checking that
     the fitted tilt angle agrees with the stage reading is a free and very effective sanity test on the
     whole geometry.</p>
@@ -852,7 +851,7 @@
 
   <p><strong>Linear filters are safe and reversible.</strong> A low-pass, a SIRT-like filter, a
   bandpass, or the Wiener-style <em>deconvolution filter</em> popularised by Warp
-  (Tegunov &amp; Cramer, 2019),</p>
+  (<a class="cite" href="../../resources/references.html#ref-tegunov-2019-real">Tegunov &amp; Cramer, 2019</a>),</p>
 
   <div class="keyeq">
     <span class="tag">Deconvolution (contrast-restoring) filter</span>
@@ -863,13 +862,13 @@
 
   <p>are all multiplications in Fourier space by a known function. The deconvolution filter restores
   the low-frequency contrast that the CTF suppresses near \(k = 0\) (where
-  \(\mathrm{CTF}\approx -\sin(\arcsin w) \approx -w\), a factor of ten or more of lost amplitude), and
+  \(\mathrm{CTF}\approx \sin(\arcsin w)=w\); the intensity contrast carries the minus sign), and
   makes membranes and ribosomes pop out of a tomogram. It adds no information &mdash; it reweights
   what is there &mdash; and it can be exactly undone. It is safe to use for picking and for figures,
   and it should be switched off before averaging.</p>
 
-  <p><strong>Noise2Noise denoising is safe under a stated assumption.</strong> cryoCARE (Buchholz et
-  al., 2019) splits the movie frames at every tilt into even and odd halves, reconstructs two
+  <p><strong>Noise2Noise denoising is safe under a stated assumption.</strong> cryoCARE (<a class="cite" href="../../resources/references.html#ref-buchholz-2019-cryo">Buchholz et
+  al., 2019</a>) splits the movie frames at every tilt into even and odd halves, reconstructs two
   tomograms that share identical signal but have statistically independent noise, and trains a network
   to predict one from the other.</p>
 
@@ -884,7 +883,7 @@
       \(c\) is \(c = \mathbb E[y\mid x]\). Since \(n_2\) is independent of \(x\) and has zero mean,</p>
       \[ \mathbb E[y\mid x] = \mathbb E[s\mid x] + \mathbb E[n_2\mid x] = \mathbb E[s\mid x] . \]
       <p>The optimum is therefore the same function you would have learned from clean targets: the
-      noisy target only adds variance to the gradient estimate, not bias (Lehtinen et al., 2018). The
+      noisy target only adds variance to the gradient estimate, not bias (<a class="cite" href="../../resources/references.html#ref-lehtinen-2018-noise">Lehtinen et al., 2018</a>). The
       assumptions are explicit and checkable: the two halves must share the same signal and must have
       <em>independent</em> noise with zero mean.</p>
       <p>Where it breaks: anything correlated between the halves is treated as signal. Both halves share
@@ -895,8 +894,8 @@
     </div>
   </div>
 
-  <p><strong>Missing-wedge "compensation" is a prior, not a measurement.</strong> IsoNet (Liu et al.,
-  2022) trains a network, self-supervised on the data set itself, to restore subtomograms whose
+  <p><strong>Missing-wedge "compensation" is a prior, not a measurement.</strong> IsoNet (<a class="cite" href="../../resources/references.html#ref-liu-2022-isotropic">Liu et al.,
+  2022</a>) trains a network, self-supervised on the data set itself, to restore subtomograms whose
   Fourier content has been artificially removed, and then applies it to the real missing wedge. The
   output looks isotropic and the vesicle caps come back. But the amplitudes and phases placed in the
   wedge were generated by a learned prior over what this particular data set looks like. They are a
@@ -953,7 +952,7 @@
     variables, and exact weighting is a ramp that saturates at the Crowther frequency.</li>
     <li>SIRT converges low frequency first, so stopping early is a low-pass filter &mdash; excellent
     for looking, inadmissible before averaging.</li>
-    <li>The missing wedge removes a fraction \(1 - \alpha_{\max}/90^\circ\) of Fourier space and
+    <li>The missing wedge removes a fraction \(1 - \alpha_{\mathrm{max}}/90^\circ\) of Fourier space and
     elongates everything along \(z\) by
     \(e_{xz} = \sqrt{(\alpha+\sin\alpha\cos\alpha)/(\alpha-\sin\alpha\cos\alpha)}\) = 1.55 at
     \(\pm 60^\circ\).</li>

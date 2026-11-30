@@ -124,7 +124,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
 /* 2. The gun: four kinds of source                                       */
 /* ====================================================================== */
 (function () {
-  /* approximate textbook values (Williams & Carter, table 5.1) */
+  /* Williams & Carter, Transmission Electron Microscopy, 2nd ed. (2009), table 5.1; values quoted at 100 kV */
   const SRC = {
     w:    { name: 'Tungsten hairpin', how: 'heated until electrons boil off', temp: '2700 K', dE: 3.0, size: 1e5, bright: 1,    spread: 0.55, col: 'ac4' },
     lab6: { name: 'LaB\u2086 crystal',  how: 'heated; lower barrier, sharper tip', temp: '1700 K', dE: 1.5, size: 1e4, bright: 50,   spread: 0.34, col: 'ac2' },
@@ -188,7 +188,8 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
       });
       p.legend({ loc: 'tr' });
       /* source size, log scale */
-      const q = api.plot({ rect: [452, 226, 420, 208], xlim: [-0.6, 3.6], ylim: [1, 3e5], ylog: true, ylabel: 'source size (nm)',
+      const q = api.plot({ rect: [452, 226, 420, 208], xlim: [-0.6, 3.6], ylim: [1, 3e5], ylog: true,
+        yticks: [1, 10, 100, 1e3, 1e4, 1e5], yfmt: x => x >= 1e3 ? (x / 1e3) + ' \u00b5m' : x + ' nm',
         title: 'Source size: how alike in direction', xticks: [0, 1, 2, 3], xfmt: i => SRC[KEYS[i]].name.split(' ')[0], margin: { l: 62, b: 30 } });
       KEYS.forEach((k, i) => {
         const on = k === v.src;
@@ -196,7 +197,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
       });
       api.readout('<span class="k">' + s.name + ':</span> ' + s.how + ' \u00b7 tip at <b>' + s.temp + '</b> \u00b7 energy spread <b>' + s.dE +
         ' eV</b> \u00b7 source size <b>' + (s.size >= 1000 ? (s.size / 1000) + ' \u00b5m' : s.size + ' nm') + '</b> \u00b7 brightness <b>\u00d7' + s.bright +
-        '</b> (tungsten = 1)<br><span class="k">at ' + v.kv + ' kV:</span> speed <b>' + (P.beta(v.kv * 1e3) * 100).toFixed(1) + ' %</b> of light \u00b7 wavelength <b>' +
+        '</b> (tungsten = 1) \u00b7 <span class="k">values from Williams &amp; Carter, table 5.1</span><br><span class="k">at ' + v.kv + ' kV:</span> speed <b>' + (P.beta(v.kv * 1e3) * 100).toFixed(1) + ' %</b> of light \u00b7 wavelength <b>' +
         (P.lambda(v.kv * 1e3) * 100).toFixed(2) + ' pm</b> \u00b7 the voltage sets the wavelength, the source sets the coherence');
     },
   });

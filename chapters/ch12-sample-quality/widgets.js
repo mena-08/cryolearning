@@ -222,7 +222,7 @@ function ctfImage(phase, n, apix, lam, cs, dfA, w, B) {
     for (let x = 0; x < n; x++) {
       const fx = x > n / 2 ? x - n : x;
       const k = Math.sqrt(fx * fx + fy * fy) * dk;
-      const h = 2 * P.ctf(k, lam, cs, dfA, w) * Math.exp(-B * k * k / 4);
+      const h = -2 * P.ctf(k, lam, cs, dfA, w) * Math.exp(-B * k * k / 4);
       const i2 = y * n + x; re[i2] *= h; im[i2] *= h;
     }
   }

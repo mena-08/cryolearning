@@ -68,10 +68,9 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
 /* ====================================================================== */
 (function () {
   const F = 256, FF = F * F, PB = 32, PX = 2 * APIX;                 /* field of 256 pixels of 3.27 A */
-  const LAM = CX.PH.lambda(300e3), SIG = CX.PH.sigma(300e3);          /* 0.0197 A; 0.00065 rad per volt-angstrom */
-  const CS = 2.7e7, WAMP = 0.07, BENV = 100, DV = 2.9;                /* Cs in A; amplitude contrast; envelope B (A^2); protein minus ice (V) */
+  const SIG = CX.PH.sigma(300e3), BENV = 100, DV = 3.35; // chapter 4: 7.88 - 4.53 V
   const ICE_NM = 40, COH = Math.exp(-ICE_NM / 350);                   /* electrons that cross the ice without losing energy carry the image */
-  const VMOL = 300e3 * 1.21;                                          /* A^3: the map is treated as 300 kDa of protein */
+  const VMOL = 240e3 * 1.66054 / 1.35; // chosen mass (Da) * Da in 1e-24 g / protein density (g/cm³) -> Å³
   const DIRS = [[0, 0], [0, 90], [45, 90], [20, 35], [60, 55], [10, 70], [80, 120], [40, 145], [70, 20], [25, 105]];
   let pool = null, field = null, fieldSeed = -1, out = null, outKey = '';
 
@@ -94,31 +93,19 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
       const neg = new Float32Array(PB * PB); for (let i = 0; i < neg.length; i++) neg[i] = -im[i];
       parts.push({ x0: x0, y0: y0, neg: neg });
     }
-    const im = new Float64Array(FF); CX.fft2(ph, im, F, false);
-    return { parts: parts, fre: ph, fim: im };
+    for (let i = 0; i < FF; i++) ph[i] *= COH;
+    return { parts: parts, phase: ph };
   }
   /* weak-phase image: contrast = 2 x phase, filtered by the CTF; then counting statistics */
   function render(seed, df, dose, lp) {
     const key = [seed, df, dose, lp].join('|'); if (key === outKey) return out;
-    const re = Float64Array.from(field.fre), im = Float64Array.from(field.fim), dk = 1 / (F * PX), dfA = df * 1e4, ph0 = Math.asin(WAMP);
-    for (let y = 0; y < F; y++) {
-      const fy = y > F / 2 ? y - F : y;
-      for (let x = 0; x < F; x++) {
-        const fx = x > F / 2 ? x - F : x, k2 = (fx * fx + fy * fy) * dk * dk, p = y * F + x;
-        const gam = Math.PI * LAM * k2 * (dfA - 0.5 * CS * LAM * LAM * k2);
-        const c = -2 * COH * Math.sin(gam + ph0) * Math.exp(-BENV * k2 / 4);
-        re[p] *= c; im[p] *= c;
-      }
-    }
-    CX.fft2(re, im, F, true);
-    const lam = dose * PX * PX, r = CX.rng(771 + seed * 13), cnt = new Float32Array(FF);
+    const dk = 1 / (F * PX), lam = dose * PX * PX;
+    const options = { defocus: df, bfactor: BENV };
+    const ideal = CXV.expose(field.phase, F, PX, options);
+    const cnt = CXV.expose(field.phase, F, PX, { defocus: df, bfactor: BENV, dose: dose, rng: CX.rng(771 + seed * 13) });
     let cmax = 0;
-    if (lam > 30) {
-      gfill(r, cnt);
-      for (let i = 0; i < FF; i++) { const m = lam * (1 + re[i]); cnt[i] = Math.max(0, Math.round(m + Math.sqrt(m) * cnt[i])); }
-    } else for (let i = 0; i < FF; i++) cnt[i] = CX.poisson(r, Math.max(0, lam * (1 + re[i])));
     /* typical change a molecule makes: root-mean-square contrast inside the boxes that hold one */
-    field.parts.forEach(p => { for (let y = 0; y < PB; y++) for (let x = 0; x < PB; x++) { const a = re[(p.y0 + y) * F + p.x0 + x]; cmax += a * a; } });
+    field.parts.forEach(p => { for (let y = 0; y < PB; y++) for (let x = 0; x < PB; x++) { const a = ideal[(p.y0 + y) * F + p.x0 + x] - 1; cmax += a * a; } });
     cmax = Math.sqrt(cmax / (field.parts.length * PB * PB));
     let show = cnt;
     if (lp) {                                         /* Gaussian low-pass, half amplitude at 1/20 A */
@@ -205,8 +192,10 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
         ' \u00c5 pixel \u00b7 <span class="k">counting noise in each pixel</span> <b>\u00b1' + noise.toFixed(1) + ' %</b> \u00b7 <span class="k">typical change a molecule makes to a pixel</span> <b>\u00b1' +
         (o.cmax * 100).toFixed(1) + ' %</b>' + (v.lp ? ' \u00b7 filtered to 20 \u00c5 for display' : '') +
         '<br>The pixels shown are coarse. In a 1 \u00c5 pixel of a real detector the same dose gives only ' + v.dose + ' electrons and a noise of <b>\u00b1' + (100 / Math.sqrt(v.dose)).toFixed(0) + ' %</b>.' +
-        '<br>Model: weak-phase object at 300 kV, 300 kDa of protein in ' + ICE_NM + ' nm of ice, contrast transfer function with C<sub>s</sub> 2.7 mm, Poisson counting noise. ' +
-        'The texture of the ice, detergent, drift and beam damage are left out, so a real picture is harder still.<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
+        '<br>Chosen model: 240 kDa of ordered protein, 40 nm of ice, 300 kV, C<sub>s</sub> 2.7 mm, amplitude contrast 0.07 and envelope B = 100 Å². The mass scale is not the mass of the full deposited fusion construct. ' +
+        'Protein density 1.35 g/cm³ gives 1.23 Å³/Da; excess potential 7.88 − 4.53 = 3.35 V (chapter 4). The ice attenuates contrast by exp(−40/350) = 0.892. ' +
+        'Shared weak-phase CTF model and Poisson counting statistics; ice texture, detergent, drift and damage are omitted.' +
+        '<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
     },
   });
 })();
@@ -637,13 +626,13 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
       api.readout((st ? '<span class="k">round</span> <b>' + it + '</b> \u00b7 <span class="k">classes</span> <b>' + K + '</b> \u00b7 <span class="k">images that changed class</span> <b>' + st.moved + '</b>'
           : '<span class="k">images</span> <b>' + parts.length + '</b>: 4 views \u00d7 ' + PER + ', plus ' + NJ + ' junk (empty ice, blobs of contamination, broken particles)') +
         '<br>The sorting is a real k-means run on the images shown: ' + parts.length + ' images \u00d7 ' + K + ' classes \u00d7 ' + NR + ' rotations are compared in every round. ' +
-        'Production programs replace \u201cbest match\u201d by a weighted share of every match, which copes better with noise.' +
+        'This small demonstration aligns rotations only, in 30° steps, with no shift search; the particles were centred before simulation. Production programs search shifts too and replace “best match” by weighted contributions from possible poses.' +
         '<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
     },
   });
 })();
 
-/* ---- shared by the two "one dimension down" widgets (5 and 6) ---- */
+/* ---- one-dimensional projections for the 2-D matching demonstration ---- */
 const H = (N - 1) / 2;
 let SLAB = null;
 /* the 2-D object: an oblique slab 13 A thick cut through the centre of the TRPV1 map (no symmetry left in it).
@@ -885,134 +874,173 @@ function smear(o, q, c, s, w) {
 })();
 
 /* ====================================================================== */
-/* 6. Fourier shell correlation between two half data sets (2-D analogue) */
+/* 6. Real 3-D reconstruction and Fourier shell correlation                */
 /* ====================================================================== */
 (function () {
-  const NA = 90, BOX = N * APIX, BFAC = 150, SNR1 = 0.2, PAIRS = 4, KMAX = 24, NYQ = 2 * APIX;
-  const NOF = k => Math.round(Math.pow(10, 1.2 + 0.2 * k));             /* 16 ... 1 000 000 */
-  const COS = [], SIN = []; for (let a = 0; a < NA; a++) { COS.push(Math.cos(a * Math.PI / NA)); SIN.push(Math.sin(a * Math.PI / NA)); }
-  const MASK = new Float64Array(NN);
-  for (let i = 0; i < NN; i++) { const r = Math.hypot(i % N - H, ((i / N) | 0) - H); MASK[i] = r < 24 ? 1 : r > 31 ? 0 : 0.5 * (1 + Math.cos(Math.PI * (r - 24) / 7)); }
-  const RAMP = f => f * 0.5 * (1 + Math.cos(Math.PI * f / 0.5));
-  let clean = null, sigma = 1, cache = {};
-  const ar = new Float64Array(NN), ai = new Float64Array(NN), br = new Float64Array(NN), bi = new Float64Array(NN), nz = new Float32Array(N);
+  const M = 32, MM = M * M, SIZE = MM * M, PX = 2 * APIX, BOX = M * PX;
+  const COUNTS = [8, 16, 32, 64, 128, 256, 512, 1024], LAST_SHELL = M / 2 - 2;
+  const DOSE = 1, BFACTOR = 400, PEAK_PHASE = 0.3;
+  const cache = new Map();
+  let volume = null, active = null;
 
-  /* noise-free projections every 2 degrees, blurred by an envelope exp(-B k^2 / 4) as real images are */
-  function setup() {
-    const truth = slabObject(), env = f => Math.exp(-BFAC * (f / APIX) * (f / APIX) / 4); let ss = 0;
-    clean = [];
-    for (let a = 0; a < NA; a++) {
-      const q = Float64Array.from(filt1(project1(truth, COS[a], SIN[a], new Float64Array(N)), env));
-      clean.push(q); for (let i = 0; i < N; i++) ss += q[i] * q[i];
+  function getVolume() {
+    if (volume) return volume;
+    const data = new Float32Array(SIZE);
+    for (let z = 0; z < M; z++) for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      let sum = 0;
+      for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) sum += TRP.at(2 * x + dx, 2 * y + dy, 2 * z + dz);
+      data[(z * M + y) * M + x] = sum / 8;
     }
-    sigma = Math.sqrt(ss / (NA * N)) / SNR1;
+    volume = new CXV.Volume(data, M, PX);
+    let peak = 0; for (const p of volume.project(2)) peak = Math.max(peak, p);
+    for (let i = 0; i < SIZE; i++) data[i] *= PEAK_PHASE / peak;
+    volume._cache = {};
+    return volume;
   }
-  /* one half data set: nHalf noisy projections at random known angles, reconstructed by filtered back-projection */
-  function half(r, nHalf, pref) {
-    const cnt = new Int32Array(NA), lo = pref ? 15 : 0, span = pref ? 60 : NA, o = new Float64Array(NN);
-    if (nHalf <= 4000) for (let i = 0; i < nHalf; i++) cnt[(lo + Math.floor(r() * span)) % NA]++;
-    else for (let k = 0; k < span; k++) cnt[(lo + k) % NA] = CX.poisson(r, nHalf / span);
-    const q = new Float64Array(N);
-    for (let a = 0; a < NA; a++) {
-      if (!cnt[a]) continue;
-      gfill(r, nz); const sg = sigma / Math.sqrt(cnt[a]);               /* the average of n noisy copies has noise smaller by sqrt(n) */
-      for (let i = 0; i < N; i++) q[i] = clean[a][i] + sg * nz[i];
-      smear(o, filt1(q, RAMP), COS[a], SIN[a], 1);
-    }
-    return o;
+  function rotation(a, b, c) {
+    const d = Math.PI / 180; a *= d; b *= d; c *= d;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+    return [ca * cb * cc - sa * sc, -ca * cb * sc - sa * cc, ca * sb,
+      sa * cb * cc + ca * sc, -sa * cb * sc + ca * cc, sa * sb, -sb * cc, sb * sc, cb];
   }
-  function compute(k, seed, pref) {
-    const key = k + '|' + seed + '|' + pref; if (cache[key]) return cache[key];
-    const n = NOF(k), r = CX.rng(77 + k * 3 + seed * 1009 + (pref ? 50000 : 0));
-    const num = new Float64Array(34), da = new Float64Array(34), db = new Float64Array(34);
-    let A = null, B = null;
-    for (let p = 0; p < PAIRS; p++) {
-      const a = half(r, n >> 1, pref), b = half(r, n >> 1, pref); if (!p) { A = a; B = b; }
-      for (let i = 0; i < NN; i++) { ar[i] = a[i] * MASK[i]; ai[i] = 0; br[i] = b[i] * MASK[i]; bi[i] = 0; }
-      CX.fft2(ar, ai, N, false); CX.fft2(br, bi, N, false);
-      for (let y = 0; y < N; y++) {
-        const fy = y > N / 2 ? y - N : y;
-        for (let x = 0; x < N; x++) {
-          const fx = x > N / 2 ? x - N : x, rr = Math.round(Math.hypot(fx, fy)); if (rr > 32) continue;
-          const i = y * N + x;
-          num[rr] += ar[i] * br[i] + ai[i] * bi[i]; da[rr] += ar[i] * ar[i] + ai[i] * ai[i]; db[rr] += br[i] * br[i] + bi[i] * bi[i];
-        }
+  function accumulator() { return { re: new Float64Array(SIZE), im: new Float64Array(SIZE), wt: new Float64Array(SIZE) }; }
+
+  /* Insert a centred Fourier plane into a centred 3-D transform. The denominator is
+     sum(interpolation weight * CTF^2), not a phase-flipped image average. The envelope
+     is retained in the reconstruction; no inverse-envelope sharpening is applied. */
+  function insert(acc, img, R, defocus) {
+    const re = Float64Array.from(img), im = new Float64Array(MM), h = (M - 1) / 2, opts = { defocus: defocus };
+    CX.fft2(re, im, M, false);
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      const u = x < M / 2 ? x : x - M, v = y < M / 2 ? y : y - M, radius = Math.hypot(u, v);
+      if (!radius || radius >= M / 2 - 1) continue;
+      const p = y * M + x, phase = TAU * h * (u + v) / M, cs = Math.cos(phase), sn = Math.sin(phase);
+      const ctf = CXV.ctf1(radius / BOX, opts), ar = (re[p] * cs - im[p] * sn) * ctf, ai = (re[p] * sn + im[p] * cs) * ctf;
+      const kx = R[0] * u + R[1] * v, ky = R[3] * u + R[4] * v, kz = R[6] * u + R[7] * v;
+      const ix = Math.floor(kx), iy = Math.floor(ky), iz = Math.floor(kz), fx = kx - ix, fy = ky - iy, fz = kz - iz;
+      for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+        const w = (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy) * (dz ? fz : 1 - fz);
+        const j = (((iz + dz + M) % M * M + (iy + dy + M) % M) * M + (ix + dx + M) % M);
+        acc.re[j] += w * ar; acc.im[j] += w * ai; acc.wt[j] += w * ctf * ctf;
       }
     }
-    /* correlation ring by ring; neighbouring rings share terms (weights 1, 2, 1) to steady the curve */
-    const frc = new Float64Array(33), ks = new Float64Array(33);
-    for (let j = 0; j <= 32; j++) {
-      let u = num[j], pa = da[j], pb = db[j];
-      if (j > 1 && j < 32) { u = num[j - 1] + 2 * num[j] + num[j + 1]; pa = da[j - 1] + 2 * da[j] + da[j + 1]; pb = db[j - 1] + 2 * db[j] + db[j + 1]; }
-      frc[j] = u / (Math.sqrt(pa * pb) || 1); ks[j] = j / BOX;
+  }
+  function halfMap(acc) {
+    const re = new Float64Array(SIZE), im = new Float64Array(SIZE), h = (M - 1) / 2;
+    for (let z = 0; z < M; z++) for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      const i = (z * M + y) * M + x, kx = x < M / 2 ? x : x - M, ky = y < M / 2 ? y : y - M, kz = z < M / 2 ? z : z - M;
+      const phase = -TAU * h * (kx + ky + kz) / M, den = acc.wt[i] + 1, ar = acc.re[i] / den, ai = acc.im[i] / den;
+      re[i] = ar * Math.cos(phase) - ai * Math.sin(phase); im[i] = ar * Math.sin(phase) + ai * Math.cos(phase);
     }
-    let res = NYQ, limited = true;
-    for (let j = 1; j <= 32; j++) if (frc[j] < 0.143) {
+    CXV.fft3(re, im, M, true);
+    return new CXV.Volume(Float32Array.from(re), M, PX);
+  }
+  function compare(A, B) {
+    const ar = Float64Array.from(A.data), ai = new Float64Array(SIZE), br = Float64Array.from(B.data), bi = new Float64Array(SIZE);
+    CXV.fft3(ar, ai, M, false); CXV.fft3(br, bi, M, false);
+    const num = new Float64Array(M / 2), pa = new Float64Array(M / 2), pb = new Float64Array(M / 2);
+    for (let z = 0; z < M; z++) for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      const kx = x < M / 2 ? x : x - M, ky = y < M / 2 ? y : y - M, kz = z < M / 2 ? z : z - M;
+      const j = Math.round(Math.hypot(kx, ky, kz)), i = (z * M + y) * M + x;
+      if (!j || j > LAST_SHELL) continue;
+      num[j] += ar[i] * br[i] + ai[i] * bi[i]; pa[j] += ar[i] * ar[i] + ai[i] * ai[i]; pb[j] += br[i] * br[i] + bi[i] * bi[i];
+    }
+    const f = [], k = [];
+    for (let j = 1; j <= LAST_SHELL; j++) { f.push(num[j] / (Math.sqrt(pa[j] * pb[j]) || 1)); k.push(j / BOX); }
+    let res = BOX / LAST_SHELL, limited = true;
+    for (let j = 0; j < f.length; j++) if (f[j] < 0.143) {
       limited = false;
-      res = j === 1 ? Infinity : BOX / (j - 1 + (frc[j - 1] - 0.143) / (frc[j - 1] - frc[j]));
+      res = j ? 1 / (k[j - 1] + (k[j] - k[j - 1]) * (f[j - 1] - 0.143) / (f[j - 1] - f[j])) : Infinity;
       break;
     }
-    const sum = new Float64Array(NN); for (let i = 0; i < NN; i++) sum[i] = 0.5 * (A[i] + B[i]);
-    const show = CXV.lowpass2(sum, N, APIX, Math.min(Math.max(res, NYQ), BOX / 2));
-    for (let i = 0; i < NN; i++) { ar[i] = sum[i]; ai[i] = 0; }
-    CX.fft2(ar, ai, N, false);
-    let mean = 0; const amp = new Float64Array(NN);
-    for (let i = 0; i < NN; i++) { amp[i] = Math.hypot(ar[i], ai[i]); mean += amp[i]; } mean /= NN;
-    for (let i = 0; i < NN; i++) amp[i] = Math.log(1 + amp[i] / mean);
-    return (cache[key] = { n: n, A: A, B: B, frc: frc, ks: ks, res: res, limited: limited, show: show, ft: CX.fftshift2(amp, N) });
+    /* Full-map figure-of-merit filter, then stop at the first threshold crossing.
+       No real-space mask, shared noise, neighbouring-shell smoothing or pooled pairs. */
+    for (let z = 0; z < M; z++) for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+      const kx = x < M / 2 ? x : x - M, ky = y < M / 2 ? y : y - M, kz = z < M / 2 ? z : z - M;
+      const radius = Math.hypot(kx, ky, kz), j = Math.round(radius), i = (z * M + y) * M + x;
+      const fsc = Math.max(0, f[j - 1] || 0);
+      const w = j && j <= LAST_SHELL && radius / BOX <= 1 / res ? Math.sqrt(2 * fsc / (1 + fsc)) : 0;
+      ar[i] = (ar[i] + br[i]) * 0.5 * w; ai[i] = (ai[i] + bi[i]) * 0.5 * w;
+    }
+    CXV.fft3(ar, ai, M, true);
+    const full = new CXV.Volume(Float32Array.from(ar), M, PX);
+    return { f: f, k: k, res: res, limited: limited, a: A.slice(1, M / 2), b: B.slice(1, M / 2), side: full.slice(1, M / 2), top: full.slice(2, M / 2) };
   }
-
+  function start(key, count, seed, pref, api) {
+    const job = { key: key, n: 0, count: count, pref: pref, seed: seed, stage: 0, r: CX.rng(912 + seed * 1009), halves: null, started: performance.now() };
+    active = job;
+    function work() {
+      if (active !== job) return;
+      if (!job.halves) { getVolume(); job.halves = [accumulator(), accumulator()]; }
+      if (job.n < count) {
+        /* Fixed upper bound also works with a stopped clock in the Node checker. */
+        const end = Math.min(count, job.n + 6);
+        for (; job.n < end; job.n++) {
+          const r = job.r, phi = r() * 360;
+          const theta = Math.acos(pref ? 1 - r() * (1 - Math.cos(15 * Math.PI / 180)) : 1 - 2 * r()) * 180 / Math.PI, psi = r() * 360;
+          const df = 1 + 1.4 * r(), projection = volume.rotproj(phi, theta, psi);
+          const img = CXV.expose(projection, M, PX, { defocus: df, dose: DOSE, bfactor: BFACTOR, rng: r });
+          volume._cache = {}; // Random continuous views are not reused: do not retain thousands of projections.
+          for (let i = 0; i < MM; i++) img[i] = 0.5 * (1 - img[i] / (DOSE * PX * PX));
+          insert(job.halves[job.n % 2], img, rotation(phi, theta, psi), df);
+        }
+      } else if (job.stage < 2) {
+        if (!job.maps) job.maps = [];
+        job.maps.push(halfMap(job.halves[job.stage++]));
+      } else {
+        const result = compare(job.maps[0], job.maps[1]);
+        result.count = count; result.seed = seed; result.pref = pref; result.ms = performance.now() - job.started;
+        cache.set(key, result); if (cache.size > 20) cache.delete(cache.keys().next().value);
+        job.halves = null; job.maps = null; active = null;
+      }
+      if (api.el && api.el._cx) api.el._cx.render();
+      if (active === job) setTimeout(work, 0);
+    }
+    setTimeout(work, 0);
+  }
   CX.widget('wp07-fsc', {
-    title: 'How good is the map? Compare two halves',
-    caption: 'The flat stand-in again, now with the angles taken as known. The projections are dealt into two piles and each pile gives its own map. ' +
-             'Bottom left: how well the two maps agree, from coarse detail (left) to fine detail (right). Drag the slider from sixteen projections to a million, ' +
-             'or press play, and watch where the curve drops through the dashed line.',
+    title: 'Two independent reconstructions, in three dimensions',
+    caption: 'Every particle is a new 2-D projection of the 3-D TRPV1 map, recorded with a CTF and counting noise. Known orientations isolate reconstruction from alignment. Change the particle count; then restrict the views and compare slices along and across the pore axis.',
     width: 880, height: 500,
     controls: [
-      { id: 'k', label: 'Number of projections', min: 0, max: KMAX, step: 1, value: 12, fmt: k => fmtInt(NOF(Math.round(k))) },
-      { id: 'views', type: 'select', label: 'Viewing directions', value: 'all', options: [['all', 'all directions equally often'], ['pref', 'preferred orientation: one third never seen']] },
-      { id: 'go', type: 'play', label: 'Sweep from few to many' },
-      { id: 'again', type: 'button', label: 'New noise' },
+      { id: 'k', label: 'Particles actually simulated', min: 0, max: COUNTS.length - 1, step: 1, value: 4, fmt: k => String(COUNTS[Math.round(k)]) },
+      { id: 'views', type: 'select', label: 'Viewing directions', value: 'all', options: [['all', 'uniform on the sphere'], ['pref', 'within 15 degrees of the pore axis']] },
+      { id: 'again', type: 'button', label: 'New particles and noise' },
     ],
     draw(g, v, api) {
-      const T = CX.theme();
-      if (!TRP) return noMap(g);
-      if (!clean) setup();
-      const k = CX.clamp(Math.round(CXV.timeline(v, api, { play: 'go', pos: 'k', max: KMAX, period: 12 })), 0, KMAX), pref = v.views === 'pref';
-      [0, 6, 12, 18, 24].forEach(j => compute(j, v.again, pref));        /* a few settings to start the lower right plot */
-      const c = compute(k, v.again, pref), W = 216;
-      const resTxt = c.res === Infinity ? 'worse than ' + BOX.toFixed(0) + ' \u00c5' : (c.limited ? 'at least ' : '') + c.res.toFixed(1) + ' \u00c5';
-      api.image([4, 4, W, 236], c.A, N, N, { cmap: 'gray', title: 'Map from half 1', xlabel: fmtInt(c.n >> 1) + ' projections' });
-      api.image([4 + 218, 4, W, 236], c.B, N, N, { cmap: 'gray', title: 'Map from half 2', xlabel: fmtInt(c.n >> 1) + ' other projections' });
-      api.image([4 + 436, 4, W, 236], c.show, N, N, { cmap: 'gray', title: 'Both halves together', xlabel: c.res === Infinity ? 'nothing reproducible yet' : 'filtered to ' + c.res.toFixed(1) + ' \u00c5' });
-      const fp = api.image([4 + 654, 4, W, 236], c.ft, N, N, { cmap: 'magma', title: 'Its Fourier transform', xlabel: 'centre: coarse detail \u00b7 edge: fine' });
-      if (c.res !== Infinity) S.circle(g, fp.x + 32.5 * fp.side / N, fp.y + 32.5 * fp.side / N, BOX / c.res * fp.side / N, { color: T.ac3, width: 1.6, dash: [5, 4] });
-      /* correlation curve */
-      const p = api.plot({ rect: [0, 246, 500, 254], xlim: [0, 0.5 / APIX], ylim: [-0.12, 1.05], xlabel: 'size of detail (\u00c5): coarse on the left, fine on the right',
-        ylabel: 'agreement of the two maps', title: 'Fourier ring correlation', xticks: [0.025, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3],
-        xfmt: x => (1 / x).toFixed(x > 0.12 && x < 0.16 ? 1 : x > 0.29 ? 1 : 0), yticks: [0, 0.143, 0.5, 1], yfmt: y => (y === 0.143 ? '0.143' : String(y)), margin: { l: 62, r: 14, b: 42 } });
-      p.hline(0.143, { color: T.ac4, dash: [6, 4], width: 1.4 });
-      p.line(c.ks, c.frc, { color: T.ac2, width: 2.4 });
-      p.points(c.ks, c.frc, { color: T.ac2, size: 2.2 });
-      if (c.res !== Infinity) { p.vline(1 / c.res, { color: T.ac3, dash: [5, 4], width: 1.6 }); p.ann(Math.min(1 / c.res, 0.215), 0.9, '  ' + resTxt, { color: T.ac3, box: true }); }
-      p.ann(0.3, 0.2, 'threshold 0.143', { color: T.ac4, align: 'right' });
-      /* resolution against number of projections: every setting tried so far */
-      const q = api.plot({ rect: [500, 246, 380, 254], xlim: [10, 1.2e6], ylim: [0, 40], xlog: true, xlabel: 'number of projections', ylabel: 'resolution (\u00c5)',
-        title: 'Settings tried so far', xfmt: x => (x >= 1e6 ? '1 million' : x >= 1000 ? (x / 1000) + ' thousand' : String(x)), xticks: [10, 1000, 100000], margin: { l: 56, r: 16, b: 42 } });
-      q.hline(NYQ, { color: T.tx3 }); q.ann(14, NYQ + 2.2, 'finest the pixels allow: ' + NYQ.toFixed(1) + ' \u00c5', { color: T.tx3 });
-      const xs = [], ys = [];
-      for (let j = 0; j <= KMAX; j++) { const h = cache[j + '|' + v.again + '|' + pref]; if (h) { xs.push(h.n); ys.push(h.res === Infinity ? 39.5 : Math.min(h.res, 39.5)); } }
-      q.line(xs, ys, { color: T.ac2, width: 1.2, alpha: 0.5 });
-      q.points(xs, ys, { color: T.ac2, size: 3 });
-      q.points([c.n], [c.res === Infinity ? 39.5 : Math.min(c.res, 39.5)], { color: T.ac3, size: 5.5 });
-      q.ann(1.0e6, 36, 'lower is better', { color: T.tx3, align: 'right' });
-      api.readout('<span class="k">projections</span> <b>' + fmtInt(c.n) + '</b>, ' + fmtInt(c.n >> 1) + ' in each half \u00b7 <span class="k">resolution, where the curve falls below 0.143</span> <b>' + resTxt + '</b>' +
-        (c.limited ? ' (the curve is still above the line at the finest detail the pixels can hold)' : '') + '<br>' +
-        (pref ? 'One third of the viewing directions are missing. The transform has an empty wedge, and the map is smeared along one direction. The curve hardly notices: it averages over all directions, and both halves are smeared in the same way.'
-          : c.n < 100 ? 'With so few projections you can see how the map is built: each projection supplies one line through the centre of the transform.'
-            : 'The dashed circle on the transform marks the same resolution. Inside it the two halves agree; outside it is noise.') +
-        '<br>In 3-D the rings become shells and the curve is the Fourier shell correlation. A shell holds far more terms than a ring, so to draw an equally steady curve the ' +
-        'correlation is pooled over ' + PAIRS + ' independent pairs of half-maps; the first pair is shown.<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
+      const T = CX.theme(); if (!TRP) return noMap(g);
+      const count = COUNTS[Math.round(v.k)], pref = v.views === 'pref', key = [count, v.again, pref].join('|'), c = cache.get(key);
+      if (active && active.key !== key) active = null;
+      if (!c) {
+        if (!active) start(key, count, v.again, pref, api);
+        const fraction = active.n / count;
+        S.text(g, 'Reconstructing real 3-D half maps', 440, 180, { size: 18, color: T.tx, align: 'center' });
+        S.rrect(g, 160, 220, 560, 16, 5, { fill: T.pane, color: T.line });
+        if (fraction) S.rrect(g, 160, 220, 560 * fraction, 16, 5, { fill: T.ac });
+        S.text(g, active.n + ' / ' + count + ' particle images' + (active.n === count ? ' · Fourier transforms and shells' : ''), 440, 270, { size: 13, color: T.tx2, align: 'center' });
+        api.readout('Computing in small batches outside drawing; changing a control cancels the old calculation.'); return;
+      }
+      const resText = !Number.isFinite(c.res) ? 'not resolved' : (c.limited ? '\u2264 ' : '') + c.res.toFixed(1) + ' \u00c5';
+      const panels = [c.a, c.b, c.side, c.top], titles = ['Half 1 · xz slice', 'Half 2 · xz slice', 'Combined · xz slice', 'Combined · xy slice'];
+      panels.forEach((img, j) => api.image([4 + j * 218, 4, 216, 236], img, M, M, { cmap: 'gray', title: titles[j],
+        xlabel: j < 2 ? count / 2 + ' independent images' : j === 2 ? 'FSC-filtered · z runs vertically' : 'across the pore axis' }));
+      const p = api.plot({ rect: [0, 246, 500, 254], xlim: [0, LAST_SHELL / BOX], ylim: [-0.2, 1.05],
+        xlabel: 'spatial frequency (1/\u00c5)', ylabel: 'half-map correlation', title: 'Fourier SHELL correlation',
+        xticks: [0, 0.025, 0.05, 0.075, 0.1, 0.125], yticks: [0, 0.143, 0.5, 1], margin: { l: 62, r: 14, b: 42 } });
+      p.hline(0.143, { color: T.ac4, dash: [6, 4] }); p.line(c.k, c.f, { color: T.ac2, width: 2.3 }); p.points(c.k, c.f, { color: T.ac2, size: 2.2 });
+      if (Number.isFinite(c.res)) p.vline(1 / c.res, { color: T.ac3, dash: [5, 4] });
+      p.ann(0.07, 0.85, resText, { color: T.ac3, box: true });
+      const q = api.plot({ rect: [500, 246, 380, 254], xlim: [6, 1300], ylim: [5, 35], xlog: true, title: 'Settings computed so far',
+        xlabel: 'particle images', ylabel: 'resolution (\u00c5)', xticks: [8, 32, 128, 512, 1024], margin: { l: 56, r: 16, b: 42 } });
+      const points = Array.from(cache.values()).filter(a => a.seed === v.again && a.pref === pref && Number.isFinite(a.res)).sort((a, b) => a.count - b.count);
+      q.points(points.map(a => a.count), points.map(a => a.res), { color: T.ac2, size: 4 });
+      q.hline(BOX / LAST_SHELL, { color: T.tx3, dash: [3, 3] }); q.ann(10, 32, 'lower is finer; dashed = grid limit', { color: T.tx3 });
+      api.readout('<span class="k">particles</span> <b>' + count + '</b> · <span class="k">0.143 crossing</span> <b>' + resText + '</b> · calculated in ' + (c.ms / 1000).toFixed(2) + ' s (including yielding).' +
+        '<br>32³ maps, ' + PX.toFixed(2) + ' \u00c5/voxel. One pair of independent half maps; unsmoothed spherical shells, no real-space mask or imposed symmetry. First downward crossing is linearly interpolated; \u2264 means no crossing before the retained-shell limit (' + (BOX / LAST_SHELL).toFixed(1) + ' \u00c5).' +
+        '<br>Simulation choices, not experimental measurements: top-view peak phase ' + PEAK_PHASE + ' rad; dose ' + DOSE + ' e\u207b/\u00c5²; envelope exp(−' + BFACTOR + ' k²/4). 300 kV, C\u209b = 2.7 mm, amplitude contrast 0.07; defocus varies uniformly from 1.0 to 2.4 \u00b5m to fill CTF zeros. Every displayed particle is computed separately.' +
+        '<br>Trilinear Fourier insertion, sum(CTF × image) / (sum(CTF²) + 1); the +1 stabilises empty or weakly sampled voxels. Interpolation softens the map. Combined-map amplitudes are weighted by \u221a(2 FSC/(1 + FSC)) and cut off at the crossing; half maps are unfiltered.' +
+        (pref ? '<br><b>Missing views:</b> the xz slices are stretched along z, whereas xy is better sampled. Zero-filled missing Fourier regions contribute neither signal nor noise to the shell sums: a good global FSC cannot certify those directions.' : '<br>Orientations and centres are known exactly. This is a reconstruction/noise experiment, not an end-to-end resolution prediction for a microscope.') +
+        '<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
     },
   });
 })();
@@ -1130,28 +1158,29 @@ function smear(o, q, c, s, w) {
     [8, '\u03b1-helices as rods'],
     [4.5, '\u03b2-strands separate'],
     [3.5, 'bulky side chains'],
-    [2, 'single atoms emerge'],
+    [2.2, 'water and ligands'],
   ];
   const cache = {};
   function views(i) {
     if (cache[i]) return cache[i];
-    const vol = DET.lowpass(RES[i]), n = DET.n, slab = new Float32Array(n * n);
+    const vol = DET.lowpass(Math.max(RES[i], DET.meta.deposited_res)), n = DET.n, slab = new Float32Array(n * n);
     for (let k = 27; k < 37; k++) { const s = vol.slice(1, k); for (let j = 0; j < slab.length; j++) slab[j] += s[j]; }
     return (cache[i] = { slice: vol.slice(2, 32), slab: slab, proj: Float32Array.from(vol.project(1)) });
   }
   CX.widget('wp07-resolve', {
     title: 'What you can see at each resolution',
     caption: 'One block from the middle of the TRPV1 map, 64 \u00c5 across, low-pass filtered to the resolution on the slider. ' +
-             'Start at 20 \u00c5 and move right. Watch the blobs become rods near 8 \u00c5, and the rods grow bumps, the side chains, below 4 \u00c5.',
+             'Rods become visible around 8–10 Å, with side-chain bumps below 4 Å. These are guides, not guaranteed thresholds. Filtering stops at the deposited resolution; it cannot create finer information.',
     width: 880, height: 330,
     controls: [
-      { id: 'i', label: 'Resolution of the map', min: 0, max: LAST, step: 1, value: 4, fmt: i => RES[Math.round(i)] + ' \u00c5' },
+      { id: 'i', label: 'Requested low-pass cutoff', min: 0, max: LAST, step: 1, value: 4, fmt: i => RES[Math.round(i)] + ' \u00c5' },
       { id: 'go', type: 'play', label: 'Sharpen step by step' },
     ],
     draw(g, v, api) {
       const T = CX.theme();
       if (!DET) return noMap(g);
       const i = CX.clamp(Math.round(CXV.timeline(v, api, { play: 'go', pos: 'i', max: LAST, period: 14 })), 0, LAST), res = RES[i], vw = views(i), n = DET.n;
+      const effective = Math.max(res, DET.meta.deposited_res);
       const bar = { frac: 20 / (n * DET.apix), label: '20 \u00c5' };
       api.image([4, 4, 222, 270], vw.slice, n, n, { cmap: 'gray', title: 'Slice across the pore', xlabel: '1 \u00c5 thick: helices cut across', scalebar: bar });
       api.image([4 + 224, 4, 222, 270], vw.slab, n, n, { cmap: 'gray', title: 'Slab along the pore', xlabel: '10 \u00c5 thick: helices lengthwise' });
@@ -1162,30 +1191,29 @@ function smear(o, q, c, s, w) {
         for (let j = 0; j < NL - 1; j++) if (r >= LADDER[j + 1][0]) return y0 + dyr * (j + Math.log(LADDER[j][0] / Math.min(r, LADDER[j][0])) / Math.log(LADDER[j][0] / LADDER[j + 1][0]));
         return y0 + dyr * (NL - 1);
       };
-      S.text(g, 'What becomes visible', lx - 14, 14, { size: 12.5, color: T.tx2 });
+      S.text(g, 'Approximate guides', lx - 14, 14, { size: 12.5, color: T.tx2 });
       S.line(g, lx, y0, lx, y0 + dyr * (NL - 1), { color: T.line, width: 3 });
-      S.line(g, lx, y0, lx, Y(res), { color: T.ac3, width: 3 });
+      S.line(g, lx, y0, lx, Y(effective), { color: T.ac3, width: 3 });
       LADDER.forEach((L, j) => {
-        const y = y0 + dyr * j, on = res <= L[0], lim = L[0] < DET.meta.deposited_res;
+        const y = y0 + dyr * j, on = effective <= L[0], lim = L[0] < DET.meta.deposited_res;
         S.circle(g, lx, y, 5, { fill: on ? T.ac3 : T.bg, color: on ? T.ac3 : T.tx3, width: 1.6 });
         S.text(g, L[0] + ' \u00c5', lx + 13, y - 8, { size: 12, bold: true, color: on ? T.ac3 : T.tx3 });
         S.text(g, L[1], lx + 13, y + 8, { size: 11.5, color: on && !lim ? T.tx : T.tx3, baseline: 'middle' });
       });
-      const ym = Y(res);
+      const ym = Y(effective);
       S.path(g, [[lx - 20, ym - 6], [lx - 8, ym], [lx - 20, ym + 6]], { close: true, fill: T.ac2, color: T.ac2 });
-      S.text(g, res + ' \u00c5', lx - 25, ym, { size: 12, bold: true, color: T.ac2, align: 'right' });
-      S.text(g, 'Helices lie about 10 \u00c5 apart, \u03b2-strands 4.8 \u00c5, bonded atoms 1.5 \u00c5.', 8, 292, { size: 12, color: T.tx2 });
-      S.text(g, 'A feature shows up once the resolution is finer than its spacing.', 8, 310, { size: 12, color: T.tx2 });
+      S.text(g, effective + ' \u00c5', lx - 25, ym, { size: 12, bold: true, color: T.ac2, align: 'right' });
+      S.text(g, 'Helical pitch: 5.4 Å; β-strand spacing: about 4.8 Å (Mills et al., 2013).', 8, 292, { size: 12, color: T.tx2 });
+      S.text(g, 'Visibility also depends on local order and noise. Individual atoms need better than 1.5 Å.', 8, 310, { size: 12, color: T.tx2 });
       const dep = DET.meta.deposited_res;
-      api.readout('<span class="k">filtered to</span> <b>' + res + ' \u00c5</b> \u00b7 ' +
-        (res >= 15 ? 'only the outline of the block: you could place a known structure in it, no more'
-          : res >= 9 ? 'separate blobs of density; helices are not yet distinct'
-            : res >= 5 ? 'helices are rods (lengthwise) and dots (cut across): the fold can be traced, the sequence cannot'
-              : res >= 3.6 ? 'rods acquire a helical groove and the first bumps: the largest side chains'
-                : res > dep ? 'side chains stand out along each helix: an atomic model can be built into this'
-                  : 'no further change: the deposited map itself stops at ' + dep + ' \u00c5, so there is nothing finer to show') +
-        '<br>This part of TRPV1 is built of helices, so there are no \u03b2-strands to look for here. The display samples the map at ' + DET.apix.toFixed(2) +
-        ' \u00c5 per voxel and could not show detail finer than ' + DET.nyquist().toFixed(1) + ' \u00c5 (its Nyquist limit) in any case.' +
+      api.readout('<span class="k">requested cutoff</span> <b>' + res + ' \u00c5</b> · <span class="k">display cutoff</span> <b>' + effective + ' \u00c5</b> · ' +
+        (res >= 15 ? 'overall shape; fitting known components can still be ambiguous'
+          : res >= 5 ? 'long helices may appear as rods; a known fold can help interpret the map'
+            : res >= 3.6 ? 'helix grooves and, in suitable structures, separated β-strands may become visible'
+              : res > dep ? 'bulky side chains can anchor sequence assignment where locally ordered'
+                : 'display held at the deposited ' + dep + ' Å: the slider cannot recover missing detail') +
+        '<br>This helical TRPV1 region contains no β-sheet to illustrate the strand rung. The 2.2 Å water/ligand example is from β-galactosidase (Bartesaghi et al., 2015), not this map. Individual atomic positions require better than 1.5 Å (Yip et al., 2020).' +
+        '<br>Sampling: ' + DET.apix.toFixed(2) + ' Å/voxel; Nyquist = twice that, ' + DET.nyquist().toFixed(1) + ' Å. The slab sums ten 1 Å slices. References and DOI links are in Sources.' +
         '<br><span class="k">' + CXV.provenance('trpv1_detail') + '</span>');
     },
   });

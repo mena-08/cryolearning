@@ -67,8 +67,8 @@
   <p>The factor \(\sigma^{2}\) makes the response comparable across scales (in 2D the unnormalised
   LoG response of a fixed feature decays as \(\sigma^{-2}\)). For an ideal disc of radius \(a\) the
   scale-normalised response at the disc centre is maximal at
-  \(\sigma_{\star} = a/\sqrt{2}\), which is the relation RELION's <code>relion_autopick --LoG</code>
-  uses to convert the diameter range you type into a range of filter scales. The LoG is a
+  \(\sigma_{\star} = a/\sqrt{2}\). RELION provides LoG picking
+  (<a class="cite" href="../../resources/references.html#ref-zivanov-2018-tools">Zivanov et al., 2018</a>). The LoG is a
   band-pass filter: it suppresses the slowly varying ice-thickness background and the
   pixel-to-pixel shot noise simultaneously, which is exactly what you want from a first pass.</p>
 
@@ -109,7 +109,7 @@
 
   <p>The local mean \(\bar I\) and local variance must be computed over the same mask as the
   template, which is why fast implementations evaluate them with running sums or with an FFT of a
-  mask function (Roseman, 2003). Normalisation matters enormously: without it, thick ice, carbon
+  mask function (<a class="cite" href="../../resources/references.html#ref-roseman-2003-particle">Roseman, 2003</a>). Normalisation matters enormously: without it, thick ice, carbon
   edges and ethane contamination &mdash; all high-variance &mdash; win every competition.</p>
 
   <p>The problem with template matching is <em>reference bias</em>. The maximum over \(M\)
@@ -120,12 +120,12 @@
 
   <div class="keyeq">
     <span class="tag">Expected spurious correlation from a template search</span>
-    \[ \langle c_{\max}\rangle \;\approx\; \sqrt{\frac{2\ln M}{n}} \tag{8.2} \]
+    \[ \langle c_{\mathrm{max}}\rangle \;\approx\; \sqrt{\frac{2\ln M}{n}} \tag{8.2} \]
   </div>
 
   <p>so picking from a field containing no particles at all still returns boxes whose
   noise happens to resemble the template, and averaging those boxes reproduces the template. This
-  is the "Einstein from noise" phenomenon (Henderson, 2013; van Heel, 2013), and we will meet it
+  is the "Einstein from noise" phenomenon (<a class="cite" href="../../resources/references.html#ref-henderson-2013-avoiding">Henderson, 2013</a>; <a class="cite" href="../../resources/references.html#ref-vanheel-2013-finding">van Heel, 2013</a>), and we will meet it
   again as the central validation problem of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>. Mitigations:
   low-pass the templates to 20&nbsp;&#8491; or worse so that they carry no high-resolution
   information to imprint; use templates generated from a different data set or from a
@@ -135,35 +135,29 @@
   <div class="box example">
     <div class="hd">Example 8.2 &mdash; Reference bias you can see</div>
     <div class="bd">
-      <p>Take a micrograph of empty vitreous ice. Template-match it with a 2D projection of
-      &beta;-galactosidase low-pass filtered to 10&nbsp;&#8491;, keep the top 2000 hits, and average
-      them. The average looks like a soft, noisy &beta;-galactosidase. Now rerun the gold-standard
-      refinement on those 2000 "particles" and you will obtain an FSC curve that rises above 0.143
-      somewhere around 10&nbsp;&#8491; &mdash; precisely the frequency to which the template was
-      filtered, and no further. The two diagnostics that catch this are (i) the resolution ceiling
-      coinciding exactly with the template filter, and (ii) the 2D class averages showing no
-      features that were not already in the template. In production, the practical rule is that a
-      map must survive re-picking with a <em>different</em> method (LoG or a neural picker) before
-      it is believed.</p>
+      <p>As a thought experiment, template-match pure noise and average the best-matching boxes.
+      Selection favours noise that resembles the template, so its features can reappear in the
+      average. Splitting the selected boxes afterwards does not undo this selection bias.
+      There is no universal particle count, FSC crossing or resolution ceiling for this effect.
+      Check whether class averages contain information absent from the picking template, and
+      whether the result survives independently motivated picking and validation.</p>
     </div>
   </div>
 
   <h3>2.3 Neural pickers</h3>
 
-  <p>crYOLO (Wagner et al., 2019) adapts the single-shot YOLO object detector: the micrograph is
-  divided into a grid, and a convolutional network predicts, per cell, a particle probability and a
-  box offset. It is trained on a few hundred manually boxed particles, or used through a "general"
-  model trained across many public data sets. Because it is a discriminative detector rather than a
-  correlation with a structural template, it imprints far less high-resolution bias &mdash; it
-  cannot, since it emits coordinates, not an image.</p>
+  <p>crYOLO (<a class="cite" href="../../resources/references.html#ref-wagner-2019-sphire">Wagner et al., 2019</a>) adapts the single-shot YOLO object detector:
+  a convolutional network predicts particle positions and boxes. The paper reports training with
+  200&ndash;2500 particles per dataset and also provides a general model trained across datasets.
+  It does not correlate images with a structural projection template, but emitting coordinates
+  does not make a picker immune to selection bias.</p>
 
-  <p>Topaz (Bepler et al., 2019) addresses the awkward statistical fact that your training labels
-  are <em>positive-unlabeled</em>: you clicked on 500 particles, but the thousands of unclicked
-  locations are not negatives, they are unlabeled, and most of them are particles. Topaz therefore
-  minimises a positive-unlabeled risk in which the unlabeled set is modelled as a mixture with an
-  assumed positive class prior \(\pi\) (the expected fraction of the unlabeled regions that are
-  really particles). Getting \(\pi\) badly wrong is the single most common Topaz failure mode: too
-  small and you pick almost nothing, too large and you pick ice.</p>
+  <p>Topaz (<a class="cite" href="../../resources/references.html#ref-bepler-2019-positive">Bepler et al., 2019</a>) addresses
+  <em>positive-unlabeled</em> training: marked particles are positives, while unmarked regions
+  contain an unknown mixture of particles and background, not a verified set of negatives.
+  Its training uses an expected particle fraction to constrain predictions on the unlabeled data.
+  An inappropriate fraction can bias predictions; the paper does not establish it as the
+  single most common failure mode.</p>
 
   <h3>2.4 What false positives actually cost</h3>
 
@@ -240,8 +234,8 @@
       \[ \boxed{\; r_{\mathrm{del}}(k) \;\approx\; \lambda\,\Delta f\,k \;} \]
       <p>Information at \(k\) is displaced by up to \(r_{\mathrm{del}}\) in any direction, so to
       retain all of it for a particle of diameter \(D\) the box must satisfy</p>
-      \[ n\,a_{\mathrm{px}} \;\ge\; D + 2\lambda\,\Delta f\,k_{\max},
-         \qquad k_{\max}=1/d_{\mathrm{target}} . \]
+      \[ n\,a_{\mathrm{px}} \;\ge\; D + 2\lambda\,\Delta f\,k_{\mathrm{max}},
+         \qquad k_{\mathrm{max}}=1/d_{\mathrm{target}} . \]
       <p><em>Assumptions.</em> Stationary phase (valid when \(\chi\) varies rapidly, i.e. away from
       \(k=0\)); no astigmatism (astigmatism makes \(r_{\mathrm{del}}\) direction-dependent, with
       \(\Delta f\) replaced by the larger of the two principal defoci); and a flat specimen.</p>
@@ -256,8 +250,8 @@
       \(\Delta f = 2.0\ \mathrm{\mu m} = 2\times10^{4}\ \mathrm{\mathring A}\). The particle is a
       70S ribosome, \(D \approx 250\ \mathrm{\mathring A}\), and the target resolution is
       3&nbsp;&#8491;. What box size?</p>
-      <p><b>Solution.</b> At \(k_{\max}=1/3 = 0.333\ \mathrm{\mathring A^{-1}}\),</p>
-      \[ r_{\mathrm{del}} = \lambda\Delta f k_{\max}
+      <p><b>Solution.</b> At \(k_{\mathrm{max}}=1/3 = 0.333\ \mathrm{\mathring A^{-1}}\),</p>
+      \[ r_{\mathrm{del}} = \lambda\Delta f k_{\mathrm{max}}
          = 0.0197\times 2\times10^{4}\times 0.333 = 131\ \mathrm{\mathring A}. \]
       <p>Check the term we dropped: \(C_s\lambda^{2}k^{2} = 2.7\times10^{7}\times(0.0197)^{2}\times(0.333)^{2}
       = 1.16\times10^{3}\ \mathrm{\mathring A}\), which is 5.8&nbsp;% of \(\Delta f\) &mdash;
@@ -348,19 +342,18 @@
   correlation length \(1/D\) &mdash; sampling \(\widehat V\) more finely than that gains nothing.
   Adjacent central slices separated by an angle \(\Delta\theta\) are a distance \(k\,\Delta\theta\)
   apart at radius \(k\). Demanding \(k\Delta\theta \le 1/D\) at \(k = 1/d\) gives
-  \(\Delta\theta \le d/D\), and covering the \(\pi\) radians of distinct projection directions
-  requires</p>
+  \(\Delta\theta \le d/D\). For a single-axis series covering \(\pi\) radians, this gives
+  the sampling estimate of <a class="cite" href="../../resources/references.html#ref-crowther-1970-reconstruction">Crowther, DeRosier &amp; Klug (1970)</a>:</p>
 
   <div class="keyeq">
     <span class="tag">Crowther criterion</span>
     \[ N_{\mathrm{views}} \;\ge\; \frac{\pi D}{d} \tag{8.4} \]
   </div>
 
-  <p>This is a <em>geometric</em> minimum, not a statistical one: it says how many distinct
-  directions you need to avoid gaps, and says nothing about noise. In SPA the statistical
-  requirement (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>) exceeds it by three to four orders of magnitude.
-  In cryo-ET, where the number of views is a hard experimental choice, the Crowther criterion is
-  the binding constraint.</p>
+  <p>This is a <em>geometric</em> sampling estimate, not a statistical one. It assumes complete
+  angular coverage in the series; it does not remove a missing wedge or specify the number of
+  noisy, randomly oriented SPA particles required
+  (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>).</p>
 
   <div class="box worked">
     <div class="hd">Example 8.5 &mdash; Crowther for a ribosome, and why SPA never notices it</div>
@@ -390,7 +383,7 @@
       The diagnostics are the angular distribution plot, the 3DFSC/sphericity measure
       (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>), and the shape of the point spread function obtained by
       back-projecting a delta function through the measured orientation distribution. The cures are
-      experimental: tilted data collection (typically 30&ndash;40&deg;, Tan et al., 2017), a
+      experimental: tilted data collection (<a class="cite" href="../../resources/references.html#ref-tan-2017-addressing">Tan et al., 2017</a>), a
       detergent or fluorinated surfactant, graphene-oxide or carbon support, or a different
       buffer. No amount of extra particles in the same orientation helps.</p>
     </div>
@@ -530,7 +523,7 @@
 
   <p>In 3D the latent pose is five-dimensional: \((\phi,\theta)\) choosing a point on the sphere of
   projection directions, \(\psi\) the in-plane rotation, and \((t_x,t_y)\) the shift. Classical
-  projection matching (Penczek et al., 1994) is hard-assignment EM: generate reference projections
+  projection matching (<a class="cite" href="../../resources/references.html#ref-penczek-1994-ribosome">Penczek et al., 1994</a>) can be viewed as hard-assignment EM: generate reference projections
   on a quasi-uniform grid of directions, cross-correlate each particle against all of them, keep
   the best, reconstruct, repeat.</p>
 
@@ -569,14 +562,13 @@
     <li><strong>Multi-resolution / coarse-to-fine (\(\sim\!10^{2}\)).</strong> Evaluate at
     \(\Delta = 7.5^{\circ}\) on images low-passed to 20&nbsp;&#8491;, which costs
     \((7.5/1.8)^{2}\times(20/3)^{2}\approx 770\) times less per pose; then refine only around the
-    survivors. RELION's "adaptive oversampling" does exactly this, keeping the set of orientations
-    that carries 99.9&nbsp;% of the posterior mass and subdividing only those.</li>
-    <li><strong>Branch and bound (\(\sim\!10^{1}\)&ndash;\(10^{2}\)).</strong> cryoSPARC
-    (Punjani et al., 2017) computes, for a whole <em>region</em> of pose space, a rigorous upper
-    bound on the attainable likelihood from a low-resolution evaluation, and discards the region
-    whole if the bound falls below the best value found so far. Because the bound tightens as the
-    resolution of the evaluation is raised, the search behaves like a logarithmic rather than a
-    linear scan of pose space.</li>
+    survivors. RELION's adaptive oversampling retains the orientations carrying most posterior
+    probability before subdividing them
+    (<a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">Scheres, 2012</a>).</li>
+    <li><strong>Branch and bound.</strong> cryoSPARC
+    (<a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">Punjani et al., 2017</a>)
+    prunes unlikely poses using bounds, avoiding exhaustive fine evaluation of every candidate.
+    The saving depends on the data; it is not a general logarithmic-complexity guarantee.</li>
     <li><strong>Importance sampling (\(\sim\!10^{1}\)).</strong> After the first iteration the
     posterior over orientations is sharply peaked; subsequent iterations only sample where the
     previous posterior had mass.</li>
@@ -612,7 +604,7 @@
 
   <h2 id="ch08-s7">7. Regularised likelihood refinement</h2>
 
-  <p>RELION (Scheres, 2012) applies the machinery of section 5 to the 3D problem, with one
+  <p>RELION (<a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">Scheres, 2012</a>) applies the machinery of section 5 to the 3D problem, with one
   important addition: the prior on the map is not fixed but <em>learned from the data at every
   iteration</em>. Write \(\Theta = \{V, \sigma^{2}(k), \tau^{2}(k), \pi\}\). The objective is the
   posterior</p>
@@ -665,15 +657,11 @@
   <h3>7.1 Stochastic gradient descent for <em>ab initio</em> models</h3>
 
   <p>EM needs a starting model, and a bad one biases the result. cryoSPARC's <em>ab initio</em>
-  reconstruction instead minimises the negative of (8.6) directly by stochastic gradient descent on
-  \(V\): at each step a minibatch of a few hundred particles is drawn, the marginalised likelihood
-  gradient \(\nabla_V\) is evaluated on that minibatch only, and \(V\) is updated with momentum.
-  The noise injected by minibatching lets the optimiser escape the shallow local maxima that trap
-  full-batch EM, and the resolution of the evaluation is annealed from very low (say
-  30&nbsp;&#8491;) upward. Starting from a random low-resolution volume, it typically produces a
-  recognisable 8&ndash;15&nbsp;&#8491; map in minutes, which is then handed to EM refinement. The
-  cost is that SGD gives a point estimate with no automatic regularisation, so the result should
-  always be treated as a <em>starting</em> model and low-pass filtered before use.</p>
+  reconstruction uses stochastic gradient descent
+  (<a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">Punjani et al., 2017</a>).
+  It updates the volume using minibatches of particles and progressively introduces finer
+  spatial information. Its output is a starting model, not a validated final reconstruction;
+  resolution and run time depend on the data and computational settings.</p>
 
   <h2 id="ch08-s8">8. Symmetry</h2>
 
@@ -699,7 +687,7 @@
   <p><strong>Speed.</strong> Only the orientation asymmetric unit needs searching, so the pose
   search is \(|G|\) times cheaper. <strong>Statistics.</strong> \(N\) particles of a complex with
   symmetry \(|G|\) provide \(|G|N\) measurements of the asymmetric unit, so the effective particle
-  number is \(N_{\mathrm{eff}} = |G|\,N\). Through the Rosenthal&ndash;Henderson relation
+  number is \(N_{\mathrm{eff}} = |G|\,N\). Through the <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson (2003)</a> relation
   (derived in <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>), \(\ln N_{\mathrm{eff}} = \text{const} + B/(2d^{2})\),
   this converts directly into resolution.</p>
 
@@ -803,9 +791,9 @@
   <h3>9.3 Multi-body refinement</h3>
 
   <p>If the complex is \(n\) rigid bodies connected by flexible linkers, multi-body refinement
-  (Nakane et al., 2018) refines a separate pose \((R_b,\mathbf t_b)\) for each body \(b\), with
+  (<a class="cite" href="../../resources/references.html#ref-nakane-2018-characterisation">Nakane et al., 2018</a>) refines a separate pose \((R_b,\mathbf t_b)\) for each body \(b\), with
   each body's particle images produced by subtracting all other bodies. Afterwards, the
-  \(6(n-1)\) relative-pose parameters for every particle form a cloud on which principal component
+  relative-pose parameters for every particle form a cloud on which principal component
   analysis is run; the leading eigenvectors are the dominant modes of motion, and particles can be
   binned along an eigenvector and reconstructed to make a movie. The assumptions are strong:
   rigid bodies, known partition into bodies, and a Gaussian prior on the relative rotations.</p>
@@ -820,7 +808,7 @@
     <thead><tr><th>Method</th><th>Model</th><th>Assumes</th><th>Fails when</th></tr></thead>
     <tbody>
       <tr>
-        <td>3DVA (cryoSPARC; Punjani &amp; Fleet, 2021)</td>
+        <td>3DVA (cryoSPARC; <a class="cite" href="../../resources/references.html#ref-punjani-2021-variability">Punjani &amp; Fleet, 2021</a>)</td>
         <td>\(V_z(\mathbf r)=V_0(\mathbf r)+\sum_{j=1}^{m} z_j U_j(\mathbf r)\) &mdash; a linear
         subspace fitted by probabilistic PCA in density space</td>
         <td>Density varies <em>linearly</em> with the latent coordinate</td>
@@ -828,7 +816,7 @@
         swinging domain appears as a pair of ghost densities that fade in and out</td>
       </tr>
       <tr>
-        <td>cryoDRGN (Zhong et al., 2021)</td>
+        <td>cryoDRGN (<a class="cite" href="../../resources/references.html#ref-zhong-2021-cryodrgn">Zhong et al., 2021</a>)</td>
         <td>A variational autoencoder whose decoder is a coordinate MLP
         \(\widehat V_\theta(\mathbf k; z)\) evaluated on the central slice implied by the known
         pose</td>
@@ -839,7 +827,7 @@
         arbitrary</td>
       </tr>
       <tr>
-        <td>3DFlex (Punjani &amp; Fleet, 2023)</td>
+        <td>3DFlex (<a class="cite" href="../../resources/references.html#ref-punjani-2023-dflex">Punjani &amp; Fleet, 2023</a>)</td>
         <td>A single canonical density warped by a smooth deformation field
         \(\mathbf u_z(\mathbf r)\) parameterised by \(z\)</td>
         <td>Motion is a continuous deformation that <em>conserves density</em>; the flow field is
@@ -970,7 +958,7 @@
     every algorithm is a strategy for handling that split.</li>
     <li>Picking bias is real: a template imprints itself on noise with correlation
     \(\sqrt{2\ln M/n}\), and junk costs you \(N_{\mathrm{eff}}=(1-f)^{2}N\).</li>
-    <li>Box size must exceed the particle diameter by \(2\lambda\Delta f k_{\max}\) &mdash; CTF
+    <li>Box size must exceed the particle diameter by \(2\lambda\Delta f k_{\mathrm{max}}\) &mdash; CTF
     delocalisation, not the particle, sets the box.</li>
     <li>The central-slice theorem turns 3D reconstruction into Fourier-space interpolation; the
     sampling density falls as \(1/k\), which is the ramp filter.</li>

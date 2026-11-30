@@ -36,7 +36,7 @@ const pct = x => (x * 100).toFixed(x < 0.0995 ? 1 : 0) + ' %';
 
 /* Apoferritin as a specimen (shared by the stain and the dose widgets): density above the solvent level,
    a soft envelope at the 20 A grain of a stain, and tp = angstrom of protein in each column of the projection. */
-const APO_SOLV = 44, APO_K = 9e-4;                   /* solvent grey level of the map; contrast per angstrom of protein in ice */
+const APO_SOLV = 44;                                /* display segmentation threshold, not a physical density */
 let APO = null, apoTried = false;
 function apoModel() {
   if (apoTried) return APO; apoTried = true;
@@ -55,25 +55,57 @@ function apoModel() {
   }
   const dref = sum / cnt, tp = new Float32Array(n * n);
   for (let z = 0; z < n; z++) for (let i = 0; i < n * n; i++) tp[i] += a * p[z * n * n + i] / dref;   /* angstrom of protein per column */
-  return (APO = { n: n, a: a, p: p, env: env, zs: zs, dref: dref, tp: tp });
-  }
+  const phase = CXV.toPhase(tp, 0.1, 0);
+  /* Equivalent protein path from sigma * deltaV * t; chapter 6, example 6.1.
+     The stain envelope is deliberately a coarse geometric mask, not an atomic model. */
+  for (let i = 0; i < tp.length; i++) tp[i] = phase[i] / (6.53e-4 * 2.9);
+  return (APO = { n: n, a: a, p: p, env: env, zs: zs, dref: dref, tp: tp, phase: phase });
+}
 
 /* ====================================================================== */
 /* 1. Negative stain versus vitreous ice                                  */
 /* ====================================================================== */
 (function () {
-  /* Bright-field model, intensity relative to the unobstructed beam:
-       in ice    I = exp(-K * t_protein)                       protein differs only slightly from the ice it displaces
-       in stain  I = exp(-K * (STAIN * t_stain + DRY * t_protein))
-     K is the contrast per angstrom of protein in ice with ideal contrast transfer; the stain is taken as
-     STAIN = 13 times stronger (chapter 12), and dried protein in vacuum as DRY = 3.2 times
-     (mass density 1.36 against a density difference of 0.43 g/cm3 in ice). */
-  const K = APO_K, STAIN = 13, DRY = 3.2, PAD = 6;
-  const XS = [];
+  /* Chapter 12, example 12.12: aperture-loss coefficients at 300 kV, 10 mrad.
+     w=1 makes expose's transfer cos(chi): the pure-amplitude, not weak-phase, limit.
+     Convert the exponential intensity transmission into half its relative deficit;
+     this retains its strong scattering contrast but linearises propagation. */
+  const NSP = 1.308e-4, NSS = 5.93e-4, PAD = 6, XS = [];
+  let cached = null, cacheKey = '';
+  function images(M, v) {
+    const key = [v.depth, v.ld, v.noise, v.again].join('|');
+    if (key === cacheKey) return cached;
+    const n = M.n, a = M.a, NN = n * n, dose = Math.pow(10, v.ld), z0 = M.zs - v.depth / a;
+    const ts = new Float32Array(NN);
+    ts.fill(Math.max(0, -z0) * a);                    /* stain above the finite map box */
+    for (let z = Math.max(0, Math.floor(z0)); z < M.zs; z++) {
+      const wgt = Math.min(1, z + 1 - z0) * a;
+      for (let i = 0; i < NN; i++) ts[i] += wgt * (1 - M.env[z * NN + i]);
+    }
+    const absorb = new Float32Array(NN); let mean = 0;
+    for (let i = 0; i < NN; i++) { absorb[i] = Math.exp(-NSS * ts[i] - NSP * M.tp[i]); mean += absorb[i]; }
+    mean /= NN;
+    for (let i = 0; i < NN; i++) absorb[i] = 0.5 * (1 - absorb[i] / mean);
+    const so = { kv: 300, defocus: 0, cs: 2.7, w: 1 }, io = { kv: 300, defocus: 1.5, cs: 2.7, w: 0.07 };
+    const Ist = CXV.expose(absorb, n, a, so), Iice = CXV.expose(M.phase, n, a, io);
+    for (let i = 0; i < NN; i++) Ist[i] *= mean;
+    const recordedS = v.noise ? CXV.expose(absorb, n, a, Object.assign({}, so, { dose: dose * mean, rng: CX.rng(71 + v.again * 131) })) : Ist;
+    const recordedI = v.noise ? CXV.expose(M.phase, n, a, Object.assign({}, io, { dose: dose, rng: CX.rng(72 + v.again * 131) })) : Iice;
+    const m = n + 2 * PAD, sideS = new Float32Array(m * m).fill(1), sideI = new Float32Array(m * m).fill(0.7), y = n >> 1;
+    for (let z = Math.max(0, Math.ceil(z0)); z < M.zs; z++) for (let x = 0; x < m; x++) sideS[(z + PAD - 2) * m + x] = 0.04;
+    for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
+      const i = (z * n + y) * n + x, occ = Math.min(1.6, M.p[i] / M.dref), k = (z + PAD - 2) * m + x + PAD, e = M.env[i];
+      sideI[k] = 0.7 - 0.14 * occ;
+      sideS[k] = sideS[k] * (1 - e) + (0.86 - 0.14 * occ) * e;
+    }
+    for (let z = M.zs; z < M.zs + 3; z++) for (let x = 0; x < m; x++) sideS[(z + PAD - 2) * m + x] = 0.45;
+    cacheKey = key;
+    return (cached = { Ist, Iice, recordedS, recordedI, sideS, sideI, z0 });
+  }
   CX.widget('wp05-stain', {
     title: 'The same particle in stain and in ice',
     caption: 'Left: apoferritin dried in a layer of uranium salt. Middle: the same molecule in vitreous ice. Top: side views. ' +
-             'Bottom: what the camera records at the dose you choose. Lower the dose until the particle in ice disappears; then change the stain depth.',
+             'Bottom: simulated recorded images. Ice uses phase contrast at 1.5 µm underfocus; stain uses aperture contrast near focus. Both receive the same incident exposure.',
     width: 880, height: 470,
     controls: [
       { id: 'depth', label: 'Stain depth', min: 20, max: 140, step: 5, value: 80, unit: '\u00c5' },
@@ -84,26 +116,10 @@ function apoModel() {
     draw(g, v, api) {
       const T = CX.theme(), M = apoModel();
       if (!M) { S.text(g, 'density map not loaded', 30, 40, { color: T.ac4 }); return; }
-      const n = M.n, a = M.a, NN = n * n, dose = Math.pow(10, v.ld), hv = v.depth / a, z0 = M.zs - hv;
-      /* stain in each column: everything inside the layer that the envelope of the protein does not occupy */
-      const ts = new Float32Array(NN);
-      for (let z = Math.max(0, Math.floor(z0)); z < M.zs; z++) {
-        const wgt = Math.min(1, z + 1 - z0) * a;
-        for (let i = 0; i < NN; i++) ts[i] += wgt * (1 - M.env[z * NN + i]);
-      }
-      const Iice = new Float32Array(NN), Ist = new Float32Array(NN);
-      for (let i = 0; i < NN; i++) { Iice[i] = Math.exp(-K * M.tp[i]); Ist[i] = Math.exp(-K * (STAIN * ts[i] + DRY * M.tp[i])); }
+      const n = M.n, a = M.a, NN = n * n, dose = Math.pow(10, v.ld), m = n + 2 * PAD, y = n >> 1;
+      const { Ist, Iice, recordedS, recordedI, sideS, sideI, z0 } = images(M, v);
       const bgS = Ist[0], bgI = Iice[0];
-      /* side views: a slice through the middle; darker = scatters electrons more strongly */
-      const m = n + 2 * PAD, sideS = new Float32Array(m * m).fill(1), sideI = new Float32Array(m * m).fill(0.7), y = n >> 1;
-      for (let z = 0; z < M.zs; z++) for (let x = 0; x < m; x++) if (z >= z0) sideS[(z + PAD - 2) * m + x] = 0.04;
-      for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
-        const i = (z * n + y) * n + x, occ = Math.min(1.6, M.p[i] / M.dref), k = (z + PAD - 2) * m + x + PAD, e = M.env[i];
-        sideI[k] = 0.7 - 0.14 * occ;
-        sideS[k] = sideS[k] * (1 - e) + (0.86 - 0.14 * occ) * e;
-      }
-      for (let z = M.zs; z < M.zs + 3; z++) for (let x = 0; x < m; x++) sideS[(z + PAD - 2) * m + x] = 0.45;      /* carbon film */
-      const cA = 10, cB = 296, W = 280, px = m => 156 / (n + 2 * PAD) * m;
+      const cA = 10, cB = 296, W = 280, px = q => 156 / m * q;
       const sa = api.image([cA + 46, 2, 160, 176], sideS, m, m, { cmap: 'gray', vmin: 0, vmax: 1, title: 'In negative stain: side view' });
       const sb = api.image([cB + 46, 2, 160, 176], sideI, m, m, { cmap: 'gray', vmin: 0, vmax: 1, title: 'In vitreous ice: side view' });
       const lab = (str, q, fx, zrow, ty, col) => S.callout(g, str, q.x + q.side * fx, q.y + px(zrow + PAD - 2), q.x + q.side + 12, q.y + ty, { size: 11, color: col });
@@ -118,11 +134,10 @@ function apoModel() {
         S.text(g, 'electrons', q.x - 30, q.y + 22, { size: 11, color: T.tx2, align: 'center' });
       });
       /* what the camera records */
-      const r = CX.rng(71 + v.again * 131), ap2 = a * a;
-      const shot = (I) => { const o = new Float32Array(NN); for (let i = 0; i < NN; i++) o[i] = v.noise ? CX.poisson(r, dose * ap2 * I[i]) : I[i]; return o; };
+      const ap2 = a * a;
       const cS = 1 - bgS / Math.max.apply(null, Ist), cI = 1 - Math.min.apply(null, Iice) / bgI;
-      api.image([cA, 188, W, 278], shot(Ist), n, n, { cmap: 'gray', title: 'What the camera records', xlabel: 'the outline of the hole in the stain: no interior' });
-      api.image([cB, 188, W, 278], shot(Iice), n, n, { cmap: 'gray', title: 'What the camera records', xlabel: 'the protein itself, faint but with its interior' });
+      api.image([cA, 188, W, 278], recordedS, n, n, { cmap: 'gray', title: 'Recorded: amplitude contrast', xlabel: 'envelope dominates; near focus' });
+      api.image([cB, 188, W, 278], recordedI, n, n, { cmap: 'gray', title: 'Recorded: phase contrast', xlabel: '1.5 µm underfocus; 300 kV' });
       /* brightness along a line through the middle */
       if (!XS.length) for (let x = 0; x < n; x++) XS.push((x - n / 2 + 0.5) * a);
       const rowS = [], rowI = []; let top = 1.2;
@@ -149,9 +164,11 @@ function apoModel() {
       S.text(g, 'bars on a logarithmic scale, 1 to 1000', 596, 440, { size: 11, color: T.tx3 });
       api.readout('<span class="k">dose</span> <b>' + (dose < 10 ? dose.toFixed(1) : dose.toFixed(0)) + ' e\u207b/\u00c5\u00b2</b> = ' + (dose * ap2).toFixed(0) +
         ' electrons per pixel \u00b7 <span class="k">contrast in stain</span> <b>' + (cS * 100).toFixed(0) + ' %</b> \u00b7 <span class="k">contrast in ice</span> <b>' + (cI * 100).toFixed(0) +
-        ' %</b>, assuming the microscope transfers it perfectly' +
-        '<br>Stain shows where the protein is <em>not</em>, at the 20 \u00c5 grain of the stain. Ice shows the protein\u2019s own density, here down to ' + (2 * a).toFixed(1) +
-        ' \u00c5, but so faintly that single pictures are mostly noise.<br><span class="k">' + CXV.provenance('apoferritin_overview') + '</span>');
+        ' %</b> (separately stretched displays)' +
+        '<br>Ice: peak phase 0.1 rad, from σΔVt ≈ (6.53×10⁻⁴)(2.9)(50) = 0.095 rad (chapter 6, example 6.1); CTF at 1.5 µm underfocus, Cs = 2.7 mm, amplitude fraction 0.07.' +
+        '<br>Stain: exponential aperture loss, nσ = 5.93×10⁻⁴ Å⁻¹ for uranyl acetate and 1.308×10⁻⁴ Å⁻¹ for protein (chapter 12, example 12.12; 10 mrad aperture). Pure-amplitude cos(χ) transfer at zero defocus; linear propagation, no multiple scattering or stain granularity. The 20 Å envelope and its segmentation are illustrative.' +
+        '<br>Poisson counting model; no detector losses or radiation damage here. Phase and amplitude images use periodic image boxes. Stain is not assumed 13× stronger than phase contrast in ice: that ratio compares aperture contrast only.' +
+        '<br><span class="k">' + CXV.provenance('apoferritin_overview') + '</span>');
     },
   });
 })();
@@ -160,17 +177,16 @@ function apoModel() {
 /* 2. Vitrification: cooling water faster than it can crystallise         */
 /* ====================================================================== */
 (function () {
-  /* A two-dimensional toy of real kinetics. Ice nuclei appear at random at a rate J(T) and grow at a speed G(T);
-     both are bell-shaped in temperature (too little driving force when warm, too little mobility when cold).
-     Cooling at R kelvin per second gives   nuclei = (AN / R) * integral of J dT,   growth = (BG / R) * integral of G dT,
-     so the crystalline fraction falls as roughly exp(-(Rc/R)^3): the Avrami law in two dimensions.
-     AN and BG are set so that the changeover lies between 1e5 and 1e6 K/s, as measured for thin films of water. */
-  const BW = 400, BH = 340, OX = 34, OY = 86, BOND = 20, EXPAND = 0.044;       /* +4.4 % linear = 9 % more area: ice is 8 % less dense */
-  const BL = BOND / (1 + EXPAND), AH = BL * Math.sqrt(3);                       /* bond and cell edge in the liquid's frame */
-  const AN = 8e4, BG = 1.4e6, T0 = 293, T1 = 90, FRONT = 12;
-  const NT = 407, Jc = new Float64Array(NT), Gc = new Float64Array(NT);        /* index i is T = 293 - i/2 */
-  const jsh = T => T >= 273 ? 0 : Math.exp(-Math.pow((T - 228) / 11, 2));
-  const gsh = T => T >= 273 ? 0 : Math.exp(-Math.pow((T - 240) / 22, 2)) * (1 - Math.exp(-(273 - T) / 8));
+  /* Geometry is the oxygen-column honeycomb of ice Ih viewed along c.
+     Rate functions are schematic, not measured nucleation/growth constants.
+     Their temperature peaks and widths only illustrate competing mobility and ordering. */
+  const BW = 400, BH = 340, OX = 34, OY = 86, BOND = 20, EXPAND = Math.pow(1 / 0.933, 1 / 3) - 1;
+  const LATTICE = 4.49, PXANG = BOND * Math.sqrt(3) / LATTICE;
+  const BL = BOND / (1 + EXPAND), AH = BL * Math.sqrt(3);
+  const AN = 8e5, BG = 1.4e7, T0 = 293, T1 = 90, FRONT = 12;
+  const NT = 407, Jc = new Float64Array(NT), Gc = new Float64Array(NT);
+  const jsh = T => T >= 273 ? 0 : Math.exp(-Math.pow((T - 210) / 15, 2));
+  const gsh = T => T >= 273 ? 0 : Math.exp(-Math.pow((T - 225) / 22, 2)) * (1 - Math.exp(-(273 - T) / 8));
   for (let i = 1; i < NT; i++) { const T = 293 - i * 0.5 + 0.25; Jc[i] = Jc[i - 1] + 0.5 * jsh(T); Gc[i] = Gc[i - 1] + 0.5 * gsh(T); }
   const GcAt = T => { const f = CX.clamp((293 - T) * 2, 0, NT - 1), i = Math.min(NT - 2, Math.floor(f)); return Gc[i] + (Gc[i + 1] - Gc[i]) * (f - i); };
 
@@ -272,17 +288,30 @@ function apoModel() {
   const HOLD0 = 1.2, COOL = 7, HOLD1 = 4.3, MOBP = 1.6, NF = 64;
   const fre = new Float64Array(NF * NF), fim = new Float64Array(NF * NF), amp = new Float32Array(NF * NF), pw = new Float32Array(NF * NF);
   const TS = CX.linspace(0, 1, 101);
+  /* Powder reference: reciprocal-lattice radii, not the FFT of the 2-D drawing.
+     Gaussian widths are a display convention; glass FWHM 0.082 Å^-1 is within
+     Dubochet table/§3.6's 0.06–0.15 Å^-1 range. Relative ring strengths are schematic. */
+  const SPAN = BW * (1 + EXPAND) + 16, SPANANG = SPAN / PXANG;
+  const DHKL = [[1, 0, 0], [0, 0, 2], [1, 0, 1]].map(([h, k, l]) =>
+    1 / Math.sqrt(4 * (h * h + h * k + k * k) / (3 * LATTICE * LATTICE) + l * l / (7.32 * 7.32)));
+  const REF_N = 256, powderIce = new Float32Array(REF_N * REF_N), powderGlass = new Float32Array(REF_N * REF_N), powder = new Float32Array(REF_N * REF_N);
+  let powderFraction = -1;
+  for (let y = 0; y < REF_N; y++) for (let x = 0; x < REF_N; x++) {
+    const k = Math.hypot(x - REF_N / 2, y - REF_N / 2) * NF / (REF_N * SPANANG), i = y * REF_N + x;
+    powderGlass[i] = Math.exp(-0.5 * Math.pow((k - 1 / 3.70) / 0.035, 2));
+    for (const d of DHKL) powderIce[i] += Math.exp(-0.5 * Math.pow((k - 1 / d) / 0.004, 2));
+  }
   let lastKey = '', tStart = 0;
 
   CX.widget('wp05-vitrify', {
     title: 'Cooling water: crystal or glass?', animate: true,
-    caption: 'A patch of water is cooled from room temperature at the rate you choose, again and again. Slowly, and crystals appear, grow, ' +
-             'take more room and push the dissolved molecules (the larger dots) aside. Quickly, and every molecule simply stops where it is. ' +
-             'Try 10\u00b3, 10\u2075\u00b7\u2075 and 10\u2076\u00b7\u2075 K/s and watch the diffraction pattern.',
+    caption: 'A scaled projection of oxygen columns illustrates ordering on cooling. The kinetics and solute motion are schematic. ' +
+             'Switch between the computed c-axis diffraction pattern and a calibrated 3-D powder reference; they contain different reflections.',
     width: 880, height: 470,
     controls: [
-      { id: 'lr', label: 'Cooling rate', min: 3, max: 7, step: 0.1, value: 5.2, fmt: x => '10' + CX.sup(Math.floor(x + 1e-9)) + (Math.round((x - Math.floor(x + 1e-9)) * 10) ? '\u00b7' + CX.sup(Math.round((x - Math.floor(x + 1e-9)) * 10)) : ''), unit: 'K/s' },
+      { id: 'lr', label: 'Cooling rate', min: 3, max: 7, step: 0.1, value: 6.2, fmt: x => CX.fmtSI(Math.pow(10, x), 2), unit: 'K/s' },
       { id: 'again', type: 'button', label: 'Cool again' },
+      { id: 'diffraction', type: 'select', label: 'Diffraction view', value: 'projection', options: [['projection', 'FFT of c-axis projection'], ['powder', '3-D powder reference']] },
     ],
     draw(g, v, api) {
       const T = CX.theme(), M = solve(v.lr), key = v.lr + '|' + v.again;
@@ -293,7 +322,7 @@ function apoModel() {
       const uG = (T0 - 136) / (T0 - T1), tauG = COOL * uG;
       const PH = Math.min(tc, HOLD0) + (tc > HOLD0 ? tauG / (MOBP + 1) * (1 - Math.pow(1 - Math.min(u, uG) / uG, MOBP + 1)) : 0);
       const vib = 0.9 * Math.sqrt(Tk / T0);
-      const xi = Math.round(u * 100), Xn = M.XT[xi], sc = 1 + EXPAND * Xn, cx = OX + BW / 2, cy = OY + BH / 2;
+      const xi = Math.round(u * 100), Xn = M.XT[xi], sc = 1 + EXPAND * Math.max(Xn, CX.clamp((273 - Tk) / (273 - 136), 0, 1)), cx = OX + BW / 2, cy = OY + BH / 2;
       const PX = x => cx + (x - BW / 2) * sc, PY = y => cy + (y - BH / 2) * sc;
       const liquid = (o) => [o.x + 4.6 * Math.sin(o.w1 * PH + o.p1) + 2.2 * Math.sin(1.9 * o.w2 * PH + o.p2), o.y + 4.6 * Math.cos(o.w2 * PH + o.p2) + 2.2 * Math.sin(1.7 * o.w1 * PH + o.p1)];
       /* frame: the room the liquid needed (dashed) and the room the sample needs now */
@@ -347,7 +376,7 @@ function apoModel() {
         const kx = xx < NF / 2 ? xx : xx - NF, ky = yy < NF / 2 ? yy : yy - NF, k2 = kx * kx + ky * ky, i = yy * NF + xx;
         pw[((yy + NF / 2) % NF) * NF + (xx + NF / 2) % NF] = k2 < 30 ? 0 : (fre[i] * fre[i] + fim[i] * fim[i]) / w2 * Math.exp(-k2 / 500);
       }
-      /* a real beam is coherent over less than the whole patch: average each point with its neighbours */
+      /* Smooth the finite, rasterised pattern for display; not a coherence calculation. */
       for (let pass = 0; pass < 2; pass++) {
         const src = pass ? amp : pw, dst = pass ? pw : amp;
         for (let yy = 0; yy < NF; yy++) for (let xx = 0; xx < NF; xx++) {
@@ -357,10 +386,25 @@ function apoModel() {
         }
       }
       for (let i = 0; i < NF * NF; i++) amp[i] = Math.sqrt(pw[i]);
-      const im = api.image([456, 2, 232, 236], amp, NF, NF, { cmap: 'gray', vmin: 0, vmax: 1.25, title: 'Diffraction pattern (computed)' });
+      const isPowder = v.diffraction === 'powder';
+      if (isPowder && Xn !== powderFraction) {
+        for (let i = 0; i < powder.length; i++) powder[i] = Xn * powderIce[i] + (1 - Xn) * powderGlass[i];
+        powderFraction = Xn;
+      }
+      const imageN = isPowder ? REF_N : NF;
+      const im = api.image([456, 2, 232, 236], isPowder ? powder : amp, imageN, imageN, { cmap: 'gray', vmin: 0, vmax: 1.25, title: isPowder ? 'Powder reference (calculated radii)' : 'c-axis diffraction (computed FFT)' });
       S.circle(g, im.x + im.side / 2, im.y + im.side / 2, 7, { fill: T.tx3 });
-      S.text(g, Xn > 0.5 ? 'Sharp spots: the molecules\nrepeat in a lattice. One set\nof six per crystal.' : Xn > 0.03 ? 'Spots from the crystals\non top of a diffuse ring\nfrom the rest.' : 'One diffuse ring: the\nmolecules keep a typical\ndistance from each other\nbut repeat nowhere.',
-        700, 40, { size: 11.5, color: T.tx2, baseline: 'top' });
+      const ring = d => im.side * SPANANG / (NF * d);
+      const labels = isPowder ? [[DHKL[0], '3.9 Å', -0.7], [DHKL[1], '3.7 Å', 0], [DHKL[2], '3.4 Å', 0.7]] : [[DHKL[0], '3.9 Å (100)', 0]];
+      labels.forEach(([d, label, angle]) => {
+        const x = im.x + im.side / 2 + ring(d) * Math.cos(angle), y = im.y + im.side / 2 + ring(d) * Math.sin(angle);
+        S.line(g, x - 3, y, x + 6, y, { color: T.ac2, width: 1.5 });
+        S.text(g, label, x + 8, y, { size: 11, color: T.ac2, box: true });
+      });
+      S.line(g, OX + 6, OY + BH - 16, OX + 6 + 10 * PXANG, OY + BH - 16, { color: T.tx, width: 2 });
+      S.text(g, '10 Å', OX + 6, OY + BH - 30, { size: 11, color: T.tx, box: true });
+      S.text(g, 'c-axis projection: hk0 only\n100: 3.9 Å; 110: 2.2 Å\n\nPowder reference (3-D):\n100: 3.9 Å; 002: 3.7 Å\n101: 3.4 Å\nGlass: broad ring ≈ 3.7 Å',
+        700, 24, { size: 11, color: T.tx2, baseline: 'top' });
       S.text(g, 'crystalline', 700, 150, { size: 11.5, color: T.tx3 });
       S.text(g, pct(Xn), 700, 174, { size: 22, bold: true, color: Xn > 0.03 ? T.ac4 : T.ac3 });
       if (Xn > 0.005) S.text(g, M.grains + (M.grains === 1 ? ' crystal' : ' crystals'), 700, 200, { size: 11.5, color: T.tx3 });
@@ -369,10 +413,10 @@ function apoModel() {
       const total = (T0 - T1) / M.R;
       const p = api.plot({ rect: [456, 244, 420, 222], xlim: [0, 1], ylim: [80, 300], xlabel: 'time since cooling began', ylabel: 'temperature (K)',
         xticks: [0, 0.25, 0.5, 0.75, 1], xfmt: x => x ? fmtTime(x * total) : '0', yticks: [100, 136, 200, 273], margin: { l: 60, b: 42, r: 16, t: 10 } });
-      p.rect(0, 136, 1, 137, { fill: T.ac4, alpha: 0.1 });
-      p.ann(0.985, 262, 'ice can form in this band', { align: 'right', color: T.ac4 });
-      p.ann(0.985, 232, 'fastest near 230 K', { align: 'right', color: T.ac4 });
-      p.ann(0.02, 108, 'below 136 K: nothing moves', { color: T.tx3 });
+      p.rect(0, 160, 1, 72, { fill: T.ac4, alpha: 0.1 });
+      p.ann(0.985, 262, 'fast crystallisation: 160–232 K', { align: 'right', color: T.ac4 });
+      p.ann(0.985, 232, 'rate functions are schematic', { align: 'right', color: T.ac4 });
+      p.ann(0.02, 108, 'below 136 K: glass arrested', { color: T.tx3 });
       p.line([0, 1], [T0, T1], { color: T.tx3, width: 1, dash: [3, 4] });
       p.line([0, u], [T0, Tk], { color: T.ac, width: 2.4 });
       let grew = false;
@@ -383,7 +427,9 @@ function apoModel() {
       const Xf = M.XT[100];
       api.readout('<span class="k">cooling rate</span> <b>' + CX.fmtSI(M.R, 2) + ' K/s</b> \u00b7 <span class="k">time spent between 273 K and 136 K</span> <b>' + fmtTime(137 / M.R) +
         '</b> \u00b7 <span class="k">result</span> <b>' + (Xf < 0.03 ? 'vitreous ice' : Xf > 0.9 ? 'crystalline ice, ' + M.grains + (M.grains === 1 ? ' crystal' : ' crystals') : pct(Xf) + ' crystalline') + '</b>' +
-        '<br>A model of ' + NW + ' molecules in two dimensions; real water needs about 10\u2075 to 10\u2076 K/s. Real hexagonal ice gives sharp reflections at 3.9, 3.7 and 3.4 \u00c5; vitreous ice gives one broad ring near 3.7 \u00c5.');
+        '<br>Quantitative geometry: projected oxygen columns of ice Ih, a = 4.49 Å ≈ 4.5 Å; nearest projected neighbours a/√3 = 2.59 Å. Box now ' + (BW * sc / PXANG).toFixed(1) + ' × ' + (BH * sc / PXANG).toFixed(1) + ' Å; dots are columns, not individual water molecules.' +
+        '<br>The FFT is calibrated by the displayed box size. The c-axis projection cannot contain 002 or 101. The powder-reference mode instead calculates their radii from a = 4.49 Å and c = 7.32 Å: 100 = 3.89 Å, 002 = 3.66 Å, 101 = 3.43 Å. Its ring strengths and narrow crystal widths are schematic. The glass reference has a measured first maximum at 3.70 Å and a representative width; it is not computed from the disordered 2-D patch (Dubochet et al., 1988, table 2 and §3.6).' +
+        '<br>Temperatures and time = ΔT/rate have physical units; nucleation/growth constants, solute motion and crystalline percentages are schematic, not predictions. Pure-water benchmark: ≈10⁶ K/s (Dubochet 1988), 6.4×10⁶ K/s measured in thin films (Mowry et al. 2025). Both glass and crystal expand on freezing; the shared final density is approximated as 0.933 g/cm³.');
     },
   });
 })();
@@ -393,9 +439,9 @@ function apoModel() {
 /* ====================================================================== */
 (function () {
   const HOLE = 1200, SC = 250 / HOLE, PXC = 712, PYF = 196, TFILM = 60, DROP = 4.2e5;      /* nm; close-up scale in px per nm */
-  /* a thin film plunged into a cryogen cools as T(t) = Tc + (T0 - Tc) exp(-t / tau), tau = rho cp d / 2h (chapter 3) */
-  const RHOCP = 4.2e6, HT = { ethane: 2e4, ln2: 3e2 }, TC = { ethane: 93, ln2: 77 };
-  const tau = c => RHOCP * TFILM * 1e-9 / (2 * HT[c]);
+  /* Chapter 3's approximate two-resistance model: surface plus internal conduction. */
+  const RHOCP = 4.2e6, ALPHA = 1.3e-7, HT = { ethane: 2e4, ln2: 3e2 }, TC = { ethane: 93, ln2: 77 };
+  const tau = c => RHOCP * TFILM * 1e-9 / (2 * HT[c]) + Math.pow(TFILM * 1e-9, 2) / (Math.PI * Math.PI * ALPHA);
   const Tfilm = (c, t) => TC[c] + (293 - TC[c]) * Math.exp(-t / tau(c));
   const tCross = c => tau(c) * Math.log((273 - TC[c]) / (136 - TC[c]));                       /* time spent between 273 K and 136 K */
   const LT = CX.linspace(-7, -2, 120), TT = CX.map(LT, l => Math.pow(10, l));
@@ -492,7 +538,7 @@ function apoModel() {
     const x = 644, Y = K => 440 - (K - 60) * 1.52;
     S.rrect(g, x - 7, Y(136), 14, Y(60) - Y(136), 0, { fill: S.rgba(T.ac3, 0.3) }); S.rrect(g, x - 7, Y(300), 14, Y(136) - Y(300), 0, { fill: S.rgba(T.ac4, 0.3) });
     S.rrect(g, x - 7, Y(300), 14, Y(60) - Y(300), 4, { color: T.tx3 });
-    [[293, 'room temperature (+20 \u00b0C)', T.tx2], [273, 'water freezes (0 \u00b0C)', T.tx2], [184.6, 'ethane boils (\u221289 \u00b0C)', T.tx3], [136, 'above this, vitreous ice\ncrystallises (\u2212137 \u00b0C)', T.ac4],
+    [[293, 'room temperature (+20 \u00b0C)', T.tx2], [273, 'water melts (0 \u00b0C)', T.tx2], [184.6, 'ethane boils (\u221289 \u00b0C)', T.tx3], [136, 'glass transition:\nkeep colder (\u2212137 \u00b0C)', T.ac4],
       [93, 'ethane in the cup (\u2212180 \u00b0C)', T.ac3], [77, 'liquid nitrogen (\u2212196 \u00b0C)', T.tx2]].forEach(q => {
       S.line(g, x + 7, Y(q[0]), x + 20, Y(q[0]), { color: q[2], width: 1.2 });
       S.text(g, Math.round(q[0]) + ' K', x + 24, Y(q[0]), { size: 11.5, color: q[2], mono: true }); S.text(g, q[1], x + 66, Y(q[0]), { size: 11, color: q[2] });
@@ -562,7 +608,7 @@ function apoModel() {
       { title: 'Apply the sample', text: 'The grid is held by its rim in fine tweezers, inside a chamber kept so humid that nothing evaporates. A pipette adds <b>3 \u00b5L</b> of protein solution. On a 3 mm grid that is a layer nearly half a millimetre deep: about ten thousand times too thick.' },
       { title: 'Blot', text: 'Filter paper is pressed against the grid for a few seconds and soaks up almost everything. What stays behind is a film held in each hole by surface tension, <b>a few tens of nanometres</b> thick: barely thicker than the particles. Blotting time and pressure set the thickness, and finding good values is most of the craft.' },
       { title: 'Plunge', text: 'A moment later the tweezers are shot downward into the cryogen. The film has so little heat to lose that in ethane it crosses the whole range in which ice could form in about <b>ten millionths of a second</b>. The water becomes glass, and every particle stops where it was.' },
-      { title: 'Keep it cold', text: 'The grid is moved through the cold gas into a small box under liquid nitrogen, and stored for a day or for years. From now on it must never warm above about <b>136 K (\u2212137 \u00b0C)</b>, not even for an instant: not in storage, not during transfer, not inside the microscope.' },
+      { title: 'Keep it cold', text: 'The grid is moved through the cold gas into a small box under liquid nitrogen. Keep it below the approximately <b>136 K (−137 °C)</b> glass transition during storage, transfer and imaging. Warming restores mobility; the crystallisation time depends on temperature and preparation, rather than one instantaneous threshold.' },
     ],
     draw(g, v, api) {
       const T = CX.theme(), st = v.step, cryo = v.cryo, eth = cryo === 'ethane', t = v.stepT;
@@ -596,14 +642,14 @@ function apoModel() {
         coolPlot(g, T, api, cryo, o.lt);
         const rate = 137 / tCross(cryo);
         api.readout('<span class="k">cryogen</span> <b>' + (eth ? 'liquid ethane, 93 K' : 'liquid nitrogen, 77 K') + '</b> \u00b7 <span class="k">time between 273 K and 136 K</span> <b>' + fmtTime(tCross(cryo)) +
-          '</b> \u00b7 <span class="k">cooling rate there</span> <b>' + CX.fmtSI(rate, 2) + ' K/s</b>' + (eth ? ' \u00b7 well above the 10\u2075 to 10\u2076 K/s that water needs'
-            : ' \u00b7 inside the 10\u2075 to 10\u2076 K/s range where ice still forms') +
-          '<br>Computed for a 60 nm film that loses heat from both faces. The animation is slowed about a million times. ' +
-          (eth ? 'Ethane at 93 K is 92 K below its boiling point, so the grid cannot make it boil.' : 'Nitrogen at 77 K is exactly at its boiling point: the grid makes it boil, and heat must cross a layer of gas.'));
+          '</b> · <span class="k">mean cooling rate there</span> <b>' + CX.fmtSI(rate, 2) + ' K/s</b>' +
+          '<br>Chapter 3’s two-resistance estimate: T = Tc + (293 − Tc) exp(−t/τ), τ = ρcp d/(2h) + d²/(π²α). Here d = 60 nm, ρcp = 4.2×10⁶ J m⁻³ K⁻¹, α = 1.3×10⁻⁷ m²/s; h = 2×10⁴ (ethane) or 300 (nitrogen) W m⁻² K⁻¹. The conduction term is only 2.8 ns. These representative coefficients do not predict every grid.' +
+          '<br>Compare the full temperature path, not just its mean rate, with the pure-water benchmark of 6.4×10⁶ K/s (Mowry et al. 2025). ' +
+          (eth ? 'Deeply subcooled ethane maintains much better thermal contact; the model neglects any transient boiling.' : 'Nitrogen is at its boiling point; the low heat-transfer coefficient represents the insulating vapour layer.'));
       } else {
         thermometer(g, T, 80);
         api.readout('<span class="k">vitreous ice is safe below</span> <b>136 K</b> \u00b7 <span class="k">liquid nitrogen</span> <b>77 K</b> \u00b7 <span class="k">margin</span> <b>59 K</b>' +
-          '<br>A grid lifted into room air for a second, or touched with warm tweezers, crosses the line. The damage cannot be seen until the grid is in the microscope.');
+          '<br>Keep a safety margin below the glass transition. Warming during transfer risks irreversible crystallisation; the time required depends strongly on temperature (Dubochet et al., 1988, §3.6).');
       }
     },
   });
@@ -743,17 +789,18 @@ function apoModel() {
 /* ====================================================================== */
 (function () {
   /* side view of one hole, drawn to scale; lengths in nm */
-  const HOLE = 1200, A = HOLE / 2, VIEW = 1500, X0 = 20, SCL = 840 / VIEW, YM = 164, FILM = 20, SLAB = 100, RIMF = 0.4, YS = 330;
+  const HOLE = 1200, A = HOLE / 2, VIEW = 1500, X0 = 20, SCL = 840 / VIEW, YM = 164, FILM = 20, SLAB = 100, YS = 330;
+  let RIMF = 0.4;
   const X = x => X0 + (x + VIEW / 2) * SCL;
-  const thick = (t, x) => t * (1 + RIMF * Math.min(1, (x / A) * (x / A)));       /* thinnest in the middle, 40 % thicker at the rim */
+  const thick = (t, x) => t * (1 + RIMF * Math.min(1, (x / A) * (x / A)));
   const r = CX.rng(404), CAND = [];
   for (let i = 0; i < 520; i++) CAND.push({ x: (r() * 2 - 1) * A, h: r() * 520, u: r(), s: r(), side: r() < 0.5 ? -1 : 1, y: r() * SLAB });
   const re = CX.rng(9), EL = [];
   for (let i = 0; i < 70; i++) EL.push({ x: (re() * 2 - 1) * (A - 10), off: (i + re()) / 70, s: -MFP * Math.log(1 - re() * 0.999999) });   /* distance to the first energy loss */
   const cache = {};
   function scene(t, d, stick) {
-    const key = t + '|' + d + '|' + stick; if (cache[key]) return cache[key];
-    const dens = Math.min(1.6, Math.pow(12 / d, 1.5)), list = [];           /* same mass of protein per volume: fewer particles if they are bigger */
+    const key = t + '|' + d + '|' + stick + '|' + RIMF; if (cache[key]) return cache[key];
+    const dens = Math.min(1.6, Math.pow(12 / d, 1.5)), list = [];           /* illustrative particle concentration, not constant protein mass */
     CAND.forEach(c => {
       const th = thick(t, c.x), room = th - d;
       if (c.h >= th * dens || Math.abs(c.x) > A - d / 2) return;            /* the number of particles follows the volume of water */
@@ -775,8 +822,10 @@ function apoModel() {
       { id: 'th', label: 'Ice thickness at the centre of the hole', min: 10, max: 250, step: 5, value: 40, unit: 'nm' },
       { id: 'd', label: 'Particle diameter', min: 6, max: 40, step: 1, value: 12, unit: 'nm' },
       { id: 'stick', type: 'check', label: 'Particles stick to the two surfaces', value: true },
+      { id: 'rim', label: 'Assumed extra thickness at rim', min: 0, max: 100, step: 5, value: 40, unit: '%' },
     ],
     draw(g, v, api) {
+      RIMF = v.rim / 100;
       const T = CX.theme(), t = v.th, d = v.d, sc = scene(t, d, v.stick);
       const iceFill = S.rgba(T.ac, 0.3), foil = S.mix(T.pane, T.ac5, 0.8);
       /* the film of ice: a lens thinner in the middle, and a thin skin over the support film */
@@ -839,7 +888,8 @@ function apoModel() {
         '<br><span class="k">particles in this strip</span> <b>' + n + '</b> \u00b7 <span class="k">overlapping in the picture</span> <b>' + (n ? Math.round(100 * sc.nov / n) : 0) + ' %</b> \u00b7 ' +
         (t < d ? 'The film is thinner than the particle in the middle of the hole, so particles are found only near the rim, if anywhere.'
           : good ? 'A single layer: every particle at nearly the same height, little water above and below it.'
-          : 'Aim for ice about 20 to 40 nm thicker than the particle: here ' + (d + 20) + ' to ' + (d + 40) + ' nm.'));
+          : 'Aim for ice about 20 to 40 nm thicker than the particle: here ' + (d + 20) + ' to ' + (d + 40) + ' nm.') +
+        '<br>Adjustable assumption: rim ' + v.rim + '% thicker than centre, with a parabolic profile. The particle concentration is illustrative. When sticking is on, 90% of candidate particles are assigned to surfaces, motivated by the approximately 90% observed across Noble et al.’s (2018) preparations, not a universal fraction.');
     },
   });
 })();
@@ -1023,13 +1073,11 @@ function apoModel() {
      frequency k has faded to q = exp(-N_j / 2 Ncrit(k)) of its original amplitude (chapter 7). Every frame adds its own
      shot noise. The frames are added in Fourier space, either as they are or weighted by q (dose weighting). */
   const DF = 2, NFR = 60, FINE = 5, COARSE = 20, PEAK = 0.9025;
-  let D = null, tried = false, seed = -1;
+  let D = null, tried = false, movieKey = '';
   function prep() {
     if (tried) return D; tried = true;
     const M = apoModel(); if (!M) return null;
-    const n = M.n, NN = n * n, re = new Float64Array(NN), im = new Float64Array(NN);
-    let mean = 0; for (let i = 0; i < NN; i++) mean += M.tp[i]; mean /= NN;
-    for (let i = 0; i < NN; i++) re[i] = -APO_K * (M.tp[i] - mean);            /* relative change of brightness: protein is darker */
+    const n = M.n, NN = n * n, re = Float64Array.from(M.phase), im = new Float64Array(NN);
     const mm = CX.minmax(re);
     CX.fft2(re, im, n, false);
     const ne = new Float32Array(NN), Q = new Float32Array(NFR * NN);
@@ -1038,16 +1086,35 @@ function apoModel() {
       ne[i] = k > 0 ? NCRIT(k) : 1e9;
       for (let j = 0; j < NFR; j++) Q[j * NN + i] = Math.exp(-(j + 0.5) * DF / (2 * ne[i]));
     }
-    return (D = { n: n, a: M.a, NN: NN, sre: Float32Array.from(re), sim: Float32Array.from(im), ne: ne, Q: Q, lim: mm,
-      nre: new Float32Array(NFR * NN), nim: new Float32Array(NFR * NN), re: re, im: im, w2: new Float64Array(NN), out: new Float32Array(NN), now: new Float32Array(NN) });
+    return (D = { n, a: M.a, NN, sre: re, sim: im, ne, Q, lim: mm,
+      frames: new Float32Array(NFR * NN), states: new Float32Array(NFR * NN) });
   }
-  function noise(k) {                                                        /* the shot noise of every frame, in Fourier space */
-    const r = CX.rng(900 + k * 37), n = D.n, NN = D.NN, a = new Float64Array(NN), b = new Float64Array(NN);
+  function movie(particles, weighted, seed) {
+    const key = [particles, weighted, seed].join('|');
+    if (key === movieKey) return;
+    const { n, NN } = D, re = new Float64Array(NN), im = new Float64Array(NN);
+    const sumR = new Float64Array(NN), sumI = new Float64Array(NN), w2 = new Float64Array(NN), r = CX.rng(900 + seed * 37);
+    const per = DF * particles * D.a * D.a;
     for (let j = 0; j < NFR; j++) {
-      for (let i = 0; i < NN; i++) { a[i] = CX.gaussian(r); b[i] = 0; }
-      CX.fft2(a, b, n, false);
-      D.nre.set(a, j * NN); D.nim.set(b, j * NN);
+      const o = j * NN;
+      for (let i = 0; i < NN; i++) { re[i] = D.sre[i] * D.Q[o + i]; im[i] = D.sim[i] * D.Q[o + i]; }
+      CX.fft2(re, im, n, true);
+      const counts = CXV.expose(re, n, D.a, { defocus: 1.5, kv: 300, cs: 2.7, w: 0.07, dose: DF * particles, rng: r });
+      for (let i = 0; i < NN; i++) { re[i] = counts[i] / per - 1; im[i] = 0; }
+      CX.fft2(re, im, n, false);
+      for (let i = 0; i < NN; i++) {
+        const w = weighted ? D.Q[o + i] : 1;
+        sumR[i] += w * re[i]; sumI[i] += w * im[i]; w2[i] += w * w;
+        re[i] = sumR[i] / Math.sqrt(w2[i]); im[i] = sumI[i] / Math.sqrt(w2[i]);
+      }
+      CX.fft2(re, im, n, true); D.frames.set(re, o);
+      for (let i = 0; i < NN; i++) {
+        const q = Math.exp(-(j + 1) * DF / (2 * D.ne[i]));
+        re[i] = D.sre[i] * q; im[i] = D.sim[i] * q;
+      }
+      CX.fft2(re, im, n, true); D.states.set(re, o);
     }
+    movieKey = key;
   }
   const snrU = (ne, d) => 2 * ne * (1 - Math.exp(-d / (2 * ne))) / Math.sqrt(d) / (PEAK * Math.sqrt(ne));   /* frames simply added; 1 = its own best */
   const snrW = (ne, d) => Math.sqrt(ne * (1 - Math.exp(-d / ne))) / (PEAK * Math.sqrt(ne));                  /* frames weighted by q */
@@ -1068,25 +1135,11 @@ function apoModel() {
     draw(g, v, api) {
       const T = CX.theme();
       if (!prep()) { S.text(g, 'density map not loaded', 30, 40, { color: T.ac4 }); return; }
-      if (v.again !== seed) { seed = v.again; noise(seed); }
       const dose = Math.max(DF, CXV.timeline(v, api, { play: 'go', pos: 'dose', max: 120, period: 14 })), f = CX.clamp(Math.round(dose / DF), 1, NFR);
-      const n = D.n, NN = D.NN, M = Math.pow(10, v.lm), sig = 1 / Math.sqrt(D.a * D.a * DF * M), re = D.re, im = D.im, w2 = D.w2;
-      /* the molecule after this dose */
-      for (let i = 0; i < NN; i++) { const q = Math.exp(-dose / (2 * D.ne[i])); re[i] = D.sre[i] * q; im[i] = D.sim[i] * q; }
-      CX.fft2(re, im, n, true); for (let i = 0; i < NN; i++) D.now[i] = re[i];
-      /* the recorded sum of f frames */
-      re.fill(0); im.fill(0); w2.fill(0);
-      for (let j = 0; j < f; j++) {
-        const o = j * NN;
-        for (let i = 0; i < NN; i++) {
-          const q = D.Q[o + i], w = v.dw ? q : 1;
-          re[i] += w * (q * D.sre[i] + sig * D.nre[o + i]); im[i] += w * (q * D.sim[i] + sig * D.nim[o + i]); w2[i] += w * w;
-        }
-      }
-      for (let i = 0; i < NN; i++) { const s = 1 / Math.sqrt(w2[i]); re[i] *= s; im[i] *= s; }
-      CX.fft2(re, im, n, true); for (let i = 0; i < NN; i++) D.out[i] = re[i];
-      api.image([8, 4, 256, 300], D.now, n, n, { cmap: 'gray', vmin: D.lim[0], vmax: D.lim[1], title: 'The molecule after ' + dose + ' e\u207b/\u00c5\u00b2', xlabel: 'fine detail goes first, the outline last' });
-      api.image([270, 4, 256, 300], D.out, n, n, { cmap: 'gray', percentile: 0.005, title: 'Recorded: ' + f + ' frames added' + (v.dw ? ', weighted' : ''),
+      const n = D.n, M = Math.pow(10, v.lm), off = (f - 1) * D.NN;
+      movie(M, v.dw, v.again);
+      api.image([8, 4, 256, 300], D.states.subarray(off, off + D.NN), n, n, { cmap: 'gray', vmin: D.lim[0], vmax: D.lim[1], title: 'Phase object after ' + dose + ' e\u207b/\u00c5\u00b2', xlabel: 'not a microscope image: peak phase 0.1 rad' });
+      api.image([270, 4, 256, 300], D.frames.subarray(off, off + D.NN), n, n, { cmap: 'gray', percentile: 0.005, title: 'Recorded: ' + f + ' frames added' + (v.dw ? ', weighted' : ''),
         xlabel: M > 1 ? 'average of ' + Math.round(M).toLocaleString('en-US') + ' such particles' : 'one particle: almost all noise' });
       /* signal-to-noise against dose */
       const p = api.plot({ rect: [530, 0, 348, 304], xlim: [0, 120], ylim: [0, 1.25], xlabel: 'dose so far (e\u207b/\u00c5\u00b2)', ylabel: 'signal-to-noise (best = 1)',
@@ -1107,7 +1160,7 @@ function apoModel() {
       const qF = Math.exp(-dose / (2 * NF)), qC = Math.exp(-dose / (2 * NC));
       api.readout('<span class="k">dose</span> <b>' + dose + ' e\u207b/\u00c5\u00b2</b> \u00b7 <span class="k">signal left in the molecule</span> at ' + FINE + ' \u00c5 <b>' + pct(qF) + '</b>, at ' + COARSE + ' \u00c5 <b>' + pct(qC) +
         '</b> \u00b7 <span class="k">best dose if frames are simply added</span> ' + FINE + ' \u00c5: <b>' + (2.513 * NF).toFixed(0) + '</b>, ' + COARSE + ' \u00c5: <b>' + (2.513 * NC).toFixed(0) + ' e\u207b/\u00c5\u00b2</b>' +
-        '<br>Fading follows exp(\u2212dose / 2N), with N = ' + NF.toFixed(1) + ' e\u207b/\u00c5\u00b2 at ' + FINE + ' \u00c5 and ' + NC.toFixed(0) + ' at ' + COARSE + ' \u00c5 (measured at 300 kV). Contrast transfer is taken as perfect; bubbling, from about 150 e\u207b/\u00c5\u00b2, is not modelled.' +
+        '<br>Grant &amp; Grigorieff (2015): N(k) = 0.245k⁻¹·⁶⁶⁵ + 2.81 e⁻/Å², k in Å⁻¹; amplitudes fade as exp(−dose/2N). Every 2 e⁻/Å² frame uses the midpoint dose, CTF at 1.5 µm underfocus (300 kV, Cs 2.7 mm, amplitude fraction 0.07), then Poisson counting noise. Particle averaging is modelled by the equivalent summed electron counts of perfectly aligned identical particles. The curves are normalised per frequency, so a fixed nonzero CTF cancels from their shape. No motion, detector losses, or bubbling; periodic image box.' +
         '<br><span class="k">' + CXV.provenance('apoferritin_overview') + '</span>');
     },
   });
@@ -1118,7 +1171,7 @@ function apoModel() {
 /* ====================================================================== */
 (function () {
   /* top view of an R1.2/1.3 support film; lengths in micrometres from the centre of the target hole */
-  const PXU = 78, OX = 300, OY = 226, VW = 600, VH = 452, HD = 1.2, HP = 2.5, RB = 0.55, FW = 0.48, FH = 0.34, SEARCH = 0.05, NE5 = NCRIT(0.2);
+  const PXU = 78, OX = 300, OY = 226, VW = 600, VH = 452, HD = 1.2, HP = 2.5, RB = 0.55, FW = 0.48, FH = 0.34, SEARCH = 0.3, NE5 = NCRIT(0.2);
   const HOME = [1.25, -1.25];
   let FX = HOME[0], FY = HOME[1], resetSeen = 0;
   const rp = CX.rng(61), DOTS = [];
@@ -1132,7 +1185,7 @@ function apoModel() {
              'Drag the focus circle onto the target hole, or onto a neighbour, and read what it costs.',
     width: 880, height: 452,
     controls: [
-      { id: 'fd', label: 'Dose spent on focusing', min: 0.5, max: 30, step: 0.5, value: 5, unit: 'e\u207b/\u00c5\u00b2' },
+      { id: 'fd', label: 'Dose spent on focusing', min: 0.1, max: 30, step: 0.1, value: 0.3, unit: 'e\u207b/\u00c5\u00b2' },
       { id: 'ed', label: 'Dose of the exposure', min: 20, max: 80, step: 5, value: 50, unit: 'e\u207b/\u00c5\u00b2' },
       { id: 'home', type: 'button', label: 'Put the focus area back' },
     ],
@@ -1211,7 +1264,7 @@ function apoModel() {
       api.readout('<span class="k">focus area</span> <b>' + dist.toFixed(1) + ' \u00b5m</b> from the target \u00b7 <span class="k">dose on the target before its exposure</span> <b>' + (pre < 0.1 ? pre.toFixed(2) : pre.toFixed(1)) +
         ' e\u207b/\u00c5\u00b2</b> \u00b7 <span class="k">dose on the focus area</span> <b>' + (SEARCH + v.fd).toFixed(1) + ' e\u207b/\u00c5\u00b2</b> per cycle, and nobody minds' +
         '<br>Searching costs ' + SEARCH + ' e\u207b/\u00c5\u00b2: it removes ' + (100 * (1 - Math.exp(-SEARCH / (2 * NE5)))).toFixed(1) + ' % of the 5 \u00c5 signal. Focusing with ' + v.fd + ' e\u207b/\u00c5\u00b2 on the target itself would remove ' +
-        Math.round(100 * (1 - Math.exp(-v.fd / (2 * NE5)))) + ' %. Beams are 1.1 \u00b5m across, holes 1.2 \u00b5m; the camera field is 0.48 \u00d7 0.34 \u00b5m.');
+        Math.round(100 * (1 - Math.exp(-v.fd / (2 * NE5)))) + ' %. Search and default focus are 0.3 e⁻/Å², inside chapter 14’s 0.1–0.5 range for hole/template imaging and autofocus. Example geometry: beams 1.1 µm across, holes 1.2 µm; camera field 0.48 × 0.34 µm.');
     },
   });
 })();

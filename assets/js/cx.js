@@ -113,8 +113,31 @@ function rng(seed) {
   return function () { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 function gaussian(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+/* Log-factorials for the small candidates of the rejection sampler. */
+const LOG_FACTORIAL = new Float64Array(256);
+for (let i = 2; i < LOG_FACTORIAL.length; i++) LOG_FACTORIAL[i] = LOG_FACTORIAL[i - 1] + Math.log(i);
+function logFactorial(k) {
+  if (k < LOG_FACTORIAL.length) return LOG_FACTORIAL[k];
+  const inv = 1 / k, inv2 = inv * inv;
+  return (k + 0.5) * Math.log(k) - k + 0.9189385332046727 +
+    inv * (1 / 12 - inv2 * (1 / 360 - inv2 / 1260));
+}
 function poisson(r, lam) {
-  if (lam > 30) return Math.max(0, Math.round(lam + Math.sqrt(lam) * gaussian(r)));
+  if (lam >= 10) {
+    /* Hörmann's PTRS transformed rejection, not rounded Gaussian counts.
+       Algorithm reference: NumPy random/src/distributions/distributions.c. */
+    const b = 0.931 + 2.53 * Math.sqrt(lam), a = -0.059 + 0.02483 * b;
+    const invAlpha = 1.1239 + 1.1328 / (b - 3.4), vr = 0.9277 - 3.6224 / (b - 2);
+    const logLam = Math.log(lam);
+    for (;;) {
+      const u = r() - 0.5, v = r(), us = 0.5 - Math.abs(u);
+      if (us === 0) continue;
+      const k = Math.floor((2 * a / us + b) * u + lam + 0.43);
+      if (us >= 0.07 && v <= vr) return k;
+      if (k < 0 || (us < 0.013 && v > us)) continue;
+      if (Math.log(v * invAlpha / (a / (us * us) + b)) <= -lam + k * logLam - logFactorial(k)) return k;
+    }
+  }
   const L = Math.exp(-lam); let k = 0, p = 1;
   do { k++; p *= r(); } while (p > L);
   return k - 1;
@@ -405,7 +428,8 @@ function widget(id, spec) {
   host.innerHTML =
     '<div class="whd">' + (spec.title || 'Interactive') +
       '<span class="tagi">' + (spec.hint || (steps ? 'step through' : spec.animate ? 'animated' : 'drag the sliders')) + '</span>' +
-      (spec.animate ? '<button type="button" class="wpause" title="Pause / resume the animation"></button>' : '') + '</div>' +
+      (spec.animate ? '<button type="button" class="wpause" title="Pause / resume the animation"></button>' : '') +
+      '<button type="button" class="wfull" title="Enlarge / restore" aria-label="Enlarge">\u2922</button></div>' +
     (spec.caption ? '<div class="wcap">' + spec.caption + '</div>' : '') +
     '<div class="wcanvas-wrap"><canvas></canvas></div>' +
     (steps ? '<div class="wsteps"><div class="wsbar"><button type="button" class="btn sprev">\u25C0 Back</button>' +
@@ -458,6 +482,17 @@ function widget(id, spec) {
     els[c.id] = d; ctl.appendChild(d);
   });
   if (!controls.length) ctl.style.display = 'none';
+
+  /* ---- enlarge: the widget fills the window (useful on a phone turned sideways) ---- */
+  canvas.style.setProperty('--war', (W / H).toFixed(4));
+  const fbtn = host.querySelector('.wfull');
+  function setFull(on) {
+    host.classList.toggle('full', on); document.documentElement.classList.toggle('wfull-open', on);
+    fbtn.textContent = on ? '\u2715' : '\u2922'; fbtn.setAttribute('aria-label', on ? 'Restore' : 'Enlarge');
+    if (!on) host.scrollIntoView({ block: 'nearest' });
+  }
+  fbtn.onclick = () => setFull(!host.classList.contains('full'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && host.classList.contains('full')) setFull(false); });
 
   /* ---- step-through narration ---- */
   function setStep(i) {
@@ -569,8 +604,8 @@ const PH = {
   },
   /* CTF with amplitude-contrast fraction w and extra phase shift (rad) */
   ctf(k, lam, Cs_mm, df_A, w, phase) {
-    const x = PH.chi(k, lam, Cs_mm, df_A) + (phase || 0);
-    return -Math.sin(x + Math.asin(clamp(w || 0, 0, 1)));
+    const x = PH.chi(k, lam, Cs_mm, df_A) - (phase || 0);
+    return -Math.sin(x - Math.asin(clamp(w || 0, 0, 1)));
   },
 };
 

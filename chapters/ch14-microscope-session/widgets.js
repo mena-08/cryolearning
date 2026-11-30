@@ -5,8 +5,8 @@ const P  = CX.PH;
 const AA = '\u00c5';
 const UM = '\u00b5m';
 const DEG = '\u00b0';
-const LAM_EL = 300, LAM_IN = 350;                 /* nm, Chapter 5 Table 5.1 */
-const LAM_TOT = 1 / (1 / LAM_EL + 1 / LAM_IN);    /* 161.5 nm               */
+const LAM_EL = 575, LAM_IN = 350;                 /* nm, Chapter 5 Table 5.1 */
+const LAM_TOT = 1 / (1 / LAM_EL + 1 / LAM_IN);    /* 217.6 nm               */
 const LAM300 = P.lambda(300e3);                   /* 0.019687 A             */
 const CS_A = 2.7e7;                               /* Cs = 2.7 mm in A       */
 
@@ -278,7 +278,7 @@ CX.widget('w14-ice', {
       '<br><span class="k">Particles: ' +
       (phantomIsReal ? CXV.provenance('apoferritin_overview') + ', projected and rescaled to ' +
         diam + ' ' + AA : 'synthetic disc (density asset unavailable)') +
-      '. Everything else is simulated from \u039b<sub>el</sub> = 300 nm, \u039b<sub>in</sub> = 350 nm.</span>'
+      '. Everything else is simulated from \u039b<sub>el</sub> = 575 nm, \u039b<sub>in</sub> = 350 nm.</span>'
     );
   }
 });

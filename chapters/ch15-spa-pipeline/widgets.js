@@ -167,7 +167,7 @@ function boxImage(ap, dfA, lam, cs, D) {
     for (let x = 0; x < N; x++) {
       const fx = x > N / 2 ? x - N : x;
       const k = Math.sqrt(fx * fx + fy * fy) * dk;
-      const w = P.ctf(k, lam, cs, dfA, 0.07) * Math.exp(-100 * k * k / 4);
+      const w = -P.ctf(k, lam, cs, dfA, 0.07) * Math.exp(-100 * k * k / 4);
       const p = y * N + x;
       re[p] *= w; im[p] *= w;
     }
@@ -674,7 +674,7 @@ const GCACHE = {};
 
 /* --- case 0: a power spectrum and a wrong CTF fit --- */
 function ctfZeroK(n, lam, cs, dfA, w) {
-  const target = -n * Math.PI - Math.asin(w);
+  const target = -n * Math.PI + Math.asin(w);
   const A = 0.5 * cs * 1e7 * lam * lam * lam, B = -lam * dfA, C = -target / Math.PI;
   const disc = B * B - 4 * A * C;
   if (disc < 0) return NaN;

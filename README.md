@@ -20,8 +20,6 @@ python3 -m http.server 8000      # then visit http://localhost:8000
 ## Publish on GitHub Pages
 
 ```sh
-git init && git add . && git commit -m "Cryo-EM course"
-git branch -M main
 git remote add origin git@github.com:<user>/<repo>.git
 git push -u origin main
 ```
@@ -38,6 +36,8 @@ The books are copyrighted: do not publish them.
 ```
 index.html                     landing page (cards generated from the manifest)
 resources/index.html           books and lectures, mapped to chapters
+resources/references.html      linked bibliography and claim-level source notes
+resources/references.json      editable source records for the bibliography
 chapters/<slug>/index.html     one chapter: the text
 chapters/<slug>/widgets.js     that chapter's interactives
 assets/js/course.js            THE MANIFEST: which chapters exist, in what order
@@ -53,10 +53,13 @@ assets/data/emdb-maps.js       real EMDB density (apoferritin, TRPV1, in-situ ri
 assets/vendor/katex/           KaTeX, with fonts embedded
 tools/new_chapter.py           scaffolds a new chapter
 tools/check.js                 checks links, ids and every widget (Node only, nothing to install)
+tools/browser_test.js          optional cross-engine, theme and touch-emulation checks
+tools/image_model_test.js      numerical checks of CTF and Poisson image formation
+tools/build_references.js      regenerates the bibliography from its JSON records
 ```
 
-A chapter is self-contained: its folder holds everything that is specific to it. Shared behaviour
-lives in `assets/`. Nothing is generated, so what you edit is what is served.
+A chapter is self-contained: its folder holds everything specific to it. Shared behaviour
+lives in `assets/`. Pages are edited directly; only the bibliography is generated from JSON.
 
 ## Common tasks
 
@@ -74,6 +77,22 @@ This verifies that links and anchors resolve, that every chapter is in the manif
 every widget on every step, at several times, with each control at its minimum, middle and
 maximum, reporting any exception. It cannot see whether a drawing looks right; open the page for
 that.
+
+For real-browser checks (optional developer dependencies, not needed by the site):
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium firefox webkit
+node tools/browser_test.js p04-image-formation
+# Omit the chapter to check every page; save canvas previews with --shots /tmp/cryo-shots
+```
+
+The harness covers both themes on desktop and portrait/landscape touch-emulated phones.
+Emulation is not a substitute for testing on physical touch devices.
+
+Run `node tools/image_model_test.js` after changing the shared image-formation model.
+Edit `resources/references.json` to update bibliography records or claim notes, then run
+`node tools/build_references.js`. The generated page remains plain HTML.
 
 **Add a chapter.**
 
@@ -217,6 +236,17 @@ CXV.provenance('apoferritin_overview');        // "EMD-… · title · deposited
 CXV.timeline(v, api, { play: 'go', pos: 'frame', max: 40, period: 5 });   // drives a slider while playing
 ```
 
+For simulated recordings, `CXV.toPhase(projection, peakRadians, solventFloor)` converts
+arbitrary map density into an explicitly chosen teaching phase scale, not a calibrated potential.
+`CXV.expose(phase, n, angstromsPerPixel, options)` applies the weak-phase CTF and optional
+Poisson counting noise. Options include `defocus` (µm, underfocus positive), `kv`, `cs` (mm),
+`w` (amplitude contrast), `bfactor` (Å²), `dose` (electrons/Å²) and a seeded `rng`.
+Without `dose` the result is intensity with mean one; with `dose` it is electron counts.
+`CX.PH.ctf` and `CXV.ctf1` use the same normalized transfer:
+`T = -sin(chi - asin(w) - phasePlate)`, with intensity contrast `-2 * phase * T`.
+Positive `phasePlate` (radians) advances scattered waves relative to the unscattered beam.
+The approximation omits multiple scattering and is unsuitable for strong phase objects.
+
 ### House style for the visual primer
 
 1. One idea per section. Open with the idea in plain words, then show it, then name it.
@@ -227,7 +257,7 @@ CXV.timeline(v, api, { play: 'go', pos: 'frame', max: 40, period: 5 });   // dri
 5. Captions tell the reader what to look at and what to try.
 6. End with a recap list, two or three `.quiz` blocks, a `.deeper` link into the in-depth course,
    and a sources list.
-7. Numbers are real: instrument parameters and physical constants as used at the microscope.
+7. Cite measured values; label chosen simulation settings and show the assumptions behind derived examples.
 
 ## Sources
 

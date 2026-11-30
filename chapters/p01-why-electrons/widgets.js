@@ -536,22 +536,24 @@ function bitmap(data, n, o) {
 /* 3. Four probes                                                         */
 /* ====================================================================== */
 (function () {
-  /* el, dm: mean distance (nm) travelled in water or protein before an elastic (useful) or a damaging event;
-     eV: energy left behind by one damaging event. Electrons: chapter 4 of this site (ice, 300 kV).
-     X-rays and neutrons: orders of magnitude consistent with Henderson (1995); light: unstained tissue. */
+  /* nm: reciprocal macroscopic cross sections. X-rays: NIST XCOM, H2O, 8 keV,
+     density 1 g/cm3. Neutrons: NIST bound-atom cross sections, natural H/O,
+     2200 m/s; water number density 3.343e22 cm^-3. Independent-event illustration:
+     ignores angular distributions, molecular interference and secondary transport.
+     bg is Compton / incoherent scattering, not useful coherent scattering. */
   const PR = {
-    light: { name: 'Visible light', many: 'photons of visible light', sub: 'green, 500 nm', col: 'ac3', lam: 500, el: 1e5, dm: 1e7, eV: 2.5, absorb: true, lens: 'glass lenses, excellent', per: 3, perTxt: 'under 3 eV',
-      say: 'Gentle and easy to focus, but its wavelength is a hundred times the size of a protein.' },
-    xray: { name: 'X-rays', many: 'X-ray photons', sub: '1.5 \u00c5, 8 keV', col: 'ac5', lam: 0.15, el: 1e7, dm: 1e6, eV: 8000, absorb: true, lens: 'zone plates only, poor', per: 8e4, perTxt: '\u2248 80 keV',
-      say: 'Short enough to see atoms, but no good lens exists, most X-rays that interact are absorbed, and each absorption releases 8 keV into the sample.' },
-    neut: { name: 'Neutrons', many: 'neutrons', sub: '1.8 \u00c5, thermal', col: 'tx2', lam: 0.18, el: 1e7, dm: 1.25e8, eV: 2e6, absorb: true, lens: 'no practical lens', per: 1.6e5, perTxt: '\u2248 160 keV',
-      say: 'Short wavelength and rarely damaging, but they interact so weakly that huge samples are needed, bright sources do not exist, and nothing focuses them.' },
-    elec: { name: 'Electrons', many: 'electrons', sub: '300 keV, 2 pm', col: 'ac', lam: 0.00197, el: 575, dm: 350, eV: 20, absorb: false, lens: 'magnetic coils, good', per: 50, perTxt: '\u2248 40\u201360 eV',
-      say: 'Short wavelength, focused by coils, and they interact so strongly that one layer of molecules gives a signal. The least damage for each useful event of any probe.' },
+    light: { name: 'Visible light', many: 'photons of visible light', sub: 'green, 500 nm', col: 'ac3', lam: 500, el: null, dm: null, bg: null, absorb: true, lens: 'glass lenses', per: null, perTxt: 'sample-dependent',
+      say: 'Easy to focus, but too long a wavelength to resolve a protein. Tissue scattering and absorption depend on composition; no universal mean free path or damage ratio is assigned here.' },
+    xray: { name: 'X-rays', many: 'X-ray photons', sub: '1.55 \u00c5, 8 keV', col: 'ac5', lam: 0.15498, el: 1e7 / 0.3102, dm: 1e7 / 9.919, bg: 1e7 / 0.1440, absorb: true, lens: 'specialised X-ray optics', per: 8000 * 9.919 / 0.3102, perTxt: '\u2248 256 keV',
+      say: 'Water at 8 keV: 32 photoabsorptions per coherent scattering event. The energy bar counts photon energy absorbed, not energy retained by one molecule; secondary electrons can escape. Compton scattering is shown as background.' },
+    neut: { name: 'Neutrons', many: 'neutrons', sub: '1.8 \u00c5, 2200 m/s', col: 'tx2', lam: 0.1798, el: 1e7 / (0.03343 * (2 * 1.7568 + 4.232)), dm: 1e7 / (0.03343 * (2 * 0.3326 + 0.000190)), bg: 1e7 / (0.03343 * 2 * 80.26), absorb: true, lens: 'not a molecular imaging lens', per: 1300 * 2 * 0.3326 / (2 * 1.7568 + 4.232), perTxt: '\u2248 112 eV',
+      say: 'Bound-atom water model: 0.086 captures and 20.7 incoherent events per coherent event. Energy bar: hydrogen-capture recoil only, assuming gamma rays escape. Henderson gives 160 eV (not keV) for typical protein including nitrogen reactions, a different composition.' },
+    elec: { name: 'Electrons', many: 'electrons', sub: '300 keV, 1.97 pm', col: 'ac', lam: 0.00197, el: 575, dm: 350, bg: null, absorb: false, lens: 'magnetic coils', per: 20 * 575 / 350, perTxt: '\u2248 33 eV',
+      say: 'The chapter 4 ice model counts total elastic scattering: 575/350 = 1.64 inelastic events per elastic event. At an assumed 20 eV loss each, that is 33 eV per elastic event, not the carbon-based 60 eV estimate.' },
   };
   const KEYS = ['light', 'xray', 'neut', 'elec'];
   const rr = CX.rng(31), EL = [];
-  for (let i = 0; i < 64; i++) EL.push({ u: (i + 0.15 + 0.7 * rr()) / 64, off: rr(), r1: rr(), r2: rr(), r3: rr(), r4: rr(), r5: rr() });
+  for (let i = 0; i < 64; i++) EL.push({ u: (i + 0.15 + 0.7 * rr()) / 64, off: rr(), r1: rr(), r2: rr(), r3: rr(), r4: rr(), r5: rr(), r6: rr() });
   const nEvents = (u, mean) => { let k = 0, p = Math.exp(-mean), c = p; while (u > c && k < 6) { k++; p *= mean / k; c += p; } return k; };
   const what = t => t < 30 ? 'a single layer of protein molecules' : t < 400 ? 'the ice film of a cryo-EM grid' : t < 3000 ? 'a bacterium' : t < 4e4 ? 'an animal cell' :
     t < 5e5 ? 'a protein crystal' : t < 3e6 ? 'a grain of sand' : 'a pea';
@@ -559,44 +561,45 @@ function bitmap(data, n, o) {
 
   CX.widget('wp01-probes', {
     title: 'Four ways to probe a molecule', animate: true,
-    caption: 'Left: particles of the chosen kind fly down through a slab of biological matter. What happens to each one is drawn from the real ' +
-             'probabilities for that thickness. Right: the same four probes compared on logarithmic scales, where each division is a factor of ten. ' +
-             'Try each probe, and for each one find the thickness at which about a third of the particles interact.',
+    caption: 'An independent-event slab model, not ray tracing: deflection angles are schematic. X-rays and neutrons use water cross sections; electrons use the course ice model. ' +
+             'Grey includes incoherent scattering, which is not structural signal. Visible light is compared qualitatively. The derivations and limitations are below.',
     width: 880, height: 440,
     controls: [
       { id: 'pr', type: 'select', label: 'Probe', value: 'elec', options: KEYS.map(k => [k, PR[k].name + ' (' + PR[k].sub + ')']) },
       { id: 'lt', label: 'Sample thickness', min: 1, max: 7, step: 0.02, value: 2, fmt: x => fmtLen(Math.pow(10, x)) },
     ],
     draw(g, v, api) {
-      const T = CX.theme(), pr = PR[v.pr], t = Math.pow(10, v.lt), mEl = t / pr.el, mDm = t / pr.dm, col = T[pr.col];
+      const T = CX.theme(), pr = PR[v.pr], t = Math.pow(10, v.lt), mEl = pr.el ? t / pr.el : 0, mDm = pr.dm ? t / pr.dm : 0, mBg = pr.bg ? t / pr.bg : 0, col = T[pr.col];
       S.panel(g, 10, 8, 414, 424, {});
       /* the slab */
       S.rrect(g, 24, YA, 386, YB - YA, 4, { fill: S.rgba(T.ac2, 0.2), color: T.ac2 });
       S.text(g, 'sample: ' + fmtLen(t) + ' thick', 34, (YA + YB) / 2 - 9, { size: 12.5, bold: true, color: T.ac2 });
       S.text(g, 'about as thick as ' + what(t), 34, (YA + YB) / 2 + 9, { size: 11.5, color: T.ac2 });
       S.text(g, pr.many + ' arrive', 34, 22, { size: 11.5, color: col });
+      if (!pr.el) wrapText(g, 'No universal probabilities for tissue.\nChange probe to see a quantified model.', 40, 80, 350, { color: T.tx2, size: 13 });
       /* the particles */
       EL.forEach(e => {
+        if (!pr.el) return;
         const y = Y0 + S.loop(v.t * 0.24 + e.off, 1) * (Y1 - Y0), x0 = 40 + e.u * 354;
-        const nEl = nEvents(e.r1, mEl), nDm = nEvents(e.r2, mDm), ye = YA + 4 + e.r3 * (YB - YA - 8);
-        if (y < ye || (!nEl && !nDm)) { S.glow(g, x0, y, 5.5, col, 0.95); return; }
+        const nEl = nEvents(e.r1, mEl), nDm = nEvents(e.r2, mDm), nBg = nEvents(e.r6, mBg), ye = YA + 4 + e.r3 * (YB - YA - 8);
+        if (y < ye || (!nEl && !nDm && !nBg)) { S.glow(g, x0, y, 5.5, col, 0.95); return; }
         if (nDm) {
           const age = (y - ye) / 80;
           if (age < 1) { S.glow(g, x0, ye, 7 + 13 * age, T.ac4, 1 - age); S.circle(g, x0, ye, 2, { fill: T.ac4, alpha: 1 - age }); }
           if (pr.absorb) return;                                           /* photon or neutron absorbed */
         }
         const a = (e.r4 < 0.5 ? -1 : 1) * (0.16 + 0.5 * e.r5);
-        let x = x0 + (nEl ? (y - ye) * Math.tan(a) : 0);
+        let x = x0 + (nEl || nBg ? (y - ye) * Math.tan(a) : 0);
         if (nEl >= 2) { const y2 = ye + (YB + 6 - ye) * 0.8; if (y > y2) x = x0 + (y2 - ye) * Math.tan(a) - (y - y2) * Math.tan(a * 0.8); }
-        S.glow(g, x, y, 5.5, nDm ? T.ac4 : nEl >= 2 ? T.tx3 : T.ac2, 0.95);
+        S.glow(g, x, y, 5.5, nDm ? T.ac4 : nBg || nEl >= 2 ? T.tx3 : T.ac2, 0.95);
       });
       /* legend and the exact fractions */
-      const p0 = Math.exp(-mEl - mDm), pSig = mEl * Math.exp(-mEl - mDm), pMul = (1 - Math.exp(-mEl) - mEl * Math.exp(-mEl)) * Math.exp(-mDm), pDm = 1 - Math.exp(-mDm);
-      const leg = [[col, 'passed straight through', 24, 368], [T.ac2, 'scattered once: the signal', 232, 368],
-        [T.ac4, pr.absorb ? 'absorbed by the sample: damage' : 'lost energy to the sample: damage', 24, 386], [T.tx3, 'scattered again: scrambled', 232, 386]];
+      const p0 = Math.exp(-mEl - mDm - mBg), pSig = mEl * p0, pDm = 1 - Math.exp(-mDm), pMul = 1 - p0 - pSig - pDm;
+      const leg = [[col, 'passed straight through', 24, 368], [T.ac2, 'one coherent event', 232, 368],
+        [T.ac4, pr.absorb ? 'absorbed / captured' : 'lost energy: damage', 24, 386], [T.tx3, 'other / multiple scattering', 232, 386]];
       leg.forEach(l => { S.circle(g, l[2] + 4, l[3], 4, { fill: l[0] }); S.text(g, l[1], l[2] + 13, l[3], { size: 11, color: T.tx2 }); });
       let bx = 24; const BW = 386;
-      [[p0, col, 0.55], [pSig, T.ac2, 1], [pMul, T.tx3, 1], [pDm, T.ac4, 1]].forEach(b => { S.rrect(g, bx, 404, BW * b[0], 14, 0, { fill: b[1], alpha: b[2] }); bx += BW * b[0]; });
+      if (pr.el) [[p0, col, 0.55], [pSig, T.ac2, 1], [pMul, T.tx3, 1], [pDm, T.ac4, 1]].forEach(b => { S.rrect(g, bx, 404, BW * b[0], 14, 0, { fill: b[1], alpha: b[2] }); bx += BW * b[0]; });
       S.rrect(g, 24, 404, BW, 14, 2, { color: T.line });
 
       /* ---- the comparison ---- */
@@ -606,16 +609,17 @@ function bitmap(data, n, o) {
         S.rrect(g, xb, y + 21, bw, 69, 2, { fill: T.pane });
         for (let k = 0; k <= 6; k++) S.line(g, xb + bw * k / 6, y + 21, xb + bw * k / 6, y + 90, { color: T.line, width: 1 });
         KEYS.forEach((k, i) => {
-          const q = PR[k], yy = y + 30 + i * 17, on = k === v.pr, len = CX.clamp((Math.log10(val(q)) - lo) / 6, 0.012, 1) * bw;
+          const q = PR[k], yy = y + 30 + i * 17, on = k === v.pr, value = val(q), len = value == null ? 0 : CX.clamp((Math.log10(value) - lo) / 6, 0.012, 1) * bw;
           S.text(g, q.name, xl, yy, { align: 'right', size: 11.5, color: on ? T.tx : T.tx2, bold: on });
-          S.rrect(g, xb, yy - 6, len, 12, 2, { fill: on ? T[q.col] : S.mix(T.pane, T[q.col], 0.5) });
+          if (len) S.rrect(g, xb, yy - 6, len, 12, 2, { fill: on ? T[q.col] : S.mix(T.pane, T[q.col], 0.5) });
           S.text(g, txt(q), xb + len + 6, yy, { size: 11, color: on ? T.tx : T.tx2, bold: on });
         });
         S.text(g, loTxt, xb, y + 98, { size: 11, color: T.tx3 }); S.text(g, hiTxt, xb + bw, y + 98, { size: 11, color: T.tx3, align: 'right' });
       };
       group(4, 'Wavelength: shorter can show finer detail', -3, '1 pm', '1 \u00b5m', q => q.lam, q => fmtLen(q.lam));
-      group(114, 'Distance travelled before it interacts', 2, '100 nm', '10 cm', q => 1 / (1 / q.el + 1 / q.dm), q => fmtLen(Number((1 / (1 / q.el + 1 / q.dm)).toPrecision(1)), 1));
-      group(224, 'Energy left in the sample per useful event', 0, '1 eV', '1 MeV', q => q.per, q => q.perTxt);
+      const distance = q => q.el ? 1 / (1 / q.el + 1 / q.dm + (q.bg ? 1 / q.bg : 0)) : null;
+      group(114, 'Mean distance before an interaction (model)', 2, '100 nm', '10 cm', distance, q => q.el ? fmtLen(distance(q), 2) : 'sample-dependent');
+      group(224, 'Energy per coherent event (see qualifications)', 0, '1 eV', '1 MeV', q => q.per, q => q.perTxt);
       S.text(g, 'Can a lens focus it?', 440, 343, { size: 12, bold: true, color: T.tx });
       KEYS.forEach((k, i) => {
         const q = PR[k], yy = 364 + i * 17, on = k === v.pr;
@@ -624,9 +628,9 @@ function bitmap(data, n, o) {
         S.text(g, q.lens, xb + 17, yy, { size: 11.5, color: on ? T.tx : T.tx2, bold: on });
       });
       const M = 1e6, f = x => x * M < 0.5 ? 'fewer than 1' : x * M < 10 ? String(Number((x * M).toPrecision(1))) : commas(Number((x * M).toPrecision(2)));
-      api.readout('<span class="k">' + pr.name + ' (' + pr.sub + '):</span> ' + pr.say + '<br><span class="k">Of every million sent through ' + fmtLen(t) + ':</span> <b>' +
-        f(p0) + '</b> pass untouched \u00b7 <b>' + f(pSig) + '</b> scatter once and keep their energy \u00b7 <b>' + f(pMul) + '</b> scatter more than once \u00b7 <b>' + f(pDm) + '</b> ' +
-        (pr.absorb ? 'are absorbed' : 'lose energy to the sample') + ' \u00b7 <span class="k">energy left behind per useful event</span> <b>' + pr.perTxt + '</b>');
+      api.readout('<span class="k">' + pr.name + ' (' + pr.sub + '):</span> ' + pr.say + (pr.el ? '<br><span class="k">Model expectations per million through ' + fmtLen(t) + ':</span> <b>' +
+        f(p0) + '</b> untouched \u00b7 <b>' + f(pSig) + '</b> one coherent event only \u00b7 <b>' + f(pMul) + '</b> other / multiple scattering \u00b7 <b>' + f(pDm) + '</b> ' +
+        (pr.absorb ? 'absorbed or captured' : 'lose energy') : ''));
     },
   });
 })();
@@ -667,7 +671,7 @@ function bitmap(data, n, o) {
       S.arrow(g, XA, 172, XB, 172, { color: T.ac2, both: true, width: 1.5 });
       S.text(g, 'one carbon\u2013carbon bond, 154 pm (1.54 \u00c5) = ' + Math.round(154 / lam) + ' electron wavelengths', 440, 186, { align: 'center', size: 12, color: T.ac2, box: true });
       S.arrow(g, XA, 208, XA + 120 * PXPM, 208, { color: T.tx2, both: true, width: 1.5 });
-      S.text(g, 'finest detail in the sharpest cryo-EM map so far, 1.2 \u00c5', XA + 60 * PXPM, 221, { align: 'center', size: 11.5, color: T.tx2, box: true });
+      S.text(g, 'a 2020 apoferritin reconstruction: about 1.2 \u00c5', XA + 60 * PXPM, 221, { align: 'center', size: 11.5, color: T.tx2, box: true });
       g.restore();
       g.strokeStyle = T.line; g.lineWidth = 1; g.strokeRect(0.5, 0.5, 879, SH - 1);
 
@@ -695,9 +699,12 @@ function bitmap(data, n, o) {
 /* 5. The dose dilemma                                                    */
 /* ====================================================================== */
 (function () {
-  const vol = cleaned('apoferritin_overview', 55, 31), n = 64, NN = n * n, CON = 0.10;     /* densest point dims the beam by 10 % */
-  const apix = vol ? vol.apix : 2.1, ph = vol ? unit(vol.project(2)) : new Float32Array(NN);
-  const ideal = new Float32Array(NN); for (let i = 0; i < NN; i++) ideal[i] = 1 - CON * ph[i];
+  const vol = cleaned('apoferritin_overview', 55, 31), n = 64, NN = n * n;
+  const apix = vol ? vol.apix : 2.1, ph = vol ? CXV.toPhase(vol.project(2), 0.1, 0) : new Float32Array(NN);
+  const optics = { kv: 300, defocus: 1.5, cs: 2.7, w: 0.07, bfactor: 0 };
+  const ideal = CXV.expose(ph, n, apix, optics);
+  let CON = 0;
+  for (let i = 0; i < NN; i++) CON = Math.max(CON, Math.abs(ideal[i] - 1));
   const Fr = new Float64Array(NN), Fi = new Float64Array(NN);
   if (vol) { for (let i = 0; i < NN; i++) Fr[i] = ph[i]; CX.fft2(Fr, Fi, n, false); }
   /* critical exposure at spatial frequency k (1/angstrom), 300 kV: Grant & Grigorieff 2015 */
@@ -712,13 +719,15 @@ function bitmap(data, n, o) {
     }
     CX.fft2(re, im, n, true); return re;
   }
-  const out = new Float32Array(NN), DS = CX.linspace(0, 3, 121).map(x => Math.pow(10, x));
-  let ckey = '';
+  const DS = CX.linspace(0, 3, 121).map(x => Math.pow(10, x));
+  const snr = d => CON * apix * Math.sqrt(d);
+  const baseline = CX.map(DS, snr), fine = CX.map(DS, d => snr(d) * kept(d, 0.2));
+  let ckey = '', out = null;
   CX.widget('wp01-dose', {
     title: 'The dose dilemma',
-    caption: 'Left: the projection of one apoferritin molecule as a perfect, noise-free picture. Middle: what a detector records when a given number of ' +
-             'electrons per square \u00e5ngstr\u00f6m has passed through, each pixel counting electrons that arrive at random. Raise the dose until the picture is clean, ' +
-             'then look at where you are on the chart. Tick the box to let the beam also do its damage.',
+    caption: 'Left: a noise-free model of apoferritin as a microscope records it at 1.5 \u00b5m underfocus (see chapter P4). ' +
+             'Middle: the same optics with Poisson electron counts. Raise the dose and compare the outline with the noise-free view. ' +
+             'The damage toggle adds frequency-dependent fading, not chemical destruction or bubbles.',
     width: 880, height: 370,
     controls: [
       { id: 'ld', label: 'Dose', min: 0, max: 3, step: 0.02, value: 1.48, fmt: x => { const d = Math.pow(10, x); return d < 10 ? d.toFixed(1) : String(Math.round(d)); }, unit: 'e\u207b/\u00c5\u00b2' },
@@ -732,34 +741,34 @@ function bitmap(data, n, o) {
       if (key !== ckey) {
         ckey = key;
         const obj = v.dmg ? faded(D) : ph, r = CX.rng(1000 + v.again * 37 + Math.round(v.ld * 50));
-        for (let i = 0; i < NN; i++) out[i] = CX.poisson(r, mean * (1 - CON * obj[i]));
+        out = CXV.expose(obj, n, apix, Object.assign({}, optics, { dose: D, rng: r }));
       }
-      api.image([6, 4, 286, 362], ideal, n, n, { cmap: 'gray', title: 'What is there', xlabel: 'apoferritin, 13 nm across, seen along the beam' });
+      api.image([6, 4, 286, 362], ideal, n, n, { cmap: 'gray', title: 'Noise-free, same microscope', xlabel: 'model phase peak 0.1 rad; 1.5 \u00b5m underfocus' });
       api.image([294, 4, 286, 362], out, n, n, { cmap: 'gray', percentile: 0.004, smooth: false, title: 'What you record at ' + (D < 10 ? D.toFixed(1) : Math.round(D)) + ' e\u207b/\u00c5\u00b2',
         xlabel: 'about ' + (mean < 10 ? mean.toFixed(1) : Math.round(mean)) + ' electrons in each pixel' });
-      const p = api.plot({ rect: [584, 0, 296, 366], xlim: [1, 1000], ylim: [0.1, 12], xlog: true, ylog: true, xlabel: 'dose (e\u207b/\u00c5\u00b2)', ylabel: 'signal \u00f7 noise in one pixel',
+      const p = api.plot({ rect: [584, 0, 296, 366], xlim: [1, 1000], ylim: [0.1, 12], xlog: true, ylog: true, xlabel: 'dose (e\u207b/\u00c5\u00b2)', ylabel: 'reference contrast \u00f7 counting noise',
         title: 'Clean pictures cost electrons', margin: { l: 52, r: 20, b: 44 } });
       p.rect(20, 0.1, 40, 12, { fill: T.ac, alpha: 0.2 });
       p.rect(60, 0.1, 90, 12, { fill: T.ac4, alpha: 0.1 });
       p.rect(150, 0.1, 850, 12, { fill: T.ac4, alpha: 0.24 });
-      S.text(g, 'a real\nexposure', p.X(34.6), p.y1 + 20, { align: 'center', size: 11, color: T.ac });
-      S.text(g, 'sample\ndestroyed', p.X(390), p.y1 + 20, { align: 'center', size: 11, color: T.ac4 });
+      S.text(g, 'example\nexposure', p.X(34.6), p.y1 + 20, { align: 'center', size: 11, color: T.ac });
+      S.text(g, 'sample destroyed\n(schematic)', p.X(390), p.y1 + 20, { align: 'center', size: 11, color: T.ac4 });
       p.hline(1, { color: T.tx3 }); p.ann(1.15, 1, 'signal = noise', { dy: -9, color: T.tx3 });
-      const snr = d => CON * apix * Math.sqrt(d);
-      p.line(DS, CX.map(DS, snr), { color: T.tx, width: 2 });
+      p.line(DS, baseline, { color: T.tx, width: 2 });
       if (v.dmg) {
-        p.line(DS, CX.map(DS, d => snr(d) * kept(d, 0.2)), { color: T.ac4, width: 2 });
-        p.ann(1.25, 0.14, '5 \u00c5 detail: fades as the dose rises', { color: T.ac4 });
-        p.ann(1.25, 0.56, 'whole molecule', { color: T.tx, dy: -4 });
+        p.line(DS, fine, { color: T.ac4, width: 2 });
+        p.ann(1.25, 0.14, '5 \u00c5 fading, same initial contrast', { color: T.ac4 });
+        p.ann(1.25, 0.56, 'no damage', { color: T.tx, dy: -4 });
       }
       S.line(g, p.X(D), p.y0, p.X(D), p.y1 + 40, { color: T.ac2, width: 1.5, cap: 'butt' });
       p.points([D], [snr(D)], { color: T.ac2, size: 5.5 });
-      const zone = D < 20 ? 'below what is normally used: too few electrons to find the molecule reliably' : D <= 60 ? 'the range used for real data: the fine detail is already fading when the exposure ends'
-        : D < 150 ? 'beyond the usual budget: the fine detail has gone, only the outline survives' : 'far too much: gas bubbles form and the molecule falls apart. This picture cannot be taken';
+      const zone = D < 20 ? 'few electrons; recognisability depends on particle size and contrast' : D <= 60 ? 'an illustrative practical exposure range; fine detail is fading'
+        : D < 150 ? 'more counts do not restore detail already damaged' : 'the book places typical bubbling near 150 e\u207b/\u00c5\u00b2; this fading model does not simulate bubbles or molecular breakup';
       api.readout('<span class="k">dose</span> <b>' + (D < 10 ? D.toFixed(1) : Math.round(D)) + ' e\u207b/\u00c5\u00b2</b> \u00b7 <span class="k">electrons per pixel</span> <b>' + (mean < 10 ? mean.toFixed(1) : Math.round(mean)) +
-        '</b> \u00b7 <span class="k">signal \u00f7 noise in the darkest pixel</span> <b>' + snr(D).toFixed(2) + '</b>' +
-        (v.dmg ? ' \u00b7 <span class="k">5 \u00c5 detail still present, averaged over the exposure</span> <b>' + Math.round(kept(D, 0.2) * 100) + ' %</b> (red curve, drawn as if fine detail started out as strong as the whole molecule; in reality it is far weaker)' : '') +
-        '<br><span class="k">where you are:</span> ' + zone + '.<br><span class="k">' + CXV.provenance('apoferritin_overview') + ' \u00b7 the protein is assumed to dim the beam by at most 10 %</span>');
+        '</b> \u00b7 <span class="k">undamaged peak contrast / background counting noise</span> <b>' + snr(D).toFixed(2) + '</b>' +
+        (v.dmg ? ' \u00b7 <span class="k">5 \u00c5 amplitude retained in the summed exposure</span> <b>' + Math.round(kept(D, 0.2) * 100) + ' %</b> (red: a reference feature with the same starting contrast, not measured 5 \u00c5 signal)' : '') +
+        '<br><span class="k">where you are:</span> ' + zone + '.<br><span class="k">' + CXV.provenance('apoferritin_overview') +
+        ' \u00b7 weak-phase model, peak 0.1 rad (chosen teaching input), 300 kV, Cs 2.7 mm, amplitude fraction 0.07, no envelope; ideal counting detector. Image greyscales are auto-scaled. Damage uses Grant &amp; Grigorieff (2015), extrapolated outside its measured frequency range.</span>');
     },
   });
 })();
@@ -911,26 +920,26 @@ function bitmap(data, n, o) {
 /* 7. Where cryo-EM sits among the methods                                */
 /* ====================================================================== */
 (function () {
-  /* x: size of the thing studied (nm); y: finest detail (nm). Typical ranges, not records. */
+  /* x/y box boundaries are illustrative teaching coordinates, not measured capability limits. */
   const M = [
     { id: 'md', name: 'Molecular dynamics simulation', lab: 'MD simulation', x: [1, 60], y: [0.055, 0.092], col: 'tx2', dash: [5, 4], la: ['c', 0, 'c', 0],
-      looks: 'A computer model of every atom, from one protein to an assembly of millions of atoms.', detail: 'every atom, by construction',
-      best: 'Showing how a known structure moves, and testing ideas about how it works.', limit: 'It needs an experimental structure to start from, and it reaches only microseconds to milliseconds.' },
+      looks: 'An atomistic computer model of a molecule or assembly.', detail: 'atoms represented in the model',
+      best: 'Exploring how a proposed structure moves and testing interactions.', limit: 'Needs starting coordinates and an interaction model. Reachable times depend on system size and computing resources.' },
     { id: 'nmr', name: 'NMR spectroscopy', lab: 'NMR', x: [1, 5.5], y: [0.2, 0.62], col: 'tx2', la: ['l', 7, 'b', -12],
-      looks: 'Small proteins tumbling freely in solution, up to a few tens of kilodaltons.', detail: 'atomic models, plus motion',
-      best: 'Flexible molecules and weak, short-lived interactions, in solution and at room temperature.', limit: 'The signals crowd together and broaden as molecules grow, so large complexes are out of reach.' },
+      looks: 'Proteins and other molecules in solution.', detail: 'atomic models and molecular motion',
+      best: 'Studying conformations and interactions in solution.', limit: 'Larger molecules can give broader, more crowded signals. There is no universal molecular-mass cutoff.' },
     { id: 'xray', name: 'X-ray crystallography', lab: 'X-ray crystallography', x: [1.15, 40], y: [0.1, 0.35], col: 'ac5', la: ['l', 8, 't', 13],
-      looks: 'Molecules packed into a crystal, from peptides to ribosomes and viruses.', detail: '1 to 3 \u00c5',
-      best: 'Still the quickest route to an atomic model when the molecule crystallises: small proteins, enzymes with bound drugs.', limit: 'No crystal, no structure. Large, flexible or membrane-embedded assemblies often refuse to crystallise.' },
+      looks: 'Molecules arranged in a crystal.', detail: 'atomic models when diffraction permits',
+      best: 'Determining structures from ordered crystals, including ligand-bound complexes.', limit: 'Requires a suitable crystal. Disorder and limited diffraction can obscure structural detail.' },
     { id: 'spa', name: 'Single-particle cryo-EM', lab: 'Single-particle cryo-EM', x: [4.5, 300], y: [0.12, 1], col: 'ac', la: ['r', -8, 'b', -15],
-      looks: 'Purified proteins and complexes, from about 50 kDa up to whole viruses, frozen in a thin film of ice.', detail: '2 to 4 \u00c5 routinely, 1.2 \u00c5 at best',
-      best: 'Large, flexible or membrane-embedded machines that will not crystallise. Several shapes of one molecule can be sorted out of a single sample.', limit: 'The molecule must be purified and many thousands of copies averaged. Very small proteins give too little signal.' },
+      looks: 'Many copies of a protein or complex frozen in thin ice.', detail: 'apoferritin: 1.22 \u00c5 in 2020 (Nakane et al.)',
+      best: 'Studying complexes without crystallising them; separating sufficiently distinct conformations.', limit: 'Needs many alignable particle images. Size, flexibility, orientation coverage and image quality all matter.' },
     { id: 'et', name: 'Cryo-electron tomography', lab: 'Cryo-electron tomography', x: [30, 10000], y: [0.35, 5], col: 'ac', la: ['r', -10, 'b', -16], light: true,
-      looks: 'Unique objects: viruses, organelles, slices of frozen cells 100 to 300 nm thick.', detail: '2 to 5 nm; below 1 nm after averaging repeated copies',
-      best: 'Seeing molecules at work in their natural surroundings, inside the cell.', limit: 'All views share one dose, so the pictures are very noisy, and the sample cannot be tilted all the way round.' },
+      looks: 'Viruses, organelles and sufficiently thin regions of frozen cells.', detail: 'depends on the specimen and data; averaging repeated copies can improve it',
+      best: 'Locating molecules in their cellular surroundings.', limit: 'All views share one dose. Thickness, noise and incomplete tilt coverage constrain the reconstruction.' },
     { id: 'lm', name: 'Light microscopy', lab: 'Light microscopy', x: [200, 100000], y: [20, 300], col: 'ac3', la: ['c', 0, 'c', 0],
-      looks: 'Living cells and tissues.', detail: 'about 250 nm; about 20 nm with super-resolution',
-      best: 'Following labelled molecules over time in a living cell. Light does little harm.', limit: 'The wavelength. You see where a tagged protein is, not what it looks like.' },
+      looks: 'Cells, tissues and fluorescent labels.', detail: '240 nm for 550 nm light at NA 1.4; localisation methods can go finer',
+      best: 'Following labelled molecules over time in living cells.', limit: 'Diffraction limits conventional imaging. Fluorescent localisation is not a direct image of the labelled molecule; illumination can also cause damage.' },
   ];
   const byId = {}; M.forEach(m => { byId[m.id] = m; });
   let sel = 'spa', hov = null, lastM = 'spa', plot = null;
@@ -946,8 +955,8 @@ function bitmap(data, n, o) {
   }
   CX.widget('wp01-continuum', {
     title: 'The structural biology continuum', hint: 'hover or click a method',
-    caption: 'Each box is one method: how large a thing it studies (left to right) and how fine a detail it shows (bottom to top). ' +
-             'No single method covers the chart. Point at a box, or pick a method from the list, to see what it is best at.',
+    caption: 'An illustrative map of specimen size and structural detail, following Jensen\u2019s introduction. Box edges are chosen teaching coordinates, not performance limits. ' +
+             'Atomic models from NMR or simulation are not microscope resolution measurements. Pick a method to compare its uses and limitations.',
     width: 880, height: 440,
     controls: [
       { id: 'm', type: 'select', label: 'Method', value: 'spa', options: [['xray', 'X-ray crystallography'], ['nmr', 'NMR spectroscopy'], ['spa', 'Single-particle cryo-EM'], ['et', 'Cryo-electron tomography'], ['lm', 'Light microscopy'], ['md', 'Molecular dynamics simulation']] },
@@ -986,9 +995,10 @@ function bitmap(data, n, o) {
       S.rrect(g, cx, 10, cw, 420, 8, { fill: T.pane, color: c, width: 1.4 });
       let y = wrapText(g, show.name, cx + 14, 24, cw - 28, { size: 14, bold: true, color: T.tx });
       const block = (lbl, txt) => { S.text(g, lbl, cx + 14, y + 12, { size: 11, bold: true, color: c, baseline: 'top' }); y = wrapText(g, txt, cx + 14, y + 29, cw - 28, { size: 12, color: T.tx2 }); };
-      block('LOOKS AT', show.looks); block('FINEST DETAIL', show.detail); block('BEST AT', show.best); block('ITS LIMIT', show.limit);
-      api.readout('<span class="k">' + show.name + ':</span> things <b>' + fmtLen(show.x[0], 1) + '</b> to <b>' + fmtLen(show.x[1], 1) + '</b> across \u00b7 <span class="k">detail</span> ' + show.detail +
-        '<br>The boxes show typical ranges, not records. Together the methods cover every scale from atoms to cells: structural biologists combine them.');
+      block('LOOKS AT', show.looks); block('DETAIL / EXAMPLE', show.detail); block('USEFUL FOR', show.best); block('LIMITATIONS', show.limit);
+      api.readout('<span class="k">' + show.name + ':</span> illustrative plotted size interval <b>' + fmtLen(show.x[0], 1) + '</b> to <b>' + fmtLen(show.x[1], 1) + '</b> \u00b7 <span class="k">detail / example</span> ' + show.detail +
+        (show.id === 'spa' ? ' (<a href="#atomic-papers">verified 2020 paper</a>)' : '') +
+        '<br>Neither the boxes nor the example object markers define universal limits. Structural biologists combine complementary methods.');
     },
   });
 })();
@@ -998,27 +1008,28 @@ function bitmap(data, n, o) {
 /* ====================================================================== */
 (function () {
   const EV = [
-    { y: 1924, lab: 'matter waves', lv: 0, title: 'Particles are also waves', who: 'Louis de Broglie, Paris',
+    { y: 1924, lab: 'matter waves', lv: 0, title: 'Particles are also waves', who: 'Louis de Broglie',
       text: 'In his doctoral thesis de Broglie proposes that every moving particle has a wavelength, set by its momentum. Three years later Davisson and Germer, and separately G. P. Thomson, watch electrons diffract from crystals and thin metal foils. The wave is real.' },
-    { y: 1926, lab: 'magnetic lens', lv: 1, title: 'A coil is a lens', who: 'Hans Busch, Jena',
+    { y: 1926, lab: 'magnetic lens', lv: 1, title: 'A coil is a lens', who: 'Hans Busch',
       text: 'Busch shows that the field of a round coil focuses a beam of electrons in the way a glass lens focuses light. A wave with a tiny wavelength, and a lens to focus it: everything a microscope needs.' },
     { y: 1931, lab: 'first electron microscope', lv: 2, title: 'The first electron microscope', who: 'Max Knoll and Ernst Ruska, Berlin',
-      text: 'Built in Knoll\u2019s group at the Technical University of Berlin. Within a few years it shows finer detail than any light microscope. The first samples burn in the beam, a warning of the problem that will take fifty years to solve. Ruska receives the Nobel Prize in 1986.' },
+      text: 'Built in Knoll\u2019s group at the Technical University of Berlin. Within a few years it shows finer detail than a light microscope. Early specimens burn in the beam: radiation damage remains a central problem today. Ruska receives the Nobel Prize in Physics in 1986.' },
     { y: 1968, lab: '3-D from 2-D', lv: 0, title: 'Three dimensions from flat pictures', who: 'David DeRosier and Aaron Klug, Cambridge',
       text: 'They compute the 3-D structure of the tail of bacteriophage T4 from an electron micrograph. The tail is a helix, so one picture already shows the same unit from many directions. In the same years Hart and Hoppe start tilting the sample instead: the birth of tomography.' },
     { y: 1975, lab: '7 \u00c5, no stain', lv: 1, title: 'An unstained protein at 7 \u00c5', who: 'Richard Henderson and Nigel Unwin, Cambridge',
       text: 'Flat crystals of the membrane protein bacteriorhodopsin are photographed with a very low dose, and the crystal lattice is used to average thousands of molecules. Seven rods cross the membrane: \u03b1-helices, seen directly. In the same year Joachim Frank starts on the harder case of molecules that are not in a crystal.' },
-    { y: 1981, lab: 'vitreous ice', lv: 2, title: 'Water frozen into glass', who: 'Jacques Dubochet and Alasdair McDowall, Heidelberg',
-      text: 'A thin film of water plunged into liquid ethane cools too fast to crystallise. It becomes vitreous ice, a solid with the disorder of a liquid, which survives the vacuum and holds molecules as they were in solution. This is the \u201ccryo\u201d in cryo-EM.' },
+    { y: 1981, lab: 'vitreous ice', lv: 2, title: 'Water frozen into glass', who: 'Jacques Dubochet and Alasdair McDowall, EMBL Heidelberg',
+      text: 'Their paper reports vitrification of pure water. Rapid cooling avoids crystalline ice. The later development of plunge-freezing biological suspensions makes it possible to hold molecules in a thin, hydrated glass that survives the microscope vacuum.' },
     { y: 1990, lab: '3.5 \u00c5', lv: 0, title: 'An atomic model from electrons', who: 'Richard Henderson and colleagues',
-      text: 'Fifteen years of colder stages, better pictures and better computing bring bacteriorhodopsin to 3.5 \u00c5, enough to trace the protein chain. In principle the electron microscope can now do what X-ray crystallography does. In practice it works only for the few proteins that form flat crystals.' },
-    { y: 2012, lab: 'direct detectors', lv: 1, right: true, title: 'Detectors that count electrons', who: 'Several laboratories and companies, about 2012',
-      text: 'Direct electron detectors register each electron where it lands and film the exposure as a movie, so the blur from a moving sample can be undone. In 2013 the ion channel TRPV1 is solved at 3.4 \u00c5 without crystals. The \u201cresolution revolution\u201d has begun.' },
+      text: 'Bacteriorhodopsin reaches 3.5 \u00c5 parallel to the membrane plane, with poorer resolution perpendicular to it. Henderson and colleagues build an atomic model from electron images and diffraction of two-dimensional crystals. This is not yet a general method for isolated molecules.' },
+    { y: 2013, lab: 'direct detectors', lv: 1, right: true, title: 'Counting electrons and correcting motion', who: 'Li and colleagues; Liao, Cao, Julius and Cheng',
+      text: 'Li and colleagues demonstrate electron counting and beam-induced motion correction. Liao and colleagues determine the ion channel TRPV1 at 3.4 \u00c5 without crystals. These papers illustrate the advance in cameras and image processing, not a single invention date for direct detectors.' },
     { y: 2017, lab: 'Nobel Prize', lv: 2, right: true, title: 'Nobel Prize in Chemistry', who: 'Jacques Dubochet, Joachim Frank and Richard Henderson',
       text: 'Awarded for developing cryo-electron microscopy for the high-resolution structure determination of biomolecules in solution: the ice (Dubochet), the image processing for single particles (Frank) and the proof that atomic detail can be reached (Henderson).' },
     { y: 2020, lab: '1.2 \u00c5: atoms', lv: 0, right: true, title: 'Individual atoms', who: 'Two groups, in Cambridge and in G\u00f6ttingen',
-      text: 'With new electron sources, energy filters and detectors, the test protein apoferritin reaches 1.2 \u00c5. Separate atoms show up in the map, and even some of the hydrogens.' },
+      text: 'Nakane and colleagues report apoferritin at 1.22 \u00c5; Yip and colleagues report 1.25 \u00c5. Individual atoms are resolved and hydrogen density is detected. These are specific 2020 results, not a claim about the current resolution record.' },
   ];
+  const refs = ['book-history', 'book-history', 'book-history', 'history-papers', 'history-papers', 'history-ice', 'history-papers', 'history-detectors', 'history-nobel', 'atomic-papers'];
   const AY = 112, XY = y => 50 + (y - 1920) * 7.45, LV = [28, 50, 72];
   let sel = 0, hov = -1, lastPrev = 0, lastNext = 0;
   function icon(g, k, cx, cy, T) {
@@ -1088,14 +1099,14 @@ function bitmap(data, n, o) {
         S.line(g, XY(y), AY, XY(y), AY + (y % 20 ? 4 : 7), { color: T.tx3, width: 1.2 });
         if (y % 20 === 0) S.text(g, String(y), XY(y), AY + 17, { align: 'center', size: 11, color: T.tx3 });
       }
-      [[1934, 1966, 'only dried, stained or sliced samples'], [1992, 2010, 'film and slow cameras: fuzzy \u201cblobs\u201d']].forEach(q => {
+      [[1934, 1966, 'sample preparation develops'], [1992, 2010, 'imaging and computation improve']].forEach(q => {
         S.line(g, XY(q[0]), AY + 32, XY(q[1]), AY + 32, { color: T.tx3, width: 1, dash: [3, 4] });
         S.text(g, q[2], (XY(q[0]) + XY(q[1])) / 2, AY + 44, { align: 'center', size: 11, color: T.tx3 });
       });
       EV.forEach((e, i) => {
         const x = XY(e.y), on = i === sel, hv = i === hov, c = on ? T.ac2 : hv ? T.tx : T.tx2, ly = LV[e.lv];
         S.line(g, x, AY - 7, x, ly + 9, { color: c, width: 1, alpha: on ? 1 : 0.55 });
-        S.text(g, e.y + (e.y === 2012 ? '\u201313' : '') + ' \u00b7 ' + e.lab, x + (e.right ? 4 : -4), ly, { align: e.right ? 'right' : 'left', size: 11.5, bold: on, color: c });
+        S.text(g, e.y + ' \u00b7 ' + e.lab, x + (e.right ? 4 : -4), ly, { align: e.right ? 'right' : 'left', size: 11.5, bold: on, color: c });
         if (on) S.glow(g, x, AY, 15, T.ac2, 0.7);
         S.circle(g, x, AY, on ? 7 : 5.5, { fill: on ? T.ac2 : T.bg, color: c, width: 2 });
       });
@@ -1104,11 +1115,12 @@ function bitmap(data, n, o) {
       S.rrect(g, 16, 172, 848, 208, 8, { fill: T.pane, color: T.line });
       S.rrect(g, 28, 184, 150, 184, 6, { fill: T.bg, color: T.line });
       icon(g, sel, 103, 276, T);
-      S.text(g, String(e.y) + (e.y === 2012 ? '\u201313' : ''), 198, 204, { size: 22, bold: true, color: T.ac2 });
-      S.text(g, e.title, 198 + (e.y === 2012 ? 104 : 66), 205, { size: 15.5, bold: true, color: T.tx });
+      S.text(g, String(e.y), 198, 204, { size: 22, bold: true, color: T.ac2 });
+      S.text(g, e.title, 264, 205, { size: 15.5, bold: true, color: T.tx });
       S.text(g, e.who, 198, 230, { size: 12, color: T.tx3 });
       wrapText(g, e.text, 198, 248, 644, { size: 13, color: T.tx2 });
       S.text(g, (sel + 1) + ' of ' + EV.length, 850, 366, { align: 'right', size: 11, color: T.tx3 });
+      api.readout('Source for this event: <a href="#' + refs[sel] + '">' + (sel < 3 ? 'Plitzko &amp; Bollschweiler, section 1.2' : 'verified sources below') + '</a>.');
     },
   });
 })();

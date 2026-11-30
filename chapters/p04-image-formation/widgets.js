@@ -65,7 +65,8 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       api.readout('<span class="k">on average an electron scatters every</span> <b>218 nm</b> <span class="k">of ice (elastic every ' + LEL + ' nm, inelastic every ' + LIN +
         ' nm)</span> \u00b7 <span class="k">scattering events in this sample, on average</span> <b>' + (t / 218).toFixed(2) + '</b>' +
         (t > 300 ? '<br>Beyond about 300 nm most electrons have lost energy, and many have scattered more than once: the image degrades quickly.' :
-          t <= 60 ? '<br>A thin single-particle film: four electrons in five pass untouched, and the image is formed by the few that scatter elastically.' : ''));
+          t <= 60 ? '<br>A thin film: ' + (100 * f[0]).toFixed(0) + ' % pass without scattering in this independent-Poisson model.' : '') +
+        '<br><span class="k">Illustrative ice mean free paths; derivation and assumptions: in-depth chapter 4.</span>');
     },
   });
 })();
@@ -109,7 +110,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       S.line(g, X0, 340, X1, 340, { color: T.ac2, width: 2.5 });
       S.text(g, 'electrons counted by the detector: the same everywhere', (X0 + X1) / 2, 356, { size: 11.5, color: T.ac2, align: 'center' });
       api.readout('<span class="k">shown</span> <b>' + v.ph + '\u00b0</b> = ' + (v.ph / 360).toFixed(2) + ' of a wavelength, or <b>' + (v.ph / 360 * LAM * 100).toFixed(2) +
-        ' pm</b> at 300 kV \u00b7 <span class="k">real life:</span> the wall of an apoferritin molecule shifts the wave by about <b>5\u00b0</b>, a ribosome by up to 35\u00b0');
+        ' pm</b> at 300 kV \u00b7 <span class="k">calculated example:</span> 5 nm of protein replacing ice, with a 3.4 V potential difference, gives <b>6.4\u00b0</b>; not a calibrated measurement from the density map.');
     },
   });
 })();
@@ -409,7 +410,11 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
     for (let i = 0; i < NN; i++) Nre[i] = CX.gaussian(r);
     CX.fft2(Nre, Nim, N, false); noiseSeed = seed;
   }
-  let key = '', img = null, ps = null;
+  let key = '', img = null, ps = null, imgRange = null, psRange = null;
+  function displayRange(data, fraction) {
+    const sorted = Float64Array.from(data).sort();
+    return [sorted[Math.floor(sorted.length * fraction)], sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * (1 - fraction)))]];
+  }
   function compute(v) {
     const re = new Float64Array(NN), im = new Float64Array(NN), dfA = v.df * 1e4, asA = v.as * 1e4, sig = 1 / Math.sqrt(v.dose * APIX * APIX), pp = v.pp ? Math.PI / 2 : 0;
     ps = new Float64Array(NN);
@@ -429,6 +434,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0; for (let d = -2; d <= 2; d++) s += ps[y * N + Math.min(N - 1, Math.max(0, x + d))]; tmp[y * N + x] = s; }
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0; for (let d = -2; d <= 2; d++) s += tmp[Math.min(N - 1, Math.max(0, y + d)) * N + x]; ps[y * N + x] = Math.log(s); }
     CX.fft2(re, im, N, true); img = re;
+    imgRange = displayRange(img, 0.004); psRange = displayRange(ps, 0.01);
   }
   const KS = CX.linspace(0.001, KNY, 400);
 
@@ -451,8 +457,8 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       if (noiseSeed !== v.again) { newNoise(v.again); key = ''; }
       const k2 = [v.df, v.dose, v.as, v.pp].join('|');
       if (k2 !== key) { compute(v); key = k2; }
-      api.image([4, 0, 292, 326], img, N, N, { cmap: 'gray', percentile: 0.004, title: 'What the detector records', xlabel: (N * APIX / 10).toFixed(0) + ' nm across' });
-      api.image([298, 0, 292, 326], ps, N, N, { cmap: 'gray', percentile: 0.01, title: 'Power spectrum', xlabel: 'edge = ' + (2 * APIX).toFixed(1) + ' \u00c5 detail' });
+      api.image([4, 0, 292, 326], img, N, N, { cmap: 'gray', vmin: imgRange[0], vmax: imgRange[1], title: 'What the detector records', xlabel: (N * APIX / 10).toFixed(0) + ' nm across' });
+      api.image([298, 0, 292, 326], ps, N, N, { cmap: 'gray', vmin: psRange[0], vmax: psRange[1], title: 'Power spectrum', xlabel: 'edge = ' + (2 * APIX).toFixed(1) + ' \u00c5 detail' });
       const dfA = v.df * 1e4, pp = v.pp ? Math.PI / 2 : 0;
       const p = api.plot({ rect: [592, 0, 288, 326], xlim: [0, KNY], ylim: [-1.1, 1.1], xticks: [0.05, 0.1, 0.15, 0.2], xfmt: k => (1 / k).toFixed(0) + ' \u00c5', yticks: [-1, 0, 1],
         title: 'Contrast transfer function', xlabel: 'size of detail', margin: { l: 34, r: 8, t: 26, b: 44 } });
@@ -474,6 +480,9 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
 (function () {
   const KM = 0.6, KS = CX.linspace(0.002, KM, 1100), NC = 26;
   const r = CX.rng(64), JIT = []; for (let i = 0; i < NC; i++) JIT.push(CX.gaussian(r));
+  const curves = Array.from({ length: NC }, () => new Float64Array(KS.length));
+  const upper = new Float64Array(KS.length), lower = new Float64Array(KS.length), average = new Float64Array(KS.length);
+  let cachedDf = NaN, cachedFs = NaN;
   CX.widget('wp04-envelope', {
     title: 'Why fine detail fades', animate: true,
     caption: 'Thin lines: the CTF seen by individual electrons, each focused at a slightly different height because its energy is slightly different. ' +
@@ -485,21 +494,28 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
     ],
     draw(g, v, api) {
       const T = CX.theme(), dfA = v.df * 1e4, hot = Math.floor(v.t * 3) % NC;
+      if (v.df !== cachedDf || v.fs !== cachedFs) {
+        for (let j = 0; j < KS.length; j++) {
+          const k = KS[j], env = Math.exp(-0.5 * Math.pow(Math.PI * LAM * v.fs * k * k, 2));
+          upper[j] = env; lower[j] = -env; average[j] = -Math.sin(chi(k, dfA)) * env;
+          for (let i = 0; i < NC; i++) curves[i][j] = -Math.sin(chi(k, dfA + JIT[i] * v.fs));
+        }
+        cachedDf = v.df; cachedFs = v.fs;
+      }
       const p = api.plot({ rect: [0, 0, 880, 380], xlim: [0, KM], ylim: [-1.15, 1.15], xticks: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6], xfmt: k => (1 / k).toFixed(k > 0.25 ? 1 : 0) + ' \u00c5',
         yticks: [-1, 0, 1], xlabel: 'size of detail (coarse on the left, fine on the right)', ylabel: 'contrast transferred', margin: { l: 56, r: 16, t: 12, b: 46 } });
       p.hline(0, { color: T.tx3, dash: null });
-      for (let i = 0; i < NC; i++) if (i !== hot) p.line(KS, CX.map(KS, k => -Math.sin(chi(k, dfA + JIT[i] * v.fs))), { color: T.ac, width: 1, alpha: 0.22 });
-      p.line(KS, CX.map(KS, k => -Math.sin(chi(k, dfA + JIT[hot] * v.fs))), { color: T.ac2, width: 1.3, alpha: 0.9 });
-      const env = k => Math.exp(-0.5 * Math.pow(Math.PI * LAM * v.fs * k * k, 2));
-      p.line(KS, CX.map(KS, env), { color: T.tx2, width: 1.3, dash: [5, 4], label: 'envelope' });
-      p.line(KS, CX.map(KS, k => -env(k)), { color: T.tx2, width: 1.3, dash: [5, 4] });
-      p.line(KS, CX.map(KS, k => -Math.sin(chi(k, dfA)) * env(k)), { color: T.ac3, width: 2.6, label: 'recorded: the average over all electrons' });
+      for (let i = 0; i < NC; i++) if (i !== hot) p.line(KS, curves[i], { color: T.ac, width: 1, alpha: 0.22 });
+      p.line(KS, curves[hot], { color: T.ac2, width: 1.3, alpha: 0.9 });
+      p.line(KS, upper, { color: T.tx2, width: 1.3, dash: [5, 4], label: 'envelope' });
+      p.line(KS, lower, { color: T.tx2, width: 1.3, dash: [5, 4] });
+      p.line(KS, average, { color: T.ac3, width: 2.6, label: 'recorded: the average over all electrons' });
       p.line([0, 0], [0, 0], { color: T.ac2, width: 1.3, label: 'one electron' });
       p.legend({ loc: 'tr', alpha: 1 });
       const lim = v.fs > 0 ? Math.sqrt(Math.PI * LAM * v.fs / 2) : 0;
       api.readout('<span class="k">focus spread</span> <b>' + v.fs + ' \u00c5</b> \u00b7 <span class="k">detail finer than about</span> <b>' + (v.fs > 0 ? lim.toFixed(2) + ' \u00c5' : '\u2014') +
-        '</b> <span class="k">is lost (envelope below 14 %)</span><br>A field emission gun at 300 kV gives a focus spread of roughly 30 to 60 \u00c5; a tungsten filament several times more. ' +
-        'This is the practical meaning of temporal coherence.');
+        '</b> <span class="k">is attenuated below 14 %</span><br>Focus spread is the standard deviation here, not an energy FWHM. ' +
+        'For example, a 0.7 eV energy FWHM with Cc = 2.7 mm at 300 kV gives about 27 \u00c5 rms focus spread (Cc \u00d7 \u0394E / E, then divide by 2.355). Other instabilities add to it.');
     },
   });
 })();

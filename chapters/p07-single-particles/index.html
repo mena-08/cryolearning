@@ -29,11 +29,11 @@
 <article class="chapter" id="p07">
   <div class="chapnum">Visual primer &middot; P7</div>
   <h1>Single particles: 3-D from many copies</h1>
-  <p class="standfirst">A purified protein sample holds millions of copies of the same molecule.
-  Frozen in a thin film of ice, each copy lies in its own random orientation, and each gives the
-  microscope one faint, noisy shadow before the beam destroys it. This chapter shows how a computer
-  lines those shadows up, sorts them, works out the direction each was seen from, and combines them
-  into a three-dimensional map sharp enough to build atoms into.</p>
+  <p class="standfirst">A purified protein sample holds many copies of the same molecule.
+  Frozen in a thin film of ice, the copies can present different views to the microscope, each a
+  faint, noisy projection recorded with a limited electron dose. This chapter shows how a computer
+  lines those views up, sorts them, works out the direction each was seen from, and combines them
+  into a three-dimensional map that may be sharp enough to build an atomic model into.</p>
 
   <div class="goals">
     <span class="lbl">After this chapter you can</span>
@@ -43,7 +43,7 @@
       <li>describe how a 3-D map is refined from 2-D images whose viewing directions nobody recorded;</li>
       <li>read a Fourier shell correlation curve and say what the resolution number does and does not promise;</li>
       <li>recognise three classic failures: model bias, preferred orientation and mixed states;</li>
-      <li>say what a map shows at 20, 8, 4.5 and 3.5&nbsp;&Aring;.</li>
+      <li>recognise the features that may become visible near 20, 8, 4.5 and 3.5&nbsp;&Aring;, and why these are guides rather than guarantees.</li>
     </ul>
   </div>
 
@@ -62,34 +62,45 @@
   have one object and tilt it to see it from many sides. Single-particle analysis turns that
   round. You have a great many identical objects, and you let chance do the tilting.</p>
 
-  <p>In solution a protein tumbles freely. Spread the solution into a film of water a few tens of
-  nanometres thick, plunge it into liquid ethane, and every molecule is caught in whatever
-  orientation it had at that instant. One picture of the film then contains hundreds of views of
-  the same molecule, each from a different direction. Each view is a <strong>projection</strong>:
-  the electrons pass through the molecule from top to bottom, so everything along their path is
-  added up into a flat image, like a shadow or a medical X-ray.</p>
+  <p>In solution a protein tumbles freely. Spread the solution into a thin film of water,
+  plunge it into liquid ethane, and the molecules are trapped in the ice. Ideally they present
+  a wide range of orientations; adsorption to a surface can spoil that ideal (section&nbsp;7).
+  Each view is a <strong>projection</strong>: in the thin-specimen approximation the potential
+  along the electron path is added into a flat image, like a shadow or a medical X-ray.</p>
 
-  <p>The difficulty is the dose. A protein is wrecked by about as many electrons as it takes to
-  form one modest picture (<a href="../p05-samples-and-dose/index.html">chapter&nbsp;P5</a>), so
-  each copy can be photographed only once, with about 40 electrons per square &aring;ngstr&ouml;m.
-  At that dose the counting noise, the randomness in where the electrons happen to land, is at
-  least as large as the faint change that the protein makes to the picture. Below is what such a
-  picture looks like for TRPV1, the ion channel that senses heat and chilli peppers.</p>
+  <p>The difficulty is radiation damage (<a href="../p05-samples-and-dose/index.html">chapter&nbsp;P5</a>).
+  A useful exposure must finish before too much structural information is lost. The example here
+  starts at 40 electrons per square &aring;ngstr&ouml;m, the illustrative movie dose used in
+  <a href="../ch15-spa-pipeline/index.html">chapter&nbsp;15</a>, not a universal damage threshold.
+  In a 1&nbsp;&Aring; pixel that is 40 electrons on average: the relative counting noise is
+  1/&radic;40, about 16%. The particles use TRPV1 density; this channel responds to heat and
+  capsaicin, the pungent ingredient in chilli peppers
+  (<a href="https://doi.org/10.1038/39807">Caterina et al., 1997</a>).</p>
 
   <div id="wp07-micrograph"></div>
 
-  <p>Notice what the defocus slider does. In focus, a protein is almost invisible, however large
-  the dose. Moving the lens away from focus turns the protein's effect on the electron wave into
-  a visible dark smudge, at the price of scrambling the finest detail in a way that has to be
-  undone later (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>). Every
-  single-particle picture is taken a micrometre or two out of focus, simply so that the particles
-  can be found.</p>
+  <p>Notice what the defocus slider does. Near focus, a weak phase object has little contrast.
+  Moving the lens away from focus turns its effect on the electron wave into visible contrast,
+  while altering different spatial frequencies differently
+  (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>).
+  The needed defocus depends on the specimen and imaging method, not a universal rule that every
+  image is taken a micrometre or two out of focus. For comparison, the deposited TRPV1 data used
+  here were collected at 1.0–2.4&nbsp;µm underfocus, 300&nbsp;kV and 45&nbsp;e⁻/Å²
+  (<a href="https://www.ebi.ac.uk/emdb/EMD-65644">EMD-65644</a>).</p>
+
+  <p>The micrograph is a teaching model, not a reproduction of that experiment. Its chosen
+  240&nbsp;kDa mass scale describes the visible protein density, not the full fusion construct;
+  the chosen ice thickness is 40&nbsp;nm. The readout states the other assumptions.
+  The field is 256 pixels × 3.27&nbsp;Å = 83.7&nbsp;nm across. Its ten distinct viewing
+  directions are given random in-plane rotations; the later FSC experiment samples continuous
+  orientations in three dimensions. Doses, noise levels and particle counts in the other
+  demonstrations are simulation inputs, not reported experimental measurements.</p>
 
   <p>Finding them is the first computing step, called <strong>particle picking</strong>. A program
   scans each picture for things of the right size and shape, by comparing with a template or with
   a trained neural network, and cuts out a small square around each one. A data set is
-  typically thousands of pictures and anything from tens of thousands to a few million of these
-  squares.</p>
+  often thousands of pictures and tens of thousands to millions of these squares (Jensen's
+  single-particle and data-collection lectures; see also the example workflow in chapter&nbsp;15).</p>
 
   <div class="bigidea">
     <span class="lbl">The one idea to keep</span>
@@ -100,15 +111,16 @@
 
   <div class="callout practice">
     <span class="lbl">Before the ice: a first look in stain</span>
-    <p>Most projects start with a quicker experiment. A drop of sample is dried onto a carbon
-    film in a solution of a heavy-metal salt such as uranyl formate. The stain forms a dense cast
-    around each molecule, which shows up as a bright shape on a dark ground with far more
-    contrast than in ice. In a few minutes, at room temperature, <strong>negative stain</strong>
-    tells you whether the particles are intact, alike, well separated and at a sensible
-    concentration. It cannot give fine detail, because you are looking at the cast and not the
-    protein, and drying can flatten the molecule: maps from stain stop at roughly 15 to
-    20&nbsp;&Aring;. A sample that looks good in stain then goes into ice, usually at something
-    like a hundred times the concentration, because nothing dries down to concentrate it.</p>
+    <p>A useful first experiment is <strong>negative stain</strong>. A drop of sample is dried
+    onto a carbon film in a heavy-metal salt such as uranyl formate. The stain surrounds the
+    molecules, giving much more contrast than ice. It quickly reveals aggregation, broken
+    particles and sample heterogeneity. Drying can flatten the particles, and conventional
+    staining generally limits maps to about 20&nbsp;&Aring;
+    (<a href="https://doi.org/10.1251/bpo70">Ohi et al., 2004</a>).
+    Preparing frozen-hydrated grids usually needs a higher concentration. Gonen's chapter&nbsp;5
+    suggests starting around 5–10 times the concentration of a well-dispersed stain sample;
+    Jensen's sample-preparation lecture gives about a hundredfold. These are sample-dependent
+    starting points, not a conversion rule.</p>
   </div>
 
   <h2 id="p07-s2">2. Averaging beats noise</h2>
@@ -122,11 +134,13 @@
 
   <div id="wp07-average"></div>
 
-  <p>The rule you just watched is the <strong>square-root law</strong>. Averaging \(N\) images
-  improves the signal-to-noise ratio by a factor \(\sqrt{N}\): four images double it, a hundred
-  improve it tenfold, ten thousand a hundredfold. This is why single-particle analysis works at
-  all, and also why it is greedy. The first hundred particles buy as much as the next ten
-  thousand.</p>
+  <p>The rule you just watched is the <strong>square-root law</strong>. With independent noise,
+  averaging \(N\) aligned images leaves the signal unchanged and divides the noise variance by
+  \(N\), so its standard deviation falls by \(\sqrt{N}\). Here signal-to-noise means an
+  <em>amplitude</em> ratio: four images double it, a hundred improve it tenfold, ten thousand
+  a hundredfold. A power signal-to-noise ratio instead grows as \(N\)
+  (<a href="../ch09-resolution-and-validation/index.html">chapter&nbsp;9</a>).
+  Each further tenfold amplitude gain requires a hundredfold increase in particle count.</p>
 
   <p>It is tempting to ask why you could not simply use a hundred times more electrons on one
   molecule. Because that molecule would be destroyed long before the picture was finished.
@@ -166,9 +180,9 @@
   above every other. With severe noise the true pose scores hardly more than the best of the
   many chance matches that the noise throws up, and now and then a wrong pose wins: press
   &ldquo;New particle&rdquo; a few times at the severe setting and you will catch the computer
-  being fooled. Every such mistake blurs the average. To keep detail of 3&nbsp;&Aring; alive,
-  particles have to be placed to within about 1&nbsp;&Aring; and turned to within about a
-  degree.</p>
+  being fooled. Every such mistake blurs the average. Jensen's interpretation lecture gives
+  rough near-atomic-resolution targets of better than about 1&nbsp;&Aring; translational
+  precision and about a degree rotational precision; the angular tolerance depends on particle size.</p>
 
   <div class="callout insight">
     <span class="lbl">Why small proteins are hard</span>
@@ -284,20 +298,24 @@
   particle was seen from, and that is exactly what is unknown. The way out is a loop called
   <strong>projection matching</strong>.</p>
   <ol>
-    <li>Start with any rough 3-D model, even a featureless blob.</li>
+    <li>Start with a rough, low-resolution 3-D model.</li>
     <li>Compute what the model would look like from every direction: hundreds or thousands of
     reference projections.</li>
     <li>Compare each particle image with all of them, and give it the direction of the one it
     matches best.</li>
     <li>Build a new 3-D map from the particles, using those directions.</li>
-    <li>The new map is a little better than the model you started with. Use it as the model and
-    go round again.</li>
+    <li>Use the new map as the model and go round again. It may improve, or settle into an
+    incorrect self-consistent answer: convergence alone does not validate it.</li>
   </ol>
 
-  <p>It sounds as if it should not work: the first model is wrong, so the first directions are
-  wrong too. Watch it work anyway. So that the whole thing fits on the screen, the demonstration
-  is one dimension down: the object is a flat picture and its projections are curves. Nothing
-  else has been simplified. The loop below is really run, on noisy data, starting from a blob.</p>
+  <p>The demonstration runs the same projection-matching loop in one dimension fewer: a flat
+  object and noisy one-dimensional projections. This keeps the exhaustive search fast enough
+  to watch live. A full 3-D orientation-and-shift search is too costly for this live animation;
+  a much coarser search can be fast but does not reliably find the right answer.
+  The flat demonstration starts from random assignments, giving a blob. It uses centred data,
+  Gaussian noise, hard assignments and a non-negative reconstruction inside a disc; it is not
+  a complete microscope simulation. The FSC demonstration below, in contrast, reconstructs
+  a genuine 3-D volume from CTF-filtered particle images.</p>
 
   <div id="wp07-projmatch"></div>
 
@@ -307,17 +325,18 @@
   model, and both are refined step by step as the map sharpens. Three further points matter in
   practice.</p>
   <ul>
-    <li><strong>The first model.</strong> Modern programs compute a low-resolution starting model
-    from the particle images themselves, beginning from random numbers. Whatever its source, it
-    is blurred heavily before use, for a reason that section&nbsp;7 makes plain.</li>
+    <li><strong>The first model.</strong> Modern programs can compute a low-resolution starting
+    model from the particle images themselves. Whatever its source, it is blurred heavily before
+    refinement, for a reason that section&nbsp;7 makes plain (chapter&nbsp;8).</li>
     <li><strong>Soft decisions.</strong> As you saw, a noisy image often cannot say which
     direction it matches best. Instead of forcing a choice, current programs let each particle
     contribute to several directions at once, in proportion to how well it fits each. This
     &ldquo;maximum-likelihood&rdquo; bookkeeping is much more tolerant of noise than picking a
     single winner.</li>
-    <li><strong>Symmetry.</strong> TRPV1 is built of four identical subunits arranged round its
-    pore. One image of it is therefore four views of a subunit at once, and telling the program so
-    multiplies the data by four.</li>
+    <li><strong>Symmetry.</strong> The TRPV1 construct in EMD-65644 has four copies of its protein
+    chain. Where C4 symmetry holds, one image constrains four symmetry-related orientations.
+    This improves sampling and signal-to-noise, but does not create four independent images
+    or repair a missing view (chapter&nbsp;8).</li>
   </ul>
 
   <a class="deeper" href="../ch08-particles-to-3d/index.html"><b>Go deeper &rarr;</b> Chapter 8
@@ -348,20 +367,25 @@
   finer features and at some point the two maps stop agreeing, because what they contain there is
   mostly noise. In Fourier space &ldquo;one level of detail&rdquo; is a thin shell of constant
   spatial frequency, so the comparison is called the <strong>Fourier shell correlation</strong>,
-  or FSC. It is a curve that starts at 1 (identical) and falls to 0 (unrelated).</p>
+  or FSC. It is usually high at coarse frequencies and falls towards zero at finer ones;
+  finite samples can give negative values, fluctuations or more than one crossing.</p>
 
   <div id="wp07-fsc"></div>
 
-  <p>The <strong>resolution</strong> quoted in a paper is the size of detail at which this curve
-  drops below 0.143. The odd number has a simple meaning: it is the point at which the map made
-  from <em>all</em> the particles would agree with a perfect, noise-free map with a correlation
-  of one half.</p>
+  <p>A common <strong>resolution</strong> criterion is the first downward crossing of 0.143,
+  introduced by <a href="https://doi.org/10.1016/j.jmb.2003.07.013">Rosenthal and Henderson (2003)</a>.
+  Its interpretation assumes equally noisy half maps with independent noise, not shared
+  alignment errors. Under that model the full-map correlation with the noise-free truth is
+  \(C=\sqrt{2f/(1+f)}\), where \(f\) is the half-map FSC. Setting \(C=1/2\) gives
+  \(f=1/7\approx0.143\). This is a convention tied to a signal-and-noise model, not a
+  universal significance test; small shells and missing directions require particular care.</p>
 
-  <p>The lower right-hand plot shows the price of resolution. Each tenfold increase in the number
-  of particles buys less than the one before. The fine detail in each image is weaker than the
-  coarse detail, weakened by motion, by radiation damage, by the detector and by small errors of
-  alignment, and the weaker a signal is, the more copies it takes to lift it out of the noise.
-  When a map refuses to improve, better particles usually help more than more particles.</p>
+  <p>The lower right-hand plot records the settings you have computed. More particles generally
+  improve agreement, with diminishing returns, but a noisy estimate need not improve at every
+  step. Fine detail is weaker than coarse detail, owing to motion, radiation damage, detector
+  response and alignment error. The simulation represents this loss by a stated envelope,
+  rather than modelling those processes separately. Its coarse grid limits the finest detail
+  it can test. Improving the specimen and imaging can matter more than adding particles.</p>
 
   <div class="callout warn">
     <span class="lbl">What the number does not tell you</span>
@@ -388,9 +412,13 @@
   add them all up: the slight resemblances are all <em>the same</em> resemblance, so they
   accumulate, while everything else averages away.</p>
 
-  <p>The demonstration that made this famous aligned a thousand images of random noise to a
-  portrait of Albert Einstein, and Einstein's face emerged from the average. Here a projection of
-  a real map plays the part of the portrait.</p>
+  <p><a href="https://doi.org/10.1016/j.jsb.2008.12.008">Shatsky et al. (2009)</a> aligned
+  1000 Gaussian-noise images to a portrait of Albert Einstein: cross-correlation alignment
+  reproduced the portrait, whereas their mutual-information alignment was much less biased.
+  <a href="https://doi.org/10.1073/pnas.1314449110">Henderson (2013)</a> explained the related
+  danger in template-based particle selection: selected noise can yield a 3-D map resembling
+  the selection model. Here a real-map projection replaces the portrait; the widget demonstrates
+  alignment bias, not a full particle-picking pipeline.</p>
 
   <div id="wp07-einstein"></div>
 
@@ -400,13 +428,14 @@
   model's details can be stamped onto the noise and come back looking like a discovery. Three
   habits guard against it.</p>
   <ul>
-    <li><strong>Start blurred.</strong> A reference is filtered down to a few nanometres before it
-    is used. Any finer detail in the final map then cannot have come from the reference: it must
-    have come from the data.</li>
-    <li><strong>Keep the two halves apart.</strong> The two half data sets of section&nbsp;6 are
-    refined independently from the very start, each against its own map. Noise that has been
-    bent towards one map has no reason to agree with noise bent towards the other, so it does
-    not inflate the FSC. This is called &ldquo;gold-standard&rdquo; refinement.</li>
+    <li><strong>Start blurred.</strong> Use a heavily low-pass-filtered starting reference
+    (chapter&nbsp;15 gives 40–60&nbsp;Å). This removes fine features that could be copied directly;
+    it does not prove that any new-looking detail is genuine.</li>
+    <li><strong>Keep the two halves apart.</strong> Refine the half data sets independently,
+    each against its own map. This is <strong>gold-standard</strong> refinement
+    (<a href="https://doi.org/10.1038/nmeth.2115">Scheres and Chen, 2012</a>), which guards against
+    correlated overfitting. Shared selection bias, missing directions and processing artefacts
+    still need separate checks; a high FSC alone cannot validate a structure.</li>
     <li><strong>Ask whether it makes chemical sense.</strong> Real detail is recognisable:
     helices with the right pitch and hand, side chains of the right size at the right places in
     the sequence. Aligned noise does not spell out an amino-acid sequence.</li>
@@ -414,18 +443,17 @@
 
   <h3>Preferred orientation: views that never come</h3>
 
-  <p>The picture of molecules tumbling freely until they freeze is too kind. In the second or so
-  between blotting and freezing, every molecule in the thin film collides many times with the
-  surface where water meets air, and many proteins stick to it by one favourite face. All those
-  copies then lie the same way up and show the microscope the same view.</p>
+  <p>The picture of freely tumbling molecules is too kind. Before freezing, proteins can meet
+  the air–water interface and adsorb preferentially by one face. The resulting particles show
+  many copies of the same view rather than an even spread of directions (Jensen's sample-preparation
+  lecture; Aiyer et al., chapter&nbsp;8).</p>
 
   <p>The slices of section&nbsp;5 then all lie near one plane, and a cone of Fourier space
   receives no data. The map is fine in some directions and smeared in the one that was never
   properly seen, as you found in the last widget. The warning signs are 2-D class averages that
-  all look alike, and density that seems stretched along one axis. The cures are at the bench
-  rather than the computer: a different support film or a trace of detergent to keep the protein
-  off the surface, or collecting the data with the grid tilted by 30 to 40&deg; so that the same
-  stuck particles are seen from new directions.</p>
+  all look alike, and density that seems stretched along one axis. Remedies include changing the
+  support or buffer, or collecting tilted images. Aiyer et al. describe an influenza haemagglutinin
+  example using a 40° stage tilt; it improved the sampling but is not a universal optimum.</p>
 
   <h3>Heterogeneity: copies that are not copies</h3>
 
@@ -499,37 +527,36 @@
   Instead of one model the refinement carries several, and each particle is assigned both a
   direction and the model it fits best. A mixed sample then yields a separate map of each state,
   which is often more interesting than a single structure would have been. This ability to sort
-  molecules after the experiment is something no other structural method has.</p>
+  molecules after the experiment is one of single-particle cryo-EM's particular strengths.</p>
 
   <p>It works best when there are a few distinct states. A molecule that bends smoothly through
   a whole range of shapes has no natural classes. One approach is then to treat it as a few
   rigid bodies that move relative to each other and to align each body separately, which works
-  as long as each body is large enough, roughly 100 to 150&nbsp;kDa or more, to be aligned on its
-  own.</p>
+  as long as each body has enough signal to align on its own. Nakane and Scheres' chapter&nbsp;7
+  gives a practical minimum of roughly 100–150&nbsp;kDa per body for its RELION multi-body protocol,
+  not a universal size limit for every alignment method.</p>
 
   <h2 id="p07-s8">8. Reading the map</h2>
 
-  <p>The end product is a 3-D grid of numbers: the electrostatic potential of the molecule,
-  high where there are atoms. What you can learn from it depends almost entirely on its
-  resolution. The same piece of TRPV1 is shown below at every resolution from 20 to
-  2&nbsp;&Aring;.</p>
+  <p>The end product is a 3-D grid representing the molecule's electrostatic potential.
+  What you can learn depends on local resolution, contrast and order. The slider below goes
+  from 20 to 2&nbsp;&Aring;, but the TRPV1 map was deposited at 2.87&nbsp;Å; the display stops
+  sharpening there rather than suggesting it can recover finer detail.</p>
 
   <div id="wp07-resolve"></div>
 
+  <p>These are approximate guides and published examples, not promises for every map.
+  Gonen chapter&nbsp;9 discusses shape at 20&nbsp;Å, long helices near 10&nbsp;Å and
+  backbone/side-chain information below about 4&nbsp;Å. Local order matters as much as the quoted global number.</p>
   <table>
-    <tr><th>Resolution</th><th>What you can see</th><th>What you can do with it</th></tr>
-    <tr><td>20&nbsp;&Aring;</td><td>The overall shape; large domains as blobs</td>
-        <td>Place known structures of the parts, as rigid pieces, into the outline</td></tr>
-    <tr><td>8 to 10&nbsp;&Aring;</td><td>&alpha;-helices as rods</td>
-        <td>Recognise the fold; position and adjust known structures with confidence</td></tr>
-    <tr><td>about 4.5&nbsp;&Aring;</td><td>&beta;-strands separate; helices show their spiral groove</td>
-        <td>Follow the path of the chain</td></tr>
-    <tr><td>about 3.5&nbsp;&Aring;</td><td>Bulky side chains</td>
-        <td>Match the sequence to the density and build an atomic model from scratch</td></tr>
-    <tr><td>2.5&nbsp;&Aring; and better</td><td>Most side chains, bound ligands, ordered water</td>
-        <td>See how a drug is held, and judge chemistry</td></tr>
-    <tr><td>below about 2&nbsp;&Aring;</td><td>Individual atoms begin to separate</td>
-        <td>The model is nearly dictated by the map</td></tr>
+    <tr><th>Resolution</th><th>What may be visible</th><th>What it can support</th></tr>
+    <tr><td>about 20&nbsp;Å</td><td>Overall shape; large domains</td><td>Fitting known components, often ambiguously</td></tr>
+    <tr><td>around 8–10&nbsp;Å</td><td>Long α-helices as rods</td><td>Recognising secondary structure and fitting known folds</td></tr>
+    <tr><td>about 4.5&nbsp;Å locally</td><td>Separated β-strands and helical grooves</td>
+      <td>Mills et al. (2013) describe these features in well-ordered regions; their spacings are about 4.8 and 5.4&nbsp;Å respectively</td></tr>
+    <tr><td>about 3–4&nbsp;Å</td><td>Bulky side chains where ordered</td><td>Tracing the chain and anchoring the sequence; 3.5&nbsp;Å on the ladder is a representative setting, not a threshold</td></tr>
+    <tr><td>2.2&nbsp;Å example</td><td>Bound inhibitor, ordered waters and ions in β-galactosidase</td><td>Interpreting binding-site chemistry (Bartesaghi et al., 2015); not demonstrated by this TRPV1 map</td></tr>
+    <tr><td>better than 1.5&nbsp;Å</td><td>Individual atomic positions</td><td>Atomic-resolution analysis (Yip et al., 2020); outside this display's range</td></tr>
   </table>
 
   <p>Building the model is a subject of its own. At modest resolution it means fitting structures
@@ -538,7 +565,7 @@
   chains such as tryptophan, phenylalanine and arginine. Either way the finished model is checked
   twice: against the map, region by region, and against the rules of chemistry. And remember from
   section&nbsp;6 that one map rarely has one resolution. The quoted number may describe the core
-  well, while a loop on the surface is two or three &aring;ngstr&ouml;ms worse.</p>
+  well, while a flexible surface loop is much less well resolved (Gonen chapter&nbsp;8).</p>
 
   <a class="deeper" href="../ch15-spa-pipeline/index.html"><b>Go deeper &rarr;</b> Chapter 15
   walks through the whole processing pipeline as it is run in practice, job by job: motion
@@ -580,8 +607,8 @@
     contained and that both halves reproduce.</p>
   </div>
 
-  <p>Single-particle analysis asks nothing of the sample except that it be pure and plentiful.
-  But sometimes the copies of a molecule arrange themselves, into a flat sheet, a helical
+  <p>Single-particle analysis needs enough usable copies, with sufficient signal and a suitable
+  spread of views. Sometimes the copies arrange themselves into a flat sheet, a helical
   filament or a small three-dimensional crystal. Then their orientations are no longer unknown,
   and a different and older set of tools applies. That is the subject of
   <a href="../p08-crystals-and-microed/index.html">chapter&nbsp;P8</a>.</p>
@@ -592,30 +619,78 @@
     analysis&rdquo;, &ldquo;SPA sample prep&rdquo;, &ldquo;SPA data collection&rdquo;,
     &ldquo;SPA reconstruction: basic workflow&rdquo;, &ldquo;SPA reconstruction: additional
     topics&rdquo; and &ldquo;SPA interpretations and limitations&rdquo; (the six lectures linked
-    at the top of this page). The order of this chapter follows them.</li>
+    at the top of this page). These support the workflow, particle-count range, square-root law,
+    approximate alignment tolerances and the sample-preparation caveats.</li>
     <li>S. Gonen, &ldquo;Progress Towards CryoEM: Negative-Stain Procedures for Biological
     Samples&rdquo;, chapter 5 of T. Gonen and B. L. Nannenga (eds.), <em>CryoEM: Methods and
     Protocols</em>, Methods in Molecular Biology 2215, Springer 2021: what a first look in stain
-    can and cannot tell you.</li>
+    can and cannot tell you; concentration starting points. Pages 115–123.
+    <a href="https://doi.org/10.1007/978-1-0716-0966-8_5">DOI</a>.</li>
     <li>T. Nakane and S. H. W. Scheres, &ldquo;Multi-body Refinement of Cryo-EM Images in
     RELION&rdquo;, chapter 7 of the same book: flexible complexes treated as independently moving
-    rigid bodies, and the size each body needs.</li>
+    rigid bodies, and the 100–150&nbsp;kDa guidance. Pages 145–160.
+    <a href="https://doi.org/10.1007/978-1-0716-0966-8_7">DOI</a>.</li>
     <li>S. Aiyer, C. Zhang, P. R. Baldwin and D. Lyumkis, &ldquo;Evaluating Local and Directional
     Resolution of Cryo-EM Density Maps&rdquo;, chapter 8 of the same book: why one resolution
     number is not enough, preferred orientation at the air&ndash;water interface, and tilted data
-    collection.</li>
+    collection, including the 40° example. Pages 161–187.
+    <a href="https://doi.org/10.1007/978-1-0716-0966-8_8">DOI</a>.</li>
     <li>T. Cragnolini, A. Sweeney and M. Topf, &ldquo;Automated Modeling and Validation of Protein
     Complexes in Cryo-EM Maps&rdquo;, chapter 9 of the same book: what can be fitted or built at
-    each resolution, and how a model is scored against a map.</li>
-    <li>The demonstration of a portrait emerging from aligned noise is due to M. Shatsky, R. J.
-    Hall, S. E. Brenner and R. M. Glaeser, <em>Journal of Structural Biology</em> 166 (2009)
-    67&ndash;78, and was taken up as a warning by R. Henderson, &ldquo;Avoiding the pitfalls of
-    single particle cryo-electron microscopy: Einstein from noise&rdquo;, <em>PNAS</em> 110 (2013)
-    18037&ndash;18041. The 0.143 threshold is from P. B. Rosenthal and R. Henderson, <em>Journal
-    of Molecular Biology</em> 333 (2003) 721&ndash;745.</li>
-    <li>Density shown in the interactives: rat TRPV1, EMDB entry EMD-65644, and human
-    apoferritin, EMD-68809. Projections, noise, alignment, classification, reconstruction and
-    correlation curves are computed in the page from these maps.</li>
+    each resolution, and how a model is scored against a map. Pages 189–223.
+    <a href="https://doi.org/10.1007/978-1-0716-0966-8_9">DOI</a>.</li>
+    <li>M. Shatsky, R. J. Hall, S. E. Brenner and R. M. Glaeser (2009),
+    “A method for the alignment of heterogeneous macromolecules from electron microscopy”,
+    <em>Journal of Structural Biology</em> 166(1), 67–78.
+    <a href="https://doi.org/10.1016/j.jsb.2008.12.008">DOI</a>.
+    Figure 2 and the model-bias test use 1000 pure-noise images.</li>
+    <li>R. Henderson (2013), “Avoiding the pitfalls of single particle cryo-electron microscopy:
+    Einstein from noise”, <em>Proceedings of the National Academy of Sciences</em> 110(45), 18037–18041.
+    <a href="https://doi.org/10.1073/pnas.1314449110">DOI</a>. Template-based selection can create model-like maps from noise.</li>
+    <li>P. B. Rosenthal and R. Henderson (2003), “Optimal Determination of Particle Orientation,
+    Absolute Hand, and Contrast Loss in Single-particle Electron Cryomicroscopy”,
+    <em>Journal of Molecular Biology</em> 333(4), 721–745.
+    <a href="https://doi.org/10.1016/j.jmb.2003.07.013">DOI</a>.
+    Resolution criterion and contrast loss; the 0.143 attribution is also discussed explicitly
+    in Cheng et al. (2015), and its assumptions and arithmetic are given above.</li>
+    <li>Y. Cheng, N. Grigorieff, P. A. Penczek and T. Walz (2015), “A Primer to Single-Particle
+    Cryo-Electron Microscopy”, <em>Cell</em> 161(3), 438–449.
+    <a href="https://doi.org/10.1016/j.cell.2015.03.050">DOI</a>. Image formation, varying defocus,
+    classification, five pose parameters and limitations of FSC validation.</li>
+    <li>S. H. W. Scheres and S. Chen (2012), “Prevention of overfitting in cryo-EM structure
+    determination”, <em>Nature Methods</em> 9(9), 853–854.
+    <a href="https://doi.org/10.1038/nmeth.2115">DOI</a>. Independently refined half maps and gold-standard FSC.</li>
+    <li>M. Ohi, Y. Li, Y. Cheng and T. Walz (2004), “Negative staining and image classification —
+    powerful tools in modern electron microscopy”, <em>Biological Procedures Online</em> 6(1), 23–34.
+    <a href="https://doi.org/10.1251/bpo70">DOI</a>. Flattening and the approximately 20&nbsp;Å conventional-stain limit.</li>
+    <li>M. J. Caterina, M. A. Schumacher, M. Tominaga, T. A. Rosen, J. D. Levine and D. Julius
+    (1997), “The capsaicin receptor: a heat-activated ion channel in the pain pathway”,
+    <em>Nature</em> 389(6653), 816–824. <a href="https://doi.org/10.1038/39807">DOI</a>.</li>
+    <li>D. J. Mills, S. Vitt, M. Strauss, S. Shima and J. Vonck (2013), “De novo modeling of the
+    F<sub>420</sub>-reducing [NiFe]-hydrogenase from a methanogenic archaeon by cryo-electron microscopy”,
+    <em>eLife</em> 2, e00218. <a href="https://doi.org/10.7554/eLife.00218">DOI</a>.
+    Discussion of local resolution: 5.4&nbsp;Å helical pitch, approximately 4.8&nbsp;Å strand spacing,
+    and approximately 4.5&nbsp;Å in the better-resolved regions.</li>
+    <li>A. Bartesaghi, A. Merk, S. Banerjee, D. Matthies, X. Wu, J. L. S. Milne and S. Subramaniam
+    (2015), “2.2 Å resolution cryo-EM structure of β-galactosidase in complex with a cell-permeant
+    inhibitor”, <em>Science</em> 348(6239), 1147–1151.
+    <a href="https://doi.org/10.1126/science.aab1576">DOI</a>. A concrete example of ligand, water and ion density.</li>
+    <li>K. M. Yip, N. Fischer, E. Paknia, A. Chari and H. Stark (2020), “Atomic-resolution protein
+    structure determination by cryo-EM”, <em>Nature</em> 587(7832), 157–161.
+    <a href="https://doi.org/10.1038/s41586-020-2833-4">DOI</a>. Distinguishes model building below
+    4&nbsp;Å from directly visualising atomic positions at better than 1.5&nbsp;Å.</li>
+    <li>Density: rat TRPV1 <a href="https://www.ebi.ac.uk/emdb/EMD-65644">EMD-65644</a>
+    (deposited at 2.87&nbsp;Å; four protein chains; experimental dose and defocus quoted above),
+    and human apoferritin <a href="https://www.ebi.ac.uk/emdb/EMD-68809">EMD-68809</a>
+    (1.64&nbsp;Å). The TRPV1 construct contains a fusion partner; our chosen mass scale is not its
+    deposited molecular weight. Projections and synthetic noise are generated from resampled maps,
+    not from the original experimental particle images.</li>
+    <li>Model inputs and arithmetic: <a href="../ch04-phase-object/index.html">chapter&nbsp;4</a>
+    for protein density and mean-inner-potential estimates; the course's 350&nbsp;nm inelastic
+    mean free path in ice at 300&nbsp;kV gives exp(−40/350) attenuation in 40&nbsp;nm ice.
+    A dalton is approximately 1.66054 × 10⁻²⁴&nbsp;g, so 1.35&nbsp;g/cm³ corresponds to
+    1.66054/1.35 = 1.23&nbsp;Å³/Da. Particle counts, phase amplitude, envelopes and test-noise
+    settings are chosen simulation inputs, explicitly distinguished from measurements in the readouts.</li>
   </ul>
 </article>
 </main>

@@ -226,9 +226,78 @@ function provenance(name) {
     ' \u00b7 shown at ' + v.apix.toFixed(2) + ' \u00c5/voxel (Nyquist ' + v.nyquist().toFixed(1) + ' \u00c5)';
 }
 
+/* ============================================ image formation ========= */
+/*  What a TEM records from a thin specimen, in the weak-phase, linear approximation
+ *  used throughout the course (chapter 6): each spatial frequency of the specimen's
+ *  phase is multiplied by the contrast transfer function and an envelope, and the
+ *  result is recorded with counting (Poisson) noise.
+ *
+ *    img = CXV.expose(phase, n, apix, opts)        Float32Array, n x n, row-major
+ *
+ *  phase   projected phase shift in RADIANS, n x n with n a power of two; more matter = larger
+ *          value. Only its variation matters: a uniform offset (the ice) is invisible.
+ *  apix    pixel size in angstrom.
+ *  opts    kv        accelerating voltage, kV                         (300)
+ *          cs        spherical aberration, mm                         (2.7)
+ *          defocus   micrometres, underfocus positive                 (1.5)
+ *          astig     defocus difference between the two axes, um      (0)
+ *          astigAngle  direction of the more defocused axis, radians  (0)
+ *          w         amplitude-contrast fraction                      (0.07)
+ *          phasePlate  extra phase of the unscattered wave, radians   (0)
+ *          bfactor   envelope exp(-B k^2 / 4), B in square angstrom   (0 = no envelope)
+ *          ctf       false -> perfect transfer of the phase as amplitude: the
+ *                    "ideal microscope" that does not exist, for comparisons
+ *          dose      electrons per square angstrom. Omitted: the noise-free image,
+ *                    mean 1. Given: electron COUNTS per pixel, Poisson distributed.
+ *          rng       a CX.rng(seed) generator for the noise (default: a fixed seed)
+ *  With underfocus, protein comes out darker than its surroundings.                */
+function ctfAt(kx, ky, lam, o) {
+  const k2 = kx * kx + ky * ky;
+  let df = (o.defocus == null ? 1.5 : o.defocus) * 1e4;
+  if (o.astig) df += 0.5 * o.astig * 1e4 * Math.cos(2 * (Math.atan2(ky, kx) - (o.astigAngle || 0)));
+  const chi = Math.PI * lam * k2 * (0.5 * (o.cs == null ? 2.7 : o.cs) * 1e7 * lam * lam * k2 - df);
+  const w = o.w == null ? 0.07 : o.w;
+  return -Math.sin(chi - Math.asin(w) - (o.phasePlate || 0)) * (o.bfactor ? Math.exp(-o.bfactor * k2 / 4) : 1);
+}
+function expose(phase, n, apix, opts) {
+  const o = opts || {}, N = n * n, lam = CX.PH.lambda((o.kv || 300) * 1e3), dk = 1 / (n * apix);
+  const re = Float64Array.from(phase), im = new Float64Array(N);
+  let mean = 0; for (let i = 0; i < N; i++) mean += re[i]; mean /= N;
+  for (let i = 0; i < N; i++) re[i] -= mean;
+  if (o.ctf !== false) {
+    CX.fft2(re, im, n, false);
+    for (let y = 0; y < n; y++) {
+      const ky = (y < n / 2 ? y : y - n) * dk;
+      for (let x = 0; x < n; x++) {
+        const t = ctfAt((x < n / 2 ? x : x - n) * dk, ky, lam, o), i = y * n + x;
+        re[i] *= t; im[i] *= t;
+      }
+    }
+    CX.fft2(re, im, n, true);
+  }
+  const out = new Float32Array(N);
+  if (o.dose == null) { for (let i = 0; i < N; i++) out[i] = 1 - 2 * re[i]; return out; }
+  const r = o.rng || CX.rng(20240), per = o.dose * apix * apix;
+  for (let i = 0; i < N; i++) out[i] = CX.poisson(r, Math.max(0, per * (1 - 2 * re[i])));
+  return out;
+}
+/* 1-D contrast transfer at spatial frequency k (1/angstrom), same options as expose() */
+function ctf1(k, opts) { const o = opts || {}; return ctfAt(k, 0, CX.PH.lambda((o.kv || 300) * 1e3), o); }
+/* Turn a projection of an EMDB map (arbitrary density units) into a phase map in radians:
+   the solvent level (`floor`, as a fraction of the range) is removed and the densest
+   pixel is given the user-chosen phase `peak`. This is an illustrative weak-phase scale,
+   not a measurement of electrostatic potential or phase from the deposited density. */
+function toPhase(proj, peak, floor) {
+  const mm = CX.minmax(proj), f = floor == null ? 0.1 : floor, o = new Float32Array(proj.length);
+  const span = (mm[1] - mm[0]) || 1;
+  for (let i = 0; i < o.length; i++) o[i] = peak * Math.max(0, (proj[i] - mm[0]) / span - f) / (1 - f);
+  return o;
+}
+
 global.CXV = {
   timeline: timeline, ease: ease, lerp: lerp, ramp: ramp,
   fft3: fft3, lowpass2: lowpass2,
   Volume: Volume, map: map, mapNames: mapNames, provenance: provenance,
+  expose: expose, ctf1: ctf1, toPhase: toPhase,
 };
 })(window);
