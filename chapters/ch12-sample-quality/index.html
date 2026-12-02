@@ -126,6 +126,27 @@
 
   <div id="w12-conc"></div>
 
+  <details class="code-example" id="ch12-code-density">
+    <summary>See it in code: concentration becomes particles in view</summary>
+    <div class="code-body">
+      <p>Use the <a href="#w12-conc">concentration calculator's field of view</a> to picture a 150&nbsp;kDa protein in 50&nbsp;nm ice. Compare 1 and 3&nbsp;mg/mL, with a 0.168&nbsp;&micro;m&sup2; image area. One mg/mL equals one g/L, and one litre contains 10<sup>24</sup>&nbsp;nm&sup3;.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const molarMass = 150000; // g/mol
+const thicknessNm = 50;
+const imageAreaUm2 = 0.168;
+for (const concentration of [1, 3]) {
+  const numberPerNm3 = concentration * 6.022e23 / molarMass / 1e24;
+  const numberPerUm2 = numberPerNm3 * thicknessNm * 1e6;
+  const particlesInView = numberPerUm2 * imageAreaUm2;
+  console.log(`${concentration} mg/mL: ${numberPerUm2.toFixed(0)} particles/um^2, ${particlesInView.toFixed(0)} per image`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>1 mg/mL: 201 particles/um^2, 34 per image
+3 mg/mL: 602 particles/um^2, 101 per image</samp></pre>
+      <p>The higher concentration puts three times as many particles into the same visible area, rather than making each particle larger. These are expected counts for uniform bulk concentration and thickness, not a prediction of adsorption, aggregation or losses during blotting.</p>
+    </div>
+  </details>
+
   <table>
     <caption>Table 12.1 &mdash; target areal densities. The &ldquo;good&rdquo; band is a convention
     built around box size and picking reliability, not a physical limit.</caption>

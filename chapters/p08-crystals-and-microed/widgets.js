@@ -116,6 +116,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   let key = '', pts = [], img = null, kDone = -1;
 
   CX.widget('wp08-build', {
+    primary: ['gam'],
     title: 'A crystal is one motif placed on every point of a lattice', animate: true,
     caption: 'Left: one molecule. Middle: a lattice, which is nothing but a list of positions set by two arrows, <b>a</b> and <b>b</b>. ' +
              'Right: the crystal you get by putting a copy of the molecule on every position. Step through, then change the arrows.',
@@ -227,6 +228,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   }
 
   CX.widget('wp08-transform', {
+    primary: ['a', 'rot'],
     title: 'A crystal and its transform', hint: 'drag the sliders',
     caption: 'Left: a round patch of crystal. Middle: its Fourier transform, computed from the left-hand picture. Right: the transform of a single molecule. ' +
              'Stretch the lattice and the spots move together; rotate it and they rotate with it. Compare the brightness of each spot with the matching point on the right. Transform brightness is normalised amplitude to the power 0.3, not a logarithm.',
@@ -343,6 +345,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   };
 
   CX.widget('wp08-filter', {
+    primary: ['dose', 'again'],
     title: 'Averaging a noisy crystal in Fourier space',
     caption: 'A crystal of ' + CELLS + ' unit cells, recorded with heavy noise. Step through: the transform still shows spots, a mask keeps only small discs around them, ' +
              'and the inverse transform averages the image. Lower the dose to increase counting noise. The transform uses log amplitude. The weak-phase image includes the CTF at 300 kV, 0.75 µm underfocus and Cs = 2.7 mm; the model peak phase is 0.2 rad.',
@@ -434,6 +437,11 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   }
 
   CX.widget('wp08-modes', {
+    primary: ['drift'],
+    presets: [
+      { label: 'No drift', values: { drift: 0 } },
+      { label: 'Drifting crystal', values: { drift: 28 } },
+    ],
     title: 'The same crystal, recorded as an image and as a diffraction pattern', animate: true,
     caption: 'During one exposure the crystal drifts (red arrow). The <b>image</b> smears along the drift, and in its transform the spots in that direction fade. ' +
              'Defocus modulates image-spot amplitudes and flips their phases across CTF zeros; the diffraction pattern changes with neither defocus nor drift. Colour is phase, brightness is clipped log amplitude (with a 0.7 display power in colour); diffraction uses half-log intensity. Noise is omitted to isolate lens transfer and drift.',
@@ -565,6 +573,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   }
 
   CX.widget('wp08-tilt', {
+    primary: ['tilt', 'go', 'clear'],
     title: 'Tilting a flat crystal: lattice lines and the missing cone', hint: 'drag to tilt', drag: true,
     caption: 'Left: a 2-D crystal seen edge-on in the beam. Middle: its transform, also from the side. Because the sheet is one molecule thick, each spot is stretched into a continuous <b>lattice line</b> ' +
              '(drawn wider where the amplitude is larger). One image measures only the horizontal plane. Drag either picture to tilt the crystal and watch the plane cut each line at a new height.',
@@ -743,6 +752,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   }
 
   CX.widget('wp08-helix', {
+    primary: ['rise'],
     title: 'A helix, its projection and its layer lines', animate: true,
     caption: 'Left: an invented helical tube built from identical subunits; one subunit is amber. Middle: its ideal density projection, not a microscope exposure (no CTF or noise). ' +
              'Right: the transform of that projection, displayed as normalised amplitude to the power 0.4, not a logarithm. Change rise and subunits per turn to move the layer lines.',
@@ -913,6 +923,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   const view = (x, y, z) => { const d = x * ca - y * sa; return [SCX + SC * (y * ca + x * sa), SCY - SC * (z * ce + d * se), d]; };
 
   CX.widget('wp08-microed', {
+    primary: ['wedge', 'thick'],
     title: 'MicroED: rotate the crystal, film the spots', animate: true,
     caption: 'The violet surface is the Ewald sphere. A finite crystal gives each reciprocal point a beam-direction rod with intensity sinc²(πst), where s is excitation error and t is beam-path thickness. ' +
              'Each camera frame integrates that shape over its rotation wedge. Thin crystals have broader rocking curves: try a narrow wedge and reduce thickness. Amber marks detected counts; green marks centres that have crossed the sphere. ' +

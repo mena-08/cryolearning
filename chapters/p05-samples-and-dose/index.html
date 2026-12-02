@@ -196,6 +196,31 @@
 
   <div id="wp05-vitrify"></div>
 
+  <details class="code-example" id="p05-code-cooling-time">
+    <summary>See it in code: how little time crystals have</summary>
+    <div class="code-body">
+      <p>Connect the cooling-rate control in the <a href="#wp05-vitrify">vitrification
+      animation</a> to elapsed time. Assume constant cooling through 232 to 160&nbsp;K,
+      the crystallisation range discussed above, at the two cited rates in K/s.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const upperTemperatureK = 232;
+const lowerTemperatureK = 160;
+const temperatureDropK = upperTemperatureK - lowerTemperatureK;
+for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
+  const timeSeconds = temperatureDropK / coolingRateKPerSecond;
+  const timeMicroseconds = timeSeconds * 1e6;
+  console.log(`${coolingRateKPerSecond.toFixed(0)} K/s: ${timeMicroseconds.toFixed(2)} microseconds`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>1000000 K/s: 72.00 microseconds
+6400000 K/s: 11.25 microseconds</samp></pre>
+      <p>Faster cooling leaves less time for the animation's ordered patches to grow.
+      These are traversal times, not predicted crystal fractions or a guarantee of
+      vitrification: real cooling rates vary, and nucleation also depends on temperature,
+      solutes and geometry.</p>
+    </div>
+  </details>
+
   <div class="callout insight">
     <span class="lbl">A glass is only patient, not stable</span>
     <p>Vitreous ice is metastable. Its glass transition is near

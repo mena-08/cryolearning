@@ -24,6 +24,11 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   for (let i = 0; i < 420; i++) ATOMS.push([r(), r()]);
 
   CX.widget('wp04-fates', {
+    primary: ['th'],
+    presets: [
+      { label: 'Thin ice', values: { th: 50 } },
+      { label: 'Thick ice', values: { th: 400 } },
+    ],
     title: 'Three fates of an electron', animate: true,
     caption: 'Electrons rain down on a slab of vitreous ice at 300 kV. Cyan: passed straight through. Green: scattered elastically, ' +
              'direction changed, energy kept. Red: scattered inelastically, energy left behind in the sample (the flash). Make the slab thicker and watch the cyan ones run out.',
@@ -78,6 +83,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   const X0 = 40, X1 = 840, LAMPX = 27, SY = 150, SH = 38;
   const prof = x => Math.exp(-Math.pow((x - 290) / 62, 2)) + 0.62 * Math.exp(-Math.pow((x - 610) / 40, 2));
   CX.widget('wp04-phaseobject', {
+    primary: ['ph'],
     title: 'The sample dents the wavefront', animate: true,
     caption: 'Each line is a crest of one electron wave, travelling down. Where it crosses protein (amber) the crest is pushed out of step with the rest. ' +
              'The effect is drawn much larger than life so that you can see it. The crests stay just as strong, so the detector at the bottom counts the same everywhere.',
@@ -122,6 +128,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   const PRESET = [0, 180, 90, null];
   let lastStep = -1;
   CX.widget('wp04-phasor', {
+    primary: ['phi', 'spin'],
     title: 'Adding a small wave to a large one', animate: true,
     caption: 'Left: each wave as an arrow. Length is the height of the wave, direction is its phase. Right: the same waves drawn out. ' +
              'The detector responds only to the length of the green total, squared. The dashed circle marks the length of the large wave alone.',
@@ -211,6 +218,12 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   const XS = CX.linspace(0, L / 10, N);
 
   CX.widget('wp04-propagate', {
+    primary: ['z', 'go'],
+    presets: [
+      { label: 'In focus', values: { z: 0, go: false } },
+      { label: 'Underfocus', values: { z: 1.2, go: false } },
+      { label: 'Overfocus', values: { z: -1.2, go: false } },
+    ],
     title: 'Contrast appears out of focus',
     caption: 'A real calculation. Top strip: the phase shift imposed by three apoferritin molecules side by side. Main picture: the brightness recorded when the microscope ' +
              'is focused on each plane above or below the sample. In focus (the middle line) there is nothing. Move the cursor away from focus and the molecules appear, ' +
@@ -261,6 +274,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
 (function () {
   const AX = 330, YS = 56, YL = 186, F = 90, YB = YL + F, U = YL - YS, V = U * F / (U - F), YI = YL + V, M = V / U;
   CX.widget('wp04-abbe', {
+    primary: ['d', 'ap'],
     title: 'The lens sorts the wave by angle', animate: true,
     caption: 'A sample with one regular spacing sends part of the wave straight on (cyan) and part off at an angle to either side (amber, violet). ' +
              'The lens gathers each direction into one spot in the back focal plane, then the three overlap again to rebuild the pattern, magnified. ' +
@@ -323,6 +337,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
 (function () {
   const KS = CX.linspace(0.002, 0.25, 500), KMAX = 0.25;
   CX.widget('wp04-build', {
+    primary: ['k', 'go'],
     title: 'Each spacing gets its own turn of the arrow',
     caption: 'Choose a size of detail. Top left: its scattered wave takes a longer route than the unscattered wave when the microscope is out of focus. ' +
              'Bottom left: the extra route turns the amber arrow beyond its starting 90\u00b0. Right: how much of that detail therefore reaches the image. ' +
@@ -439,6 +454,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   const KS = CX.linspace(0.001, KNY, 400);
 
   CX.widget('wp04-ctf', {
+    primary: ['df', 'again'],
     title: 'One exposure, three views',
     caption: 'Left: a simulated micrograph of apoferritin in ice. Centre: its power spectrum, coarse detail at the centre, fine detail at the edge; the dark rings are Thon rings. ' +
              'Right: the contrast transfer function that produced both. Start by sliding the defocus to zero, then up to 4 \u00b5m.',
@@ -484,6 +500,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   const upper = new Float64Array(KS.length), lower = new Float64Array(KS.length), average = new Float64Array(KS.length);
   let cachedDf = NaN, cachedFs = NaN;
   CX.widget('wp04-envelope', {
+    primary: ['fs'],
     title: 'Why fine detail fades', animate: true,
     caption: 'Thin lines: the CTF seen by individual electrons, each focused at a slightly different height because its energy is slightly different. ' +
              'Thick line: what the picture records, their average. On the left the thin lines agree. On the right they disagree, and the average falls toward zero.',
@@ -556,6 +573,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   const NAMES = ['The true object', 'One raw picture', 'After phase flipping', 'Three pictures, flipped and added', 'Combined and rescaled'];
 
   CX.widget('wp04-correct', {
+    primary: [],
     title: 'Putting the image right',
     caption: 'Left: how much of each size of detail is present at this stage. Right: the true molecule, and what the picture looks like at this stage. Step through the repair.',
     width: 880, height: 340,

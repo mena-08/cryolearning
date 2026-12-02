@@ -22,6 +22,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   const FRAC = { 0.25: '\u00bc', 0.5: '\u00bd', 0.75: '\u00be' };
 
   CX.widget('wp03-wave', {
+    primary: ['n'],
     title: 'One wave, three numbers', animate: true,
     caption: 'Left: a clock hand that turns at a steady rate as you move along the sample. Right: the height of its tip, plotted against position, ' +
              'is a sine wave. The length of the hand is the <b>amplitude</b>, how often it turns is the <b>spatial frequency</b>, and the angle it starts ' +
@@ -146,6 +147,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   const ZERO = new Float64Array(N + 1);
 
   CX.widget('wp03-sum', {
+    primary: ['n', 'go'],
     title: 'Adding waves builds a shape', hint: 'animated',
     caption: 'Left: the dashed target, the waves added so far (faint), the newest wave (amber) and their running sum (bold). Right: one bar per wave ' +
              'for its amplitude, and one small clock hand per wave for its phase. Let it play, then drag the slider yourself. ' +
@@ -270,6 +272,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   const wl = m => m === 0 ? 'flat' : a1(N / m) + ' \u00c5';
 
   CX.widget('wp03-draw', {
+    primary: ['n', 'reset'],
     title: 'Draw a profile and read its transform', hint: 'draw on the top panel', drag: true,
     caption: 'Top: a density profile along a line of 128 samples, 1 \u00c5 apart. Drag across it to draw your own. Bottom: its Fourier transform, ' +
              'one bar per wave. The green curve is rebuilt from only the waves left of the cutoff. Move the cutoff, draw something sharp, ' +
@@ -370,6 +373,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   const cell = (x, y) => [clamp(Math.round((x - FCX) / CELL), -KMAX, KMAX), clamp(Math.round((y - FCY) / CELL), -KMAX, KMAX)];
 
   CX.widget('wp03-spots', {
+    primary: ['ph', 'hex', 'del', 'clear'],
     title: 'A wave in two dimensions is a pair of spots', hint: 'click or drag on the left panel', drag: true,
     caption: 'Left: Fourier space. Right: the picture. Press anywhere on the left to add a wave and drag to move it: its direction follows the ' +
              'direction of the spot, and its stripes get finer as the spot moves away from the centre. Add several and watch a pattern build up. ' +
@@ -517,6 +521,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   const NAME = { low: 'Low-pass', high: 'High-pass', band: 'Band-pass' };
 
   CX.widget('wp03-filter', {
+    primary: ['mode', 'r'],
     title: 'A picture, its transform, and a mask',
     caption: 'Left: a projection of a real cryo-EM map. Middle: its Fourier transform, bright where a wave is strong; the dimmed part is what the mask removes. ' +
              'Right: the picture rebuilt from what is left. Shrink a low-pass mask until only a blob remains, then switch to high-pass. ' +
@@ -613,6 +618,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   }
 
   CX.widget('wp03-phase', {
+    primary: ['mode'],
     title: 'Which half of the transform holds the picture?',
     caption: 'Two projections of real maps, A and B, and two pictures assembled from mixed ingredients. Each Fourier transform is split into its amplitudes ' +
              'and its phases, and the parts are recombined as labelled. Decide what each hybrid looks like before you read the verdict underneath, then try the other recipes.',
@@ -690,6 +696,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   }
 
   CX.widget('wp03-conv', {
+    primary: ['w'],
     title: 'Convolution: put a copy of one shape on every point of another', animate: true,
     caption: 'A row of sharp points (top), a kernel (middle) and the result of convolving the two (bottom). Step through to see how the result is built, ' +
              'then change the width and shape of the kernel. Watch what happens to the two pairs of close neighbours.',
@@ -829,6 +836,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
   const wrap = i => ((i % n) + n) % n;
 
   CX.widget('wp03-xcorr', {
+    primary: ['thr', 'again'],
     title: 'Cross-correlation: searching a picture for a known shape', animate: true,
     caption: 'A noisy picture containing six copies of one particle, and a clean template of that particle. Step through: first one position and its score, ' +
              'then every position, then the peaks. On the last step raise the noise, and move the threshold to see what it costs to catch every particle.',

@@ -103,6 +103,7 @@ function apoModel() {
     return (cached = { Ist, Iice, recordedS, recordedI, sideS, sideI, z0 });
   }
   CX.widget('wp05-stain', {
+    primary: ['depth', 'again'],
     title: 'The same particle in stain and in ice',
     caption: 'Left: apoferritin dried in a layer of uranium salt. Middle: the same molecule in vitreous ice. Top: side views. ' +
              'Bottom: simulated recorded images. Ice uses phase contrast at 1.5 µm underfocus; stain uses aperture contrast near focus. Both receive the same incident exposure.',
@@ -304,6 +305,11 @@ function apoModel() {
   let lastKey = '', tStart = 0;
 
   CX.widget('wp05-vitrify', {
+    primary: ['lr', 'again'],
+    presets: [
+      { label: 'Slow cooling', values: { lr: 3 } },
+      { label: 'Rapid cooling', values: { lr: 6.2 } },
+    ],
     title: 'Cooling water: crystal or glass?', animate: true,
     caption: 'A scaled projection of oxygen columns illustrates ordering on cooling. The kinetics and solute motion are schematic. ' +
              'Switch between the computed c-axis diffraction pattern and a calibrated 3-D powder reference; they contain different reflections.',
@@ -596,6 +602,7 @@ function apoModel() {
   }
 
   CX.widget('wp05-plunge', {
+    primary: ['cryo'],
     title: 'Plunge freezing', animate: true,
     caption: 'Left: the apparatus from the side, with the grid seen edge-on. Right: what happens at the scale of one hole in the support film, drawn to scale. ' +
              'Step through the five stages. At step 4, switch the cryogen to liquid nitrogen and compare the two cooling curves.',
@@ -675,6 +682,7 @@ function apoModel() {
   const BARS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02];
 
   CX.widget('wp05-zoom', {
+    primary: ['z', 'go'],
     title: 'From the whole grid to one protein',
     caption: 'One continuous zoom over a factor of 35 000, with every part at its real size. The dashed outline marks what the next stage of the zoom will show. ' +
              'Drag the slider, or let it run. Paler squares have thinner ice; empty ones have lost their film.',
@@ -814,6 +822,12 @@ function apoModel() {
   }
 
   CX.widget('wp05-ice', {
+    primary: ['th'],
+    presets: [
+      { label: 'Thinner than the particle', values: { th: 10, d: 12, stick: true, rim: 40 } },
+      { label: 'Room for the particle', values: { th: 40, d: 12, stick: true, rim: 40 } },
+      { label: 'Much thicker ice', values: { th: 200, d: 12, stick: true, rim: 40 } },
+    ],
     title: 'How thick should the ice be?', animate: true,
     caption: 'One hole seen from the side, drawn to scale, with electrons coming down through it. An electron turns red where it loses energy. ' +
              'Below: the same particles seen from above, as the camera sees them. Make the ice thinner than the particle, then several times thicker, and watch both pictures.',
@@ -935,6 +949,7 @@ function apoModel() {
   }
 
   CX.widget('wp05-fib', {
+    primary: ['th'],
     title: 'Cutting a window into a frozen cell', animate: true,
     caption: 'A vitrified cell on its support film, seen from the side and drawn to scale. Step through the milling. Then change the milling angle and the thickness of the lamella, ' +
              'and see in the last step how many electrons pass through it as it tilts.',
@@ -1121,6 +1136,7 @@ function apoModel() {
   const DS = CX.linspace(0.5, 120, 160), NF = NCRIT(1 / FINE), NC = NCRIT(1 / COARSE);
 
   CX.widget('wp05-dose', {
+    primary: ['dose', 'go', 'again'],
     title: 'Spending the dose budget',
     caption: 'Left: the molecule itself, fading as the dose builds up. Middle: the picture recorded so far, all frames added. Right: how well fine and coarse detail are recorded. ' +
              'Press play, or drag the dose. Then average more particles to see through the noise, and switch on dose weighting.',
@@ -1180,6 +1196,7 @@ function apoModel() {
   const CYCLE = 12, PH = [[0, 3, 'Search'], [3, 6.5, 'Focus'], [6.5, 10.5, 'Expose']];
 
   CX.widget('wp05-lowdose', {
+    primary: ['fd', 'home'],
     title: 'Search, focus, expose', animate: true, drag: true, hint: 'drag the focus area',
     caption: 'A patch of support film with its holes, seen from above. The cycle repeats: a faint look at the whole field, focusing on a sacrificed spot, then one exposure of the target. ' +
              'Drag the focus circle onto the target hole, or onto a neighbour, and read what it costs.',

@@ -306,6 +306,31 @@
 
   <div id="w06-ctf"></div>
 
+  <details class="code-example" id="ch06-code-zeros">
+    <summary>See it in code: more defocus brings the first zero inward</summary>
+    <div class="code-body">
+      <p>Compare the first zero in the <a href="#w06-ctf">CTF plot</a> at two positive
+      underfocus values. At 300&nbsp;kV use wavelength 0.01969&nbsp;&#8491;.
+      For this low-frequency estimate only, neglect spherical aberration, amplitude contrast,
+      phase-plate shift and envelopes.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const wavelength = 0.01969; // angstroms
+for (const defocusMicrons of [1, 2]) {
+  const defocus = defocusMicrons * 10000; // angstroms
+  const firstZeroFrequency = Math.sqrt(1 / (wavelength * defocus));
+  const firstZeroResolution = 1 / firstZeroFrequency;
+  console.log(`${defocusMicrons} um: first zero ${firstZeroFrequency.toFixed(4)} A^-1 (${firstZeroResolution.toFixed(1)} A)`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>1 um: first zero 0.0713 A^-1 (14.0 A)
+2 um: first zero 0.0504 A^-1 (19.8 A)</samp></pre>
+      <p>The first crossing moves left toward the plot origin; the corresponding Thon ring
+      contracts. Its resolution distance gets larger, not smaller. More underfocus buys
+      low-frequency contrast but loses that spatial frequency sooner. The full widget includes
+      terms omitted here, so its zero need not land exactly on this estimate.</p>
+    </div>
+  </details>
+
   <p>The sweep below locks three views of a single defocus together. Press play and watch three
   things happen at once. The zeros of the curve march in towards the origin as
   \(k_n = \sqrt{n/\lambda\Delta f}\), so the first zero moves from beyond Nyquist at focus to

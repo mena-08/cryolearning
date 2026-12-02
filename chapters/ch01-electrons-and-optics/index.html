@@ -145,6 +145,31 @@
 
   <div id="w01-wave"></div>
 
+  <details class="code-example" id="ch01-code-wavelength">
+    <summary>See it in code: why the two wavelength curves separate</summary>
+    <div class="code-body">
+      <p>Compare 200 and 300&nbsp;kV in the <a href="#w01-wave">electron-wave widget</a>.
+      Using electron-volts for energies and eV&nbsp;pm for \(hc\) makes the result a wavelength
+      in picometres. Both calculations describe a free electron; only one includes relativity.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const restEnergy = 510999; // eV
+const hc = 1239841.984; // eV pm
+for (const voltageKV of [200, 300]) {
+  const energy = voltageKV * 1000; // eV
+  const relativistic = hc / Math.sqrt(energy * (energy + 2 * restEnergy));
+  const classical = hc / Math.sqrt(2 * restEnergy * energy);
+  const excess = 100 * (classical / relativistic - 1);
+  console.log(`${voltageKV} kV: ${relativistic.toFixed(3)} pm; classical excess ${excess.toFixed(1)}%`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>200 kV: 2.508 pm; classical excess 9.3%
+300 kV: 1.969 pm; classical excess 13.7%</samp></pre>
+      <p>Increasing voltage shortens the true wavelength while widening its fractional gap
+      from the classical curve. That is the separation to watch in the plot, not a prediction
+      that the microscope's image resolution improves by the same factor.</p>
+    </div>
+  </details>
+
   <h2 id="ch01-s2">2. Sources: brightness, energy spread and coherence</h2>
 
   <p>Three families of electron source are in use, and in cryo-EM only the last two matter.

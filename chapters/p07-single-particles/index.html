@@ -142,6 +142,31 @@
   (<a href="../ch09-resolution-and-validation/index.html">chapter&nbsp;9</a>).
   Each further tenfold amplitude gain requires a hundredfold increase in particle count.</p>
 
+  <details class="code-example" id="p07-code-averaging">
+    <summary>See it in code: four times the particles, half the noise</summary>
+    <div class="code-body">
+      <p>Predict the cleanup in the <a href="#wp07-average">averaging widget</a>.
+      Assume identical, correctly aligned images with independent, zero-mean noise:
+      signal amplitude 1 and single-image noise standard deviation 4, in arbitrary units.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const signalAmplitude = 1;
+const singleImageNoise = 4;
+for (const particleCount of [1, 4, 100]) {
+  const averageNoise = singleImageNoise / Math.sqrt(particleCount);
+  const amplitudeSnr = signalAmplitude / averageNoise;
+  console.log(`${particleCount} images: noise ${averageNoise.toFixed(2)}, amplitude SNR ${amplitudeSnr.toFixed(2)}`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>1 images: noise 4.00, amplitude SNR 0.25
+4 images: noise 2.00, amplitude SNR 0.50
+100 images: noise 0.40, amplitude SNR 2.50</samp></pre>
+      <p>The particle keeps the same brightness while the noisy background settles, as
+      in the widget. These are expected noise levels, not generated images. Misalignment,
+      different structures or correlated noise break the assumptions; merely collecting
+      more particles does not fix them.</p>
+    </div>
+  </details>
+
   <p>It is tempting to ask why you could not simply use a hundred times more electrons on one
   molecule. Because that molecule would be destroyed long before the picture was finished.
   Averaging a hundred copies delivers the same total number of electrons, but spread over a

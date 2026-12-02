@@ -341,6 +341,27 @@
 
   <div id="w11-fill"></div>
 
+  <details class="code-example" id="ch11-code-coverage">
+    <summary>See it in code: empty voxels versus uneven coverage</summary>
+    <div class="code-body">
+      <p>Connect the dark holes and uneven brightness in the <a href="#w11-fill">wedge-filling animation</a> to expected counts. Assume independent, uniformly random particle orientations and a &plusmn;60&deg; tilt range, so each Fourier voxel has a 2/3 chance of being measured per particle.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const measuredFraction = 2 / 3;
+const voxelCount = 1e6;
+for (const particles of [13, 100]) {
+  const emptyVoxels = voxelCount * (1 - measuredFraction) ** particles;
+  const meanCoverage = particles * measuredFraction;
+  const spread = Math.sqrt(particles * measuredFraction * (1 - measuredFraction));
+  const relativeSpread = 100 * spread / meanCoverage;
+  console.log(`${particles} particles: ${emptyVoxels.toFixed(3)} empty, ${relativeSpread.toFixed(1)}% coverage spread`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>13 particles: 0.627 empty, 19.6% coverage spread
+100 particles: 0.000 empty, 7.1% coverage spread</samp></pre>
+      <p>At 13 particles the expected empty count is below one, but coverage still varies substantially: the animation can lose its dark holes before its brightness becomes even. An expectation below one is not a guarantee of complete coverage, and 0.000 is rounded, not exactly zero. Preferred orientations break this model; these counts alone do not predict resolution.</p>
+    </div>
+  </details>
+
   <div class="box worked">
     <div class="hd">Example 11.6 &mdash; Membrane-bound particles turn the wedge into a cone</div>
     <div class="bd">

@@ -100,6 +100,30 @@
     decides <em>what</em> is read.</li>
   </ul>
 
+  <details class="code-example" id="p08-code-reciprocal-spacing">
+    <summary>See it in code: spread molecules out, bring spots together</summary>
+    <div class="code-body">
+      <p>Follow one axis of the <a href="#wp08-transform">crystal transform widget</a>.
+      Compare repeats of 100 and 200&nbsp;&Aring; in an ideal periodic lattice.
+      Spot positions below are spatial frequencies in cycles per &aring;ngstr&ouml;m,
+      measured from the central spot.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const reflectionOrders = [1, 2, 3];
+for (const repeatAngstrom of [100, 200]) {
+  const spotSpacing = 1 / repeatAngstrom;
+  const positions = reflectionOrders.map(order =>
+    (order * spotSpacing).toFixed(3));
+  console.log(`${repeatAngstrom} A repeat: ${positions.join(", ")} cycles/A`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>100 A repeat: 0.010, 0.020, 0.030 cycles/A
+200 A repeat: 0.005, 0.010, 0.015 cycles/A</samp></pre>
+      <p>Doubling the real-space repeat halves the gap between spots on the right.
+      These are allowed lattice positions, not predicted brightnesses: the molecule
+      controls each spot's strength, and some allowed spots can be absent.</p>
+    </div>
+  </details>
+
   <div class="bigidea">
     <span class="lbl">The one idea to keep</span>
     <p>The transform of a crystal is the transform of one molecule, sampled at the points of the

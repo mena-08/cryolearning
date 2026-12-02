@@ -308,6 +308,7 @@ function bitmap(data, n, o) {
   }
 
   CX.widget('wp01-scale', {
+    primary: ['u'],
     title: 'From a cell to an atom', animate: true,
     caption: 'One continuous zoom, drawn to scale: each step magnifies the centre of the previous picture. The strip underneath shows ' +
              'which instruments are sharp enough for the current view. Step through, or drag the zoom slider yourself.',
@@ -391,9 +392,9 @@ function bitmap(data, n, o) {
   const vol = cleaned('apoferritin_overview', 55, 31), n = 64, BOX = vol ? n * vol.apix : 135;
   const proj = vol ? unit(vol.project(2)) : null, Fr = new Float64Array(n * n), Fi = new Float64Array(n * n);
   if (proj) { for (let i = 0; i < n * n; i++) Fr[i] = proj[i]; CX.fft2(Fr, Fi, n, false); }
-  let ckey = '', imax = 1, dip = 0, mol = null, grab = null;
+  let ckey = '', imax = 1, dip = 0, mol = null;
   /* the ruler: 2 um on the left to 1 pm on the right */
-  const RX0 = 30, RW = 820, LHI = Math.log10(2000), RX = d => RX0 + (LHI - Math.log10(d)) / (LHI + 3) * RW, RINV = x => Math.pow(10, LHI - (x - RX0) / RW * (LHI + 3));
+  const RX0 = 30, RW = 820, LHI = Math.log10(2000), RX = d => RX0 + (LHI - Math.log10(d)) / (LHI + 3) * RW;
 
   function compute(lam, NA, d) {
     const dR = 0.61 * lam / NA, dRe = Math.max(dR, 0.06 * d), vs = 3.8317 / dRe;      /* first dark ring at radius dRe */
@@ -436,33 +437,46 @@ function bitmap(data, n, o) {
   }
 
   CX.widget('wp01-rayleigh', {
-    title: 'How fine can a lens see?', hint: 'drag the sliders or the ruler', drag: true,
-    caption: 'Left: two bright points seen through a perfect lens. Each is smeared into a disc whose size depends only on the wavelength ' +
-             'and on how wide a cone of rays the lens collects. Right: a real protein seen through the same lens. Start with green light, then slide the wavelength down ' +
-             'through X-rays to electrons and watch the detail appear. Then switch to the narrow opening of an electron lens.',
+    title: 'Why can electrons reveal smaller details?', hint: 'Compare, then explore',
+    caption: 'Compare visible light with electrons. Bring the two points closer together and see when they merge. This is an ideal-lens comparison, not a prediction of microscope resolution.',
+    primary: ['sep'],
+    presets: [
+      { label: 'Visible light', description: 'Green light · wide lens', values: { lam: 2.74, na: 1.4 } },
+      { label: 'Electrons', description: '300 kV · narrow lens', values: { lam: -2.706, na: 0.01 } },
+    ],
     width: 880, height: 400,
     controls: [
       { id: 'lam', label: 'Wavelength', min: -2.706, max: 2.854, step: 0.002, value: 2.74, fmt: x => fmtLen(Math.pow(10, x), 3) },
       { id: 'na', type: 'select', label: 'Lens opening', value: 1.4, options: [[1.4, 'Wide: the best glass objective (NA 1.4)'], [0.01, 'Narrow: an electron lens (10 mrad, NA 0.01)']] },
-      { id: 'sep', label: 'Distance between the two points', min: -1, max: 3, step: 0.01, value: 0.7, fmt: x => fmtLen(Math.pow(10, x)) },
+      { id: 'sep', label: 'Distance between the two points', min: -1, max: 3, step: 0.01, value: 2, fmt: x => fmtLen(Math.pow(10, x)) },
+      { id: 'detail', type: 'check', label: 'Show the brightness profile and scale', value: false },
     ],
-    onmouse(x, y, v, api, kind) {
-      if (kind === 'down') {
-        grab = null;
-        if (y > 286) grab = Math.abs(x - RX(Math.pow(10, v.sep))) <= Math.abs(x - RX(Math.pow(10, v.lam))) ? 'sep' : 'lam';
-      }
-      if ((kind === 'down' || kind === 'drag') && grab) {
-        const lo = grab === 'sep' ? -1 : -2.706, hi = grab === 'sep' ? 3 : 2.854;
-        api.set(grab, CX.clamp(Number((Math.round(Math.log10(RINV(x)) * 500) / 500).toFixed(3)), lo, hi));
-        return true;
-      }
-      return false;
-    },
     draw(g, v, api) {
       const T = CX.theme(), lam = Math.pow(10, v.lam), NA = v.na, d = Math.pow(10, v.sep), dR = 0.61 * lam / NA;
       const key = v.lam + '|' + NA + '|' + v.sep;
       if (key !== ckey) { compute(lam, NA, d); ckey = key; }
       const kind = kindOf(lam), state = d >= dR ? 2 : dip > 0.02 ? 1 : 0;
+      const ratio = d / dR;
+      api.readout('<span class="k">wavelength \u03bb</span> <b>' + fmtLen(lam, 3) + '</b> (' + kind[0] + ') \u00b7 <span class="k">opening NA</span> <b>' + NA +
+        '</b> \u00b7 <span class="k">finest detail 0.61 \u03bb / NA</span> <b>' + fmtLen(dR) + '</b> \u00b7 <span class="k">your points are</span> <b>' +
+        (ratio >= 100 ? commas(ratio) : ratio.toPrecision(2)) + '\u00d7</b> that far apart: ' +
+        ['<b>merged</b>. No amount of magnification will separate them.', '<b>not resolved</b>, though the spot is no longer round.', '<b>resolved</b>.'][state] + '<br>' +
+        (NA > 1 && lam < 10 ? 'No lens with so wide an opening exists at this wavelength: glass does not bend X-rays. X-ray crystallography reaches this detail without a lens, by computing the image from the diffraction of a crystal. '
+          : NA < 1 && lam > 0.01 ? 'An opening as narrow as an electron lens costs a factor of 140 in resolution. Electrons can afford it: slide the wavelength all the way down. '
+          : NA < 1 ? 'Even through an opening this narrow, the electron wavelength is short enough to separate atoms. ' : '') +
+        'Spots have a minimum display width so they stay visible; the stated resolution uses the analytical limit. ' +
+        '<span class="k">' + CXV.provenance('apoferritin_overview') + '</span>');
+      api.summary('<strong>' + ['The two points merge.', 'Nearly there: the points still overlap.', 'Two distinct points.'][state] + '</strong> ' +
+        '<span>Ideal-lens resolution: <b>' + fmtLen(dR) + '</b>. ' +
+        (state === 2 ? 'Bring the points closer to find the limit.' : 'Magnifying this blur cannot recover the missing detail.') + '</span>');
+      if (!v.detail) {
+        api.image([18, 8, 404, 380], img, NP, NP, { cmap: 'magma', vmin: 0, vmax: imax,
+          title: 'Can you separate these two points?', xlabel: fmtLen(d) + ' apart · view ' + fmtLen(4 * d) + ' wide' });
+        if (mol) api.image([458, 8, 404, 380], mol, n, n, { cmap: 'gray', vmin: 0, vmax: 1,
+          title: 'What happens to a protein?', xlabel: 'apoferritin · 13 nm across', scalebar: { frac: 50 / BOX, label: '5 nm' } });
+        else S.text(g, 'Density map not loaded', 490, 180, { color: T.ac4 });
+        return;
+      }
       /* two points */
       api.image([8, 4, 268, 284], img, NP, NP, { cmap: 'magma', vmin: 0, vmax: imax, title: 'Two points ' + fmtLen(d) + ' apart',
         xlabel: 'this window is ' + fmtLen(4 * d) + ' wide' });
@@ -519,15 +533,6 @@ function bitmap(data, n, o) {
       S.line(g, xd, ay + 13, xd, 384, { color: T.ac2, width: 1.4 });
       S.text(g, 'your two points: ' + fmtLen(d) + ' apart', xd + (side(xd) === 'left' ? -4 : side(xd) === 'right' ? 4 : 0), 391, { align: side(xd), size: 11.5, color: T.ac2, bold: true, box: true });
 
-      const ratio = d / dR;
-      api.readout('<span class="k">wavelength \u03bb</span> <b>' + fmtLen(lam, 3) + '</b> (' + kind[0] + ') \u00b7 <span class="k">opening NA</span> <b>' + NA +
-        '</b> \u00b7 <span class="k">finest detail 0.61 \u03bb / NA</span> <b>' + fmtLen(dR) + '</b> \u00b7 <span class="k">your points are</span> <b>' +
-        (ratio >= 100 ? commas(ratio) : ratio.toPrecision(2)) + '\u00d7</b> that far apart: ' +
-        ['<b>merged</b>. No amount of magnification will separate them.', '<b>not resolved</b>, though the spot is no longer round.', '<b>resolved</b>.'][state] + '<br>' +
-        (NA > 1 && lam < 10 ? 'No lens with so wide an opening exists at this wavelength: glass does not bend X-rays. X-ray crystallography reaches this detail without a lens, by computing the image from the diffraction of a crystal. '
-          : NA < 1 && lam > 0.01 ? 'An opening as narrow as an electron lens costs a factor of 140 in resolution. Electrons can afford it: slide the wavelength all the way down. '
-          : NA < 1 ? 'Even through an opening this narrow, the electron wavelength is short enough to separate atoms. ' : '') +
-        '<span class="k">' + CXV.provenance('apoferritin_overview') + '</span>');
     },
   });
 })();
@@ -560,6 +565,7 @@ function bitmap(data, n, o) {
   const Y0 = 22, YA = 160, YB = 214, Y1 = 352;
 
   CX.widget('wp01-probes', {
+    primary: ['pr'],
     title: 'Four ways to probe a molecule', animate: true,
     caption: 'An independent-event slab model, not ray tracing: deflection angles are schematic. X-rays and neutrons use water cross sections; electrons use the course ice model. ' +
              'Grey includes incoherent scattering, which is not structural signal. Visible light is compared qualitatively. The derivations and limitations are below.',
@@ -649,6 +655,7 @@ function bitmap(data, n, o) {
     g.stroke(); g.restore();
   }
   CX.widget('wp01-wave', {
+    primary: ['kv'],
     title: 'The wavelength of an electron', animate: true,
     caption: 'Two carbon atoms joined by a bond, magnified a billion times. Across them runs the wave of an electron at the chosen voltage, drawn to the same scale; ' +
              'above it, for comparison, an X-ray of the kind used in crystallography. Lower the voltage and watch the electron wave stretch. It never comes close to the size of the bond.',
@@ -724,6 +731,7 @@ function bitmap(data, n, o) {
   const baseline = CX.map(DS, snr), fine = CX.map(DS, d => snr(d) * kept(d, 0.2));
   let ckey = '', out = null;
   CX.widget('wp01-dose', {
+    primary: ['ld'],
     title: 'The dose dilemma',
     caption: 'Left: a noise-free model of apoferritin as a microscope records it at 1.5 \u00b5m underfocus (see chapter P4). ' +
              'Middle: the same optics with Poisson electron counts. Raise the dose and compare the outline with the noise-free view. ' +
@@ -821,6 +829,7 @@ function bitmap(data, n, o) {
   }
 
   CX.widget('wp01-routes', {
+    primary: [],
     title: 'Two routes from flat pictures to a 3-D structure', animate: true,
     caption: 'Left: one object, turned in the beam. Right: many copies of one molecule, each lying in the ice at its own angle. ' +
              'Every amber dot on a globe marks a direction from which the object has been seen. Step through and watch the two globes fill.',
@@ -954,6 +963,7 @@ function bitmap(data, n, o) {
     return best;
   }
   CX.widget('wp01-continuum', {
+    primary: ['m'],
     title: 'The structural biology continuum', hint: 'hover or click a method',
     caption: 'An illustrative map of specimen size and structural detail, following Jensen\u2019s introduction. Box edges are chosen teaching coordinates, not performance limits. ' +
              'Atomic models from NMR or simulation are not microscope resolution measurements. Pick a method to compare its uses and limitations.',
@@ -1074,6 +1084,7 @@ function bitmap(data, n, o) {
     }
   }
   CX.widget('wp01-history', {
+    primary: ['prev', 'next'],
     title: 'A century in ten steps', hint: 'click an event',
     caption: 'The time line is drawn to scale. Click a dot, or use the buttons, to read what happened. Notice the two long waits: ' +
              'from the first microscope to the first useful pictures of molecules, and from the first atomic model to the detectors that made it routine.',

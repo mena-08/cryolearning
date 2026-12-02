@@ -412,6 +412,8 @@ const VIS = ('IntersectionObserver' in global)
  *   spec.title, .caption, .hint, .width, .height
  *   spec.controls : [{id, label, min, max, step, value, unit, fmt}            slider
  *                    {id, type:'check'|'select'|'button'|'play', ...}]
+ *   spec.primary  : control ids shown in the primer; others live in an optional details panel
+ *   spec.presets  : [{label, description?, values:{controlId:value}}] -> meaningful comparisons
  *   spec.animate  : true -> draw() is called every frame while on screen; v.t = seconds
  *   spec.steps    : [{title, text}] -> a Back/Next narration bar; v.step = index,
  *                   v.stepT = seconds since the step was entered
@@ -424,21 +426,34 @@ function widget(id, spec) {
   REG[id] = spec;
   const W = spec.width || 880, H = spec.height || 400;
   const controls = spec.controls || [], steps = spec.steps || null;
+  const guided = /^wp\d/.test(id);
+  const primary = new Set(spec.primary || (guided ? controls.slice(0, 1).map(c => c.id) : controls.map(c => c.id)));
+  const advanced = guided && controls.some(c => !primary.has(c.id));
+  const presets = spec.presets || [];
   host.classList.add('widget');
   host.innerHTML =
-    '<div class="whd">' + (spec.title || 'Interactive') +
-      '<span class="tagi">' + (spec.hint || (steps ? 'step through' : spec.animate ? 'animated' : 'drag the sliders')) + '</span>' +
+    '<div class="whd"><span class="wtitle" id="' + id + '-title">' + (spec.title || 'Interactive') + '</span>' +
+      '<span class="tagi">' + (spec.hint || (steps ? 'Step through' : spec.animate ? 'Watch & explore' : 'Try it')) + '</span>' +
       (spec.animate ? '<button type="button" class="wpause" title="Pause / resume the animation"></button>' : '') +
       '<button type="button" class="wfull" title="Enlarge / restore" aria-label="Enlarge">\u2922</button></div>' +
     (spec.caption ? '<div class="wcap">' + spec.caption + '</div>' : '') +
+    (guided ? (presets.length ? '<div class="wpresets" role="group" aria-label="Compare examples"></div>' : '') + '<div class="wctl wprimary"></div>' : '') +
     '<div class="wcanvas-wrap"><canvas></canvas></div>' +
+    '<div class="wsummary" aria-live="polite" aria-atomic="true" hidden></div>' +
     (steps ? '<div class="wsteps"><div class="wsbar"><button type="button" class="btn sprev">\u25C0 Back</button>' +
              '<div class="sdots"></div><button type="button" class="btn snext"></button></div><div class="stext"></div></div>' : '') +
-    '<div class="wctl"></div>' +
-    '<div class="wout" style="display:none"></div>';
+    (guided
+      ? (advanced ? '<details class="wadvanced"><summary>Adjust parameters</summary><div class="wctl"></div></details>' : '') +
+        '<details class="wdetails" hidden><summary>How it works &amp; data</summary><div class="wout"></div></details>'
+      : '<div class="wctl"></div><div class="wout" style="display:none"></div>');
   const canvas = host.querySelector('canvas');
   const ctl = host.querySelector('.wctl');
   const out = host.querySelector('.wout');
+  const secondary = advanced ? host.querySelector('.wadvanced .wctl') : ctl;
+  const details = guided ? host.querySelector('.wdetails') : null;
+  const summary = host.querySelector('.wsummary');
+  host.classList.toggle('guided', guided);
+  host.setAttribute('role', 'group'); host.setAttribute('aria-labelledby', id + '-title');
   const g = hidpi(canvas, W, H);
 
   const v = { t: 0, step: 0, stepT: 0 }; const els = {};
@@ -476,12 +491,20 @@ function widget(id, spec) {
       d.innerHTML = '<label><span>' + c.label + '</span><span class="v">' + fmt(c.value) + (c.unit ? ' ' + c.unit : '') + '</span></label>' +
         '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + (c.step || (c.max - c.min) / 100) + '" value="' + c.value + '">';
       const i = d.querySelector('input'), lab = d.querySelector('.v');
-      i.oninput = () => { v[c.id] = parseFloat(i.value); lab.textContent = fmt(v[c.id]) + (c.unit ? ' ' + c.unit : ''); render(); };
+      i.setAttribute('aria-valuetext', lab.textContent);
+      i.oninput = () => { v[c.id] = parseFloat(i.value); lab.textContent = fmt(v[c.id]) + (c.unit ? ' ' + c.unit : ''); i.setAttribute('aria-valuetext', lab.textContent); render(); };
       c._fmt = fmt;
     }
-    els[c.id] = d; ctl.appendChild(d);
+    d.setAttribute('data-control', c.id);
+    const input = d.querySelector('input,select');
+    if (input && c.type !== 'button') {
+      input.id = id + '-' + c.id;
+      input.setAttribute('aria-label', c.label || 'Play');
+      d.querySelector('label').setAttribute('for', input.id);
+    }
+    els[c.id] = d; (primary.has(c.id) ? ctl : secondary).appendChild(d);
   });
-  if (!controls.length) ctl.style.display = 'none';
+  if (!controls.some(c => primary.has(c.id))) ctl.style.display = 'none';
 
   /* ---- enlarge: the widget fills the window (useful on a phone turned sideways) ---- */
   canvas.style.setProperty('--war', (W / H).toFixed(4));
@@ -535,7 +558,15 @@ function widget(id, spec) {
 
   const api = {
     canvas: canvas, W: W, H: H, el: host,
-    readout(html) { out.style.display = html ? '' : 'none'; if (out._h !== html) { out.innerHTML = html || ''; out._h = html; } },
+    readout(html) {
+      if (details) details.hidden = !html;
+      out.style.display = html ? '' : 'none';
+      if (out._h !== html) { out.innerHTML = html || ''; out._h = html; }
+    },
+    summary(html) {
+      summary.hidden = !html;
+      if (summary._h !== html) { summary.innerHTML = html || ''; summary._h = html; }
+    },
     plot(o) { return Plot(canvas, o); },
     image(rect, data, nx, ny, o) { return imagePanel(canvas, rect, data, nx, ny, o); },
     set(id2, val) {
@@ -544,10 +575,29 @@ function widget(id, spec) {
       const inp = els[id2].querySelector('input,select');
       if (inp) { if (inp.type === 'checkbox') inp.checked = !!val; else inp.value = val; }
       const lab = els[id2].querySelector('.v');
-      if (lab) lab.textContent = (c._fmt ? c._fmt(val) : val) + (c.unit ? ' ' + c.unit : '');
+      if (lab) {
+        lab.textContent = (c._fmt ? c._fmt(val) : val) + (c.unit ? ' ' + c.unit : '');
+        if (inp && inp.type === 'range') inp.setAttribute('aria-valuetext', lab.textContent);
+      }
     },
     step(i) { if (steps) { setStep(i); render(); kick(); } },
   };
+  /* Presets change real controls; manual adjustments clear the selected example naturally. */
+  const presetButtons = presets.map(preset => {
+    const button = document.createElement('button'); button.type = 'button';
+    const label = document.createElement('span'); label.textContent = preset.label; button.appendChild(label);
+    if (preset.description) {
+      const note = document.createElement('small'); note.textContent = preset.description; button.appendChild(note);
+    }
+    const values = Object.entries(preset.values);
+    button.onclick = () => { values.forEach(([key, value]) => api.set(key, value)); render(); kick(); };
+    host.querySelector('.wpresets').appendChild(button);
+    return { button, values };
+  });
+  function syncPresets() {
+    presetButtons.forEach(p => p.button.setAttribute('aria-pressed', String(p.values.every(([key, value]) => v[key] === value))));
+  }
+  syncPresets();
   function paint() {
     painted = true; dirty = false;
     g.setTransform(canvas._dpr, 0, 0, canvas._dpr, 0, 0);
@@ -556,7 +606,7 @@ function widget(id, spec) {
     try { spec.draw(g, v, api); }
     catch (e) { g.fillStyle = '#ff7b8a'; g.font = '13px monospace'; g.fillText('widget error: ' + e.message, 16, 26); console.error('[' + id + ']', e); }
   }
-  function render() { if (visible) paint(); else dirty = true; }
+  function render() { syncPresets(); if (visible) paint(); else dirty = true; }
   host._cx = {
     render: render, v: v, api: api, spec: spec,
     visible(on) { visible = on; if (on) { if (!painted || dirty) paint(); kick(); } },

@@ -535,6 +535,26 @@
 
   <div id="w10-radon"></div>
 
+  <details class="code-example" id="ch10-code-ramp">
+    <summary>See it in code: undo the low-frequency overweighting</summary>
+    <div class="code-body">
+      <p>The <a href="#w10-radon">back-projection comparison</a> shows a cloudy unfiltered reconstruction. Here two nonzero Fourier components of an ideal object both have amplitude 1 in arbitrary units. Frequencies are in cycles per pixel; use the continuous, full-angle model above, not a finite tilt-series reconstruction.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const objectAmplitude = 1;
+const frequencies = [0.10, 0.40];
+for (const frequency of frequencies) {
+  const unfiltered = objectAmplitude / Math.abs(frequency);
+  const rampWeight = Math.abs(frequency);
+  const corrected = unfiltered * rampWeight;
+  console.log(`${frequency.toFixed(2)} cycles/px: ${unfiltered.toFixed(1)} before, ${corrected.toFixed(1)} after`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>0.10 cycles/px: 10.0 before, 1.0 after
+0.40 cycles/px: 2.5 before, 1.0 after</samp></pre>
+      <p>Without the ramp, the broad, low-frequency component is four times too prominent relative to the finer one. Restoring their balance explains the clearer filtered panel. This two-component calculation neither fills a missing wedge nor controls high-frequency noise; real software needs the sampling weights and roll-off discussed above.</p>
+    </div>
+  </details>
+
   <p>The widget above shows the finished transform; the one below shows it being made. Press play
   and the stage walks through the series one tilt at a time: each projection is written into the
   sinogram as it is recorded, and the two back-projections on the right are rebuilt from exactly

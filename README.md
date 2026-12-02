@@ -8,6 +8,10 @@ every page is plain HTML, CSS and JavaScript.
 - **In-depth course** (`ch00`–`ch16`, `ch90`): the same topics with derivations, worked numbers and
   quantitative widgets.
 
+Each chapter also offers **See it in code**: a short, optional JavaScript example beside a
+matching visual, with concrete inputs, expected output and a plain-language interpretation.
+Copy it into a browser console or run it with Node.js; no libraries are needed.
+
 ## Preview locally
 
 Open `index.html` in a browser. Everything works straight from the file system. If you prefer a
@@ -83,8 +87,11 @@ For real-browser checks (optional developer dependencies, not needed by the site
 ```sh
 npm install --no-save playwright
 npx playwright install chromium firefox webkit
+# Omit the chapter in browser_test.js to check every page; --shots /tmp/cryo-shots saves previews.
 node tools/browser_test.js p04-image-formation
-# Omit the chapter to check every page; save canvas previews with --shots /tmp/cryo-shots
+node tools/guided_test.js --browsers chromium,firefox,webkit  # guided presets, keyboard controls and optional analysis
+node tools/code_examples_test.js         # execute every published snippet and check its output
+node tools/code_examples_browser_test.js # check disclosure, copyable code and mobile layout
 ```
 
 The harness covers both themes on desktop and portrait/landscape touch-emulated phones.
@@ -155,6 +162,7 @@ Every chapter page has the same skeleton (generate it with `tools/new_chapter.py
 | `<div class="grid2">` | two columns |
 | `<figure class="figure"><svg …/><figcaption>…` | a static diagram |
 | `<ul class="chk-list">` | recap list |
+| `<details class="code-example"><summary>See it in code: …</summary><div class="code-body">…` | optional standalone code, output and visual interpretation |
 | `<ul class="sources">` | references |
 
 ### Widgets: `CX.widget(id, spec)`
@@ -164,6 +172,11 @@ CX.widget('wp04-defocus', {
   title: 'Defocus changes what you see',
   caption: 'One or two sentences telling the reader what to look at and what to try.',
   width: 880, height: 400,              // logical pixels; the canvas scales with the page
+  primary: ['df'],                       // primer: one main lever; other controls stay available under Adjust parameters
+  presets: [
+    { label: 'Near focus', values: { df: 0.2 } },
+    { label: 'More contrast', values: { df: 2 } },
+  ],
   controls: [
     { id: 'df', label: 'Defocus', min: 0.2, max: 4, step: 0.1, value: 1.5, unit: 'µm' },   // slider
     { id: 'mode', type: 'select', label: 'Show', value: 'a', options: [['a', 'A'], ['b', 'B']] },
@@ -183,6 +196,7 @@ CX.widget('wp04-defocus', {
     p.line(xs, ys, { color: T.ac, label: 'curve' }); p.legend();
     api.image([440, 0, 440, 400], data, nx, ny, { cmap: 'gray', title: 'An image' });
     api.readout('<span class="k">label</span> <b>value</b>');
+    api.summary('A short, plain-language result.');  // optional; always visible
     api.set('df', 2.0);                   // move a control from code (used by animations)
   },
 });
@@ -196,6 +210,10 @@ Rules that keep widgets robust:
 - Widgets paint lazily when they scroll into view and stop animating when they scroll out, so a
   page can hold many of them.
 - Precompute anything expensive outside `draw` and cache by parameter value.
+- Primer widgets lead with `primary` controls and optional comparison `presets`. Their full readout
+  stays under **How it works & data**; secondary controls stay under **Adjust parameters**.
+- Keep quantitative details available, but give the reader one useful interaction before asking
+  them to tune a model. In-depth chapter controls remain fully exposed.
 
 **CX** (`assets/js/cx.js`)
 
@@ -258,6 +276,12 @@ The approximation omits multiple scattering and is unsuitable for strong phase o
 6. End with a recap list, two or three `.quiz` blocks, a `.deeper` link into the in-depth course,
    and a sources list.
 7. Cite measured values; label chosen simulation settings and show the assumptions behind derived examples.
+8. Pair optional code with a specific visual and explain what the numbers mean in that picture.
+   Keep snippets short, dependency-free and explicit about units and teaching assumptions. Use
+   `<code class="language-javascript">` inside a keyboard-focusable `<pre>`, and publish the
+   exact logged result in `<pre class="code-output"><samp>…</samp></pre>`. Label the language and
+   how to run it; verify with `node tools/code_examples_test.js`. Do not make code or a derivation
+   a prerequisite for understanding the main visual.
 
 ## Sources
 

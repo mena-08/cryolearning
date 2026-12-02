@@ -442,6 +442,27 @@
 
   <div id="w13-plunge"></div>
 
+  <details class="code-example" id="ch13-code-evaporation">
+    <summary>See it in code: a small humidity error thins the film</summary>
+    <div class="code-body">
+      <p>Isolate the post-blot drain segment of the <a href="#w13-plunge">plunge-cycle animation</a>: start at 120&nbsp;nm and wait 2&nbsp;s. Use the section's approximate evaporation coefficient of 210&nbsp;nm/s at 20&nbsp;&deg;C, with relative humidity entered as a fraction.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const initialThicknessNm = 120;
+const drainSeconds = 2;
+const evaporationNmPerSecond = 210;
+for (const humidity of [1.00, 0.95]) {
+  const lostNm = evaporationNmPerSecond * (1 - humidity) * drainSeconds;
+  const finalThicknessNm = initialThicknessNm - lostNm;
+  const concentrationFactor = initialThicknessNm / finalThicknessNm;
+  console.log(`${(100 * humidity).toFixed(0)}% RH: ${finalThicknessNm.toFixed(0)} nm, ${concentrationFactor.toFixed(2)}x concentration`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>100% RH: 120 nm, 1.00x concentration
+95% RH: 99 nm, 1.21x concentration</samp></pre>
+      <p>Lower humidity steepens the drain segment, not the cooling segment. Nonvolatile solute remains, so thinner liquid means more concentrated protein and salt, not more particles per unit area. This constant-rate estimate assumes a still-air boundary layer and a film that remains liquid and nonzero; it does not model blotting or vitrification.</p>
+    </div>
+  </details>
+
   <h2 id="ch13-s4">4. Thin-film physics: why the centre of a hole is thinner</h2>
 
   <p>Ice is not uniform across a hole. It is reliably thinnest in the middle and thickest at the

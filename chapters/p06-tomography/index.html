@@ -63,6 +63,33 @@
   when you close one eye and then the other. In the widget, the two pictures separate as soon as
   the stage tilts.</p>
 
+  <details class="code-example" id="p06-code-projection">
+    <summary>See it in code: different depths, identical projection</summary>
+    <div class="code-body">
+      <p>Make a tiny analogue of the mirrored objects in the
+      <a href="#wp06-projection">projection widget</a>. Two rows represent two depths;
+      two columns represent two sideways positions. Values are arbitrary density units,
+      with equal voxel thickness. The zero-tilt beam adds down each column.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const objectA = [[1, 2], [3, 4]];
+const objectB = [...objectA].reverse();
+for (const [name, object] of [["A", objectA], ["B", objectB]]) {
+  const beamView = [0, 1].map(column =>
+    object.reduce((sum, row) => sum + row[column], 0));
+  const sideView = object.map(row =>
+    row.reduce((sum, density) => sum + density, 0));
+  console.log(`${name}: beam [${beamView.join(", ")}], side [${sideView.join(", ")}]`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>A: beam [4, 6], side [3, 7]
+B: beam [4, 6], side [7, 3]</samp></pre>
+      <p>The beam cannot tell which row was on top, just as the widget's zero-tilt
+      ribosome pictures coincide. The side view distinguishes the order. This small
+      density sum illustrates lost depth; it neither simulates electron contrast nor
+      reconstructs a volume.</p>
+    </div>
+  </details>
+
   <div class="callout analogy">
     <span class="lbl">An analogy</span>
     <p>A chest X-ray is one projection. A CT scanner takes X-ray projections from all the way round

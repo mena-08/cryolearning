@@ -551,6 +551,34 @@
 
   <div id="w07-dose"></div>
 
+  <details class="code-example" id="ch07-code-damage">
+    <summary>See it in code: late frames retain shape but lose fine detail</summary>
+    <div class="code-body">
+      <p>Compare 20 and 5&nbsp;&#8491; detail in the <a href="#w07-dose">dose-weighting
+      visual</a>. Use its 300&nbsp;kV damage fit and the midpoint of frame 40 in a movie
+      with 1 electron/&#8491;&#178; per frame: accumulated exposure 39.5 electrons/&#8491;&#178;.
+      Both resolutions are inside the fit's approximate measured range.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const frameNumber = 40;
+const dosePerFrame = 1; // electrons / square angstrom
+const exposure = (frameNumber - 0.5) * dosePerFrame;
+for (const resolution of [20, 5]) {
+  const frequency = 1 / resolution; // inverse angstroms
+  const criticalExposure = 0.245 * frequency ** -1.665 + 2.81;
+  const amplitude = Math.exp(-exposure / (2 * criticalExposure));
+  console.log(`${resolution} A: surviving amplitude ${amplitude.toFixed(2)}`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>20 A: surviving amplitude 0.60
+5 A: surviving amplitude 0.05</samp></pre>
+      <p>The late-frame curve stays much higher at coarse detail than at fine detail:
+      the overall shape survives after most fine structure has faded. These are amplitude
+      fractions relative to the undamaged object, not intensities or normalised frame weights.
+      The filter weights frames in proportion to these fractions at each frequency; motion
+      correction and specimen-specific damage are separate issues.</p>
+    </div>
+  </details>
+
   <div class="callout practice">
     <span class="lbl">In practice</span>
     <p>Three operational rules follow. <strong>(i) Estimate the CTF on the <em>unweighted</em>

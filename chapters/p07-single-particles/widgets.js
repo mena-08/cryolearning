@@ -148,6 +148,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
   }
 
   CX.widget('wp07-micrograph', {
+    primary: ['df', 'show', 'again'],
     title: 'A micrograph of single particles',
     caption: 'A simulated exposure of TRPV1 molecules lying in random orientations in a film of ice. The picture holds about twenty of them. ' +
              'Can you find them? Tick the box to check. Then increase the defocus and watch them appear, and lower the dose and watch them sink into the noise.',
@@ -222,6 +223,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
   const XL = CX.linspace(0, 3, 40).map(x => Math.pow(10, x));
 
   CX.widget('wp07-average', {
+    primary: ['k', 'go', 'again'],
     title: 'Averaging beats noise', animate: true,
     caption: 'Every image is the same view of TRPV1 plus fresh noise. Watch the middle panel as more images are averaged, and watch the ' +
              'measured signal-to-noise ratio climb the square-root line. Untick \u201cKeep adding\u201d to move the slider yourself, and try a noisier image.',
@@ -331,6 +333,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
   const idxOf = deg => ((Math.round((deg + 180) / STEP) % NROT) + NROT) % NROT;
 
   CX.widget('wp07-align', {
+    primary: ['rot', 'auto', 'again'],
     title: 'Align a particle by hand, then let the computer do it', hint: 'drag the particle', drag: true,
     caption: 'The amber image is one noisy particle. It is shifted and turned relative to the cyan reference. Drag it and turn it with the slider ' +
              'until the match score is as high as you can make it. The map in the middle shows the score for every possible shift at the current rotation: ' +
@@ -526,6 +529,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
   let parts = null, run = null, key = '', allAvg = null;
 
   CX.widget('wp07-classify', {
+    primary: ['K', 'again'],
     title: 'Sorting the pile: 2-D classification',
     caption: 'Left: 48 of 240 boxed-out images. 200 are TRPV1 seen from four directions, each turned by a random angle in the plane; 40 are junk. ' +
              'Right: the class averages. Step through the rounds and watch the averages sharpen and the coloured frames on the left settle. ' +
@@ -778,6 +782,7 @@ function smear(o, q, c, s, w) {
   }
 
   CX.widget('wp07-projmatch', {
+    primary: ['snr', 'again'],
     title: 'Projection matching, one dimension down', animate: true,
     caption: 'A flat stand-in for the real problem. The object is a 2-D picture, and the data are 600 noisy 1-D projections of it taken at unknown angles. ' +
              'The algorithm never sees the object or the true angles: they appear here only so that you can check its work. ' +
@@ -999,6 +1004,11 @@ function smear(o, q, c, s, w) {
     setTimeout(work, 0);
   }
   CX.widget('wp07-fsc', {
+    primary: ['k', 'again'],
+    presets: [
+      { label: 'Views from all directions', values: { views: 'all' } },
+      { label: 'Views near the pore axis', values: { views: 'pref' } },
+    ],
     title: 'Two independent reconstructions, in three dimensions',
     caption: 'Every particle is a new 2-D projection of the 3-D TRPV1 map, recorded with a CTF and counting noise. Known orientations isolate reconstruction from alignment. Change the particle count; then restrict the views and compare slices along and across the pore axis.',
     width: 880, height: 500,
@@ -1103,6 +1113,7 @@ function smear(o, q, c, s, w) {
   }
 
   CX.widget('wp07-einstein', {
+    primary: ['ref', 'again'],
     title: 'A structure from nothing', animate: true,
     caption: 'Every input image is pure random noise: there is no molecule in any of them. Each is shifted and turned to match the reference as well as it can, ' +
              'then added to the average on the right. Watch the reference appear. Change the reference, and something else appears from the same kind of noise.',
@@ -1168,6 +1179,7 @@ function smear(o, q, c, s, w) {
     return (cache[i] = { slice: vol.slice(2, 32), slab: slab, proj: Float32Array.from(vol.project(1)) });
   }
   CX.widget('wp07-resolve', {
+    primary: ['i', 'go'],
     title: 'What you can see at each resolution',
     caption: 'One block from the middle of the TRPV1 map, 64 \u00c5 across, low-pass filtered to the resolution on the slider. ' +
              'Rods become visible around 8–10 Å, with side-chain bumps below 4 Å. These are guides, not guaranteed thresholds. Filtering stops at the deposited resolution; it cannot create finer information.',

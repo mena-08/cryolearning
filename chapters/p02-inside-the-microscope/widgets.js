@@ -30,6 +30,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   for (let i = 0; i < 60; i++) EL.push({ u: r() * 2 - 1, off: (i + r()) / 60, sc: r() < 0.32, a: (r() * 2 - 1) * 0.75 });
 
   CX.widget('wp02-column', {
+    primary: [],
     title: 'The column, top to bottom', animate: true,
     caption: 'A schematic of a cryo-TEM, not to scale: the real column is about three metres tall. Cyan dots are electrons; ' +
              'amber dots are electrons that were scattered by the sample. Step through the parts.',
@@ -137,6 +138,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   const XS = CX.linspace(-4, 4, 240);
 
   CX.widget('wp02-gun', {
+    primary: ['src'],
     title: 'The electron gun', animate: true,
     caption: 'Left: electrons leave the tip, are gathered by the first electrode and fall through the accelerator stack, gaining speed ' +
              'all the way. Colour shows energy relative to the average: red slower, blue faster, white exactly average. ' +
@@ -232,6 +234,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   let cacheK = -1, sol = null;
 
   CX.widget('wp02-spiral', {
+    primary: ['cur'],
     title: 'Why a coil focuses electrons', animate: true,
     caption: 'Eight electrons leave one point at the top and spread out. Inside the coil the magnetic field makes them swirl around the ' +
              'axis, and the swirl pushes them inward. Turn up the current and the point where they meet again moves up the column.',
@@ -311,6 +314,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   const LX = 360, AY = 185, DX = 780, H = 34;
   let U = 140;                                   /* object distance, px; changed by dragging */
   CX.widget('wp02-rays', {
+    primary: ['cur'],
     title: 'One lens, one image', hint: 'drag the object', drag: true,
     caption: 'Three rays leave the tip of the object (amber arrow). Wherever they cross again is the image. The detector is fixed at the ' +
              'right: the picture is sharp only when the rays cross exactly there. Drag the object, or change the lens current.',
@@ -391,6 +395,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   const DET = { 5: [5760, 4092], 14: [4096, 4096] };
 
   CX.widget('wp02-mag', {
+    primary: ['lm'],
     title: 'Magnification is really pixel size',
     caption: 'Left: one apoferritin molecule (13 nm across) as it lands on the detector pixels. Right: the patch of a 1.2 \u00b5m hole ' +
              'that the whole detector covers. More magnification gives finer pixels and a smaller patch.',
@@ -440,6 +445,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
     return { ex: h(), ey: h(), ax: h(), ay: h() };
   }
   CX.widget('wp02-align', {
+    primary: ['sx', 'sy', 'again'],
     title: 'Align the beam',
     caption: 'The spot is the beam as it appears on the fluorescent screen. Centre it with the deflectors, then make it round with the stigmator.',
     width: 880, height: 330,
@@ -492,6 +498,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
 /* ====================================================================== */
 (function () {
   CX.widget('wp02-stage', {
+    primary: ['dz', 'go'],
     title: 'Tilting the sample: eucentric height',
     caption: 'Left: looking along the tilt axis, between the pole pieces of the objective lens. Right: what the camera sees. ' +
              'A feature that is not on the tilt axis swings sideways and changes height when the stage tilts. Set the height offset to zero and it stays put.',
@@ -557,6 +564,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   const XE = CX.linspace(0, 100, 300);
 
   CX.widget('wp02-filter', {
+    primary: ['th'],
     title: 'The energy filter', animate: true,
     caption: 'A magnet bends the beam through a quarter turn. Electrons that lost energy in the sample (amber to red) are slower and ' +
              'are bent more tightly, so they arrive at a different height and are stopped by the slit. Make the sample thicker and see how many are lost.',
@@ -649,6 +657,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   const MAXDOSE = 40;
 
   CX.widget('wp02-detector', {
+    primary: ['rate', 'again'],
     title: 'Building an image one electron at a time', animate: true,
     caption: 'Electrons arrive at random, but more often where the sample lets more through. The same electrons are recorded two ways. ' +
              'Middle: each electron leaves a broad splash of random brightness, and the splashes are added up. Right: each electron is recognised and recorded as one count in one pixel.',

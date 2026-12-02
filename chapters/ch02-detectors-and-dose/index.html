@@ -353,6 +353,32 @@
 
   <div id="w02-dqe"></div>
 
+  <details class="code-example" id="ch02-code-dqe">
+    <summary>See it in code: why read noise penalises short frames</summary>
+    <div class="code-body">
+      <p>Calculate the zero-frequency endpoint of the <a href="#w02-dqe">DQE curves</a>
+      using Example&nbsp;2.2's efficiency 0.95, integrating excess-noise factor 2 and
+      input-referred read noise 0.8 electrons rms per pixel per frame. Counting is idealised:
+      no read noise or coincidence loss.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const efficiency = 0.95;
+const excessNoise = 2;
+const readNoise = 0.8; // electrons rms per pixel per frame
+for (const electronsPerPixel of [4, 0.5]) {
+  const integrating = efficiency / (excessNoise + readNoise ** 2 / electronsPerPixel);
+  const counting = efficiency / 1;
+  console.log(`${electronsPerPixel} e/pixel/frame: integrating ${integrating.toFixed(2)}, counting ${counting.toFixed(2)}`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>4 e/pixel/frame: integrating 0.44, counting 0.95
+0.5 e/pixel/frame: integrating 0.29, counting 0.95</samp></pre>
+      <p>The integrating curve's low-frequency endpoint falls when fewer electrons share
+      each readout's noise; ideal counting keeps its endpoint. This is a calculation of
+      DQE(0), not the full plotted frequency dependence, pixel aliasing or a real camera's
+      high-dose-rate losses.</p>
+    </div>
+  </details>
+
   <h2 id="ch02-s4">4. Coincidence loss and the dose-rate ceiling</h2>
 
   <p>Counting works only if you can tell the electrons apart. If two arrive on the same pixel

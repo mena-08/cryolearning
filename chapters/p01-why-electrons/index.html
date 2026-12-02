@@ -91,17 +91,45 @@
 
   <div id="wp01-rayleigh"></div>
 
-  <p>Two things are worth trying in the widget above. First, with the wide opening, slide the
-  wavelength down. Nothing of the protein appears until the wavelength is a few nanometres, in the
-  X-ray range, and its fine structure needs a wavelength near 1&nbsp;&Aring;. Second, switch to the
-  narrow opening of an electron lens. The resolution becomes 140 times worse, and yet at the
-  wavelength of a fast electron it is still fine enough to separate atoms.</p>
+  <p>Start with <strong>Visible light</strong>, then choose <strong>Electrons</strong>, keeping the
+  point separation unchanged. The shorter wavelength reveals detail even though the electron
+  lens accepts a much narrower cone of rays. Now bring the points closer together to find the
+  limit. Open <strong>Adjust parameters</strong> to vary wavelength and aperture separately,
+  or reveal the brightness profile and scale.</p>
+
+  <details class="code-example" id="p01-code-resolution">
+    <summary>See it in code: shorter waves, smaller blur</summary>
+    <div class="code-body">
+      <p>Compare the blur in the <a href="#wp01-rayleigh">two-point comparison above</a>.
+      Wavelengths and separations below are in nm; NA is dimensionless. These are ideal
+      diffraction limits, with 0.00197&nbsp;nm representing 300&nbsp;keV electrons.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const probes = [
+  {name: "Green light", wavelengthNm: 550, aperture: 1.4},
+  {name: "Narrower light cone", wavelengthNm: 550, aperture: 0.7},
+  {name: "Electrons", wavelengthNm: 0.00197, aperture: 0.01}
+];
+for (const probe of probes) {
+  const separationNm = 0.61 * probe.wavelengthNm / probe.aperture;
+  console.log(`${probe.name}: ${separationNm.toFixed(3)} nm`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>Green light: 239.643 nm
+Narrower light cone: 479.286 nm
+Electrons: 0.120 nm</samp></pre>
+      <p>The first and last rows match the two presets. The middle row adds a thought
+      experiment: halving the collecting aperture doubles the blur. The electron wavelength
+      is short enough to win despite a much narrower cone, letting the two points separate.
+      Real electron images also face lens errors, noise and specimen damage:
+      0.120&nbsp;nm is not a promised biological resolution.</p>
+    </div>
+  </details>
 
   <div class="callout warn">
     <span class="lbl">Magnifying more does not help</span>
     <p>Resolution and magnification are different things. Once two points have merged into one disc,
     enlarging the picture only gives a larger disc. Microscopists call this <em>empty
-    magnification</em>. To see finer detail there is only one remedy: a shorter wavelength.</p>
+    magnification</em>. A shorter wavelength or a wider collecting angle can reduce the diffraction blur.</p>
   </div>
 
   <div class="callout note">

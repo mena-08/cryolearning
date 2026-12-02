@@ -148,6 +148,25 @@
 
   <div id="w09-rose"></div>
 
+  <details class="code-example" id="ch09-code-rose">
+    <summary>See it in code: contrast buys dose</summary>
+    <div class="code-body">
+      <p>Compare two contrasts for the same 70&nbsp;&#8491; disc in the <a href="#w09-rose">Rose-criterion explorer</a>. Use a detection SNR of 5, ideal counting and a known background; dose is in electrons per square &#8491;.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const diameterA = 70;
+const areaA2 = Math.PI * diameterA ** 2 / 4;
+const detectionSNR = 5;
+for (const contrast of [0.05, 0.10]) {
+  const dose = detectionSNR ** 2 / (contrast ** 2 * areaA2);
+  console.log(`Contrast ${contrast.toFixed(2)}: ${dose.toFixed(2)} e-/A^2`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>Contrast 0.05: 2.60 e-/A^2
+Contrast 0.10: 0.65 e-/A^2</samp></pre>
+      <p>Doubling contrast quarters the dose needed to make the disc detectable, just as the explorer's detection boundary moves. This is a visibility estimate, not a resolution prediction: radiation damage, detector losses and alignment uncertainty are omitted.</p>
+    </div>
+  </details>
+
   <h2 id="ch09-s3">3. Dose-limited resolution</h2>
 
   <p><a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a> introduced the critical exposure \(N_c(k)\): the fluence

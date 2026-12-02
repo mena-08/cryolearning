@@ -304,6 +304,36 @@
 
   <div id="w03-vitrify"></div>
 
+  <details class="code-example" id="ch03-code-cooling">
+    <summary>See it in code: a thicker film cools more slowly</summary>
+    <div class="code-body">
+      <p>Compare two water-film thicknesses in the <a href="#w03-vitrify">vitrification
+      widget</a> with an ethane-like boundary: both faces cooled, \(h=20000\)
+      W&nbsp;m&#8315;&#178;&nbsp;K&#8315;&#185;, temperature drop 200&nbsp;K,
+      density 1000&nbsp;kg/m&#179;, heat capacity 4200&nbsp;J/(kg&nbsp;K) and diffusivity
+      \(1.4\times10^{-7}\) m&#178;/s. Use the boxed two-resistance estimate's factor 8.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const density = 1000, heatCapacity = 4200;
+const heatTransfer = 20000, diffusivity = 1.4e-7;
+const temperatureDrop = 200; // kelvin
+for (const thicknessNM of [100, 1000]) {
+  const thickness = thicknessNM * 1e-9; // metres
+  const surfaceTime = density * heatCapacity * thickness / (2 * heatTransfer);
+  const conductionTime = thickness ** 2 / (8 * diffusivity);
+  const coolingRate = temperatureDrop / (surfaceTime + conductionTime);
+  console.log(`${thicknessNM} nm: ${coolingRate.toExponential(1)} K/s`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>100 nm: 1.9e+7 K/s
+1000 nm: 1.9e+6 K/s</samp></pre>
+      <p>Moving toward thicker ice lowers the cooling-rate estimate by roughly tenfold
+      here: heat must escape through the same two faces from ten times the water.
+      Surface resistance still dominates these inputs. The widget's vitrification boundary
+      compares this rate with a critical rate; this constant-property estimate alone does
+      not simulate nucleation or guarantee vitreous ice.</p>
+    </div>
+  </details>
+
   <p>The widget above is the steady-state answer. The one below runs the cycle in time: apply,
   blot, relax, plunge, cool. Two things are worth watching. The first is the clock mismatch
   &mdash; everything you do with your hands takes seconds, the blot takes about a second, the

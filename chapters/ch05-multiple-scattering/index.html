@@ -167,6 +167,32 @@
 
   <div id="w05-poisson"></div>
 
+  <details class="code-example" id="ch05-code-scattering">
+    <summary>See it in code: when multiple events overtake single events</summary>
+    <div class="code-body">
+      <p>Group the <a href="#w05-poisson">scattering-order bars</a> into one event versus
+      two or more. Use the table's rounded total mean free path of 218&nbsp;nm at 300&nbsp;kV.
+      These are independent elastic <em>or</em> inelastic events at a constant rate,
+      not elastic events alone.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const meanFreePath = 218; // nm, total scattering
+for (const thickness of [218, 436]) {
+  const meanEvents = thickness / meanFreePath;
+  const noEvents = Math.exp(-meanEvents);
+  const oneEvent = meanEvents * noEvents;
+  const multipleEvents = 1 - noEvents - oneEvent;
+  console.log(`${thickness} nm: one ${(100 * oneEvent).toFixed(1)}%; multiple ${(100 * multipleEvents).toFixed(1)}%`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>218 nm: one 36.8%; multiple 26.4%
+436 nm: one 27.1%; multiple 59.4%</samp></pre>
+      <p>Doubling thickness shifts probability into the bars to the right of \(n=1\):
+      their combined area now exceeds the single-event bar. The missing percentage in
+      each line is the unscattered bar. This event count explains why a single-event picture
+      becomes suspect, but does not calculate coherent interference or dynamical diffraction.</p>
+    </div>
+  </details>
+
   <h2 id="ch05-s2">2. Three different things called &ldquo;multiple scattering&rdquo;</h2>
 
   <p>The literature uses one phrase for three physically distinct processes with different

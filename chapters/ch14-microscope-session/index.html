@@ -263,6 +263,27 @@
 
   <div id="w14-ice"></div>
 
+  <details class="code-example" id="ch14-code-log-ratio">
+    <summary>See it in code: correct the filter before measuring ice</summary>
+    <div class="code-body">
+      <p>The <a href="#w14-ice">ice-screening explorer</a> connects image darkness to thickness. Apply the log-ratio method to Example&nbsp;14.2's matched exposures: 8420 slit-out counts, 5890 slit-in counts and 0.82 instrumental transmission measured over vacuum. Use the teaching mean free path of 350&nbsp;nm.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const slitOutCounts = 8420;
+const slitInCounts = 5890;
+const vacuumTransmission = 0.82;
+const meanFreePathNm = 350;
+const correctedCounts = slitInCounts / vacuumTransmission;
+const correctedNm = meanFreePathNm * Math.log(slitOutCounts / correctedCounts);
+const uncorrectedNm = meanFreePathNm * Math.log(slitOutCounts / slitInCounts);
+console.log(`Corrected: ${correctedNm.toFixed(0)} nm`);
+console.log(`Without correction: ${uncorrectedNm.toFixed(0)} nm`);</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>Corrected: 56 nm
+Without correction: 125 nm</samp></pre>
+      <p>The same hole can be mislabelled as thick ice if instrumental dimming is mistaken for scattering. Compare those thickness settings in the explorer, rather than treating darkness alone as a ruler. This slit-in/slit-out calculation requires matched exposures and a calibrated apparent mean free path; it is not the vacuum-versus-ice variant.</p>
+    </div>
+  </details>
+
   <h2 id="ch14-s3">3. Squares, holes and the gradient across a square</h2>
 
   <p>Ice thickness is not a property of a grid, or even of a square. It is a field that varies on

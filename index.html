@@ -13,24 +13,28 @@
 <main class="home">
   <section class="hero">
     <div class="hero-text">
-      <div class="chapnum">An interactive course</div>
-      <h1>Cryo-EM &amp; Cryo-ET,<br>from the first electron to the final map</h1>
-      <p class="standfirst">How does an electron microscope work? Why are its pictures taken out
-      of focus? How do a million noisy images become an atomic model? Start with pictures that
-      move, then go as deep as you like.</p>
+      <div class="chapnum">A visual guide &middot; An in-depth course</div>
+      <h1>Small particles.<br>A bigger picture.</h1>
+      <p class="standfirst">Learn cryo-EM &amp; cryo-ET, from the first electron to the final map.
+      Build your intuition with simple, interactive pictures. Then explore the physics behind them, at your own pace.</p>
       <div class="hero-cta">
-        <a class="cta primary" id="cta-primer" href="chapters/p01-why-electrons/index.html">Start the visual primer &rarr;</a>
-        <a class="cta" href="chapters/ch00-start-here/index.html">Go to the in-depth course</a>
+        <a class="cta primary" id="cta-primer" href="chapters/p01-why-electrons/index.html">Start with the visual primer &rarr;</a>
+        <a class="cta" href="#in-depth">Explore the in-depth course</a>
       </div>
-      <p class="hero-progress" id="home-progress"></p>
+      <p class="hero-progress" id="home-progress">Eight visual chapters. No equations needed to begin.</p>
+      <a id="cta-restart" class="restart" href="chapters/p01-why-electrons/index.html" hidden>Or start again from the beginning</a>
     </div>
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <figure class="hero-figure">
+      <canvas id="hero-canvas" aria-label="An electron wave passes through a sample and a lens to form an image on a detector" role="img"></canvas>
+      <figcaption>From a passing electron to a picture.</figcaption>
+      <button id="hero-toggle" type="button" aria-pressed="false">Pause illustration</button>
+    </figure>
   </section>
 
-  <section class="how">
-    <div><b>1 &middot; See it</b><span>The visual primer explains each idea with an animation or something to drag. Almost no equations.</span></div>
-    <div><b>2 &middot; Derive it</b><span>The in-depth chapters cover the same ground with the physics written out and real instrument numbers.</span></div>
-    <div><b>3 &middot; Watch and read</b><span>Every primer chapter links the matching lectures and book chapters. <a href="resources/index.html">Books &amp; lectures</a></span></div>
+  <section class="how" aria-label="Choose your way through the course">
+    <div><b>Start with intuition</b><span>Change one thing. See what happens. The visual primer takes the ideas one at a time.</span><a href="#visual-primer">Browse the primer &darr;</a></div>
+    <div><b>Make the physics click</b><span>Ready for equations? Find derivations, worked examples and the instrument numbers that matter.</span><a href="chapters/ch00-start-here/index.html">Open the in-depth course &rarr;</a></div>
+    <div><b>Keep exploring</b><span>Follow each idea into lectures and books, with curated references along the way.</span><a href="resources/index.html">Books &amp; lectures &rarr;</a></div>
   </section>
 
   <div id="home-parts"></div>

@@ -37,31 +37,47 @@ const progress = {
 /* ---------------------------------------------------------------- nav --- */
 const done = progress.all();
 let h = '<a class="brand" href="' + ROOT + 'index.html"><b>' + esc(C.title) + '</b><span>' + esc(C.tagline) + '</span></a>';
-C.parts.forEach(p => {
-  h += '<div class="part">' + esc(p.title) + (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') + '</div>';
+C.parts.forEach((p, i) => {
+  const current = p.chapters.some(c => c.id === here);
+  h += '<details class="navgroup"' + (current || (!cur && i === 0) ? ' open' : '') + '><summary class="part">' + esc(p.title) + '</summary>';
   p.chapters.forEach(c => {
-    h += '<a href="' + c.url + '" data-ch="' + c.id + '" class="' + (c.id === here ? 'active ' : '') + (done[c.id] ? 'done' : '') + '">' +
+    h += '<a href="' + c.url + '" data-ch="' + c.id + '"' + (c.id === here ? ' aria-current="page"' : '') + ' class="' + (c.id === here ? 'active ' : '') + (done[c.id] ? 'done' : '') + '">' +
          (c.num ? '<span class="num">' + esc(c.num) + '</span>' : '') + esc(c.short) + '<span class="tick">\u2713</span></a>';
-    if (c.id === here) h += '<div class="toc"></div>';
+    if (c.id === here) h += '<div class="toc" aria-label="In this chapter"></div>';
   });
+  h += '</details>';
 });
 h += '<div class="navfoot"><a href="' + ROOT + 'resources/index.html"' +
      (document.body.getAttribute('data-page') === 'resources' ? ' class="active"' : '') + '>Books &amp; lectures</a></div>';
-const nav = document.createElement('nav'); nav.id = 'nav'; nav.innerHTML = h;
+const nav = document.createElement('nav'); nav.id = 'nav'; nav.setAttribute('aria-label', 'Course contents'); nav.innerHTML = h;
 
 const bar = document.createElement('div'); bar.id = 'topbar';
-bar.innerHTML = '<button id="navbtn" type="button">\u2630 Contents</button>' +
-  '<span class="tb-title">' + esc(cur ? cur.short : C.title) + '</span><button id="themebtn" type="button"></button>';
+bar.innerHTML = '<button id="navbtn" type="button" aria-controls="nav" aria-expanded="false">\u2630 Contents</button>' +
+  '<span class="tb-title">' + esc(cur ? cur.short : 'A visual guide to cryo-electron microscopy') + '</span><button id="themebtn" type="button"></button>';
 const shade = document.createElement('button'); shade.id = 'navshade'; shade.type = 'button'; shade.setAttribute('aria-label', 'Close contents');
 const read = document.createElement('div'); read.id = 'readbar'; read.innerHTML = '<i></i>';
-document.body.prepend(nav, bar, shade, read);
+const main = document.querySelector('main');
+if (!main.id) main.id = 'main-content';
+const skip = document.createElement('a'); skip.className = 'skip-link'; skip.href = '#' + main.id; skip.textContent = 'Skip to content';
+document.body.prepend(skip, nav, bar, shade, read);
 
-function openNav(on) { nav.classList.toggle('open', on); shade.classList.toggle('open', on); }
-document.getElementById('navbtn').onclick = () => openNav(!nav.classList.contains('open'));
+const navbtn = document.getElementById('navbtn'), narrow = matchMedia('(max-width:1100px)');
+function openNav(on) {
+  nav.classList.toggle('open', on); shade.classList.toggle('open', on);
+  navbtn.setAttribute('aria-expanded', String(on));
+  nav.inert = narrow.matches && !on;
+}
+navbtn.onclick = () => openNav(!nav.classList.contains('open'));
+narrow.addEventListener('change', () => openNav(false));
+openNav(false);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) { openNav(false); navbtn.focus(); }
+});
 shade.onclick = () => openNav(false);
 /* Touch browsers may suppress the compatibility click after a page scroll. */
 shade.addEventListener('pointerup', e => { if (e.pointerType === 'touch') openNav(false); });
-const act = nav.querySelector('a.active'); if (act) act.scrollIntoView({ block: 'center' });
+const act = nav.querySelector('a.active');
+if (act) nav.scrollTop = Math.max(0, act.offsetTop - nav.clientHeight / 3);
 
 /* -------------------------------------------------------------- theme --- */
 const root = document.documentElement, tbtn = document.getElementById('themebtn');
@@ -85,6 +101,11 @@ if (window.renderMathInElement) {
 /* --------------------------------------------------- chapter furniture --- */
 const article = document.querySelector('article.chapter');
 if (cur && article) {
+  const orientation = document.createElement('div'); orientation.className = 'chapter-context';
+  orientation.innerHTML = '<a href="' + ROOT + 'index.html">' + esc(cur.part.title) + '</a><span>' +
+    (cur.part.chapters.indexOf(cur) + 1) + ' of ' + cur.part.chapters.length +
+    (cur.mins ? ' \u00b7 About ' + cur.mins + ' min' : '') + '</span>';
+  article.prepend(orientation);
   /* table of contents from the chapter's own <h2 id> headings */
   const heads = Array.prototype.slice.call(article.querySelectorAll('h2[id]'));
   const toc = nav.querySelector('.toc');
@@ -99,6 +120,8 @@ if (cur && article) {
     const max = document.documentElement.scrollHeight - innerHeight;
     read.firstChild.style.width = (max > 0 ? Math.min(100, scrollY / max * 100) : 0) + '%';
     let k = -1; heads.forEach((x, i) => { if (x.getBoundingClientRect().top < 140) k = i; });
+    const title = bar.querySelector('.tb-title');
+    title.textContent = cur.short + (k >= 0 ? ' / ' + heads[k].textContent : '');
     links.forEach((a, i) => a.classList.toggle('here', i === k));
   }
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });

@@ -209,6 +209,27 @@
 
   <div id="w90-synth"></div>
 
+  <details class="code-example" id="ch90-code-synthesis">
+    <summary>See it in code: a constant image gains its first wave</summary>
+    <div class="code-body">
+      <p>The <a href="#w90-synth">Fourier-shell synthesis explorer</a> starts with uniform grey and adds spatial variation. Make a one-dimensional, four-pixel analogue: a mean intensity of 2 arbitrary units plus a cosine of amplitude 1 and period 4 pixels (0.25 cycles/pixel).</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const pixelCount = 4;
+const meanIntensity = 2;
+const waveAmplitude = 1;
+const positions = Array.from({ length: pixelCount }, (_, pixel) => pixel);
+const dcOnly = positions.map(() => meanIntensity);
+const withWave = positions.map(pixel =>
+  meanIntensity + waveAmplitude * Math.cos(2 * Math.PI * pixel / pixelCount));
+console.log(`DC only: ${dcOnly.map(value => value.toFixed(1)).join(", ")}`);
+console.log(`With wave: ${withWave.map(value => value.toFixed(1)).join(", ")}`);</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>DC only: 2.0, 2.0, 2.0, 2.0
+With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
+      <p>The mean stays 2, but bright and dark positions appear when the wave is added: the same distinction between uniform DC grey and emerging structure in the explorer. A real cosine represents a pair of opposite Fourier frequencies. This tiny inverse synthesis illustrates one pair, not the explorer's full two-dimensional transform or molecular projection.</p>
+    </div>
+  </details>
+
   <p>Three things in that widget are worth dwelling on. The first shell alone &mdash; the DC term
   &mdash; is a uniform grey: the average density, and nothing else. By the time the sum reaches
   about 25&nbsp;&#8491; you can see that there is a particle and roughly how big it is, but not what

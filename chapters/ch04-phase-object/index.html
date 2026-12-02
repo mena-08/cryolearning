@@ -645,6 +645,32 @@
 
   <div id="w04-phase"></div>
 
+  <details class="code-example" id="ch04-code-phase">
+    <summary>See it in code: a longer protein path rotates the wave further</summary>
+    <div class="code-body">
+      <p>Read the <a href="#w04-phase">phase-object visual</a> as a wave rotation, not
+      absorption. Use the uniform protein-minus-ice potential difference 3.4&nbsp;V and
+      the 300&nbsp;kV interaction parameter from Example&nbsp;4.5. Path lengths are in
+      &#8491;; the omitted-term estimate is relative to the first-order scattered amplitude.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const interaction = 6.53e-4; // radians / (volt angstrom)
+const potentialDifference = 3.4; // volts, protein minus ice
+for (const pathLength of [65, 250]) {
+  const phase = interaction * potentialDifference * pathLength;
+  const omittedRelative = Math.abs(phase) / 2;
+  const exactIntensity = Math.cos(phase) ** 2 + Math.sin(phase) ** 2;
+  console.log(`${pathLength} A: phase ${phase.toFixed(3)} rad; omitted ${(100 * omittedRelative).toFixed(1)}%; intensity ${exactIntensity.toFixed(2)}`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>65 A: phase 0.144 rad; omitted 7.2%; intensity 1.00
+250 A: phase 0.555 rad; omitted 27.8%; intensity 1.00</samp></pre>
+      <p>The longer path moves the exit wave farther around the unit circle, so its
+      straight-line weak-phase approximation worsens. Neither path dims the ideal pure-phase
+      exit wave: contrast needs subsequent propagation or losses. The percentages estimate
+      a discarded wave term, not an image-intensity error or a multislice calculation.</p>
+    </div>
+  </details>
+
   <h2 id="ch04-s5">5. Amplitude contrast: where it comes from and why \(w\) is a fiction</h2>
 
   <p>A pure phase object produces no intensity <em>contrast</em> when \(\chi=0\) and there is no

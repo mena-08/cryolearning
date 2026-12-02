@@ -73,6 +73,29 @@
   wave by the same 5&nbsp;&Aring; and its phase changes by 180&deg;, which turns it upside down.
   Fine detail is very sensitive to position.</p>
 
+  <details class="code-example" id="p03-code-phase-shift">
+    <summary>See it in code: the same shift turns fine waves further</summary>
+    <div class="code-body">
+      <p>Use the clock hand in the <a href="#wp03-wave">wave widget</a> to picture a
+      5&nbsp;&Aring; displacement. We calculate the magnitude of the phase change;
+      its sign depends on which way you slide the wave.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const shiftAngstrom = 5;
+const fullTurnDegrees = 360;
+for (const wavelengthAngstrom of [100, 10]) {
+  const fractionOfCycle = shiftAngstrom / wavelengthAngstrom;
+  const phaseDegrees = fullTurnDegrees * fractionOfCycle;
+  console.log(`${wavelengthAngstrom} A wave: ${phaseDegrees.toFixed(0)} degrees`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>100 A wave: 18 degrees
+10 A wave: 180 degrees</samp></pre>
+      <p>The long wave's hand barely turns; the fine wave's hand makes half a turn,
+      putting a trough where a crest was. This is why even a small positioning error can
+      scramble fine detail while leaving the broad shape recognisable.</p>
+    </div>
+  </details>
+
   <div class="callout note">
     <span class="lbl">Frequency in space, not in time</span>
     <p>A sound wave rises and falls as time passes, and its frequency is counted per second. The

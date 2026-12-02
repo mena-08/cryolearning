@@ -223,6 +223,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   const X = [50, 330, 620], W = 220;
 
   CX.widget('wp06-projection', {
+    primary: ['tilt', 'go'],
     title: 'One picture cannot tell front from back', animate: true,
     caption: 'Top row: two objects seen from the side, with the beam coming down. Object B is object A reflected top to bottom, as in a mirror lying flat. ' +
              'Bottom row: ideal line-integral projections (not microscope recordings), and their difference. ' +
@@ -312,6 +313,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   }
 
   CX.widget('wp06-slice', {
+    primary: ['ang', 'go', 'clr'],
     title: 'Each view measures one line through Fourier space', hint: 'drag around the object', drag: true,
     caption: 'Left: a cartoon slice through a small cell, the beam (cyan) and the profile the detector records (amber). ' +
              'Middle: the Fourier transform of the object. The amber line is the only part of it that this view measures; green lines are views already taken. ' +
@@ -418,6 +420,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   const dcol = (T, f) => f < 0.5 ? S.mix(T.ac3, T.ac2, 2 * f) : S.mix(T.ac2, T.ac4, 2 * f - 1);
 
   CX.widget('wp06-tiltseries', {
+    primary: ['th'],
     title: 'Recording a tilt series', animate: true,
     caption: 'Left: the sample slab on its stage, seen along the tilt axis, under a fixed vertical beam. Middle: the picture being recorded, ' +
              'simulated from a real ribosome map with the counting noise of that exposure. Right: which tilts have been taken, coloured by how much ' +
@@ -552,6 +555,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   }
 
   CX.widget('wp06-backproject', {
+    primary: ['k', 'mode', 'go'],
     title: 'Back-projection: smear each view back and add',
     caption: 'Left: the object and the view being added. Middle: that one view smeared back across the plane along its own beam direction. ' +
              'Right: the sum of all views so far. Press play and watch the object emerge; then switch from the simple sum to the weighted one.',
@@ -605,6 +609,11 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   }
 
   CX.widget('wp06-wedge', {
+    primary: ['mx'],
+    presets: [
+      { label: 'Full angular coverage', values: { mx: 90, inc: 3 } },
+      { label: 'Limited to ±60°', values: { mx: 60, inc: 3 } },
+    ],
     title: 'The missing wedge',
     caption: 'Left: the true object. Middle: its reconstruction from views between \u2212max and +max tilt; the beam runs down the picture. ' +
              'Right: the Fourier transform of the reconstruction, with the unmeasured wedge outlined. Lower the maximum tilt and watch what stretches and what disappears. ' +
@@ -697,6 +706,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
   }
 
   CX.widget('wp06-align', {
+    primary: ['err'],
     title: 'Lining up the tilt series with gold beads', animate: true,
     caption: 'Left: the gold beads as the camera sees them while the stage tilts. Middle: where each bead is found in each of the 41 pictures. ' +
              'Right: the tomogram computed from the series. Step through to see what an imperfect stage does, and how the beads repair it.',
@@ -928,6 +938,7 @@ function particle() {
   }
 
   CX.widget('wp06-match', {
+    primary: ['thr', 'truth', 'again'],
     title: 'Template matching: where are the ribosomes?',
     caption: 'Left: a reconstructed plane of a crowded cartoon cell, from noisy 1-D projections between \u221260\u00b0 and +60\u00b0 at 4 \u00b5m underfocus. It contains seven ribosome slabs in ' +
              'random in-plane orientations and four look-alikes. Middle: locally normalised correlation at every position. Circles mark peaks above the threshold. ' +
@@ -1052,6 +1063,11 @@ function particle() {
   }
 
   CX.widget('wp06-average', {
+    primary: ['k', 'go'],
+    presets: [
+      { label: '32 copies, varied directions', values: { k: 9, go: false, dose: 3, same: false } },
+      { label: '32 copies, all the same direction', values: { k: 9, go: false, dose: 3, same: true } },
+    ],
     title: 'Averaging subtomograms: less noise and no wedge',
     caption: 'Every copy of the molecule was reconstructed from noisy views between \u221260\u00b0 and +60\u00b0, so each is noisy and smeared along the beam. ' +
              'But each copy lay at a different angle in the cell. Rotate them all into the same orientation and average: press play and watch the noise fall and the wedge fill. ' +

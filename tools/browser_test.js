@@ -84,6 +84,9 @@ async function exerciseControls() {
   for (const h of Array.from(document.querySelectorAll('.widget'))) {
     h.scrollIntoView({ block: 'center' });
     await new Promise(r => setTimeout(r, 30));
+    const advanced = h.querySelector('.wadvanced');
+    if (advanced && !advanced.open) advanced.querySelector('summary').click();
+    for (const preset of h.querySelectorAll('.wpresets button')) preset.click();
     for (const s of Array.from(h.querySelectorAll('.wctl input[type=range]'))) {
       const v0 = s.value;
       for (const v of [s.min, s.max, v0]) { s.value = v; fire(s, 'input'); }
@@ -103,6 +106,7 @@ async function exerciseControls() {
       if (performance.now() > deadline) throw new Error(h.id + ' reconstruction did not finish after controls');
       await new Promise(r => setTimeout(r, 25));
     }
+    if (advanced && advanced.open) advanced.querySelector('summary').click();
   }
 }
 

@@ -178,6 +178,30 @@
 
   <div id="wp02-mag"></div>
 
+  <details class="code-example" id="p02-code-pixel-size">
+    <summary>See it in code: finer pixels, smaller field</summary>
+    <div class="code-body">
+      <p>Follow the trade in the <a href="#wp02-mag">magnification widget</a> with an
+      illustrative detector 4000 pixels wide and physical pixels 5&nbsp;&micro;m across.
+      Magnification here means the total enlargement at that detector.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const detectorPixelUm = 5;
+const detectorWidthPixels = 4000;
+for (const magnification of [50000, 100000]) {
+  const samplePixelNm = detectorPixelUm * 1000 / magnification;
+  const samplePixelAngstrom = samplePixelNm * 10;
+  const fieldWidthNm = detectorWidthPixels * samplePixelNm;
+  console.log(`${magnification}x: ${samplePixelAngstrom.toFixed(2)} A/pixel, ${fieldWidthNm.toFixed(0)} nm wide`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>50000x: 1.00 A/pixel, 400 nm wide
+100000x: 0.50 A/pixel, 200 nm wide</samp></pre>
+      <p>Doubling magnification halves the width of the patch shown in the widget, while
+      sampling it more finely. A smaller pixel does not itself remove optical blur or
+      guarantee finer resolved detail. Here A denotes &aring;ngstr&ouml;ms.</p>
+    </div>
+  </details>
+
   <div class="callout insight">
     <span class="lbl">The trade you make with the magnification knob</span>
     <p>Higher magnification means a finer pixel, so finer detail can be recorded. It also means

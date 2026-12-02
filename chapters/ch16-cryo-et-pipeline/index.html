@@ -319,6 +319,31 @@
 
   <div id="w16-clem"></div>
 
+  <details class="code-example" id="ch16-code-targeting">
+    <summary>See it in code: better depth targeting saves milling time</summary>
+    <div class="code-body">
+      <p>Estimate the fraction of the depth-error distribution inside the slab in the <a href="#w16-clem">correlative-targeting explorer</a>. Use a centred 180&nbsp;nm lamella, Gaussian axial uncertainty of 450 or 250&nbsp;nm, and 45&nbsp;minutes of milling per attempt. In-plane capture is assumed effectively certain.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const thicknessNm = 180;
+const slices = 1000;
+const stepNm = thicknessNm / slices;
+for (const sigmaNm of [450, 250]) {
+  let hitProbability = 0;
+  for (let slice = 0; slice &lt; slices; slice++) {
+    const depthNm = -thicknessNm / 2 + (slice + 0.5) * stepNm;
+    const density = Math.exp(-0.5 * (depthNm / sigmaNm) ** 2) / (sigmaNm * Math.sqrt(2 * Math.PI));
+    hitProbability += density * stepNm;
+  }
+  const hoursPerHit = 45 / 60 / hitProbability;
+  console.log(`${sigmaNm} nm error: ${(100 * hitProbability).toFixed(1)}% hit, ${hoursPerHit.toFixed(1)} h/hit`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>450 nm error: 15.9% hit, 4.7 h/hit
+250 nm error: 28.1% hit, 2.7 h/hit</samp></pre>
+      <p>The loop adds 1000 narrow strips of probability inside the lamella instead of calling an error-function library. Narrowing the uncertainty puts more of the explorer's target distribution inside the slab without making the specimen thicker. These are long-run expected milling times, excluding setup, systematic offsets and all other failure modes; no individual lamella is guaranteed a hit.</p>
+    </div>
+  </details>
+
   <h2 id="ch16-s3">3. Lamella targeting, milling and triage</h2>
 
   <h3>3.1 Geometry of a lamella</h3>

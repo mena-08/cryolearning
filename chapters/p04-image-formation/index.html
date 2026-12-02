@@ -127,6 +127,32 @@
   cycle</strong>, so that it lines up with the large one. Everything else in this chapter is about
   how the microscope does that, and what it costs.</p>
 
+  <details class="code-example" id="p04-code-arrow-contrast">
+    <summary>See it in code: turn an arrow to reveal contrast</summary>
+    <div class="code-body">
+      <p>Add the arrows in the <a href="#wp04-phasor">phasor widget</a>: an unscattered
+      amplitude of 1 and a scattered amplitude of 0.1, in arbitrary units. Compare a
+      right-angle arrow with one pointing along the unscattered arrow.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const scatteredAmplitude = 0.1;
+for (const phaseDegrees of [90, 0]) {
+  const phaseRadians = phaseDegrees * Math.PI / 180;
+  const horizontal = 1 + scatteredAmplitude * Math.cos(phaseRadians);
+  const vertical = scatteredAmplitude * Math.sin(phaseRadians);
+  const intensity = horizontal ** 2 + vertical ** 2;
+  const changePercent = (intensity - 1) * 100;
+  console.log(`${phaseDegrees} degrees: intensity ${intensity.toFixed(2)}, increase ${changePercent.toFixed(0)}%`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>90 degrees: intensity 1.01, increase 1%
+0 degrees: intensity 1.21, increase 21%</samp></pre>
+      <p>The aligned small arrow changes the total length much more, so it changes the
+      brightness much more. This is the widget's two-arrow approximation, not propagation
+      of a complete protein wave. An exact pure phase change alone preserves intensity;
+      the 1% residual here comes from retaining just these two arrows.</p>
+    </div>
+  </details>
+
   <div class="quiz" data-answer="3">
     <p class="q">A scattered wave one-tenth the height of the unscattered wave arrives exactly 90&deg; out of step with it. By how much does the number of electrons detected change?</p>
     <button>By about 20 %.</button>

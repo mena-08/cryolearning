@@ -201,6 +201,30 @@
 
   <div id="w00-scale"></div>
 
+  <details class="code-example" id="ch00-code-sampling">
+    <summary>See it in code: will the pixels sample your target?</summary>
+    <div class="code-body">
+      <p>Use the <a href="#w00-scale">scale converter</a> to compare two specimen pixel sizes
+      for a 2.2&nbsp;&#8491; target. Frequencies are in cycles per &#8491;; the ratio below
+      compares the target frequency with the Nyquist limit, not two resolution distances.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const targetResolution = 2.2; // angstroms
+const targetFrequency = 1 / targetResolution;
+for (const pixelSize of [0.83, 0.60]) {
+  const nyquistFrequency = 1 / (2 * pixelSize);
+  const fraction = targetFrequency / nyquistFrequency;
+  console.log(`${pixelSize.toFixed(2)} A/pixel: Nyquist ${(2 * pixelSize).toFixed(2)} A; target ${(100 * fraction).toFixed(1)}% of Nyquist`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>0.83 A/pixel: Nyquist 1.66 A; target 75.5% of Nyquist
+0.60 A/pixel: Nyquist 1.20 A; target 54.5% of Nyquist</samp></pre>
+      <p>The smaller pixels move the converter's Nyquist limit to finer detail, leaving the
+      same target farther inside the sampled band. Both pass the hard sampling limit, but
+      only the second falls within the suggested 40&ndash;70% range. Sampling alone does not
+      guarantee that the specimen, detector or alignment delivers that resolution.</p>
+    </div>
+  </details>
+
   <h2 id="ch00-s4">4. Notation used throughout</h2>
 
   <p>Conventions differ between textbooks and between software packages, which is a recurring

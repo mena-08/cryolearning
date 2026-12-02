@@ -336,6 +336,38 @@
 
   <div id="w08-slice"></div>
 
+  <details class="code-example" id="ch08-code-slice">
+    <summary>See it in code: a projection really does give a central Fourier slice</summary>
+    <div class="code-body">
+      <p>Make the <a href="#w08-slice">central-slice visual</a> concrete with a
+      2&times;2&times;2 toy volume indexed as <code>[x][y][z]</code>. Voxels have unit
+      spacing and arbitrary density units; projection along \(z\) sums the two depths.
+      Compare the zero-frequency value and the alternating \(x\) mode (0.5 cycles/voxel).
+      At these frequencies the Fourier coefficients are real.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const volume = [[[1, 2], [3, 4]], [[5, 6], [7, 8]]];
+const projection = volume.map(plane =&gt; plane.map(column =&gt;
+  column.reduce((sum, value) =&gt; sum + value, 0)));
+for (const kx of [0, 0.5]) {
+  let fromProjection = 0, fromVolume = 0;
+  volume.forEach((plane, x) =&gt; plane.forEach((column, y) =&gt; {
+    const phaseReal = Math.cos(2 * Math.PI * kx * x);
+    fromProjection += projection[x][y] * phaseReal;
+    column.forEach(value =&gt; { fromVolume += value * phaseReal; });
+  }));
+  console.log(`kx=${kx}: projection ${fromProjection.toFixed(0)}, central slice ${fromVolume.toFixed(0)}`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>kx=0: projection 36, central slice 36
+kx=0.5: projection -16, central slice -16</samp></pre>
+      <p>Both routes give the same values on the plane \(k_z=0\): summing through
+      depth before transforming is equivalent to setting depth frequency to zero.
+      Rotating the view rotates that plane in the visual, rather than supplying the whole
+      Fourier volume. This tiny, noiseless, axis-aligned example omits CTF effects,
+      orientation estimation and interpolation; it is not a reconstruction pipeline.</p>
+    </div>
+  </details>
+
   <h3>4.1 How many views? The Crowther criterion</h3>
 
   <p>An object of finite diameter \(D\) has a Fourier transform whose finest structure has

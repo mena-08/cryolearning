@@ -381,16 +381,16 @@
   </div>
 
   <div class="box worked">
-    <div class="hd">Example 15.3 &mdash; box size for a 200 &#8491; complex at 1.5 &#181;m defocus</div>
+    <div class="hd">Example 15.3 &mdash; box size for a 200 &#8491; complex across a defocus range</div>
     <div class="bd">
       <p><b>Problem.</b> 300&nbsp;kV, 1.08&nbsp;&#8491;/px, particle diameter 200&nbsp;&#8491;,
       defocus range 0.8&ndash;2.0&nbsp;&#181;m, target 3.0&nbsp;&#8491;. What box?</p>
       <p><b>Solution.</b> Use the worst case in the range, \(\Delta f = 2.0\ \mathrm{\mu m} =
       2\times10^4\ \mathrm{\mathring{A}}\). Then
-      \(r_{\mathrm{deloc}} = \lambda \Delta f / d_{\mathrm{min}} = 0.0197 \times 2\times10^{4} / 3.0 =
-      131\ \mathrm{\mathring{A}}\). The required box is
-      \(200 + 2\times131 = 462\ \mathrm{\mathring{A}}\), i.e.
-      \(462/1.08 = 428\) pixels. Round up to a Fourier-friendly size: 432
+      \(r_{\mathrm{deloc}} = \lambda \Delta f / d_{\mathrm{min}} = 0.0197 \times 2\times10^{4} / 3.0
+      \simeq 131.33\ \mathrm{\mathring{A}}\). The required box is about
+      \(200 + 2\times131.33 \simeq 462.67\ \mathrm{\mathring{A}}\), i.e.
+      \(462.67/1.08 \simeq 428.40\) pixels, so at least 429 whole pixels. Round up to a Fourier-friendly size: 432
       (\(= 2^4\cdot 27\)) or 450 (\(=2\cdot 3^2\cdot 5^2\)). Take <b>448 px</b>
       (\(=2^6\cdot 7\)), which both packages handle efficiently.</p>
       <p><b>Answer.</b> 448&nbsp;px, i.e. 484&nbsp;&#8491;, which is 2.4 particle diameters.
@@ -409,6 +409,28 @@
   is simulated with the parameters you set.</p>
 
   <div id="w15-box"></div>
+
+  <details class="code-example" id="ch15-code-box">
+    <summary>See it in code: leave room for the fringes</summary>
+    <div class="code-body">
+      <p>Compare two defocus settings in the <a href="#w15-box">extraction-box explorer</a>. Use a 200&nbsp;&#8491; particle, 3&nbsp;&#8491; target resolution, 1.08&nbsp;&#8491;/pixel and the 300&nbsp;kV wavelength of 0.0197&nbsp;&#8491;. One micrometre is 10,000&nbsp;&#8491;.</p>
+      <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
+      <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const wavelengthA = 0.0197;
+const particleDiameterA = 200;
+const targetResolutionA = 3;
+const pixelSizeA = 1.08;
+for (const defocusUm of [1.2, 2.0]) {
+  const fringeRadiusA = wavelengthA * defocusUm * 10000 / targetResolutionA;
+  const boxWidthA = particleDiameterA + 2 * fringeRadiusA;
+  const minimumPixels = Math.ceil(boxWidthA / pixelSizeA);
+  console.log(`${defocusUm.toFixed(1)} um: ${fringeRadiusA.toFixed(1)} A fringes, at least ${minimumPixels} px`);
+}</code></pre>
+      <p class="code-result-label">Expected output</p>
+      <pre class="code-output"><samp>1.2 um: 78.8 A fringes, at least 332 px
+2.0 um: 131.3 A fringes, at least 429 px</samp></pre>
+      <p>Higher defocus pushes information farther beyond the visible particle, so the box outline must expand to contain the fringes. These are minimum integer widths before rounding up to a software-friendly size such as 336 or 448 pixels. Keep full precision until the final ceiling so rounding does not crop the fringes. The estimate neglects spherical aberration and is not an extraction routine.</p>
+    </div>
+  </details>
 
   <p><strong>The diagnostic</strong> for extraction is simply to look at a montage of extracted
   particles with the contrast inverted. Particles should be centred, roughly one per box, with
