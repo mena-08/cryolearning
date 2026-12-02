@@ -227,7 +227,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
     title: 'Contrast appears out of focus',
     caption: 'A real calculation. Top strip: the phase shift imposed by three apoferritin molecules side by side. Main picture: the brightness recorded when the microscope ' +
              'is focused on each plane above or below the sample. In focus (the middle line) there is nothing. Move the cursor away from focus and the molecules appear, ' +
-             'dark above the sample and bright below it.',
+             'dark above the sample and bright below it. Real protein shifts the phase by only a few degrees; the slider goes higher so that the fringes are easy to see.',
     width: 880, height: 470,
     controls: [
       { id: 'z', label: 'Plane in focus, relative to the sample', min: -3, max: 3, step: 0.05, value: 1.2,
@@ -263,7 +263,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       api.readout('<span class="k">focused</span> <b>' + (Math.abs(v.z) < 0.025 ? 'on the sample' : Math.abs(v.z).toFixed(2) + ' \u00b5m ' + (v.z > 0 ? 'above' : 'below') + ' the sample') +
         '</b> \u00b7 <span class="k">contrast (brightest minus darkest)</span> <b>' + ((mm[1] - mm[0]) * 100).toFixed(1) + ' %</b>' +
         ' \u00b7 <span class="k">the molecules appear</span> <b>' + (Math.abs(v.z) < 0.025 ? 'not at all' : v.z > 0 ? 'dark' : 'bright') + '</b><br><span class="k">' +
-        CXV.provenance('apoferritin_overview') + ' \u00b7 300 kV, wave propagated exactly (Fresnel)</span>');
+        CXV.provenance('apoferritin_overview') + ' \u00b7 300 kV, wave propagated mathematically (Fresnel propagation) with the full phase; no lens imperfections, no fading of fine detail</span>');
     },
   });
 })();
@@ -325,7 +325,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       S.text(g, 'finer spacing\n\u2192 larger angle\n\u2192 spot further from the axis', 642, 78, { size: 12.5, color: T.tx });
       S.text(g, 'angle = wavelength \u00f7 spacing', 642, 136, { size: 12, color: T.ac2, mono: true });
       api.readout('<span class="k">spacing</span> <b>' + v.d + ' \u00c5</b> \u00b7 <span class="k">true scattering angle at 300 kV</span> <b>' + (LAM / v.d * 1000).toFixed(2) +
-        ' mrad</b> (' + (LAM / v.d / DEG).toFixed(3) + '\u00b0; drawn several hundred times steeper) \u00b7 <span class="k">aperture passes detail down to</span> <b>' +
+        ' mrad</b> (' + (LAM / v.d / DEG).toFixed(3) + '\u00b0; drawn about 170 times steeper) \u00b7 <span class="k">aperture passes detail down to</span> <b>' +
         (v.ap >= 100 ? 'everything shown' : (3.4 * F / v.ap).toFixed(1) + ' \u00c5') + '</b><br>An aperture in the back focal plane is a low-pass filter: it removes fine detail and leaves coarse detail untouched.');
     },
   });
@@ -456,7 +456,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   CX.widget('wp04-ctf', {
     primary: ['df', 'again'],
     title: 'One exposure, three views',
-    caption: 'Left: a simulated micrograph of apoferritin in ice. Centre: its power spectrum, coarse detail at the centre, fine detail at the edge; the dark rings are Thon rings. ' +
+    caption: 'Left: a simulated micrograph of apoferritin in ice. Centre: its power spectrum, coarse detail at the centre, fine detail at the edge; its bright and dark rings are the Thon rings, and the dark rings mark the zeros of the CTF. ' +
              'Right: the contrast transfer function that produced both. Start by sliding the defocus to zero, then up to 4 \u00b5m.',
     width: 880, height: 330,
     controls: [
@@ -482,9 +482,9 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       p.line(KS, CX.map(KS, k => Math.exp(-14 * k * k)), { color: T.tx3, width: 1, dash: [4, 4] });
       p.line(KS, CX.map(KS, k => transfer(k, dfA, pp) * Math.exp(-14 * k * k)), { color: T.ac3, width: 2 });
       let z = NaN; for (let k = 0.004; k < KNY; k += 0.0005) if (transfer(k, dfA, pp) < 0) { z = 1 / k; break; }
-      api.readout('<span class="k">defocus</span> <b>' + v.df.toFixed(2) + ' \u00b5m</b> \u00b7 <span class="k">first Thon ring (first zero) at</span> <b>' + (isNaN(z) ? 'none inside this picture' : z.toFixed(1) + ' \u00c5') +
+      api.readout('<span class="k">defocus</span> <b>' + v.df.toFixed(2) + ' \u00b5m</b> \u00b7 <span class="k">first dark Thon ring (first zero) at</span> <b>' + (isNaN(z) ? 'none inside this picture' : z.toFixed(1) + ' \u00c5') +
         '</b> \u00b7 <span class="k">noise per pixel</span> <b>' + (100 / Math.sqrt(v.dose * APIX * APIX)).toFixed(0) + ' %</b> of the mean' +
-        (v.df < 0.15 && !v.pp ? '<br>In focus: the molecules are still there, and so is all their fine detail, but nothing coarse enough for the eye to find is transferred.' : '') +
+        (v.df < 0.15 && !v.pp ? '<br>In focus: the molecules are still there, but nothing coarse enough for the eye to find is transferred. Only the finest detail gets through, weakly, through the spherical aberration.' : '') +
         '<br><span class="k">' + CXV.provenance('apoferritin_overview') + ' \u00b7 300 kV, C\u209b 2.7 mm, 7 % amplitude contrast</span>');
     },
   });
@@ -502,11 +502,11 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
   CX.widget('wp04-envelope', {
     primary: ['fs'],
     title: 'Why fine detail fades', animate: true,
-    caption: 'Thin lines: the CTF seen by individual electrons, each focused at a slightly different height because its energy is slightly different. ' +
+    caption: 'Thin lines: the CTF seen by individual electrons, each focused at a slightly different height because of small differences in electron energy and tiny fluctuations of the lens current and high voltage. ' +
              'Thick line: what the picture records, their average. On the left the thin lines agree. On the right they disagree, and the average falls toward zero.',
     width: 880, height: 380,
     controls: [
-      { id: 'fs', label: 'Spread of focus between electrons', min: 0, max: 300, step: 5, value: 100, unit: '\u00c5' },
+      { id: 'fs', label: 'Spread of focus between electrons', min: 0, max: 300, step: 5, value: 65, unit: '\u00c5' },
       { id: 'df', label: 'Defocus', min: 0.3, max: 2, step: 0.1, value: 0.5, unit: '\u00b5m' },
     ],
     draw(g, v, api) {
@@ -531,8 +531,9 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       p.legend({ loc: 'tr', alpha: 1 });
       const lim = v.fs > 0 ? Math.sqrt(Math.PI * LAM * v.fs / 2) : 0;
       api.readout('<span class="k">focus spread</span> <b>' + v.fs + ' \u00c5</b> \u00b7 <span class="k">detail finer than about</span> <b>' + (v.fs > 0 ? lim.toFixed(2) + ' \u00c5' : '\u2014') +
-        '</b> <span class="k">is attenuated below 14 %</span><br>Focus spread is the standard deviation here, not an energy FWHM. ' +
-        'For example, a 0.7 eV energy FWHM with Cc = 2.7 mm at 300 kV gives about 27 \u00c5 rms focus spread (Cc \u00d7 \u0394E / E, then divide by 2.355). Other instabilities add to it.');
+        '</b> <span class="k">is attenuated below 14 %</span><br>Focus spread here is an rms width (the standard deviation of the focus heights), not a full width at half maximum (FWHM). ' +
+        'For example, an energy spread of 0.7 eV FWHM, with a chromatic-aberration coefficient Cc = 2.7 mm at 300 kV, gives about 27 \u00c5 rms focus spread (Cc \u00d7 \u0394E / E, then divide by 2.355 to turn a FWHM into an rms width). ' +
+        'Lens-current and high-voltage ripple of about 1 part per million (ppm) raise the total to about 65 \u00c5, the starting value here.');
     },
   });
 })();
@@ -582,7 +583,7 @@ const transfer = (k, dfA, extra) => -Math.sin(chi(k, dfA) - Math.asin(W) - (extr
       { title: 'What one picture records', text: 'A single exposure at 1.2 \u00b5m defocus. Bands of detail are <b>inverted</b> (curve below zero), some are <b>missing</b> (curve at zero) and the finest are faded by the envelope. The molecule gains a halo and its fine structure is wrong.' },
       { title: 'Phase flipping', text: 'Wherever the CTF is negative, multiply by \u22121. Every band is now the right way round, which is the most important fault repaired. But the <b>gaps at the zeros remain</b>: no arithmetic recovers what was never recorded.' },
       { title: 'More pictures at other defocus values', text: 'Two more exposures, at 1.9 and 2.7 \u00b5m, have their zeros in different places (thin lines). Flip each and add them, and one picture&rsquo;s gap is filled by another&rsquo;s peak. The thick line no longer touches zero.' },
-      { title: 'Rescale: the Wiener filter', text: 'Finally, boost each size of detail by the amount it was weakened, but only where there was enough signal to trust. The result is close to the true object out to the limit set by the envelope. This weighting is built into every reconstruction program.' },
+      { title: 'Rescale: the Wiener filter', text: 'Finally, boost each size of detail by the amount it was weakened, but only where there was enough signal to trust. The result is close to the true object out to the limit set by the envelope. Reconstruction programs build this kind of weighting in.' },
     ],
     draw(g, v, api) {
       const T = CX.theme();

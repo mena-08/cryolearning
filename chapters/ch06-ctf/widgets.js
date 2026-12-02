@@ -60,9 +60,9 @@ CX.widget('w06-ctf', {
   title: 'Live contrast transfer function and its envelopes',
   caption: 'The working tool for this chapter. Start with every envelope off and check the zero ' +
            'positions against k_n = sqrt(n / lambda df). Then switch the envelopes on one at a ' +
-           'time: temporal coherence is a k^4 cliff that only bites past 2 A, spatial coherence ' +
-           'scales as (defocus x k)^2 and is the reason high-defocus data is low-resolution data, ' +
-           'and 1 A of residual specimen motion flattens everything beyond 3 A on its own. The ' +
+           'time: temporal coherence is a k^4 cliff that bites mainly near and beyond 2 A, spatial coherence ' +
+           'scales as (defocus x k)^2 and is a major reason high-defocus data is low-resolution data, ' +
+           'and 1 A of residual specimen motion cuts the signal at 3 A to about 11% on its own. The ' +
            'lower panel shows each envelope separately so you can see which one is doing the ' +
            'damage. Set the phase shift to 1.57 rad and the defocus to zero for a Volta phase plate.',
   width: 920, height: 470,
@@ -73,7 +73,7 @@ CX.widget('w06-ctf', {
       options: [[100, '100 kV'], [200, '200 kV'], [300, '300 kV']] },
     { id: 'w',     label: 'Amplitude contrast w',  min: 0,   max: 0.20, step: 0.01, value: 0.10 },
     { id: 'ph',    label: 'Phase shift \u0394\u03c6', min: 0, max: 3.14, step: 0.02, value: 0, unit: 'rad' },
-    { id: 'delta', label: 'Focus spread \u03b4',   min: 10,  max: 250,  step: 5,    value: 87,   unit: ANG },
+    { id: 'delta', label: 'Focus spread \u03b4 (rms)', min: 10,  max: 250,  step: 5,    value: 66,   unit: ANG },
     { id: 'alpha', label: 'Convergence \u03b1',    min: 0.01, max: 0.40, step: 0.01, value: 0.05, unit: 'mrad' },
     { id: 'sm',    label: 'Residual motion (rms)', min: 0,   max: 2.0,  step: 0.05, value: 0.50, unit: ANG },
     { id: 'eT',    label: 'temporal',  type: 'check', value: true },
@@ -117,7 +117,7 @@ CX.widget('w06-ctf', {
     for (let i = 0; i < k.length; i++) if (env[i] < Math.exp(-2)) { kinf = k[i]; break; }
     if (Number.isFinite(kinf)) {
       p.vline(kinf, { color: T.ac4, dash: [5, 4], width: 1.6 });
-      p.ann(kinf, 1.13, ' info limit ' + (1 / kinf).toFixed(2) + ' ' + ANG, { color: T.ac4, align: 'left', box: true });
+      p.ann(kinf, 1.13, ' E = e^-2 at ' + (1 / kinf).toFixed(2) + ' ' + ANG, { color: T.ac4, align: 'left', box: true });
     }
     if (zs.length && zs[0] < kN * 0.92) {
       p.ann(zs[0], -1.16, ' 1st zero ' + (1 / zs[0]).toFixed(1) + ' ' + ANG, { color: T.tx2, align: 'left' });
@@ -135,7 +135,7 @@ CX.widget('w06-ctf', {
     q.line(k, eT, { color: T.ac,  width: 1.5, label: 'temporal (\u03b4 = ' + v.delta.toFixed(0) + ' ' + ANG + ')' });
     q.line(k, eS, { color: T.ac3, width: 1.5, label: 'spatial (\u03b1 = ' + v.alpha.toFixed(2) + ' mrad)' });
     q.line(k, eM, { color: T.ac4, width: 1.5, label: 'motion (' + v.sm.toFixed(2) + ' ' + ANG + ' rms)' });
-    q.line(k, eD, { color: T.ac5, width: 1.5, label: 'detector MTF' });
+    q.line(k, eD, { color: T.ac5, width: 1.5, label: 'detector MTF (illustrative model)' });
     q.line(k, env, { color: T.ac2, width: 2.0, dash: [6, 4], label: 'product' });
     q.legend({ loc: 'bl' });
 
@@ -151,10 +151,10 @@ CX.widget('w06-ctf', {
       '\u03bb = <b>' + lam.toFixed(4) + ' ' + ANG + '</b> at ' + v.kv + ' kV &nbsp;\u00b7&nbsp; ' +
       'first zero <b>' + (zs.length ? (1 / zs[0]).toFixed(2) + ' ' + ANG : 'none below Nyquist') + '</b>' +
       ' &nbsp;\u00b7&nbsp; <b>' + nz + '</b> zeros below k = 0.5 ' + IK +
-      ' &nbsp;\u00b7&nbsp; information limit <b>' +
+      ' &nbsp;\u00b7&nbsp; total envelope falls to e^-2 at <b>' +
       (Number.isFinite(kinf) ? (1 / kinf).toFixed(2) + ' ' + ANG : '&gt; 2 ' + ANG) + '</b>' +
       '<br><span class="k">extended Scherzer 1.2\u221a(Cs\u03bb) = </span><b>' + (sch / 1e4).toFixed(3) +
-      ' \u00b5m</b><span class="k">, first-zero resolution (Cs\u03bb\u00b3)^\u00bc / \u221a2.4 = </span><b>' +
+      ' \u00b5m</b><span class="k">, Scherzer point resolution (Cs\u03bb\u00b3)^\u00bc / \u221a2.4 = </span><b>' +
       dsch.toFixed(2) + ' ' + ANG + '</b>' +
       ' &nbsp;\u00b7&nbsp; <span class="k">envelope at 3 ' + ANG + ' = </span><b>' + e3.toFixed(3) +
       '</b><span class="k">, equivalent B = </span><b>' + Beq.toFixed(0) + ' ' + ANG + '\u00b2</b>'
@@ -219,7 +219,7 @@ CX.widget('w06-thon', {
   title: 'Fit the Thon rings: astigmatism by eye',
   caption: 'The left half of the square panel is a simulated power spectrum with a hidden true ' +
            'defocus and astigmatism; the right half is your current model, displayed the same way ' +
-           '(this split view is exactly the diagnostic image CTFFIND4 writes out). Match the ring ' +
+           '(similar to the split diagnostic image CTFFIND4 writes out). Match the ring ' +
            'radii first with the defocus slider, then make the ellipse the right shape with ' +
            'astigmatism and the right orientation with the azimuth. The curves on the right are ' +
            'the data sampled along your model\u2019s two principal axes against the model itself - ' +
@@ -439,7 +439,7 @@ CX.widget('w06-tilt', {
   caption: 'Tilt the stage and a single defocus per image stops being meaningful: a feature at ' +
            'distance x from the tilt axis sits at height x tan(alpha) and is defocused by exactly ' +
            'that amount. The left panel is the geometry drawn to scale; the right panel is the ' +
-           'resulting defocus ramp, with the shaded band marking the quarter-wave tolerance at your ' +
+           'resulting defocus ramp, with the shaded band marking the pi/4 phase tolerance at your ' +
            'target resolution and the vertical lines marking how wide a constant-defocus correction ' +
            'strip may therefore be. Push the target to 4 ' + ANG + ' at 60 degrees and watch the ' +
            'strips collapse to a couple of hundred pixels - the point at which strip-based ' +
@@ -457,7 +457,7 @@ CX.widget('w06-tilt', {
     const half = v.npx * v.apx / 2;                 /* half field, A */
     const ta = Math.tan(v.tilt * Math.PI / 180);
     const swing = half * ta;                        /* +/- defocus excursion, A */
-    const dz = v.dtgt * v.dtgt / (4 * lam);         /* quarter-wave defocus tolerance, A */
+    const dz = v.dtgt * v.dtgt / (4 * lam);         /* defocus tolerance for a pi/4 phase error, A */
     const stripA = ta > 1e-6 ? 2 * dz / ta : Infinity;
     const stripPx = stripA / v.apx;
 
@@ -525,7 +525,7 @@ CX.widget('w06-tilt', {
       xfmt: x => x.toFixed(2), yfmt: y => y.toFixed(2), nxticks: 5,
     });
     q.fill(xum, lo, hi, { color: T.ac2, alpha: 0.16,
-      label: 'quarter-wave band at ' + v.dtgt.toFixed(1) + ' ' + ANG });
+      label: 'pi/4 tolerance band at ' + v.dtgt.toFixed(1) + ' ' + ANG });
     q.line(xum, df, { color: T.ac, width: 2, label: 'df(x) = df0 + x tan \u03b1' });
     if (Number.isFinite(stripA) && stripA < 1.9 * half) {
       for (let x = -half + stripA; x < half - 1; x += stripA) q.vline(x / 1e4, { color: T.tx3, dash: [2, 4] });
@@ -535,14 +535,14 @@ CX.widget('w06-tilt', {
     ctx.readout(
       'defocus swing across the field: <b>\u00b1' + (swing / 1e4).toFixed(2) + ' \u00b5m</b>' +
       ' (total ' + (2 * swing / 1e4).toFixed(2) + ' \u00b5m)' +
-      ' &nbsp;\u00b7&nbsp; quarter-wave tolerance at ' + v.dtgt.toFixed(1) + ' ' + ANG +
+      ' &nbsp;\u00b7&nbsp; pi/4 phase tolerance at ' + v.dtgt.toFixed(1) + ' ' + ANG +
       ': <b>\u00b1' + dz.toFixed(0) + ' ' + ANG + '</b>' +
       '<br>maximum constant-defocus strip: <b>' +
       (Number.isFinite(stripPx) ? stripPx.toFixed(0) + ' px (' + (stripA / 1e4).toFixed(2) + ' \u00b5m)' : 'the whole field') +
       '</b> &nbsp;\u00b7&nbsp; strips needed across the image: <b>' +
       (Number.isFinite(stripPx) ? Math.max(1, Math.ceil(v.npx / stripPx)) : 1) + '</b>' +
       '<span class="k"> &nbsp;\u00b7&nbsp; the same arithmetic applied through the specimen ' +
-      'thickness gives the depth of field, \u00b1' + dz.toFixed(0) + ' ' + ANG + '.</span>'
+      'thickness gives a depth of field (pi/4 tolerance) of \u00b1' + dz.toFixed(0) + ' ' + ANG + '.</span>'
     );
   }
 });
@@ -662,7 +662,7 @@ CX.widget('w06-sweep', {
       xfmt: x => x.toFixed(2), yticks: [-1, -0.5, 0, 0.5, 1],
     });
     p.hline(0, { dash: null, color: T.line });
-    const zs = zerosFromCurve(k, y, 8);
+    const zsAll = zerosFromCurve(k, y, Infinity), zs = zsAll.slice(0, 8);
     for (let i = 0; i < zs.length; i++) {
       p.vline(zs[i], { color: i === 0 ? T.ac4 : T.tx3, dash: i === 0 ? [5, 4] : [2, 3],
                        width: i === 0 ? 1.6 : 1 });
@@ -692,7 +692,7 @@ CX.widget('w06-sweep', {
       '\u0394f = <b>' + df.toFixed(2) + ' \u00b5m</b> &nbsp;\u00b7&nbsp; first zero at <b>' +
       (zs.length ? (1 / zs[0]).toFixed(1) + ' ' + ANG : 'beyond Nyquist') + '</b>' +
       (zs.length > 1 ? ', second at <b>' + (1 / zs[1]).toFixed(1) + ' ' + ANG + '</b>' : '') +
-      ' &nbsp;\u00b7&nbsp; <b>' + zs.length + '</b> zeros below 0.5 ' + IK +
+      ' &nbsp;\u00b7&nbsp; <b>' + zsAll.length + '</b> zeros below 0.5 ' + IK +
       '<br><span class="k">transfer at 50 ' + ANG + ' (where the particle envelope lives): </span><b>' +
       ctf50.toFixed(3) + '</b><span class="k">, at 3 ' + ANG + ': </span><b>' + ctf3.toFixed(3) +
       '</b><span class="k"> &nbsp;\u00b7&nbsp; \u221a(\u03bb\u0394f) = ' +

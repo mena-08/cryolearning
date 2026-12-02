@@ -41,7 +41,7 @@
 
   <h2 id="p02-s1">1. The whole machine in one picture</h2>
 
-  <p class="lead">Before any detail, look at the whole thing. A TEM is built exactly like the light
+  <p class="lead">Before any detail, look at the whole thing. A TEM is built like the light
   microscope on a teaching bench, turned upside down and stretched: a <strong>source</strong>, a
   <strong>condenser</strong> that lights the sample, an <strong>objective</strong> that forms the
   first image, <strong>projector</strong> lenses that enlarge it, and a <strong>detector</strong>.</p>
@@ -62,7 +62,7 @@
   <p>The beam that reaches the sample is far sparser than the word suggests. A typical exposure
   puts about ten electrons per second through each square &aring;ngstr&ouml;m of a patch one
   micrometre across: roughly a billion electrons per second. At 78&nbsp;% of the speed of light
-  that leaves them about thirty centimetres apart, so only a handful are between the sample and
+  that leaves them a few tens of centimetres apart, so only a handful are between the sample and
   the detector at any moment. The image is not made by a flood of particles. It is built from
   individual electrons, one after another, each of which passes through the sample alone.</p>
 
@@ -78,7 +78,10 @@
   until a few electrons have enough energy to boil off, like molecules evaporating from hot water:
   this is thermionic emission, used by tungsten and LaB<sub>6</sub> filaments. Or you can
   <strong>pull</strong> them out with an intense electric field concentrated at an extremely sharp
-  tip: this is field emission, and the source is called a field emission gun, or FEG.</p>
+  tip: this is field emission, and the source is called a field emission gun, or FEG. Most
+  cryo-microscopes use a <strong>Schottky</strong> FEG, which combines the two: the sharp tip is
+  heated, and the field helps the electrons over the barrier. A <strong>cold</strong> FEG works at
+  room temperature, by the field alone.</p>
 
   <div id="wp02-gun"></div>
 
@@ -98,17 +101,18 @@
     <div class="callout note">
       <span class="lbl">Temporal coherence &mdash; same energy</span>
       <p>Do all electrons have the same speed? A magnetic lens focuses slow electrons more strongly
-      than fast ones, so a spread of energies is a spread of focus. Electrons pulled gently from a
-      cold tip differ by about 0.3&nbsp;eV out of 300&nbsp;000; electrons boiled off a tungsten wire
-      differ by ten times more.</p>
+      than fast ones, so a spread of energies is a spread of focus. Electrons from a cold FEG
+      differ in energy by about 0.3&nbsp;eV out of 300&nbsp;000, those from a Schottky FEG by about
+      0.7&ndash;1&nbsp;eV, and those boiled off a tungsten wire by about 3&nbsp;eV, ten times more
+      than a cold FEG.</p>
     </div>
   </div>
 
   <div class="callout analogy">
     <span class="lbl">An analogy</span>
-    <p>A hot filament is a light bulb: many colours, sent in every direction. A field emission gun
-    is a laser: one colour, one direction. You can read by either, but only one of them makes
-    crisp interference fringes.</p>
+    <p>A hot filament is like a light bulb: many colours, sent in every direction. A field emission
+    gun is more like a laser: nearly one colour, nearly one direction. You can read by either, but
+    only the second makes crisp interference fringes.</p>
   </div>
 
   <div class="quiz" data-answer="2">
@@ -154,9 +158,11 @@
     <p>A round magnetic lens can only ever converge, and it always bends the outer rays too
     strongly (spherical aberration) and the slower electrons too strongly (chromatic aberration).
     With glass you fix such errors by pairing a converging lens with a diverging one. With round
-    magnetic lenses there is no diverging lens to pair with. This is why an electron lens uses only
-    a very narrow cone of rays, about a hundred times narrower than a light microscope objective,
-    and why the resolution of a TEM is tens of times worse than the electron wavelength would allow.</p>
+    magnetic lenses there is no diverging lens to pair with. (Aberration correctors get round this
+    with several non-round magnetic elements arranged around the beam, but most cryo-microscopes do not have one.) This is
+    why an electron lens uses only a very narrow cone of rays, about a hundred times narrower than
+    a light microscope objective, and why a TEM resolves about 1&nbsp;&Aring;, some fifty times the
+    electron wavelength, rather than something close to the wavelength itself.</p>
   </div>
 
   <h2 id="p02-s4">4. From one lens to a million-fold image</h2>
@@ -212,13 +218,13 @@ for (const magnification of [50000, 100000]) {
   <h2 id="p02-s5">5. Keeping the beam on the axis: deflectors, stigmators, apertures</h2>
 
   <p>No lens can be bolted into the column exactly on top of the one above it, and no coil is
-  wound perfectly round. Every lens in the microscope is therefore accompanied by three helpers.</p>
+  wound perfectly round. The main lenses of the microscope therefore come with helpers.</p>
 
   <table>
     <tr><th>Part</th><th>What it is</th><th>What it fixes</th></tr>
     <tr><td><strong>Deflectors</strong></td><td>Two pairs of small coils above the lens</td>
         <td>Shift and tilt the beam so it runs straight down the axis of the lens below. Finding
-        these settings is what &ldquo;aligning the microscope&rdquo; means.</td></tr>
+        these settings is much of what &ldquo;aligning the microscope&rdquo; means.</td></tr>
     <tr><td><strong>Stigmator</strong></td><td>A ring of weak coils</td>
         <td>A lens that is slightly stronger in one direction than another focuses a point into a
         short line (astigmatism). The stigmator adds an equal and opposite squeeze.</td></tr>
@@ -227,7 +233,7 @@ for (const magnification of [50000, 100000]) {
         objective aperture also removes electrons scattered to high angles, which adds contrast.</td></tr>
   </table>
 
-  <p>Try it. The beam below is off-centre and astigmatic, as it would be after a filament change.
+  <p>Try it. The beam below is off-centre and astigmatic, as it might be before alignment.
   Use the deflectors to centre it and the stigmator to make it round.</p>
 
   <div id="wp02-align"></div>
@@ -236,13 +242,15 @@ for (const magnification of [50000, 100000]) {
 
   <p>The sample sits in the gap between the two halves of the objective lens, in the strongest part
   of the magnetic field. A cryo-EM grid is a metal disc 3&nbsp;mm across, held at about
-  &minus;180&nbsp;&deg;C by liquid nitrogen so that the ice stays glass-like. Three things about
+  &minus;180&nbsp;&deg;C by liquid nitrogen so that the ice stays glass-like: above about
+  &minus;137&nbsp;&deg;C (136&nbsp;K) it starts to crystallise. Three things about
   this chamber shape everything you do with the microscope.</p>
 
   <ul>
     <li><strong>The gap is small.</strong> The narrower the gap between the pole pieces, the better
-    the lens. But the grid has to tilt inside it, so the gap cannot be made too small. This is the
-    physical reason a tomographic tilt series stops at about &plusmn;60&deg; to &plusmn;70&deg;.</li>
+    the lens. But the grid has to tilt inside it, so the gap cannot be made too small. This is one
+    reason a tomographic tilt series stops at about &plusmn;60&deg; to &plusmn;70&deg;; the other
+    is that a steeply tilted slab is too thick for the beam to cross cleanly.</li>
     <li><strong>The sample is the coldest thing in the column.</strong> Any stray water molecule
     that hits it sticks, and slowly buries the sample in ice. A liquid-nitrogen-cooled shield with
     two small holes, the cryo-box, surrounds the grid and catches most of them first.</li>
@@ -256,15 +264,18 @@ for (const magnification of [50000, 100000]) {
 
   <h2 id="p02-s7">7. The energy filter</h2>
 
-  <p>Some electrons pass through the sample without noticing it. Some are deflected by an atomic
-  nucleus and lose no energy: these <strong>elastically</strong> scattered electrons carry the
-  image. And some collide with the sample's own electrons and hand over a little energy, typically
-  20&nbsp;eV out of 300&nbsp;000. These <strong>inelastically</strong> scattered electrons are the
-  ones that damage the sample, and because they are now slightly slower the lenses focus them at
-  the wrong place. In the image they are a fog.</p>
+  <p>Some electrons pass through the sample without noticing it. Some are deflected by the
+  electric field of an atom, mostly close to its nucleus, and lose no energy: these
+  <strong>elastically</strong> scattered electrons carry the image. And some collide with the
+  sample's own electrons and hand over a little energy, a few tens of eV out of 300&nbsp;000 (the
+  most likely loss is about 20&nbsp;eV).
+  The energy these <strong>inelastically</strong> scattered electrons leave behind is what damages
+  the sample, and because they are now slightly slower the lenses focus them at the wrong place.
+  In the image they are a fog.</p>
 
   <p>An energy filter is a bent magnet that acts as a prism. Slower electrons are bent more, so the
-  beam is spread into a spectrum, and a slit lets through only the electrons that lost nothing. The
+  beam is spread into a spectrum, and a slit lets through only the electrons that lost little or
+  no energy (the slit is typically 10&ndash;20&nbsp;eV wide, centred on zero loss). The
   thicker the sample, the more electrons have lost energy, and the more the filter helps.</p>
 
   <div id="wp02-filter"></div>
@@ -274,13 +285,15 @@ for (const magnification of [50000, 100000]) {
   <p>For decades the electrons at the bottom of the column were recorded indirectly. In a CCD
   camera each electron hits a scintillator, makes a splash of light, and the light is carried to
   the sensor. The splash is broad, so the image is blurred; and its brightness varies wildly from
-  one electron to the next, so some electrons count for four times as much as others. That
+  one electron to the next, so one electron can count four times as much as another. That
   variation is noise that the sample never put there.</p>
 
   <p>A <strong>direct electron detector</strong> is a thin silicon chip that the electrons strike
-  directly, read out hundreds of times per second. That is fast enough to catch electrons one at a
-  time. Each splash, large or small, is then replaced by exactly one count at the place it landed.
-  This single change, in about 2012, is what turned cryo-EM from blurry blobs into atomic models.</p>
+  directly, read out hundreds to more than a thousand times per second. That is fast enough to
+  catch electrons one at a time. In <em>counting mode</em> each splash, large or small, is then
+  replaced by exactly one count at the place it landed. Direct detectors reached cryo-EM around
+  2012, and electron counting followed in 2013; together with better image-processing software,
+  they turned cryo-EM from blurry blobs into atomic models.</p>
 
   <div id="wp02-detector"></div>
 
@@ -294,9 +307,11 @@ for (const magnification of [50000, 100000]) {
   <h2 id="p02-s9">9. Why the tube is empty: the vacuum</h2>
 
   <p>A 300&nbsp;keV electron in room air is scattered within a fraction of a millimetre. To travel
-  three metres untouched, the column is pumped down to roughly a ten-billionth of atmospheric
-  pressure, and the gun, whose sharp tip is ruined by a single layer of adsorbed gas, to a hundred
-  times lower still. No single pump covers that range, so a microscope uses a relay.</p>
+  three metres untouched, the column is pumped down to below about a ten-billionth of atmospheric
+  pressure (10<sup>&minus;5</sup>&nbsp;Pa, or 10<sup>&minus;7</sup>&nbsp;mbar). The gun needs
+  lower pressure still, from about ten times lower for a Schottky FEG to ten thousand times lower
+  for a cold FEG, because gas molecules that land on or strike the sharp tip make its emission
+  unstable and wear it down. No single pump covers that range, so a microscope uses a relay.</p>
 
   <table>
     <tr><th>Pump</th><th>How it works</th><th>Where it is used</th></tr>
@@ -307,7 +322,8 @@ for (const magnification of [50000, 100000]) {
   </table>
 
   <p>The cold surfaces slowly load up with frozen gas, which is why a cryo-microscope is warmed
-  up and pumped out at regular intervals, the <em>cryo-cycle</em>, usually overnight.</p>
+  up and pumped out at regular intervals, the <em>cryo-cycle</em>. It takes several hours and is
+  often run overnight.</p>
 
   <h2 id="p02-s10">Recap</h2>
 
@@ -334,8 +350,10 @@ for (const magnification of [50000, 100000]) {
     <button>The current in the second condenser lens, which spreads or concentrates the same beam on the sample.</button>
     <p class="why">The C2 lens moves the beam crossover up or down, so the same number of electrons
     is spread over a larger or smaller patch of the sample. The patch looks dimmer or brighter,
-    hence the name. For data collection the knob is left at the one setting that makes the
-    illumination parallel.</p>
+    hence the name. On a microscope with two condenser lenses, such as the Talos Arctica, the
+    illumination is parallel at only one C2 setting, and for data collection the knob is left
+    there. Microscopes with three condenser lenses, such as the Krios, drive C2 and C3 together
+    and keep the beam parallel over a range of sizes.</p>
   </div>
 
   <div class="quiz" data-answer="1">
@@ -343,9 +361,10 @@ for (const magnification of [50000, 100000]) {
     <button>The grid and its holder hit the pole pieces of the objective lens, and a steeply tilted sample is too thick for the beam to cross.</button>
     <button>The detector cannot record tilted images.</button>
     <button>The electron gun loses coherence at high tilt.</button>
-    <p class="why">Both limits are geometric. The pole-piece gap is only a few millimetres, and a
-    slab tilted to 70&deg; presents nearly three times its thickness to the beam, so almost every
-    electron is scattered more than once. The missing views are the &ldquo;missing wedge&rdquo; of
+    <p class="why">Both limits are geometric. The grid has to turn inside the narrow gap between
+    the pole pieces, and a slab tilted to 70&deg; presents nearly three times its thickness to the
+    beam: a 200&nbsp;nm slab becomes about 585&nbsp;nm of ice, and about three quarters of the
+    electrons are then scattered more than once. The missing views are the &ldquo;missing wedge&rdquo; of
     <a href="../p06-tomography/index.html">chapter&nbsp;P6</a>.</p>
   </div>
 

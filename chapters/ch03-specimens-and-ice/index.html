@@ -13,7 +13,7 @@
 <article class="chapter" id="ch03">
   <div class="chapnum">Chapter 03</div>
   <h1>Specimens, vitrification and sample geometry</h1>
-  <p class="standfirst">How a aqueous sample becomes a thin slab of glass that an electron can
+  <p class="standfirst">How an aqueous sample becomes a thin slab of glass that an electron can
   usefully pass through &mdash; the thermodynamics that forces the cold chain, the heat transfer
   that sets the thickness limit, the capillary physics that shapes the ice, the interface that
   eats your protein, and the ion beam that makes cells thin enough to image.</p>
@@ -21,9 +21,10 @@
   <h2 id="ch03-s1">1. Why vitreous ice, and why 136&nbsp;K runs your life</h2>
 
   <p>A cryo-EM specimen is a solution of macromolecules frozen so fast that the water has no time
-  to crystallise. The product is <em>low-density amorphous ice</em> (LDA), a glass: a liquid whose
-  molecular rearrangement has been arrested, not a solid with long-range order. Three things make
-  this the only acceptable state of the specimen.</p>
+  to crystallise. The product is <em>vitreous ice</em>, a glass structurally close to
+  <em>low-density amorphous ice</em> (LDA): a liquid whose molecular rearrangement has been
+  arrested, not a solid with long-range order. Three things make this the only acceptable state
+  of the specimen.</p>
 
   <p><strong>Crystalline ice destroys the structure it surrounds.</strong> Hexagonal ice
   (\(\mathrm{I_h}\)) is 8&nbsp;% less dense than liquid water at 273&nbsp;K. When a growing crystal
@@ -71,8 +72,8 @@
   <p>The product is a nucleation rate that peaks near \(T \approx 230\ \mathrm{K}\) and then
   falls off a cliff. Plotting the time to crystallise a given fraction against temperature gives
   the classic C-shaped <em>time&ndash;temperature&ndash;transformation</em> (TTT) curve with a
-  "nose" at the fastest-crystallising temperature. Vitrification is simply the act of passing
-  the nose faster than the nose takes.</p>
+  "nose" at the fastest-crystallising temperature. Vitrification means cooling past the nose
+  before crystals have had time to form.</p>
 
   <table class="sym">
     <caption>Table 3.1 &mdash; the temperature landmarks that define the cryo cold chain. All at
@@ -80,18 +81,22 @@
     <thead><tr><th>Temperature</th><th>Name</th><th>What happens</th></tr></thead>
     <tbody>
       <tr><td class="num">273 K</td><td>\(T_m\), melting point</td><td>Equilibrium; nucleation rate is zero.</td></tr>
-      <tr><td class="num">235 K</td><td>\(T_H\), homogeneous nucleation limit</td>
+      <tr><td class="num">232&ndash;235 K</td><td>\(T_H\), homogeneous nucleation limit</td>
           <td>Bulk water cannot be supercooled past this; nucleation becomes explosive.</td></tr>
-      <tr><td class="num">150&ndash;235 K</td><td>"no man's land"</td>
+      <tr><td class="num">~150 to ~232&ndash;235 K</td><td>"no man's land"</td>
           <td>Crystallisation is unavoidably fast. Nothing liquid or glassy survives a slow
-          traverse of this window.</td></tr>
-      <tr><td class="num">150 K</td><td>\(T_x\), crystallisation onset of the glass</td>
-          <td>LDA converts to cubic ice \(\mathrm{I_c}\) on a laboratory timescale.</td></tr>
-      <tr><td class="num">136 K</td><td>\(T_g\), glass transition / devitrification</td>
-          <td>Molecular mobility revives. <strong>Above this your specimen is no longer
-          safe.</strong></td></tr>
-      <tr><td class="num">123 K</td><td>practical cold-chain ceiling</td>
-          <td>The number manufacturers design to &mdash; a 13&nbsp;K margin below \(T_g\).</td></tr>
+          traverse of this window. (Published bounds differ by a few kelvin.)</td></tr>
+      <tr><td class="num">~130&ndash;150 K</td><td>devitrification</td>
+          <td>Vitreous ice converts to cubic (more precisely stacking-disordered) ice
+          \(\mathrm{I_c}\). The temperature reported depends on heating rate and time: Förster
+          &amp; Briegel give about 130&nbsp;K (&minus;143&nbsp;&deg;C), and conversion is fast on a
+          laboratory timescale by about 150&nbsp;K.</td></tr>
+      <tr><td class="num">136 K</td><td>\(T_g\), glass transition (conventional value)</td>
+          <td>Molecular mobility begins to revive; above it the glass can crystallise.
+          <strong>Keep your specimen below this.</strong> (The exact value and meaning of
+          \(T_g\) for water are still debated.)</td></tr>
+      <tr><td class="num">~123 K</td><td>common practical ceiling</td>
+          <td>A safety margin of about 13&nbsp;K below \(T_g\) (&minus;150&nbsp;&deg;C).</td></tr>
       <tr><td class="num">77 K</td><td>liquid nitrogen</td><td>Storage, transfer, autoloader.</td></tr>
       <tr><td class="num">181 K</td><td>\(T_H\) at 2100 bar</td>
           <td>High-pressure freezing: nucleation suppressed, critical rate drops ~1000-fold.</td></tr>
@@ -102,10 +107,10 @@
     <span class="lbl">Key insight</span>
     <p>Everything bureaucratic about cryo-EM &mdash; the dewars, the clipping stations, the
     autoloader cassettes, the anti-contaminator, the rule that a grid must never be lifted into
-    warm nitrogen vapour &mdash; is a consequence of one number: \(T_g = 136\ \mathrm{K}\). The
-    specimen is metastable glass. Every second spent between 136&nbsp;K and 235&nbsp;K is
-    irreversible damage, and there is no way to detect it except by seeing the diffraction rings
-    afterwards.</p>
+    warm nitrogen vapour &mdash; is a consequence of one number: \(T_g \approx 136\ \mathrm{K}\).
+    The specimen is metastable glass. Time spent above \(T_g\), and especially above about
+    140&ndash;150&nbsp;K, risks devitrification, which is irreversible and is usually detected
+    only afterwards, as crystalline-ice reflections in the image or its power spectrum.</p>
   </div>
 
   <h3>The critical cooling rate</h3>
@@ -135,10 +140,11 @@
   patch of crystalline frost makes ice where a clean grid makes glass, at the same cooling rate.</p>
 
   <p><strong>Solutes</strong> raise the viscosity and dilute the water, lowering \(R_c\) by orders
-  of magnitude. 30&nbsp;% glycerol brings \(R_c\) down to roughly
-  \(10^{2}\ \mathrm{K\,s^{-1}}\) &mdash; which is why cryo-protected X-ray crystals can be plunged
-  casually, and why cryo-EM, which cannot tolerate the extra background scattering of a
-  cryoprotectant, cannot.</p>
+  of magnitude; measured critical cooling rates fall roughly exponentially with cryoprotectant
+  concentration. Around 30&nbsp;% glycerol, rates of order \(10^{2}\text{--}10^{3}\
+  \mathrm{K\,s^{-1}}\) suffice &mdash; which is why cryo-protected X-ray crystals can be cooled
+  in liquid nitrogen or a cold gas stream, and why cryo-EM, which cannot tolerate the extra
+  background scattering of a cryoprotectant, cannot.</p>
 
   <div class="callout warn">
     <span class="lbl">Common pitfall</span>
@@ -152,8 +158,8 @@
   <h2 id="ch03-s2">2. Heat transfer: why ethane, and how thick you can go</h2>
 
   <p>The critical cooling rate is a property of the water. Whether you achieve it is a problem in
-  heat transfer, and it is worth doing the estimate explicitly because it predicts, to within a
-  factor of two, every practical thickness limit in the field.</p>
+  heat transfer, and it is worth doing the estimate explicitly because it gives the right order
+  of magnitude for the practical thickness limits in the field.</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; cooling rate of a plunged film from two thermal resistances</div>
@@ -176,14 +182,17 @@
       The slowest decaying mode of the diffusion equation in a slab of thickness \(d\) with both
       faces held at \(T_c\) has time constant</p>
       \[ \tau_{\mathrm{cond}} = \frac{d^{2}}{\pi^{2}\alpha} \;\approx\; \frac{d^{2}}{10\,\alpha} \]
-      <p>Writing the two in series and taking the mean rate over the drop
+      <p>For the estimate we use the slightly more conservative half-thickness diffusion time
+      \((d/2)^{2}/(2\alpha) = d^{2}/(8\alpha)\); the 20&nbsp;% difference does not matter at this
+      order-of-magnitude level. Writing the two in series and taking the mean rate over the drop
       \(\Delta T = T_0 - T_c\):</p>
       \[ \boxed{\;R \;\simeq\; \frac{\Delta T}{\tau_{\mathrm{surf}} + \tau_{\mathrm{cond}}}
          \;=\; \frac{\Delta T}{\dfrac{\rho c_p d}{2h} + \dfrac{d^{2}}{8\alpha}}\;} \]
       <p><b>Limits and validity.</b> The Biot number \(\mathrm{Bi} = hd/(2\kappa)\) decides which
-      term wins. With \(\kappa \approx 0.57\ \mathrm{W\,m^{-1}K^{-1}}\) for water and
-      \(h = 2\times10^{4}\ \mathrm{W\,m^{-2}K^{-1}}\), \(\mathrm{Bi}=1\) at
-      \(d \approx 57\ \mathrm{\mu m}\): thinner than that, the surface term dominates and
+      term wins; in this form the two terms are equal at \(\mathrm{Bi}=2\), i.e. \(d = 4\kappa/h\).
+      With \(\kappa \approx 0.57\ \mathrm{W\,m^{-1}K^{-1}}\) for water and
+      \(h = 2\times10^{4}\ \mathrm{W\,m^{-2}K^{-1}}\), that is
+      \(d \approx 110\ \mathrm{\mu m}\): thinner than that, the surface term dominates and
       \(R \propto 1/d\); thicker, conduction dominates and \(R \propto 1/d^{2}\). The model
       assumes constant properties (they are not &mdash; \(c_p\) and \(\kappa\) change by tens of
       percent over 200&nbsp;K) and ignores the latent heat released if any ice does form, which
@@ -196,8 +205,9 @@
   fails catastrophically.</p>
 
   <table>
-    <caption>Table 3.2 &mdash; coolants for plunge freezing. \(h\) values are representative of
-    a plunged grid; the last column is the water-film thickness at which the two-resistance model
+    <caption>Table 3.2 &mdash; coolants for plunge freezing. \(h\) values are representative
+    model choices for a plunged grid, not measurements; the rate column uses the boxed model
+    with a 293&nbsp;K start, and the last column is the water-film thickness at which the model
     gives \(10^{5}\ \mathrm{K\,s^{-1}}\).</caption>
     <thead><tr><th>Coolant</th><th>T (K)</th><th>Boiling point (K)</th>
       <th>\(h\) (W&nbsp;m&#8315;&#178;&nbsp;K&#8315;&#185;)</th><th>Rate at \(d=100\) nm</th>
@@ -206,9 +216,9 @@
       <tr><td>Liquid ethane</td><td class="num">90&ndash;95</td><td class="num">184.6</td>
           <td class="num">~2&#215;10&#8308;</td><td class="num">1.9&#215;10&#8311; K/s</td><td class="num">17 &micro;m</td></tr>
       <tr><td>Liquid propane</td><td class="num">85&ndash;90</td><td class="num">231</td>
-          <td class="num">~3&#215;10&#8308;</td><td class="num">3.0&#215;10&#8311; K/s</td><td class="num">23 &micro;m</td></tr>
+          <td class="num">~3&#215;10&#8308;</td><td class="num">2.9&#215;10&#8311; K/s</td><td class="num">22 &micro;m</td></tr>
       <tr><td>Ethane&ndash;propane (37:63)</td><td class="num">~90</td><td class="num">&mdash;</td>
-          <td class="num">~2&#215;10&#8308;</td><td class="num">2&#215;10&#8311; K/s</td><td class="num">~18 &micro;m</td></tr>
+          <td class="num">~2&#215;10&#8308;</td><td class="num">1.9&#215;10&#8311; K/s</td><td class="num">~17 &micro;m</td></tr>
       <tr><td>Nitrogen slush (solid+liquid)</td><td class="num">63</td><td class="num">77.4</td>
           <td class="num">~1.5&#215;10&#179;</td><td class="num">1.6&#215;10&#8310; K/s</td><td class="num">1.6 &micro;m</td></tr>
       <tr><td>Liquid nitrogen (film boiling)</td><td class="num">77</td><td class="num">77.4</td>
@@ -218,25 +228,24 @@
 
   <h3>The Leidenfrost problem</h3>
 
-  <p>Liquid nitrogen sits at 77.4&nbsp;K, which is 0.0&nbsp;K below its own boiling point. A
-  room-temperature grid entering it is 216&nbsp;K superheated relative to the liquid &mdash; far
+  <p>Liquid nitrogen in an open dewar sits at its boiling point, 77.4&nbsp;K at 1&nbsp;bar. A
+  room-temperature grid entering it is 216&nbsp;K hotter than the liquid &mdash; far
   past the Leidenfrost point. The nitrogen boils instantly and the grid is wrapped in an insulating
   vapour blanket. Heat must now cross a gas gap, and \(h\) collapses from the
   \(10^{4}\ \mathrm{W\,m^{-2}K^{-1}}\) of nucleate boiling or liquid convection to a few hundred.
   Ethane, by contrast, boils at 184.6&nbsp;K but is <em>held at 90&ndash;95&nbsp;K</em> by a
   surrounding nitrogen bath &mdash; it is subcooled by about 92&nbsp;K below its own boiling point.
   A 293&nbsp;K grid cannot boil it. Heat transfer is by conduction and convection into a dense
-  liquid (\(\rho \approx 640\ \mathrm{kg\,m^{-3}}\),
+  liquid (\(\rho \approx 650\ \mathrm{kg\,m^{-3}}\),
   \(c_p \approx 2.3\ \mathrm{kJ\,kg^{-1}K^{-1}}\),
   \(\kappa \approx 0.25\ \mathrm{W\,m^{-1}K^{-1}}\)), which is two orders of magnitude better.</p>
 
   <div class="callout practice">
     <span class="lbl">In practice</span>
     <p>Ethane freezes at 90.4&nbsp;K, only 13&nbsp;K above liquid nitrogen, so an ethane pot cooled
-    too long becomes a solid plug and the grid bounces off it. Ethane&ndash;propane eutectic
-    mixtures (about 37&nbsp;% ethane) stay liquid all the way to 77&nbsp;K and remove the
-    temperature-management problem entirely, at the cost of a slightly messier, oilier residue that
-    must be sublimed away in the airlock.</p>
+    too long becomes a solid plug and the grid bounces off it. Ethane&ndash;propane mixtures
+    (about 37&nbsp;% ethane) stay liquid down to 77&nbsp;K and remove this
+    temperature-management problem.</p>
   </div>
 
   <div class="box worked">
@@ -264,9 +273,10 @@
       boundary &mdash; marginal, and in practice such droplets are the crystalline blobs you see in
       the corners of squares on an atlas. <b>Sanity check.</b> Setting
       \(R = 10^{5}\ \mathrm{K\,s^{-1}}\) and solving gives \(d \approx 17\ \mathrm{\mu m}\),
-      consistent with the long-standing experimental rule that plunge freezing of unprotected water
-      works up to roughly \(10\ \mathrm{\mu m}\) and no further. That rule is exactly why cells
-      thicker than about \(10\ \mathrm{\mu m}\) must be high-pressure frozen.</p>
+      the same order as the experience that plunge freezing of unprotected water works only up
+      to a few micrometres, perhaps 10&nbsp;&micro;m at best (the model ignores the slower
+      cooling of the grid and support). That is why thicker cells and tissues are high-pressure
+      frozen.</p>
     </div>
   </div>
 
@@ -298,9 +308,9 @@
   \(T_H\) to about 181&nbsp;K, and raises the viscosity. The nose of the TTT curve moves to longer
   times and the window \(T_H - T_g\) narrows from 99&nbsp;K to about 45&nbsp;K. Together these
   reduce \(R_c\) by roughly three orders of magnitude, to
-  \(10^{2}\text{--}10^{3}\ \mathrm{K\,s^{-1}}\), which a \(200\ \mathrm{\mu m}\) sample can meet.
-  The price is a bulky frozen puck that must subsequently be opened by cryo-FIB lift-out
-  (&sect;6).</p>
+  \(10^{2}\text{--}10^{3}\ \mathrm{K\,s^{-1}}\), which a sample up to about 150&ndash;200&nbsp;&micro;m
+  thick can meet. The price is a bulky frozen specimen that must subsequently be thinned by
+  cryo-FIB (including lift-out, &sect;6) or sectioned by cryo-ultramicrotomy.</p>
 
   <div id="w03-vitrify"></div>
 
@@ -311,10 +321,10 @@
       widget</a> with an ethane-like boundary: both faces cooled, \(h=20000\)
       W&nbsp;m&#8315;&#178;&nbsp;K&#8315;&#185;, temperature drop 200&nbsp;K,
       density 1000&nbsp;kg/m&#179;, heat capacity 4200&nbsp;J/(kg&nbsp;K) and diffusivity
-      \(1.4\times10^{-7}\) m&#178;/s. Use the boxed two-resistance estimate's factor 8.</p>
+      \(1.3\times10^{-7}\) m&#178;/s. Use the boxed two-resistance estimate's factor 8.</p>
       <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
       <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const density = 1000, heatCapacity = 4200;
-const heatTransfer = 20000, diffusivity = 1.4e-7;
+const heatTransfer = 20000, diffusivity = 1.3e-7;
 const temperatureDrop = 200; // kelvin
 for (const thicknessNM of [100, 1000]) {
   const thickness = thicknessNM * 1e-9; // metres
@@ -334,17 +344,17 @@ for (const thicknessNM of [100, 1000]) {
     </div>
   </details>
 
-  <p>The widget above is the steady-state answer. The one below runs the cycle in time: apply,
+  <p>The widget above compares mean cooling rates. The one below runs the cycle in time: apply,
   blot, relax, plunge, cool. Two things are worth watching. The first is the clock mismatch
   &mdash; everything you do with your hands takes seconds, the blot takes about a second, the
   plunge takes about a tenth of a second, and then the entire thermal event that decides whether
   the experiment worked is over in microseconds. The second is the race itself: the trajectory
   must cross the shaded band between 273&nbsp;K and 136&nbsp;K before the dashed critical line
-  does. A 100&nbsp;nm film in ethane clears it by three orders of magnitude and the water simply
-  freezes as a liquid. Drag the thickness towards a droplet, or switch to liquid nitrogen with
-  its film-boiling blanket, and the trajectory falls behind: the strip at the bottom turns into a
-  hexagonal lattice, which in a real experiment means diffraction spots, segregated solute and a
-  grid in the bin.</p>
+  does. A 100&nbsp;nm film in ethane clears it by more than an order of magnitude and the water
+  solidifies as a glass, keeping the disorder of the liquid. Drag the thickness towards a
+  droplet, or switch to liquid nitrogen with its film-boiling blanket, and the trajectory falls
+  behind: the strip at the bottom turns into a crystal lattice, which in a real experiment means
+  diffraction spots, segregated solute and a grid in the bin.</p>
 
   <div id="w03-plunge"></div>
 
@@ -390,8 +400,9 @@ for (const thicknessNM of [100, 1000]) {
           <td>Mechanical support, cheap, standard.</td>
           <td>Crinkling on copper; charging; adds background if particles sit on it.</td></tr>
       <tr><td>Gold foil (UltrAuFoil)</td><td class="num">~50 nm</td>
-          <td>No thermal mismatch; ~10&#215; less beam-induced motion; conductive.</td>
-          <td>Cost; gold is a strong scatterer if a particle lands on the foil.</td></tr>
+          <td>Foil and mesh contract together on cooling; much less substrate motion during
+          irradiation (Russo &amp; Passmore 2014); conductive.</td>
+          <td>Cost; the gold foil is essentially opaque, so only particles in the holes are usable.</td></tr>
       <tr><td>Thin continuous carbon over holes</td><td class="num">2&ndash;5 nm</td>
           <td>Adsorbs particles away from the interface; fixes preferred orientation sometimes.</td>
           <td>Adds background; may itself denature; particles adopt a surface-driven view.</td></tr>
@@ -423,22 +434,21 @@ for (const thicknessNM of [100, 1000]) {
   \(\tau_{\mathrm{drain}} = 3(10^{-3})(6\times10^{-7})^{4}/[0.072(10^{-7})^{3}]
   = 5\ \mathrm{\mu s}\).</p>
 
-  <p>Five microseconds against a blot time of one to six seconds. The conclusion is important and
-  often misunderstood: <strong>the film reaches its capillary equilibrium essentially
-  instantaneously, so blot time does not control ice thickness through drainage kinetics.</strong>
-  What blot time controls is how much liquid the paper has wicked away in total, how far
-  evaporation has gone, and how long the particles have had to find the interface. The
-  \(h^{3}\) in the denominator also means drainage self-arrests: by the time the film reaches
-  30&nbsp;nm the same hole has \(\tau_{\mathrm{drain}} = 190\ \mathrm{\mu s}\), still fast, but the
-  trend is strongly stabilising and explains why very thin films, once formed, persist.</p>
+  <p>Five microseconds against a blot time of one to six seconds. The conclusion of this
+  estimate is important and often misunderstood: <strong>the film relaxes to its capillary
+  shape essentially instantaneously, so blot time does not control ice thickness through
+  drainage kinetics.</strong> What blot time controls is how much liquid the paper has wicked
+  away in total, how far evaporation has gone, and how long the particles have had to find the
+  interface. The \(h^{3}\) in the denominator also means drainage slows sharply as the film thins:
+  by the time the film reaches 30&nbsp;nm the same hole has \(\tau_{\mathrm{drain}} \approx
+  200\ \mathrm{\mu s}\), still fast, but the trend is strongly stabilising and helps explain why
+  very thin films, once formed, persist.</p>
 
   <p>The thickness <em>profile</em> is set by the geometry of the pinned meniscus. The liquid wets
   the rim of the hole and the underside of the foil, so a thickened annulus is held at the edge by
-  capillarity while the centre is drawn down into a biconcave lens. Measured profiles typically
-  show the centre 20&ndash;50&nbsp;% thinner than the rim over a 1.2&nbsp;&micro;m hole. This is
-  the sample-preparation analogue of a Rayleigh&ndash;Taylor instability only in the loose sense
-  that a surface-tension-driven redistribution amplifies a thickness perturbation; the mechanism is
-  capillary suction toward the thicker rim, not gravity. Its practical consequences are large:
+  capillarity while the centre is drawn down into a biconcave lens, so the ice is commonly
+  thinner at the centre of a hole than near its rim. The mechanism is capillary suction toward
+  the thicker rim (not gravity). Its practical consequences are large:
   large particles are excluded from the thinnest central region and pile up in the thicker annulus,
   so particle concentration and orientation distribution both vary systematically across a single
   hole.</p>
@@ -452,12 +462,12 @@ for (const thicknessNM of [100, 1000]) {
       \(\pi(0.6)^{2}/2.5^{2} = 18\%\). At a 300&nbsp;kV pixel size of
       \(0.83\ \mathrm{\mathring{A}}\) the \(5760\times4092\) field of a K3 is
       \(0.48 \times 0.34\ \mathrm{\mu m} = 0.16\ \mathrm{\mu m^{2}}\), seven times smaller than the
-      \(1.13\ \mathrm{\mu m^{2}}\) hole &mdash; which is exactly why beam-image-shift schemes take
-      three or four exposures per hole. Taking one shot per hole, a square yields
+      \(1.13\ \mathrm{\mu m^{2}}\) hole &mdash; which is why beam-image-shift schemes can take
+      several exposures per hole. Taking one shot per hole, a square yields
       \(480 \times 0.16 = 77\ \mathrm{\mu m^{2}}\) of imaged area. At a typical 150 particles
       per exposure that is 72,000 particles per <em>square</em> &mdash; and a 300-mesh grid has
       hundreds of squares. The binding constraint on a session is almost never the grid; it is how
-      many squares have acceptable ice, which is usually a few percent.</p>
+      many squares have acceptable ice, which is often only a small fraction.</p>
     </div>
   </div>
 
@@ -490,9 +500,12 @@ for (const thicknessNM of [100, 1000]) {
       <p>The diffusion coefficient follows from Stokes&ndash;Einstein for a sphere of hydrodynamic
       radius \(R_h\) in a medium of viscosity \(\eta\):</p>
       \[ D = \frac{k_B T}{6\pi\eta R_h}, \qquad
-         R_h \approx 0.66\,\left(\frac{3M}{4\pi\rho N_A}\right)^{1/3}\!\!\times\!(\text{shape factor}) \]
-      <p>and for a compact globular protein the empirical shortcut
-      \(R_h\,[\mathrm{nm}] \approx 0.066\,M^{1/3}\) with \(M\) in Da is accurate to ~15&nbsp;%.</p>
+         R_{\mathrm{min}} = \left(\frac{3M}{4\pi\rho N_A}\right)^{1/3}
+         \approx 0.066\,M^{1/3}\ \mathrm{nm} \]
+      <p>Here \(R_{\mathrm{min}}\) is the radius of a smooth, unhydrated sphere of protein
+      (density \(\rho = 1.35\ \mathrm{g\,cm^{-3}}\), \(M\) in Da). Real proteins diffuse as if
+      larger: hydration and shape typically give \(R_h \approx 1.2\text{--}1.4\,R_{\mathrm{min}}\)
+      for compact globular proteins.</p>
       <div class="keyeq">
         <span class="tag">Interface encounter time and encounter count</span>
         \[ \langle T\rangle = \frac{h^{2}}{12D} = \frac{\pi\eta R_h h^{2}}{2k_BT},
@@ -516,9 +529,9 @@ for (const thicknessNM of [100, 1000]) {
       with a 3&nbsp;MDa ribosome, and with the 100&nbsp;ms dispense-to-plunge time of a
       self-wicking (Spotiton/chameleon-class) device.</p>
 
-      <p><b>Solution.</b> \(R_h = 0.066\times(1.5\times10^{5})^{1/3}
-      = 0.066\times53.1 = 3.5\ \mathrm{nm}\); take \(R_h = 5\ \mathrm{nm}\) including hydration
-      and a modest shape factor. Then</p>
+      <p><b>Solution.</b> \(R_{\mathrm{min}} = 0.066\times(1.5\times10^{5})^{1/3}
+      = 0.066\times53.1 = 3.5\ \mathrm{nm}\); take \(R_h = 5\ \mathrm{nm}\)
+      (\(\approx1.4\,R_{\mathrm{min}}\), including hydration and a modest shape factor). Then</p>
       \[ D = \frac{(1.381\times10^{-23})(293)}{6\pi(10^{-3})(5\times10^{-9})}
            = 4.3\times10^{-11}\ \mathrm{m^{2}s^{-1}} = 43\ \mathrm{\mu m^{2}s^{-1}} \]
       \[ \langle T\rangle = \frac{(10^{-7})^{2}}{12\times4.3\times10^{-11}}
@@ -546,12 +559,15 @@ for (const thicknessNM of [100, 1000]) {
   <div class="box example">
     <div class="hd">Example 3.5 &mdash; Three signatures of an interface problem, and what to do</div>
     <div class="bd">
-      <p><b>(i) Preferred orientation.</b> Haemagglutinin trimers adsorb through their
-      hydrophobic membrane anchor and give an almost one-dimensional set of views; the
-      reconstruction is elongated along the under-sampled direction and the FSC is
-      wildly anisotropic (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>). The diagnostic is a 2-D class-average
-      gallery with one or two views at 90&nbsp;% occupancy, and a cryoSPARC orientation-diagnostics
-      \(cFAR\) well below 0.5.</p>
+      <p><b>(i) Preferred orientation.</b> The influenza haemagglutinin trimer is a classic
+      example: at the interface it adopts a strongly preferred orientation, so the 2-D classes
+      show almost a single view
+      (<a class="cite" href="../../resources/references.html#ref-tan-2017-addressing">Tan et al., 2017</a>,
+      overcame this by tilted collection). The reconstruction is elongated along the
+      under-sampled direction and the directional FSC is strongly anisotropic
+      (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>). The diagnostic
+      is a 2-D class-average gallery dominated by one or two views, and a cryoSPARC
+      orientation-diagnostics \(cFAR\) well below 0.5.</p>
       <p><b>(ii) Partial denaturation.</b> Classification yields a large "junk" class of
       recognisable but deformed particles, and the resolution plateaus well short of what the
       particle count predicts.</p>
@@ -576,7 +592,7 @@ for (const thicknessNM of [100, 1000]) {
   <h2 id="ch03-s5">5. Ice thickness: measuring it, and choosing it</h2>
 
   <p>Ice thickness is the one specimen parameter you can measure routinely and quantitatively on
-  the microscope, and it is the strongest single predictor of final resolution. The measurement
+  the microscope, and it is one of the strongest predictors of final resolution. The measurement
   rests on Beer&ndash;Lambert attenuation.</p>
 
   <div class="keyeq">
@@ -595,32 +611,39 @@ for (const thicknessNM of [100, 1000]) {
   working value \(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\) at 300&nbsp;kV.
   <a class="cite" href="../../resources/references.html#ref-rice-2018-routine">Rice et al. (2018)</a>
   measured an <em>apparent</em> value \(395\pm11\)&nbsp;nm with a 15&nbsp;eV slit and
-  \(435\pm30\)&nbsp;nm with a 20&nbsp;eV slit. Quote the instrument conditions and the
-  \(\Lambda\) used with a thickness. <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> derives the model
+  \(435\pm30\)&nbsp;nm with a 20&nbsp;eV slit. With those values the same intensity ratio gives
+  a 13&ndash;24&nbsp;% larger thickness than with 350&nbsp;nm, so quote the instrument conditions
+  and the \(\Lambda\) used with a thickness. <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a> derives the model
   mean free paths from the scattering cross sections.</p>
 
   <p>Without an energy filter there are two serviceable alternatives. The <strong>aperture-limited
-  (scattering-contrast) method</strong> compares the intensity through the ice with that through
-  an adjacent empty hole, using a small objective aperture so that electrons scattered beyond the
-  aperture are removed; the attenuation length is then the <em>total</em> mean free path
-  (\(\approx 220\ \mathrm{nm}\) in ice at 300&nbsp;kV), and the measurement is sensitive to
-  aperture size and alignment. The <strong>low-dose defocus-ramp</strong> and
-  <strong>tomogram-thickness</strong> methods measure \(t\) geometrically and are slower but
-  absolute. In practice, modern collection software (SerialEM, EPU with a filter, Leginon) reports
-  the log-ratio value per hole, and selecting holes on it is the single most effective screening
-  action available.</p>
+  scattering (ALS) method</strong> compares the intensity through the ice with that through
+  an adjacent empty hole; electrons scattered outside the objective aperture are lost, so
+  \(t = \lambda_{\mathrm{ALS}}\ln(I_{\mathrm{empty}}/I_{\mathrm{ice}})\). The coefficient
+  \(\lambda_{\mathrm{ALS}}\) is empirical and must be calibrated for each aperture and set-up;
+  it is <em>not</em> the total mean free path. Without a filter, inelastically scattered
+  electrons and elastic electrons inside the aperture are kept, so the coefficient is long:
+  Rice et al. calibrated about 3330&nbsp;nm on a Krios with a 100&nbsp;&micro;m aperture and no
+  filter (and 322&nbsp;nm with the aperture plus a 20&nbsp;eV slit). The
+  <strong>tomographic</strong> method measures \(t\) geometrically, as the distance between the
+  two ice surfaces in a reconstructed tilt series; it is slower but does not depend on a mean
+  free path. In practice, collection software (for example Leginon, SerialEM or EPU with an
+  energy filter) can report a thickness estimate per hole, and selecting holes on it is one of
+  the most effective screening actions available.</p>
 
   <div class="box worked">
     <div class="hd">Example 3.6 &mdash; Reading a thickness off a filtered pair, and the cost of 50&nbsp;nm</div>
     <div class="bd">
       <p><b>Problem.</b> On a 300&nbsp;kV Krios with a Selectris/BioQuantum filter you record
       \(I_t = 12{,}400\) counts unfiltered and \(I_0 = 9{,}300\) counts with a 20&nbsp;eV
-      zero-loss slit, over the same hole. (a) What is the ice thickness? (b) Your particle is an
-      80&nbsp;&aring; apoferritin. How much signal would you lose by collecting at 150&nbsp;nm
+      zero-loss slit, over the same hole. (a) What is the ice thickness? (b) Your particle is a
+      120&nbsp;&aring; apoferritin. How much signal would you lose by collecting at 150&nbsp;nm
       instead?</p>
 
       <p><b>Solution.</b> (a) \(I_t/I_0 = 12400/9300 = 1.333\), so
-      \(t = 350\ \mathrm{nm}\times\ln(1.333) = 350\times0.2877 = 101\ \mathrm{nm}\).</p>
+      \(t = 350\ \mathrm{nm}\times\ln(1.333) = 350\times0.2877 = 101\ \mathrm{nm}\) with the
+      course value. With Rice et al.'s 20&nbsp;eV value, 435&nbsp;nm, the same ratio gives
+      125&nbsp;nm: the convention matters.</p>
       <p>(b) With an energy filter, the particle signal and the solvent background are attenuated
       by the same factor \(e^{-t/\Lambda_{\mathrm{in}}}\), so the <em>contrast</em> is unchanged but
       the number of electrons contributing to the image falls. Since shot noise scales as
@@ -645,67 +668,70 @@ for (const thicknessNM of [100, 1000]) {
   <div class="callout practice">
     <span class="lbl">In practice</span>
     <p>Target ice just thicker than the particle: roughly \(D_{\mathrm{particle}} + 20\) to
-    \(+40\ \mathrm{nm}\). Apoferritin (12&nbsp;nm) is happy at 25&ndash;40&nbsp;nm; a ribosome
-    (25&nbsp;nm) wants 40&ndash;60&nbsp;nm; a 500&nbsp;nm virion needs whatever it needs and you
+    \(+40\ \mathrm{nm}\) as a rule of thumb. Apoferritin (12&nbsp;nm) then wants about
+    30&ndash;50&nbsp;nm; a ribosome (25&nbsp;nm) about 45&ndash;65&nbsp;nm; a 500&nbsp;nm virion needs whatever it needs and you
     accept the consequences. Below the particle diameter the ice deforms the particle and flattens
     it against the interfaces; above about 150&nbsp;nm you are paying multiple-scattering and
-    background penalties for nothing. For cryo-ET on lamellae the target is 100&ndash;200&nbsp;nm,
-    set not by preference but by what a FIB can reliably produce.</p>
+    background penalties for nothing. For cryo-ET on lamellae the target is typically
+    100&ndash;200&nbsp;nm, set largely by what a FIB can reliably produce.</p>
   </div>
 
   <div id="w03-ice"></div>
 
   <h2 id="ch03-s6">6. Making cells thin enough: cryo-FIB milling, lift-out and sectioning</h2>
 
-  <p>A typical eukaryotic cell is 5&ndash;20&nbsp;&micro;m thick. The transmitted fraction at
-  300&nbsp;kV through 5&nbsp;&micro;m of cytoplasm is
-  \(\exp(-5000/218) \approx 10^{-10}\): there is no image, only a shadow. Cryo-ET in cells is
-  possible only because the specimen can be thinned <em>after</em> vitrification, in the frozen
-  state, by a focused ion beam.</p>
+  <p>A typical eukaryotic cell is several micrometres thick (roughly 5&ndash;20&nbsp;&micro;m
+  at the nucleus). Using the ice value \(\Lambda_{\mathrm{tot}} = 218\ \mathrm{nm}\), the
+  unscattered fraction at 300&nbsp;kV through 5&nbsp;&micro;m is
+  \(\exp(-5000/218) \approx 10^{-10}\); denser cytoplasm is worse. There is no useful image,
+  only a shadow. Cryo-ET deep in cells is possible only because the specimen can be thinned
+  <em>after</em> vitrification, in the frozen state, by a focused ion beam.</p>
 
   <h3>On-grid milling</h3>
 
   <p>A cryo-FIB/SEM is a dual-beam instrument: a gallium liquid-metal ion source (30&nbsp;keV
   \(\mathrm{Ga^{+}}\), 1&nbsp;pA&ndash;60&nbsp;nA) for milling, an electron column for imaging,
   a cryo-stage at ~100&nbsp;K and a gas-injection system that deposits a protective
-  organometallic platinum layer. The grid is loaded at a shallow <em>milling angle</em> of
-  8&ndash;20&deg; between the ion beam and the grid plane, so the beam grazes the surface and
+  organometallic platinum layer. The grid is loaded at a shallow <em>milling angle</em>, typically
+  about 6&ndash;16&deg; depending on cell type, between the ion beam and the grid plane, so the beam grazes the surface and
   removes material from above and below a thin horizontal slab, leaving a <em>lamella</em>:
-  typically 10&ndash;20&nbsp;&micro;m wide, 10&ndash;15&nbsp;&micro;m long, and
+  typically about 10&ndash;14&nbsp;&micro;m wide, 6&ndash;15&nbsp;&micro;m long, and
   100&ndash;250&nbsp;nm thick, attached to the bulk cell by side struts or by a micro-expansion
   joint that absorbs stress.</p>
 
-  <p>Milling is done in stages with falling current: rough milling at 0.3&ndash;3&nbsp;nA to a
-  micron or two, intermediate steps at 100&ndash;300&nbsp;pA, and a final polish at
-  10&ndash;50&nbsp;pA (often at reduced ion energy, 5&nbsp;keV) that takes the lamella to its
-  final thickness. The sequence exists because high current is fast but rough, and low current is
-  slow but leaves a clean, thin, low-damage surface.</p>
+  <p>Milling is done in stages with falling current: rough milling at about 0.5&ndash;1&nbsp;nA,
+  intermediate steps at 100&ndash;300&nbsp;pA and then 50&ndash;100&nbsp;pA, and a final polish at
+  10&ndash;30&nbsp;pA that takes the lamella to its final thickness (all at 30&nbsp;keV in
+  typical cryo protocols). The sequence exists because high current is fast but rough, and low
+  current is slow but leaves a clean, thin, low-damage surface.</p>
 
   <div class="box worked">
     <div class="hd">Example 3.7 &mdash; A FIB time budget, and what tilting does to a lamella</div>
     <div class="bd">
       <p><b>Problem.</b> Mill a lamella through a yeast cell: a \(10\times10\ \mathrm{\mu m}\)
       footprint, removing \(5\ \mathrm{\mu m}\) of material in total (above plus below the
-      lamella). The sputter yield for ice/biological material with 30&nbsp;keV
-      \(\mathrm{Ga^{+}}\) is about \(0.15\ \mathrm{\mu m^{3}\,nA^{-1}s^{-1}}\). (a) How long at
+      lamella). Assume a sputter yield for ice/biological material with 30&nbsp;keV
+      \(\mathrm{Ga^{+}}\) of about \(0.15\ \mathrm{\mu m^{3}\,nA^{-1}s^{-1}}\) (an illustrative
+      value). (a) How long at
       1&nbsp;nA? (b) The finished lamella is 150&nbsp;nm thick. What electron path length does the
       beam see at a stage tilt of 60&deg;, and what fraction of 300&nbsp;kV electrons survives
       unscattered?</p>
 
       <p><b>Solution.</b> (a) Volume \(= 10\times10\times5 = 500\ \mathrm{\mu m^{3}}\). Time
-      \(= 500/(1\times0.15) = 3330\ \mathrm{s} \approx 56\ \mathrm{min}\). At 3&nbsp;nA the rough
-      cut alone is 19&nbsp;min, and the polishing steps then add 10&ndash;20&nbsp;min, so one
-      lamella is roughly an hour of beam time &mdash; which is why a well-run automated session
-      (SerialFIB, AutoTEM) produces 8&ndash;12 lamellae per day and why throughput, not resolution,
-      is the bottleneck in in-situ structural biology.</p>
+      \(= 500/(1\times0.15) = 3330\ \mathrm{s} \approx 56\ \mathrm{min}\). In practice most of the
+      volume is removed at 0.5&ndash;1&nbsp;nA and the finer steps add tens of minutes, so this
+      illustrative calculation implies more than 56&nbsp;min in total; real times are sample- and
+      protocol-dependent. Long milling times are why automated milling (for example SerialFIB,
+      AutoTEM) matters, and why throughput is a major bottleneck in in-situ structural biology.</p>
       <p>(b) Path length \(= t/\cos\alpha = 150/\cos 60^{\circ} = 300\ \mathrm{nm}\). With
-      \(\Lambda_{\mathrm{tot}} = 218\ \mathrm{nm}\), the unscattered fraction falls from
+      the ice value \(\Lambda_{\mathrm{tot}} = 218\ \mathrm{nm}\) (cytoplasm scatters somewhat
+      more), the unscattered fraction falls from
       \(\exp(-150/218) = 0.50\) at zero tilt to \(\exp(-300/218) = 0.25\) at 60&deg;.</p>
-      <p><b>Answer.</b> About an hour per lamella; the usable signal halves between 0&deg; and
-      60&deg;. <b>Sanity check.</b> This \(1/\cos\alpha\) thickening is precisely why
+      <p><b>Answer.</b> At least 56&nbsp;min in this simplified budget, before the finer steps;
+      the unscattered fraction halves between 0&deg; and 60&deg;. <b>Sanity check.</b> This \(1/\cos\alpha\) thickening is precisely why
       dose-symmetric tilt schemes (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>) spend the early, undamaged
       dose on low tilts, and why tomography of lamellae thicker than ~300&nbsp;nm at 300&nbsp;kV
-      gives little beyond the \(\pm40^{\circ}\) range.</p>
+      gains little from the highest tilts.</p>
     </div>
   </div>
 
@@ -722,22 +748,24 @@ for (const thicknessNM of [100, 1000]) {
 
   <p><strong>Gallium implantation</strong> is unavoidable: 30&nbsp;keV \(\mathrm{Ga^{+}}\) ions
   have a projected range of roughly 20&ndash;30&nbsp;nm in low-density amorphous material. Both
-  faces of the lamella therefore carry an amorphised, Ga-doped, structurally dead layer. For a
-  200&nbsp;nm lamella that is 20&ndash;30&nbsp;% of the volume contributing background but no
-  signal; for a 100&nbsp;nm lamella it is 40&ndash;60&nbsp;%, which sets a practical floor on how
-  thin it is worth going. Finishing at 5&nbsp;keV reduces the range to under 10&nbsp;nm, and
-  plasma-FIB sources (Xe\(^{+}\), Ar\(^{+}\)) avoid gallium chemistry entirely while also milling
-  bulk material faster &mdash; the reason plasma FIBs have taken over for lift-out and large
-  volumes.</p>
+  faces of the lamella therefore carry a damaged, Ga-doped layer;
+  <a class="cite" href="../../resources/references.html#ref-tuijtel-2024-thinner">Tuijtel et al. (2024)</a>
+  detected no damage beyond about 30&nbsp;nm from either surface. For a
+  200&nbsp;nm lamella a 20&ndash;30&nbsp;nm layer on each face is 20&ndash;30&nbsp;% of the
+  volume contributing background but little signal; for a 100&nbsp;nm lamella it is
+  40&ndash;60&nbsp;%, which sets a practical floor on how thin it is worth going. Lower ion
+  energies reduce the range, and plasma-FIB sources (Xe\(^{+}\), Ar\(^{+}\)) avoid gallium
+  entirely while also milling bulk material faster &mdash; one reason plasma FIBs are
+  increasingly used for lift-out and large volumes.</p>
 
-  <p>A subtlety that bites everyone once: the lamella is milled at 8&ndash;20&deg; to the grid, so
+  <p>A subtlety that bites everyone once: the lamella is milled at a shallow angle to the grid, so
   it is <em>already tilted</em> relative to the grid plane when loaded into the TEM. The tilt
   series must be centred on that pre-tilt, not on zero, or you lose half your angular range on one
   side. Recording the milling angle and the grid's rotational orientation in the FIB is part of
   the workflow, and the mismatch between the two stages' coordinate systems is a recurring source
   of lost lamellae.</p>
 
-  <h3>Cryo-lift-out, and why cryo-ultramicrotomy lost</h3>
+  <h3>Cryo-lift-out, and why cryo-ultramicrotomy is used less</h3>
 
   <p>On-grid milling only works if the object is already on a grid and thin enough to be
   vitrified by plunging &mdash; i.e. cultured cells, small organisms, isolated organelles.
@@ -750,32 +778,35 @@ for (const thicknessNM of [100, 1000]) {
   <a class="cite" href="../../resources/references.html#ref-parmenter-2021-cryofibliftout">Parmenter &amp; Nizamudeen, 2021</a>).</p>
 
   <p><strong>Cryo-ultramicrotomy</strong> (CEMOVIS: cryo-electron microscopy of vitreous sections)
-  cuts 40&ndash;100&nbsp;nm vitreous sections with a diamond knife at ~130&nbsp;K. It predates
-  FIB milling by two decades and has essentially been abandoned for structural work, for
-  mechanical reasons that are instructive: a vitreous section is <em>compressed</em> along the
-  cutting direction by 30&ndash;50&nbsp;%, anisotropically and non-recoverably, so distances and
-  therefore structures are distorted; the sections develop regular <em>crevasses</em>
-  (knife-chatter cracks) on the knife-facing surface; and they must be attached to the grid by
-  electrostatic pressing, which adds more deformation. FIB milling removes material rather than
-  shearing it, and introduces no compression at all. CEMOVIS survives only where a FIB cannot
-  reach a large enough volume, and even there lift-out is displacing it.</p>
+  cuts thin vitreous sections (nominal feed about 50&nbsp;nm) with a diamond knife at
+  ~130&nbsp;K. It predates cryo-FIB milling by about two decades and has produced much of what we
+  know about high-pressure-frozen tissue, but it is now used less for structural work, for
+  mechanical reasons that are instructive: a vitreous section is <em>compressed</em>
+  non-uniformly along the cutting direction, by tens of percent, so distances and therefore
+  structures are distorted; the sections develop <em>crevasses</em> (fracture lines roughly
+  parallel to the knife edge) and knife marks; and they must be attached to the grid, which can
+  add deformation. FIB milling removes material by sputtering rather than cutting it, and does not
+  introduce this compression. Lift-out is increasingly taking over the volumes that only
+  CEMOVIS could reach.</p>
 
   <h2 id="ch03-s7">7. Radiation damage as a property of the specimen</h2>
 
   <p>Radiation damage is usually taught as a detector or dose-weighting topic
   (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>), but it belongs here too, because it is a property of the
-  frozen specimen and it is one of the reasons the specimen is frozen at all. Three damage
-  regimes, in order of the dose at which they appear:</p>
+  frozen specimen and it is one of the reasons the specimen is frozen at all. Here, as in the
+  rest of the course, "dose" means the electron exposure (fluence) in
+  \(\mathrm{e^-/\mathring{A}^2}\), not absorbed energy per mass in gray. Three damage regimes,
+  in order of the exposure at which they appear:</p>
 
   <ul class="chk-list">
     <li><strong>Loss of high-resolution information (1&ndash;20&nbsp;e&#8315;/&#8491;&#178;).</strong>
     Bond breaking and radical chemistry destroy the fine detail first, because fine detail depends
     on the exact position of individual atoms. The signal at spatial frequency \(k\) decays
     approximately exponentially with accumulated exposure \(N\).</li>
-    <li><strong>Bubbling (50&ndash;200&nbsp;e&#8315;/&#8491;&#178;).</strong> Radiolysis of water
-    and of the specimen produces molecular hydrogen, which is insoluble in the glass and
-    nucleates visible bubbles, typically inside the densest, most hydrogen-rich regions. A
-    bubbled micrograph is unusable.</li>
+    <li><strong>Bubbling (roughly 50&ndash;200&nbsp;e&#8315;/&#8491;&#178;).</strong> Radiolysis
+    of water and of the specimen produces gas, mainly molecular hydrogen, which cannot escape the
+    glass and nucleates visible bubbles, typically first inside protein-rich regions. A bubbled
+    micrograph is unusable for high-resolution work.</li>
     <li><strong>Mass loss and etching (&gt;&nbsp;10&#179;&nbsp;e&#8315;/&#8491;&#178;).</strong>
     Volatile fragments leave the specimen entirely; the ice thins and the structure collapses.
     Only relevant to deliberate burn-through, e.g. hole-finding.</li>
@@ -783,7 +814,7 @@ for (const thicknessNM of [100, 1000]) {
 
   <p>The empirical critical-exposure curve of
   <a class="cite" href="../../resources/references.html#ref-grant-2015-measuring">Grant and Grigorieff (2015)</a>
-  was fitted to the decay of signal in rotavirus VP6 data:</p>
+  was fitted to the decay of signal in rotavirus VP6 data, over roughly 22&ndash;3.8&nbsp;&aring;:</p>
 
   <div class="keyeq">
     <span class="tag">Critical exposure versus resolution (300 kV)</span>
@@ -791,29 +822,32 @@ for (const thicknessNM of [100, 1000]) {
   </div>
 
   <p>with \(k\) in \(\mathrm{\mathring{A}^{-1}}\) and \(N_e\) in
-  \(\mathrm{e^{-}/\mathring{A}^{2}}\): the exposure at which the signal amplitude at that
-  frequency has fallen to \(1/e\). Note the strong frequency dependence and the fact that at
-  2&nbsp;&aring; the critical exposure is only \(3.6\ \mathrm{e^{-}/\mathring{A}^{2}}\) &mdash;
-  less than a tenth of a typical total exposure.</p>
+  \(\mathrm{e^{-}/\mathring{A}^{2}}\): the exposure at which the signal <em>intensity</em> at that
+  frequency has fallen to \(1/e\). The amplitude then falls as \(\exp[-N/(2N_e)]\), to
+  \(e^{-1/2}\approx0.61\) at \(N=N_e\) (Chapter&nbsp;7). Note the strong frequency dependence and
+  the fact that at 2&nbsp;&aring; (an extrapolation beyond the fitted range) the critical exposure
+  is only \(3.6\ \mathrm{e^{-}/\mathring{A}^{2}}\) &mdash; less than a tenth of a typical total
+  exposure of 40&ndash;50&nbsp;e&#8315;/&#8491;&#178;.</p>
 
   <table>
     <caption>Table 3.4 &mdash; critical exposure by resolution band, from the
-    Grant&ndash;Grigorieff fit at 300&nbsp;kV. Values at 200&nbsp;kV are roughly 25&nbsp;% lower
-    per unit fluence, because damage scales with energy deposited and the inelastic cross section
-    is larger.</caption>
+    Grant&ndash;Grigorieff fit at 300&nbsp;kV (2&nbsp;&aring; and 40&nbsp;&aring; lie outside the
+    fitted range). Comments assume 40&nbsp;e&#8315;/&#8491;&#178; in 40 frames for single
+    particles. The paper estimates critical exposures about 25&nbsp;% lower at 200&nbsp;kV,
+    consistent with the larger inelastic cross section per electron.</caption>
     <thead><tr><th>Resolution \(d\)</th><th>\(k\) (&#8491;&#8315;&#185;)</th>
       <th>\(N_e\) (e&#8315;/&#8491;&#178;)</th><th>Comment</th></tr></thead>
     <tbody>
       <tr><td class="num">2 &#8491;</td><td class="num">0.500</td><td class="num">3.6</td>
-          <td>Gone before frame 4 of a 40-frame movie.</td></tr>
+          <td>Intensity down to \(1/e\) by about frame 4 of a 40-frame movie.</td></tr>
       <tr><td class="num">3 &#8491;</td><td class="num">0.333</td><td class="num">4.3</td>
           <td>Why dose weighting matters so much for atomic resolution.</td></tr>
       <tr><td class="num">4 &#8491;</td><td class="num">0.250</td><td class="num">5.3</td><td>Secondary structure.</td></tr>
-      <tr><td class="num">10 &#8491;</td><td class="num">0.100</td><td class="num">14.1</td><td>Domain envelopes survive the whole exposure.</td></tr>
+      <tr><td class="num">10 &#8491;</td><td class="num">0.100</td><td class="num">14.1</td><td>Domain envelopes survive the whole exposure, with reduced amplitude (0.25 by frame 40).</td></tr>
       <tr><td class="num">20 &#8491;</td><td class="num">0.050</td><td class="num">38.7</td>
-          <td>Particle picking and alignment are essentially damage-free.</td></tr>
+          <td>Particle-picking and alignment signal persists through the exposure, but at 40&nbsp;e&#8315;/&#8491;&#178; its intensity is about 36&nbsp;% (amplitude about 60&nbsp;%) of the initial value.</td></tr>
       <tr><td class="num">40 &#8491;</td><td class="num">0.025</td><td class="num">116.7</td>
-          <td>Tomogram-level features survive a full tilt series.</td></tr>
+          <td>Tomogram-level features survive a typical full tilt series of 100&ndash;150&nbsp;e&#8315;/&#8491;&#178;.</td></tr>
     </tbody>
   </table>
 
@@ -821,48 +855,52 @@ for (const thicknessNM of [100, 1000]) {
     <span class="lbl">Key insight</span>
     <p>Low temperature does not prevent damage; it only slows the <em>diffusion</em> of the
     radicals produced. The primary ionisation is unaffected by temperature. Cooling from
-    300&nbsp;K to 100&nbsp;K buys a factor of roughly 5&ndash;10 in tolerable dose, and cooling
-    further to liquid-helium temperature buys surprisingly little extra for most specimens &mdash;
-    which is why 4&nbsp;K stages, once thought essential, are a niche technology. The frozen
+    300&nbsp;K to 100&nbsp;K buys a factor of roughly 5&ndash;10 in tolerable exposure, and cooling
+    further to liquid-helium temperature buys little extra for most specimens &mdash;
+    which is one reason 4&nbsp;K stages, once thought essential, are a niche technology. The frozen
     specimen is a cage for radicals, not a shield against ionisation.</p>
   </div>
 
   <h2 id="ch03-s8">Recap and self-test</h2>
   <ul class="chk-list">
-    <li>Vitreous ice exists because the nucleation rate has a maximum near 230&nbsp;K; you must
-    cross from 235&nbsp;K to 136&nbsp;K faster than the nose of the TTT curve, which for pure
-    water means \(10^{5}\text{--}10^{6}\ \mathrm{K\,s^{-1}}\).</li>
-    <li>\(T_g = 136\ \mathrm{K}\) is the number the entire cold chain is designed around; the
-    practical ceiling is 123&nbsp;K.</li>
+    <li>Vitrification is possible because crystallisation needs time: nucleation peaks near
+    230&nbsp;K, and you must cross from about 235&nbsp;K to 136&nbsp;K faster than the nose of the
+    TTT curve, which for pure water means \(10^{5}\text{--}10^{6}\ \mathrm{K\,s^{-1}}\).</li>
+    <li>\(T_g \approx 136\ \mathrm{K}\) is the number the entire cold chain is designed around;
+    devitrification to cubic ice is reported at roughly 130&ndash;150&nbsp;K depending on heating
+    rate and time, and a common practical ceiling is 123&nbsp;K.</li>
     <li>Ethane works and liquid nitrogen does not because nitrogen is at its own boiling point and
-    film-boils, collapsing \(h\) by two orders of magnitude. Plunge freezing is limited to about
-    \(10\ \mathrm{\mu m}\); beyond that, high-pressure freezing lowers \(R_c\) instead of raising
-    \(R\).</li>
-    <li>Blotted films reach capillary equilibrium in microseconds, are thinnest at the hole centre,
-    and are thicker at the rim; blot time controls total liquid removed and interface exposure, not
-    drainage.</li>
+    film-boils, collapsing \(h\) by nearly two orders of magnitude. Plunge freezing is limited to
+    a few micrometres, perhaps \(10\ \mathrm{\mu m}\) at best; beyond that, high-pressure freezing
+    lowers \(R_c\) instead of raising \(R\).</li>
+    <li>In the drainage estimate, blotted films relax to their capillary shape in microseconds;
+    they are commonly thinnest at the hole centre and thicker at the rim; blot time controls total
+    liquid removed and interface exposure, not drainage.</li>
     <li>\(\langle T\rangle = h^{2}/12D\) puts a protein at an air&ndash;water interface within tens
-    of microseconds; a 1&nbsp;s blot gives \(\sim 5\times10^{4}\) encounters. Surfactants, support
-    films and sub-100&nbsp;ms plunging are the mitigations.</li>
+    of microseconds; a 1&nbsp;s blot gives \(\sim 5\times10^{4}\) encounters in the diffusion
+    model. Surfactants, support films and sub-100&nbsp;ms plunging are the main mitigations.</li>
     <li>Thickness is measured as \(t = \Lambda_{\mathrm{in}}\ln(I_t/I_0)\) from an energy-filtered
-    pair; quote the \(\Lambda\) you used. Aim for particle diameter plus 20&ndash;40&nbsp;nm.</li>
-    <li>Cryo-FIB milling produces 100&ndash;250&nbsp;nm lamellae at ~1&nbsp;h each, with a
-    20&ndash;30&nbsp;nm Ga-damaged layer on each face and a built-in pre-tilt that the tilt series
-    must be centred on.</li>
+    pair; quote the \(\Lambda\) you used. Aim, as a rule of thumb, for particle diameter plus
+    20&ndash;40&nbsp;nm.</li>
+    <li>Cryo-FIB milling produces 100&ndash;250&nbsp;nm lamellae, each taking of order an hour,
+    with a damaged layer of about 20&ndash;30&nbsp;nm on each face and a built-in pre-tilt that the
+    tilt series must be centred on.</li>
   </ul>
 
   <div class="box example"><div class="hd">Self-test</div><div class="bd">
     <ol>
       <li>Your grids show ice crystals only in the thick corners of squares, never in the holes.
       Why? <em>(answer: the cooling rate scales as \(1/d\) for thin films and \(1/d^{2}\) for thick
-      ones; the 100&nbsp;nm film in the hole cools at \(\sim10^{7}\ \mathrm{K\,s^{-1}}\) while the
-      several-micron corner meniscus falls below \(10^{5}\ \mathrm{K\,s^{-1}}\) and crosses the
-      TTT nose too slowly)</em></li>
+      ones; the 100&nbsp;nm film in the hole cools at \(\sim10^{7}\ \mathrm{K\,s^{-1}}\) while a
+      corner meniscus several to tens of micrometres thick cools at only about
+      \(10^{5}\text{--}10^{6}\ \mathrm{K\,s^{-1}}\), near or below the critical rate, and crosses
+      the TTT nose too slowly)</em></li>
       <li>An unfiltered/filtered pair reads 8,000 and 4,500 counts at 300&nbsp;kV. How thick is the
       ice, and is it suitable for a ribosome? <em>(answer:
       \(t = 350\ln(8000/4500) = 350\times0.575 = 201\ \mathrm{nm}\); far too thick for a 25&nbsp;nm
-      ribosome &mdash; you would be paying a \(\exp(-100/700)=0.87\) SNR penalty and a 23&nbsp;%
-      multiple-scattering fraction for nothing)</em></li>
+      ribosome &mdash; compared with about 50&nbsp;nm ice you would be paying an
+      \(\exp(-150/700)=0.81\) filtered SNR penalty and a 24&nbsp;% multiple-scattering fraction
+      for nothing)</em></li>
       <li>You halve the ice thickness to improve contrast. What happens to the number of
       air&ndash;water interface encounters during blotting? <em>(answer: it quadruples, since
       \(N_{\mathrm{enc}} \propto 1/h^{2}\); thinner ice is optically better and biochemically
@@ -872,7 +910,7 @@ for (const thicknessNM of [100, 1000]) {
       nm, so the unscattered fraction drops from 0.50 to 0.25 and the multiple-scattering fraction
       rises to 40&nbsp;%; plus the two Ga-damaged surface layers contribute background at every
       tilt)</em></li>
-      <li>Why is adding 30&nbsp;% glycerol, which makes vitrification trivially easy, the wrong
+      <li>Why is adding 30&nbsp;% glycerol, which makes vitrification much easier, the wrong
       answer? <em>(answer: it raises the solvent mean inner potential and so reduces the
       protein&ndash;solvent potential difference that produces phase contrast, and it adds
       inelastic scattering and background; see <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>)</em></li>

@@ -287,8 +287,8 @@ The approximation omits multiple scattering and is unsuitable for strong phase o
 
 The primer follows the arc of Grant Jensen's lecture series *Getting Started in Cryo-EM* (Caltech)
 and draws on three books for facts and emphasis; each chapter lists what it used. All text and
-drawings on the site are original. Density shown in widgets is deposited EMDB data and carries its
-accession code in the readout.
+drawings on the site are original. Where a widget shows a real molecule, the density is deposited
+EMDB data and its readout carries the accession code; other specimens are synthetic teaching models.
 
 - F. Förster and A. Briegel (eds.), *Cryo-Electron Tomography: Structural Biology in situ*, Springer 2024.
 - T. Gonen and B. L. Nannenga (eds.), *CryoEM: Methods and Protocols*, Methods in Molecular Biology 2215, Springer 2021.

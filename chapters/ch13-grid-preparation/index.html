@@ -123,8 +123,9 @@
       holes&rdquo;, and the fix is a plasma chemistry change, not a longer blot.</p>
       <p>Finally, the treatment <em>ages</em>. Hydrophobic recovery &mdash; re-adsorption of
       airborne hydrocarbon and reorientation of surface groups &mdash; returns the contact angle
-      towards its original value over tens of minutes to a few hours. Use grids within about
-      15&nbsp;minutes, and treat &ldquo;I glow-discharged a box this morning&rdquo; as an
+      towards its original value over tens of minutes to a few hours. Use grids soon after
+      treatment (many protocols specify within 15&ndash;30&nbsp;minutes), and treat &ldquo;I
+      glow-discharged a box this morning&rdquo; as an
       uncontrolled variable.</p>
     </div>
   </div>
@@ -165,10 +166,10 @@
       open fraction \(40.3\ \%\). A 300-mesh square of usable side 60&nbsp;&micro;m has an area of
       3600&nbsp;&micro;m\(^{2}\), giving \(3600/5.413 = 665\) holes for R1.2/1.3 and
       \(3600/7.794 = 462\) holes for R2/1.</p>
-      <p><b>Answer.</b> R2/1 has twice the open area in half again as many holes.
-      <b>Sanity check and the consequence.</b> If one exposure covers 0.17&nbsp;&micro;m\(^{2}\),
-      an R1.2/1.3 hole holds about six non-overlapping exposures and an R2/1 hole about eighteen,
-      so the larger hole wins on raw throughput. It loses on ice: the thickness gradient across a
+      <p><b>Answer.</b> R2/1 has about twice the open area, in about two-thirds as many holes.
+      <b>Sanity check and the consequence.</b> If one exposure covers 0.24&nbsp;&micro;m\(^{2}\)
+      (a K3 frame at 1&nbsp;&aring;/px), an R1.2/1.3 hole has room, by area, for at most about five
+      exposures and an R2/1 hole for about thirteen, so the larger hole wins on raw throughput. It loses on ice: the thickness gradient across a
       hole scales as the square of its radius (&sect;4 below), so a 2&nbsp;&micro;m hole has about
       three times the centre-to-rim thickness variation of a 1.2&nbsp;&micro;m one. The field's
       default of R1.2/1.3 is the resolution of exactly this trade.</p>
@@ -207,7 +208,8 @@
       beam arrives it heats, charges and relaxes the film, and the stored strain releases as the
       doming motion that dominates beam-induced motion in the first few electrons per square
       &aring;ngstr&ouml;m (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>). Removing the pre-stress is why
-      all-gold supports reduce early-frame motion by roughly an order of magnitude.</p>
+      all-gold supports nearly eliminate substrate motion during irradiation
+      (<a class="cite" href="../../resources/references.html#ref-russo-2014-ultrastable">Russo &amp; Passmore, 2014</a>), although particles can still move within the ice.</p>
       <p><b>Assumptions.</b> Constant \(\alpha\) over the whole temperature range (it falls
       substantially below 150&nbsp;K, so the strains computed below are upper bounds), a single
       half-wave buckling mode, an inextensible foil, and perfect clamping at the hole rim.</p>
@@ -232,9 +234,9 @@
       over a 2&nbsp;&micro;m one. <b>Sanity check.</b> Forty-three nanometres is comparable to the
       ice thickness itself, and the in-plane displacement available if that buckle relaxes during
       the exposure is of the same order as the excess length, 3.8&nbsp;nm &mdash; i.e. tens of
-      &aring;ngstr&ouml;ms, which is exactly the magnitude of the early-frame beam-induced motion
-      measured in <a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>. The model is crude but it lands on the right
-      number, which is why the all-gold argument is believed. Note also that an <em>a-C foil on a
+      &aring;ngstr&ouml;ms, which is the same order as the early-frame beam-induced motion
+      described in <a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>. The model is crude, but it lands on the right
+      order of magnitude, which is why the all-gold argument is believed. Note also that an <em>a-C foil on a
       gold mesh</em> gains almost nothing: \(\varepsilon\) only falls to
       \(2.7\times10^{-3}\) and \(a\) to 40&nbsp;nm. It is the match between foil and mesh that
       matters, not the use of gold as such.</p>
@@ -263,7 +265,7 @@
           <td>Patchy coverage, variable flake thickness, chemically heterogeneous</td>
           <td>Low-concentration samples where the extra noise is acceptable</td></tr>
       <tr><td>Graphene (single layer)</td><td class="num">0.335 nm</td>
-          <td>Lowest possible background; conductive; mechanically perfect</td>
+          <td>Lowest possible background; conductive; very stiff and strong</td>
           <td>Hydrophobic as grown, so it must be functionalised; harder to make</td>
           <td>Small particles where background is the limit; affinity capture</td></tr>
       <tr><td>Lacey carbon</td><td>irregular</td><td>Very large open areas, variable hole sizes</td>
@@ -275,7 +277,8 @@
   <h2 id="ch13-s3">3. The plunge-freeze cycle, parameter by parameter</h2>
 
   <p>The standard cycle, on a Vitrobot-class instrument, is seven steps. Each has a parameter,
-  and each parameter changes one physical quantity.</p>
+  and each parameter changes one physical quantity. Ranges in brackets are typical settings, not
+  requirements.</p>
 
   <ol>
     <li><strong>Equilibrate the chamber</strong> at a set temperature (4&ndash;22&nbsp;&deg;C) and
@@ -319,7 +322,8 @@
           at 95&nbsp;% evaporation removes of order 10&nbsp;nm per second</td></tr>
       <tr><td>Chamber temperature</td><td>Viscosity, vapour pressure, sample stability</td>
           <td>Higher &rarr; thinner (lower viscosity, faster wicking)</td>
-          <td>Doubles the evaporation rate between 4 and 22&nbsp;&deg;C, and many complexes are
+          <td>Roughly triples the evaporation rate between 4 and 22&nbsp;&deg;C (saturated vapour
+          density 6.4 versus 19.4&nbsp;g&middot;m\(^{-3}\)), and many complexes are
           not stable at 22&nbsp;&deg;C</td></tr>
       <tr><td>Ethane temperature</td><td>Heat-transfer coefficient at the grid</td>
           <td>None</td>
@@ -383,59 +387,71 @@
   <div class="box derivation">
     <div class="hd">Derivation &mdash; why a thin film vitrifies when a droplet does not</div>
     <div class="bd">
-      <p>Vitrification is not a cooling-rate threshold; it is a race between cooling and
-      nucleation, and the race is won or lost on <em>volume</em>. If the homogeneous nucleation
-      rate per unit volume at the worst temperature is \(J\) and the sample spends a time
-      \(t_{\mathrm d}\) in the dangerous band of supercooling, the expected number of critical
-      nuclei is</p>
-      \[ \langle N_{\mathrm{nuc}}\rangle = J\,V\,t_{\mathrm d}, \]
-      <p>and the probability of forming no ice at all is \(\exp(-\langle N\rangle)\) for a Poisson
-      process. With a cooling rate \(R\) and a dangerous band of width \(\Delta T \approx
-      40\ \mathrm K\) around the nucleation-rate maximum near 235&nbsp;K,
-      \(t_{\mathrm d} = \Delta T/R\), so</p>
-      \[ \langle N_{\mathrm{nuc}}\rangle = \frac{J\,V\,\Delta T}{R}. \]
-      <p>The volume enters linearly and the cooling rate only in the denominator: reducing the
-      volume by twelve orders of magnitude is worth far more than any achievable increase in
-      \(R\). That is the whole reason cryo-EM works with a mechanical plunger rather than a
-      high-pressure freezer.</p>
-      <p><b>Assumptions.</b> Homogeneous nucleation only (heterogeneous nucleation on the foil or
-      on contaminants is a separate and real risk), a single effective \(J\) and band width, and
-      no account of the glass transition itself. The peak homogeneous nucleation rate of
-      supercooled water is known only to an order of magnitude or two; the calculation below uses
-      \(J \sim 10^{18}\ \mathrm{m^{-3}s^{-1}}\) and the conclusion survives several decades of
-      error.</p>
+      <p>Ice forms by nucleation followed by growth, and both take time. Between the melting point
+      and the glass transition of water (about 136&nbsp;K) lies a band of temperatures in which ice
+      can nucleate and grow; the homogeneous nucleation rate rises steeply below about 235&nbsp;K and
+      reaches \(10^{27}\)&ndash;\(10^{28}\ \mathrm{m^{-3}s^{-1}}\) between 225 and 204&nbsp;K
+      (<a class="cite" href="../../resources/references.html#ref-amaya-2018-ice">Amaya and Wyslouzil (2018)</a>).
+      Vitrification means crossing that band before a detectable amount of crystal has formed. For
+      pure water at atmospheric pressure, estimates of the cooling rate this requires range from
+      about \(10^{5}\) to \(10^{6}\ \mathrm{K\,s^{-1}}\) (F&ouml;rster and Briegel quote at least
+      \(10^{6}\ \mathrm{K\,s^{-1}}\)). The question is what cooling rate a sample of a given
+      thickness can reach.</p>
+      <p>Heat leaves a slab of thickness \(L\) by conduction to its cooled surfaces. A temperature
+      change diffuses across a distance \(L\) in a time</p>
+      \[ t_{\mathrm c} \approx \frac{L^{2}}{\alpha}, \qquad \alpha = \frac{k}{\rho\,c_p}, \]
+      <p>where \(\alpha\) is the thermal diffusivity, about \(1.4\times10^{-7}\ \mathrm{m^{2}s^{-1}}\)
+      for water. If the interior must cool by \(\Delta T \approx 200\ \mathrm K\), conduction allows a
+      cooling rate of at most about</p>
+      \[ R_{\mathrm{max}} \approx \frac{\Delta T}{t_{\mathrm c}} = \frac{\alpha\,\Delta T}{L^{2}} . \]
+      <p>The achievable rate falls as the <em>square</em> of the thickness. For a thin enough sample
+      conduction stops being the limit, and the rate is set instead by how fast heat crosses from the
+      grid and film into the cryogen (<a href="../ch03-specimens-and-ice/index.html">Chapter&nbsp;3</a>&nbsp;&sect;2 works through both limits). That is why the cryogen matters: liquid nitrogen (77&nbsp;K)
+      boils on contact and wraps the grid in insulating vapour (the Leidenfrost effect), whereas
+      liquid ethane, which melts at 90&nbsp;K and boils at 184&nbsp;K, stays in liquid contact. It is
+      also why a mechanical plunger suffices for grids, while thick tissue needs high-pressure
+      freezing.</p>
+      <p><b>Assumptions.</b> One-dimensional conduction, a constant \(\alpha\) (it changes as the
+      water cools), a surface held at the cryogen temperature, and a single required cooling rate
+      for what is really a nucleation-plus-growth process. This is an order-of-magnitude
+      argument.</p>
     </div>
   </div>
 
   <div class="box worked">
     <div class="hd">Example 13.6 &mdash; The margin by which a hole vitrifies</div>
     <div class="bd">
-      <p><b>Problem.</b> Compare the expected number of ice nuclei in one R1.2/1.3 hole filled
-      with 50&nbsp;nm of water against a 1&nbsp;mm\(^3\) droplet, both cooled at
-      \(10^{5}\ \mathrm{K\,s^{-1}}\).</p>
-      <p><b>Solution.</b> Hole volume
-      \(V = \pi(0.6\ \mathrm{\mu m})^{2}\times 50\ \mathrm{nm}
-      = \pi(6\times10^{-7})^{2}(5\times10^{-8}) = 5.65\times10^{-20}\ \mathrm{m^{3}}\).
-      Time in the danger band \(t_{\mathrm d} = 40/10^{5} = 4\times10^{-4}\ \mathrm s\).
-      Then \(\langle N\rangle = 10^{18}\times5.65\times10^{-20}\times4\times10^{-4}
-      = 2.3\times10^{-5}\). For the droplet, \(V = 10^{-9}\ \mathrm{m^{3}}\) and
-      \(\langle N\rangle = 10^{18}\times10^{-9}\times4\times10^{-4} = 4\times10^{5}\).</p>
-      <p><b>Answer.</b> About one chance in forty thousand that a given hole nucleates, against
-      four hundred thousand nuclei in the droplet. <b>Sanity check.</b> The ratio is
-      \(1.8\times10^{10}\), which is just the volume ratio &mdash; as the formula says. Two
-      consequences follow. First, as argued in <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;4,
-      a chemical cryoprotectant is unnecessary for a plunge-frozen film, because the margin is
-      already ten thousandfold. Second, if you nevertheless see crystalline ice in your holes, it
-      is almost never a cooling-rate failure: it is hexagonal ice condensed from the atmosphere
-      during transfer, or devitrification from a warm transfer step, or heterogeneous nucleation
-      on a contaminated foil. The diagnostic is the diffraction pattern &mdash; sharp rings
-      from crystalline contamination versus the broad halo of vitreous ice &mdash; not the plunge
-      parameters.</p>
+      <p><b>Problem.</b> Using \(R_{\mathrm{max}} \approx \alpha\Delta T/L^{2}\) with
+      \(\alpha = 1.4\times10^{-7}\ \mathrm{m^{2}s^{-1}}\) and \(\Delta T = 200\ \mathrm K\), compare a
+      50&nbsp;nm film in a hole, a 10&nbsp;&micro;m cell, a 100&nbsp;&micro;m piece of tissue and a
+      1&nbsp;mm droplet.</p>
+      <p><b>Solution.</b> 50&nbsp;nm: \(t_{\mathrm c} = (5\times10^{-8})^{2}/(1.4\times10^{-7})
+      = 1.8\times10^{-8}\ \mathrm s\), so \(R_{\mathrm{max}} \approx 1\times10^{10}\ \mathrm{K\,s^{-1}}\).
+      10&nbsp;&micro;m: \(t_{\mathrm c} = 7\times10^{-4}\ \mathrm s\),
+      \(R_{\mathrm{max}} \approx 3\times10^{5}\ \mathrm{K\,s^{-1}}\).
+      100&nbsp;&micro;m: \(t_{\mathrm c} = 0.07\ \mathrm s\),
+      \(R_{\mathrm{max}} \approx 3\times10^{3}\ \mathrm{K\,s^{-1}}\).
+      1&nbsp;mm: \(t_{\mathrm c} = 7\ \mathrm s\), \(R_{\mathrm{max}} \approx 30\ \mathrm{K\,s^{-1}}\).</p>
+      <p><b>Answer.</b> Conduction through a 50&nbsp;nm film is about ten thousand times faster than
+      vitrification needs, so the film's own thickness never limits it; a 10&nbsp;&micro;m cell is
+      marginal at best; a 100&nbsp;&micro;m tissue block and a millimetre droplet crystallise.
+      <b>Sanity check.</b> F&ouml;rster and Briegel note heat-extraction rates below
+      \(10^{3}\ \mathrm{K\,s^{-1}}\) in the nucleus of a plunge-frozen mammalian cell, so such cells
+      vitrify reliably only at their thin periphery. Real rates sit below this conduction bound,
+      but the steep fall with thickness is the same. Two consequences follow. First, as argued in
+      <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;4, a chemical
+      cryoprotectant is unnecessary for a plunge-frozen film. Second, if you nevertheless see
+      crystalline ice in thin holes, it is rarely a cooling-rate failure: it is usually ice
+      condensed from the atmosphere during transfer, devitrification from a warm transfer step, or
+      heterogeneous nucleation on a contaminated foil. Thick ice near the grid bars is the
+      exception, because there the \(L^{2}\) penalty starts to bite. The diagnostic is the
+      diffraction pattern &mdash; sharp rings from crystalline ice versus the broad halo of
+      vitreous ice &mdash; not the plunge parameters.</p>
     </div>
   </div>
 
-  <p>The widget below animates the whole cycle with the film thickness and the cooling trajectory
-  computed from the relations above. Press play once to see the sequence, then pause and scrub
+  <p>The widget below animates the whole cycle, with the film thickness computed from the
+  relations above and the cooling trajectory from a simple lumped model. Press play once to see the sequence, then pause and scrub
   with the time slider; change the humidity and watch which <em>phase</em> of the curve responds.
   That is the point of the animation: blot time and drain time act on different segments of the
   same curve, and seeing which segment moves tells you which knob to turn.</p>
@@ -613,12 +629,12 @@ for (const humidity of [1.00, 0.95]) {
   </div>
 
   <div class="box worked">
-    <div class="hd">Example 13.9 &mdash; How many times does a particle hit the interface?</div>
+    <div class="hd">Example 13.9 &mdash; How soon does a particle reach the interface?</div>
     <div class="bd">
       <p><b>Problem.</b> A particle of hydrodynamic radius 5&nbsp;nm in a 50&nbsp;nm film at
-      4&nbsp;&deg;C (\(\eta = 1.57\ \mathrm{mPa\,s}\)). Compute \(D\), the mean first-passage
-      time, and the number of interface encounters during a 3&nbsp;s blot-to-plunge interval and
-      during a 54&nbsp;ms one.</p>
+      4&nbsp;&deg;C (\(\eta = 1.57\ \mathrm{mPa\,s}\)). Compute \(D\) and the mean first-passage
+      time, and compare it with a 3&nbsp;s blot-to-plunge interval and with the 54&nbsp;ms
+      dispense-to-plunge time of a fast plunger (<a class="cite" href="../../resources/references.html#ref-levitz-2022-effects">Levitz et al. (2022)</a>).</p>
       <p><b>Solution.</b>
       \(D = k_{\mathrm B}T/(6\pi\eta a)
       = (1.381\times10^{-23}\times277)/(6\pi\times1.57\times10^{-3}\times5\times10^{-9})
@@ -627,18 +643,19 @@ for (const humidity of [1.00, 0.95]) {
       Then
       \(\langle T\rangle = L^{2}/12D = (5\times10^{-8})^{2}/(12\times2.58\times10^{-11})
       = 2.5\times10^{-15}/3.10\times10^{-10} = 8.1\times10^{-6}\ \mathrm s\), i.e.
-      8.1&nbsp;&micro;s. In 3&nbsp;s that is \(3/8.1\times10^{-6} = 3.7\times10^{5}\) encounters;
-      in 54&nbsp;ms, \(6.7\times10^{3}\).</p>
-      <p><b>Answer.</b> Roughly four hundred thousand encounters on a conventional plunger, and
-      still nearly seven thousand on the fastest commercial device. <b>Sanity check.</b>
+      8.1&nbsp;&micro;s. This is a mean time to <em>first</em> contact, not a repeat-encounter
+      interval. Both 3&nbsp;s and 54&nbsp;ms are thousands of first-passage times, so essentially
+      every freely diffusing particle has reached an interface before either plunge; this model
+      does not count later contacts.</p>
+      <p><b>Answer.</b> Roughly 8&nbsp;&micro;s to first contact, far shorter than either a
+      conventional or a 54&nbsp;ms dispense-to-plunge interval. <b>Sanity check.</b>
       \(D = 26\ \mathrm{\mu m^{2}s^{-1}}\) for a 5&nbsp;nm particle at 4&nbsp;&deg;C is consistent
-      with tabulated values for a ~100&nbsp;kDa protein (about
-      \(45\ \mathrm{\mu m^{2}s^{-1}}\) at 20&nbsp;&deg;C, scaled by the viscosity and temperature
-      ratio \(1.57/1.00 \times 277/293 \approx 1.7\)). <b>The conclusion.</b> There is no plunging
-      speed that avoids the interface. Even a hypothetical 1&nbsp;ms device gives 120 encounters.
-      Speed cannot be the mechanism by which fast plungers help; whatever they do, they do it by
-      limiting the <em>accumulation</em> that follows contact, which is the subject of the next
-      calculation.</p>
+      with tabulated values for a ~150&nbsp;kDa globular protein such as IgG (about
+      \(40\ \mathrm{\mu m^{2}s^{-1}}\) at 20&nbsp;&deg;C, divided by the viscosity and temperature
+      factor \((1.57/1.00)\times(293/277) \approx 1.7\)). <b>The conclusion.</b> No available
+      plunger is fast enough to make first contact unlikely; even a hypothetical 1&nbsp;ms device
+      is about 120 first-passage times long. Fast plunging can only limit what happens after
+      contact, which is the subject of the next calculation.</p>
     </div>
   </div>
 
@@ -695,23 +712,28 @@ for (const humidity of [1.00, 0.95]) {
       Coverage at 54&nbsp;ms: \(\theta = \sqrt{0.054/0.092} = 0.77\). At 3&nbsp;s the interface is
       long since jammed. At 0.1&nbsp;mg&middot;mL\(^{-1}\), \(t_{\mathrm{mono}}\) rises by
       \(10^{2}\) to 9.2&nbsp;s, and \(\theta(54\ \mathrm{ms}) = \sqrt{0.054/9.2} = 0.08\).</p>
-      <p><b>Answer.</b> Ninety milliseconds to a jammed interface at working concentration.
+      <p><b>Answer.</b> About ninety milliseconds to a jammed interface at working concentration,
+      <em>if</em> the liquid behind the interface is deep enough to act as a reservoir &mdash; the
+      droplet before blotting, for example.
       <b>Sanity check.</b> An independent route: the areal density of the film itself is
       \(c_{\mathrm n}L = 4.02\times10^{21}\times5\times10^{-8}
       = 2.0\times10^{14}\ \mathrm{m^{-2}}\) in total, or
       \(1.0\times10^{14}\ \mathrm{m^{-2}}\) per side if they divide equally. That is
       2.9&nbsp;% of \(\Gamma_{\mathrm{mono}}\) in total and 1.4&nbsp;% per surface &mdash; so in
       a film this thin the interfaces cannot in fact jam at all; they simply collect
-      <em>every</em> particle long before a monolayer could form. Both calculations agree on the conclusion and the second is the more honest one for
-      a 50&nbsp;nm film.</p>
+      <em>every</em> particle long before a monolayer could form. The two estimates answer
+      different questions: Ward&ndash;Tordai describes a deep liquid layer such as the droplet before
+      blotting, while in the 50&nbsp;nm film itself the reservoir runs out first, so there the second
+      estimate is the relevant one.</p>
       <p><b>What this licenses you to say.</b> A Chameleon-class device plunging in 54&nbsp;ms
-      does not avoid the interface &mdash; Example&nbsp;13.9 showed thousands of encounters &mdash;
-      and it does not even avoid substantial coverage: at working concentration it arrives with
-      the interface roughly three-quarters filled. What it buys is the <em>time spent adsorbed</em>.
-      Denaturation at an interface is a slow unfolding and spreading process with a timescale of
-      order 0.1&ndash;10&nbsp;s; a particle that reaches the interface 30&nbsp;ms before
-      vitrification is adsorbed but has not had time to unfold, whereas one that arrives
-      3&nbsp;s before has. That is the honest mechanistic account, and it predicts correctly that
+      does not avoid the interface &mdash; Example&nbsp;13.9 showed first contact within microseconds &mdash;
+      and it does not avoid adsorption: in the thin film every particle reaches an interface within
+      tens of microseconds, and even a deep liquid layer would have its surface about three-quarters
+      covered by 54&nbsp;ms at working concentration. What it buys is the <em>time spent adsorbed</em>.
+      Denaturation at an interface is an unfolding and spreading process that takes time. If, for a
+      given protein, it takes longer than a few tens of milliseconds, a particle that reaches the
+      interface 30&nbsp;ms before vitrification is adsorbed but has not had time to unfold, whereas
+      one that arrives 3&nbsp;s before may have. That is the honest mechanistic account, and it predicts that
       fast plunging helps some samples enormously and others not at all, depending entirely on
       how fast that particular protein unfolds.</p>
     </div>
@@ -719,8 +741,8 @@ for (const humidity of [1.00, 0.95]) {
 
   <div class="callout insight">
     <span class="lbl">Key insight</span>
-    <p>Every particle in your data set has visited the air&ndash;water interface, probably
-    thousands of times, and on a conventional plunger most of them are sitting <em>in</em> it
+    <p>Every particle in your data set has almost certainly reached the air&ndash;water interface
+    before the plunge, and on a conventional plunger most of them are sitting <em>in</em> it
     when the ethane arrives. The correct question is therefore never &ldquo;how do I keep my
     protein away from the interface&rdquo; &mdash; you cannot &mdash; but &ldquo;what is at the
     interface, and how long has my protein been there?&rdquo; Every mitigation in &sect;6 is an
@@ -914,26 +936,28 @@ for (const humidity of [1.00, 0.95]) {
       third at 40&deg;. Quantify the three costs: defocus gradient across the field, effective
       ice thickness, and the dose penalty implied by the extra thickness.</p>
       <p><b>Solution.</b> <em>Defocus gradient.</em> Tilting by \(\alpha\) makes the specimen
-      height vary across the field as \(x\tan\alpha\). For a K3 at 1&nbsp;&aring;/px the long axis
-      is 5760&nbsp;px; taking the more conservative 4096&nbsp;px of usable width, the defocus
+      height vary as \(x\tan\alpha\) along the direction perpendicular to the tilt axis. For a K3 at
+      1&nbsp;&aring;/px with the tilt axis along its long (5760&nbsp;px) side, that direction is the
+      short side, 4092&nbsp;px; rounding to 4096&nbsp;px, the defocus
       range is \(4096\,\mathrm{\mathring A}\times\tan 30^\circ = 4096\times0.577
       = 2364\ \mathrm{\mathring A} = 0.24\ \mathrm{\mu m}\); at 40&deg;,
       \(4096\times0.839 = 3437\ \mathrm{\mathring A} = 0.34\ \mathrm{\mu m}\).
       <em>Thickness.</em> The path through the slab grows as \(1/\cos\alpha\): a factor 1.155 at
       30&deg; and 1.305 at 40&deg;, so 60&nbsp;nm of ice behaves as 69&nbsp;nm and 78&nbsp;nm.
-      <em>Dose penalty.</em> With an inelastic mean free path of about 300&nbsp;nm at
-      300&nbsp;kV, the zero-loss fraction falls from \(e^{-60/300}=0.819\) to
-      \(e^{-69/300}=0.793\) and \(e^{-78/300}=0.771\) &mdash; i.e. you lose 3&nbsp;% and
-      6&nbsp;% of your usable electrons.</p>
+      <em>Dose penalty.</em> With an inelastic mean free path of about 350&nbsp;nm in ice at
+      300&nbsp;kV (the course value of <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>),
+      the zero-loss fraction falls from \(e^{-60/350}=0.842\) to
+      \(e^{-69.3/350}=0.820\) and \(e^{-78.3/350}=0.799\) &mdash; i.e. with an energy filter you lose
+      2.6&nbsp;% and 5.1&nbsp;% of the zero-loss electrons you had untilted.</p>
       <p><b>Answer.</b> At 30&deg; the real costs are a 0.24&nbsp;&micro;m defocus gradient that
-      must be handled per-particle, and a 3&nbsp;% signal loss. <b>Sanity check and the
+      must be handled per-particle, and a 2.6&nbsp;% loss of zero-loss electrons. <b>Sanity check and the
       judgement.</b> Both are small. Per-particle defocus refinement is standard in both <a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">RELION</a>
-      and <a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">cryoSPARC</a> and handles a 0.24&nbsp;&micro;m gradient without difficulty; a 3&nbsp;%
+      and <a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">cryoSPARC</a> and handles a 0.24&nbsp;&micro;m gradient without difficulty; a 2.6&nbsp;%
       electron loss is negligible against the factor of several that anisotropy costs you in
       interpretability. The genuine costs of tilting are the ones that do not appear in this
-      arithmetic: beam-induced motion is markedly worse on a tilted stage, particles move within
-      the thicker apparent ice, and the number of particles per exposure falls because the field
-      is foreshortened. The usual recipe &mdash; collect most of the data untilted and 20&ndash;40&nbsp;%
+      arithmetic: beam-induced motion is markedly worse on a tilted stage, and the defocus spread
+      within each image must be modelled per particle. A common recipe &mdash; collect most of the
+      data untilted and 20&ndash;40&nbsp;%
       at 30&ndash;40&deg;, then merge &mdash; exists because it buys the missing directions while
       keeping the bulk of the data at its best quality.</p>
     </div>
@@ -943,9 +967,12 @@ for (const humidity of [1.00, 0.95]) {
     <div class="hd">Example 13.13 &mdash; Four remedies, ranked by what they change</div>
     <div class="bd">
       <p><strong>Tilted collection</strong> does not change the particle's behaviour at all; it
-      rotates the whole restricted distribution relative to the beam, so the previously empty
-      cone is sampled. It always works geometrically, which is its great virtue, and it is the
-      only remedy that is guaranteed to.</p>
+      rotates the whole restricted distribution relative to the beam, so much of the previously
+      empty cone is sampled. If the views are confined near one direction, untilted data leave an
+      unsampled cone of half-angle about 90&deg; minus the angular spread around the adsorption
+      axis; a tilt of \(\alpha\), with in-plane rotation supplying every azimuth, shrinks that
+      half-angle by a further \(\alpha\). It works geometrically whatever the cause, which is its
+      great virtue, and it is the only remedy guaranteed to improve the sampling.</p>
       <p><strong>Surfactant</strong> changes what the particle adsorbs to, and therefore which
       face it presents. It may broaden the distribution, or it may simply substitute one
       preferred face for another. Cheap to test, worth testing first.</p>
@@ -999,7 +1026,7 @@ for (const humidity of [1.00, 0.95]) {
       <tr><td>Good ice, good density, smeared 2D classes</td><td>Interface damage</td>
           <td>&sect;6, in the order of Example&nbsp;13.11</td></tr>
       <tr><td>Good ice, good density, sharp classes, one view</td><td>Preferred orientation</td>
-          <td>&sect;7: tilt first, because it always works; surfactant in parallel</td></tr>
+          <td>&sect;7: tilt first, because it improves the sampling whatever the cause; surfactant in parallel</td></tr>
       <tr><td>Everything good, but the map will not go past 4&nbsp;&aring;</td>
           <td>Beam-induced motion, often from foil doming</td>
           <td>All-gold support (Example&nbsp;13.4); smaller holes; check
@@ -1026,20 +1053,21 @@ for (const humidity of [1.00, 0.95]) {
     \(a = (2L/\pi)\sqrt{\varepsilon}\) &mdash; about 43&nbsp;nm across a 1.2&nbsp;&micro;m hole for
     carbon on copper. The square root is why only a matched foil-and-mesh material removes
     it.</li>
-    <li>Thin films vitrify because of their <em>volume</em>, not their cooling rate:
-    \(\langle N_{\mathrm{nuc}}\rangle = JV\Delta T/R\) is of order \(10^{-5}\) for one hole, so
-    cryoprotectants are unnecessary and crystalline ice is almost always a contamination
-    problem.</li>
+    <li>Thin films vitrify because heat conducts out of them fast: the conduction limit on the
+    cooling rate, \(\alpha\Delta T/L^{2}\), is about \(10^{10}\ \mathrm{K\,s^{-1}}\) for a 50&nbsp;nm
+    film but about \(30\ \mathrm{K\,s^{-1}}\) for a 1&nbsp;mm droplet, against the roughly
+    \(10^{5}\)&ndash;\(10^{6}\ \mathrm{K\,s^{-1}}\) that pure water needs. Cryoprotectants are
+    unnecessary, and crystalline ice in thin holes is usually contamination or devitrification.</li>
     <li>Capillary equilibrium inside a hole is reached in microseconds, so the film shape is a
     paraboloid with \(h(R)-h(0) = R^{2}/r_{\mathrm m}\); further thinning during the drain is
     evaporation, at roughly \(210(1-\mathrm{RH})\) nm&middot;s\(^{-1}\).</li>
-    <li>A particle finds the interface in \(L^{2}/12D\) &mdash; about 8&nbsp;&micro;s for a
-    5&nbsp;nm particle in 50&nbsp;nm ice &mdash; so every particle visits it thousands of times
-    even on the fastest plunger. Fast plunging buys time-adsorbed, not avoidance.</li>
+    <li>A particle first reaches the interface in a mean time \(L^{2}/12D\) &mdash; about
+    8&nbsp;&micro;s for a 5&nbsp;nm particle in 50&nbsp;nm ice &mdash; far shorter than even the
+    fastest plunger. Fast plunging buys less time adsorbed, not avoidance.</li>
     <li>An orientation distribution maps onto Fourier space through the great-circle integral
     \(W(\hat{\mathbf k}) = \oint_{\hat{\mathbf u}\perp\hat{\mathbf k}} p\,\mathrm d\ell\); a
     distribution concentrated at a pole leaves Fourier space empty along that pole, and no
-    quantity of extra particles fills it. Tilting does.</li>
+    quantity of extra particles fills it. Tilting shrinks the empty cone.</li>
   </ul>
 
   <div class="box example"><div class="hd">Self-test</div><div class="bd">
@@ -1061,8 +1089,8 @@ for (const humidity of [1.00, 0.95]) {
       Example&nbsp;13.9? <em>(answer: \(D\) falls by \(12/5 = 2.4\times\) to
       \(1.08\times10^{-11}\ \mathrm{m^{2}s^{-1}}\), and \(L^{2}\) rises by 4, so
       \(\langle T\rangle = (10^{-7})^{2}/(12\times1.08\times10^{-11}) = 7.7\times10^{-5}\ \mathrm s
-      = 77\ \mathrm{\mu s}\) &mdash; about ten times longer, but still 39&nbsp;000 encounters in
-      3&nbsp;s. Big particles in thick ice are safer, not safe.)</em></li>
+      = 77\ \mathrm{\mu s}\) &mdash; about ten times longer, but still some forty thousand times
+      shorter than a 3&nbsp;s interval. Big particles in thick ice are safer, not safe.)</em></li>
       <li>Someone proposes fixing preferred orientation by collecting five times more particles.
       What do you say? <em>(answer: that the sampling function \(W(\hat{\mathbf k})\) is zero in
       the missing cone regardless of particle number, so the transfer \(W/(W+\lambda)\) stays
@@ -1073,7 +1101,7 @@ for (const humidity of [1.00, 0.95]) {
       <li>Why does adding 10&nbsp;% glycerol to slow diffusion not solve the air&ndash;water
       interface problem? <em>(answer: both \(\langle T\rangle\) and \(t_{\mathrm{mono}}\) scale
       linearly with viscosity, and 10&nbsp;% glycerol raises \(\eta\) by only about 30&nbsp;%.
-      Since the coverage grows as \(\sqrt{t}\), that is a 13&nbsp;% reduction in coverage at
+      Since the coverage grows as \(\sqrt{t}\), that is a 12&nbsp;% reduction in coverage at
       fixed plunge time &mdash; set against the contrast and blotting penalties of
       <a href="../ch12-sample-quality/index.html">Chapter&nbsp;12</a>&nbsp;&sect;4. Concentration, which enters
       \(t_{\mathrm{mono}}\) quadratically, is the only lever with real leverage, and it is the

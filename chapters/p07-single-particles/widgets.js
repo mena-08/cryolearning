@@ -68,7 +68,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
 /* ====================================================================== */
 (function () {
   const F = 256, FF = F * F, PB = 32, PX = 2 * APIX;                 /* field of 256 pixels of 3.27 A */
-  const SIG = CX.PH.sigma(300e3), BENV = 100, DV = 3.35; // chapter 4: 7.88 - 4.53 V
+  const SIG = CX.PH.sigma(300e3), BENV = 100, DV = 3.38; // chapter 4, Example 4.1: 7.92 - 4.54 V
   const ICE_NM = 40, COH = Math.exp(-ICE_NM / 350);                   /* electrons that cross the ice without losing energy carry the image */
   const VMOL = 240e3 * 1.66054 / 1.35; // chosen mass (Da) * Da in 1e-24 g / protein density (g/cm³) -> Å³
   const DIRS = [[0, 0], [0, 90], [45, 90], [20, 35], [60, 55], [10, 70], [80, 120], [40, 145], [70, 20], [25, 105]];
@@ -194,7 +194,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
         (o.cmax * 100).toFixed(1) + ' %</b>' + (v.lp ? ' \u00b7 filtered to 20 \u00c5 for display' : '') +
         '<br>The pixels shown are coarse. In a 1 \u00c5 pixel of a real detector the same dose gives only ' + v.dose + ' electrons and a noise of <b>\u00b1' + (100 / Math.sqrt(v.dose)).toFixed(0) + ' %</b>.' +
         '<br>Chosen model: 240 kDa of ordered protein, 40 nm of ice, 300 kV, C<sub>s</sub> 2.7 mm, amplitude contrast 0.07 and envelope B = 100 Å². The mass scale is not the mass of the full deposited fusion construct. ' +
-        'Protein density 1.35 g/cm³ gives 1.23 Å³/Da; excess potential 7.88 − 4.53 = 3.35 V (chapter 4). The ice attenuates contrast by exp(−40/350) = 0.892. ' +
+        'Protein density 1.35 g/cm³ gives 1.23 Å³/Da; excess potential 7.92 − 4.54 = 3.38 V (chapter 4). The ice attenuates contrast by exp(−40/350) = 0.892. ' +
         'Shared weak-phase CTF model and Poisson counting statistics; ice texture, detergent, drift and damage are omitted.' +
         '<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
     },
@@ -434,7 +434,7 @@ const fmtInt = x => Math.round(x).toLocaleString('en-US');
         '</b> \u00b7 <span class="k">rotations tried</span> <b>' + tried + '</b> of ' + NROT +
         (found ? ' \u00b7 <span class="k">computer</span> shift <b>(' + found.dx.toFixed(1) + ', ' + found.dy.toFixed(1) + ')</b>, rotation <b>' + found.rot + '\u00b0</b>, score <b>' + found.score.toFixed(3) + '</b>' +
           (found.ok ? ', which is the true pose' : ', but the true pose is shift (' + truth.dx + ', ' + truth.dy + '), rotation ' + truth.rot + '\u00b0') : '') +
-        '<br>With this much noise even the true pose scores only about <b>' + truth.peak.toFixed(2) + '</b>: most of each image is noise, and noise matches nothing. ' +
+        '<br>At this noise level the true pose scores about <b>' + truth.peak.toFixed(2) + '</b>: the noise in each image matches nothing and lowers the score. ' +
         'One pixel is ' + PXA.toFixed(2) + ' \u00c5' + (v.snr > 1 ? '.' : '; the amber overlay is blurred a little so that you can see it, the score is not.') +
         '<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
     },
@@ -849,7 +849,7 @@ function smear(o, q, c, s, w) {
         q.ann(ITMAX / 2, 50, 'nothing has run yet', { align: 'center', color: T.tx3 });
         api.readout('<span class="k">object</span> 64 \u00d7 64 pixels of ' + APIX.toFixed(2) + ' \u00c5 \u00b7 <span class="k">projections</span> <b>' + MP + '</b>, each 64 numbers \u00b7 <span class="k">noise</span> <b>' +
           (100 / v.snr).toFixed(0) + ' %</b> of the typical signal in every number' +
-          '<br>This is the 2-D analogue of single-particle reconstruction: object 3-D \u2192 2-D, images 2-D \u2192 1-D, three unknown angles \u2192 one.' +
+          '<br>This is the 2-D analogue of single-particle reconstruction: object 3-D \u2192 2-D, images 2-D \u2192 1-D, three unknown angles and two shifts \u2192 one angle (the projections are centred).' +
           '<br><span class="k">' + CXV.provenance('trpv1_overview') + '</span>');
         return;
       }
@@ -1035,7 +1035,7 @@ function smear(o, q, c, s, w) {
       panels.forEach((img, j) => api.image([4 + j * 218, 4, 216, 236], img, M, M, { cmap: 'gray', title: titles[j],
         xlabel: j < 2 ? count / 2 + ' independent images' : j === 2 ? 'FSC-filtered · z runs vertically' : 'across the pore axis' }));
       const p = api.plot({ rect: [0, 246, 500, 254], xlim: [0, LAST_SHELL / BOX], ylim: [-0.2, 1.05],
-        xlabel: 'spatial frequency (1/\u00c5)', ylabel: 'half-map correlation', title: 'Fourier SHELL correlation',
+        xlabel: 'spatial frequency (1/\u00c5)', ylabel: 'half-map correlation', title: 'Fourier shell correlation',
         xticks: [0, 0.025, 0.05, 0.075, 0.1, 0.125], yticks: [0, 0.143, 0.5, 1], margin: { l: 62, r: 14, b: 42 } });
       p.hline(0.143, { color: T.ac4, dash: [6, 4] }); p.line(c.k, c.f, { color: T.ac2, width: 2.3 }); p.points(c.k, c.f, { color: T.ac2, size: 2.2 });
       if (Number.isFinite(c.res)) p.vline(1 / c.res, { color: T.ac3, dash: [5, 4] });

@@ -322,7 +322,7 @@ function bitmap(data, n, o) {
       { title: 'Ribosomes', text: 'A ribosome, the machine that builds proteins, is <b>25 nm</b> across: about a tenth of the finest detail a light microscope can separate. Between the ribosomes the cell is packed with smaller proteins. Super-resolution light microscopy can locate a labelled molecule to about 20 nm, but it shows where the label is, not the shape of the machine.' },
       { title: 'One protein', text: 'A typical protein is <b>5 to 10 nm</b> across, a chain of a few hundred amino acids folded into a compact shape. This one is a bundle of seven rods. To see how it works you need to see how the chain is folded, and for that you need detail well below a nanometre.' },
       { title: 'An \u03b1-helix', text: 'Each rod is an <b>\u03b1-helix</b>: the chain coiled like a spring, one turn every <b>5.4 \u00c5</b> (0.54 nm). At a resolution of about 8 \u00c5 helices appear as rods; near 4 \u00c5 the turns and the side chains that stick out from them begin to show.' },
-      { title: 'Atoms', text: 'Neighbouring atoms sit <b>1 to 1.5 \u00c5</b> apart (grey carbon, blue nitrogen, red oxygen; R marks where a side chain starts). From the first picture to this one is a factor of almost 20 000. Only two families of method reach this far: X-ray crystallography, and electron microscopy.' },
+      { title: 'Atoms', text: 'Bonded atoms sit about <b>1.2 to 1.5 \u00c5</b> apart (grey carbon, blue nitrogen, red oxygen; R marks where a side chain starts; hydrogens are not drawn). From the first picture to this one is a factor of almost 20 000. Of the instruments in the strip below, only two reach this far: X-ray crystallography, and electron microscopy.' },
     ],
     draw(g, v, api) {
       const T = CX.theme();
@@ -461,7 +461,7 @@ function bitmap(data, n, o) {
         '</b> \u00b7 <span class="k">finest detail 0.61 \u03bb / NA</span> <b>' + fmtLen(dR) + '</b> \u00b7 <span class="k">your points are</span> <b>' +
         (ratio >= 100 ? commas(ratio) : ratio.toPrecision(2)) + '\u00d7</b> that far apart: ' +
         ['<b>merged</b>. No amount of magnification will separate them.', '<b>not resolved</b>, though the spot is no longer round.', '<b>resolved</b>.'][state] + '<br>' +
-        (NA > 1 && lam < 10 ? 'No lens with so wide an opening exists at this wavelength: glass does not bend X-rays. X-ray crystallography reaches this detail without a lens, by computing the image from the diffraction of a crystal. '
+        (NA > 1 && lam < 10 ? 'No lens with so wide an opening exists at this wavelength: glass barely bends X-rays. X-ray crystallography reaches this detail without a lens, by computing the image from the diffraction of a crystal. '
           : NA < 1 && lam > 0.01 ? 'An opening as narrow as an electron lens costs a factor of 140 in resolution. Electrons can afford it: slide the wavelength all the way down. '
           : NA < 1 ? 'Even through an opening this narrow, the electron wavelength is short enough to separate atoms. ' : '') +
         'Spots have a minimum display width so they stay visible; the stated resolution uses the analytical limit. ' +
@@ -473,7 +473,7 @@ function bitmap(data, n, o) {
         api.image([18, 8, 404, 380], img, NP, NP, { cmap: 'magma', vmin: 0, vmax: imax,
           title: 'Can you separate these two points?', xlabel: fmtLen(d) + ' apart · view ' + fmtLen(4 * d) + ' wide' });
         if (mol) api.image([458, 8, 404, 380], mol, n, n, { cmap: 'gray', vmin: 0, vmax: 1,
-          title: 'What happens to a protein?', xlabel: 'apoferritin · 13 nm across', scalebar: { frac: 50 / BOX, label: '5 nm' } });
+          title: 'What happens to a protein?', xlabel: 'apoferritin · 12 nm across', scalebar: { frac: 50 / BOX, label: '5 nm' } });
         else S.text(g, 'Density map not loaded', 490, 180, { color: T.ac4 });
         return;
       }
@@ -499,7 +499,7 @@ function bitmap(data, n, o) {
       S.text(g, 'both together', p.x0 + 167, p.y1 + 32, { size: 11, color: T.tx2 });
       /* the protein */
       if (mol) api.image([604, 4, 268, 284], mol, n, n, { cmap: 'gray', vmin: 0, vmax: 1, title: 'A real protein through the same lens',
-        xlabel: 'apoferritin, 13 nm across', scalebar: { frac: 50 / BOX, label: '5 nm' } });
+        xlabel: 'apoferritin, 12 nm across', scalebar: { frac: 50 / BOX, label: '5 nm' } });
       else S.text(g, 'density map not loaded', 620, 140, { color: T.ac4 });
 
       /* ---- the ruler ---- */
@@ -547,14 +547,14 @@ function bitmap(data, n, o) {
      ignores angular distributions, molecular interference and secondary transport.
      bg is Compton / incoherent scattering, not useful coherent scattering. */
   const PR = {
-    light: { name: 'Visible light', many: 'photons of visible light', sub: 'green, 500 nm', col: 'ac3', lam: 500, el: null, dm: null, bg: null, absorb: true, lens: 'glass lenses', per: null, perTxt: 'sample-dependent',
+    light: { name: 'Visible light', many: 'photons of visible light', sub: 'green, 550 nm', col: 'ac3', lam: 550, el: null, dm: null, bg: null, absorb: true, lens: 'glass lenses', per: null, perTxt: 'sample-dependent',
       say: 'Easy to focus, but too long a wavelength to resolve a protein. Tissue scattering and absorption depend on composition; no universal mean free path or damage ratio is assigned here.' },
     xray: { name: 'X-rays', many: 'X-ray photons', sub: '1.55 \u00c5, 8 keV', col: 'ac5', lam: 0.15498, el: 1e7 / 0.3102, dm: 1e7 / 9.919, bg: 1e7 / 0.1440, absorb: true, lens: 'specialised X-ray optics', per: 8000 * 9.919 / 0.3102, perTxt: '\u2248 256 keV',
       say: 'Water at 8 keV: 32 photoabsorptions per coherent scattering event. The energy bar counts photon energy absorbed, not energy retained by one molecule; secondary electrons can escape. Compton scattering is shown as background.' },
     neut: { name: 'Neutrons', many: 'neutrons', sub: '1.8 \u00c5, 2200 m/s', col: 'tx2', lam: 0.1798, el: 1e7 / (0.03343 * (2 * 1.7568 + 4.232)), dm: 1e7 / (0.03343 * (2 * 0.3326 + 0.000190)), bg: 1e7 / (0.03343 * 2 * 80.26), absorb: true, lens: 'not a molecular imaging lens', per: 1300 * 2 * 0.3326 / (2 * 1.7568 + 4.232), perTxt: '\u2248 112 eV',
       say: 'Bound-atom water model: 0.086 captures and 20.7 incoherent events per coherent event. Energy bar: hydrogen-capture recoil only, assuming gamma rays escape. Henderson gives 160 eV (not keV) for typical protein including nitrogen reactions, a different composition.' },
-    elec: { name: 'Electrons', many: 'electrons', sub: '300 keV, 1.97 pm', col: 'ac', lam: 0.00197, el: 575, dm: 350, bg: null, absorb: false, lens: 'magnetic coils', per: 20 * 575 / 350, perTxt: '\u2248 33 eV',
-      say: 'The chapter 4 ice model counts total elastic scattering: 575/350 = 1.64 inelastic events per elastic event. At an assumed 20 eV loss each, that is 33 eV per elastic event, not the carbon-based 60 eV estimate.' },
+    elec: { name: 'Electrons', many: 'electrons', sub: '300 keV, 1.97 pm', col: 'ac', lam: 0.00197, el: 575, dm: 350, bg: null, absorb: false, lens: 'magnetic coils', per: 39 * 575 / 350, perTxt: '\u2248 64 eV',
+      say: 'The chapter 4 ice model counts total elastic scattering: 575/350 = 1.64 inelastic events per elastic event. At the mean loss of about 39 eV per inelastic event measured in amorphous ice, that is about 64 eV per elastic event, close to Henderson\u2019s carbon-based estimate of 60 eV.' },
   };
   const KEYS = ['light', 'xray', 'neut', 'elec'];
   const rr = CX.rng(31), EL = [];
@@ -838,7 +838,7 @@ function bitmap(data, n, o) {
       { title: 'A picture is a shadow', text: 'An electron micrograph is a <b>projection</b>: everything the beam passes on its way through the object is added up onto one flat picture, and front cannot be told from back. To recover the third dimension you need views from many directions. There are two ways to get them.' },
       { title: 'Route 1: tilt the object', text: 'If the object is one of a kind, such as one particular cell, <b>tilt it</b> and take a picture at every angle. Here a single ribosome stands in for the cell and is tilted from \u221260\u00b0 to +60\u00b0 in 13 steps; a real tilt series has 40 to 60. This is <b>tomography</b>. The catch: all the pictures share the dose that one object can survive.' },
       { title: 'Route 2: use many copies', text: 'If you can purify thousands of identical copies of a molecule, nothing needs to tilt. The copies freeze in the ice in <b>random orientations</b>, so a single picture already holds many different views, and each copy receives a fresh dose. This is <b>single-particle analysis</b>. The catch: nobody tells you which way each copy was facing. The computer has to work that out.' },
-      { title: 'One idea, two prices', text: 'Both routes gather projections from many directions and combine them in a computer. <b>Tomography</b> works on anything, but its pictures are very noisy and the directions beyond about \u00b160\u00b0 are never seen (red arcs). <b>Single-particle analysis</b> covers every direction and can reach atomic detail, but only for things that can be purified in identical copies.' },
+      { title: 'One idea, two prices', text: 'Both routes gather projections from many directions and combine them in a computer. <b>Tomography</b> works on one-of-a-kind objects, but its pictures are very noisy and the directions beyond about \u00b160\u00b0 are never seen (red arcs). <b>Single-particle analysis</b> can cover every direction, if the copies do not all prefer one orientation, and can reach atomic detail, but only for things that can be purified in identical copies.' },
     ],
     draw(g, v, api) {
       const T = CX.theme();

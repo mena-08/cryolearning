@@ -30,11 +30,11 @@ function coinFactor(lam) {
 /* 1. MTF and DQE of a modelled detector                               */
 /* ================================================================== */
 /* Single-electron response: pixel box aperture x Gaussian charge spread.
-   f in cycles per PHYSICAL pixel. In super-resolution the box aperture is
-   undone by centroiding, so only the charge-cloud term survives.        */
+   f in cycles per PHYSICAL pixel. In super-resolution the event-coordinate
+   bin is half a physical pixel wide, so its aperture factor is sinc(pi*f/2). */
 function Sresp(f, sig, superres) {
   const gauss = Math.exp(-2 * Math.PI * Math.PI * sig * sig * f * f);
-  return superres ? gauss : sinc(Math.PI * f) * gauss;
+  return sinc(Math.PI * f * (superres ? 0.5 : 1.0)) * gauss;
 }
 /* Sum of |S|^2 over all aliases of a grid with sampling pitch d (physical px) */
 function alias2(f, sig, superres, d) {
@@ -63,11 +63,12 @@ CX.widget('w02-dqe', {
   caption: 'Everything here is evaluated from the sampled-DQE expression derived in section 2, ' +
            'with a single-electron response modelled as a pixel-box aperture times a Gaussian ' +
            'charge cloud. The charge-cloud width of each preset is set so the modelled MTF at ' +
-           'Nyquist matches published values, and the white-noise term so DQE(0) does; the ' +
+           'Nyquist roughly matches published values, and the white-noise term so DQE(0) does ' +
+           '(these are illustrative, vendor- and dose-rate-dependent numbers); the ' +
            'mid-band DQE is consequently an optimistic upper bound, because the model omits ' +
            'charge sharing and thresholding losses. Watch three things: DQE for a counting ' +
-           'detector hits the 50 % aliasing ceiling at Nyquist no matter how good the pixels ' +
-           'are; super-resolution removes that ceiling; and the integrating curve sits a factor ' +
+           'detector cannot exceed the 50 % aliasing ceiling at Nyquist no matter how good the pixels ' +
+           'are; super-resolution largely removes that ceiling; and the integrating curve sits a factor ' +
            'F = 1 + (sigma_E/E)^2 lower, collapsing further at low dose per frame where read ' +
            'noise dominates. Slide the dose per frame and watch counting and integrating fail ' +
            'in opposite directions.',
@@ -92,7 +93,7 @@ CX.widget('w02-dqe', {
     const lam = Math.pow(10, v.npx);
     const coin = coinFactor(lam);
     const Fint = D.fs * (1 + v.land * v.land);
-    const rn = D.re * D.re / lam;
+    const rn = D.re * D.re / (D.eta * lam);
 
     /* DQE curves. f is in cycles per physical pixel; physical Nyquist = 0.5. */
     const dqeCount = (f) => {
@@ -177,14 +178,14 @@ CX.widget('w02-dqe', {
       (D.intOnly ? '' :
         '<br>integrating, same sensor: DQE(0) = <b>' + di(1e-4) +
         '</b>, DQE(\u00bd Nyq) = <b>' + di(0.25) + '</b>  <span class="k">(F = ' +
-        Fint.toFixed(2) + ', read-noise term \u03c3_r\u00b2/\u03bb = ' + rn.toFixed(2) + ')</span>') +
+        Fint.toFixed(2) + ', read-noise term \u03c3_r\u00b2/(\u03b7\u03bb) = ' + rn.toFixed(2) + ')</span>') +
       (D.intOnly ? '<br><span class="k">A single-read CCD has one frame per exposure, so ' +
         '\u03bb here is the <i>total</i> electrons per pixel: set it to 20\u201350 for a ' +
         'realistic comparison.</span>' : '') +
       '<br><span class="k">at \u03bb = ' + lam.toFixed(3) +
       ' e\u207b/px/frame the coincidence factor \u03bb/(e^\u03bb\u22121) is </span><b>' +
       coin.toFixed(3) + '</b>' +
-      '<span class="k"> \u2014 counting wants \u03bb below ~0.1, integrating wants \u03bb above ~3 ' +
+      '<span class="k"> \u2014 the one-pixel model loses 5 % at \u03bb = 0.1, so counting cameras run at a few hundredths; integrating wants \u03bb above ~3 ' +
       'so that read noise is negligible. No single frame rate suits both.</span>'
     );
   }
@@ -252,7 +253,7 @@ CX.widget('w02-count', {
     p.line(LGRID, effc, { color: T.ac, width: 2.2, label: 'counting efficiency m/\u03bb' });
     p.line(LGRID, dqef, { color: T.ac4, width: 2.2, label: 'DQE factor \u03bb/(e^\u03bb\u22121)' });
     p.vline(0.1, { color: T.ac3, dash: [4, 4] });
-    labelAt(p, 0.1, 0.12, 'working ceiling 0.1', T.ac3, 'right', -5, 0);
+    labelAt(p, 0.1, 0.12, '5% single-pixel loss at 0.1', T.ac3, 'right', -5, 0);
     const lamC = CX.clamp(lam, 1.05e-3, 9.5);
     p.vline(lamC, { color: T.ac2, dash: null, width: 1.7 });
     p.points([lamC, lamC], [(1 - Math.exp(-lam)) / lam, coinFactor(lam)],
@@ -331,12 +332,12 @@ const CONTRAST = 0.05;     /* low-frequency image contrast of a protein in ice *
 CX.widget('w02-dose', {
   title: 'Dose, pixel size, frames and counts \u2014 the converter',
   caption: 'Left: electrons per pixel per read-out frame as a function of pixel size, for your ' +
-           'frame rate and for one fifth and five times it. The green band is the counting-safe ' +
-           'region below 0.1 e-/px/frame; the cross is your setting. Right: signal-to-noise ' +
+           'frame rate and for one fifth and five times it. The green band is the region below ' +
+           '0.1 e-/px/frame (single-pixel loss under 5 %); the dot is your setting. Right: signal-to-noise ' +
            'ratio against total dose, per pixel and integrated over one particle, assuming a ' +
-           '5 % low-frequency image contrast. Note that the per-pixel SNR of every cryo-EM ' +
-           'micrograph ever recorded sits below 1, and that it only rises as the square root of ' +
-           'the dose while radiation damage destroys high-resolution information linearly.',
+           '5 % low-frequency image contrast. Note that the per-pixel SNR of a typical cryo-EM ' +
+           'micrograph sits below 1, and that it only rises as the square root of the dose ' +
+           'while radiation damage attenuates high-resolution signal exponentially with dose (Chapter 7).',
   width: 920, height: 420,
   controls: [
     { id: 'dose', label: 'Total dose D', min: 5, max: 150, step: 5, value: 40,
@@ -374,7 +375,7 @@ CX.widget('w02-dose', {
     });
     if (lo < 0.1) p.rect(0.2, lo, 2.8, 0.1 - lo, { fill: T.ac3, alpha: 0.12 });
     p.hline(0.1, { color: T.ac3, dash: [4, 4], width: 1.4 });
-    labelAt(p, 2.95, 0.1, 'counting ceiling 0.1', T.ac3, 'right', 0, -10);
+    labelAt(p, 2.95, 0.1, '5% single-pixel loss at 0.1', T.ac3, 'right', 0, -10);
     curves.forEach((c, i) => p.line(AGRID, c, {
       color: cols[i], width: i === 1 ? 2.4 : 1.5, dash: i === 1 ? null : [5, 4],
       label: rates[i].toFixed(0) + ' fps',
@@ -418,10 +419,10 @@ CX.widget('w02-dose', {
       (rate * v.apx * v.apx).toFixed(1) + ' e\u207b/px/s &nbsp;\u00b7&nbsp; <b>' + nf +
       '</b> read-out frames &nbsp;\u00b7&nbsp; \u03bb = <b>' + lam.toFixed(4) +
       ' e\u207b/px/frame</b> ' +
-      (safe ? '<span class="k">(inside the counting regime)</span>'
-            : '<span class="k">(too high \u2014 ' +
+      (safe ? '<span class="k">(single-pixel model loss below 5%; check detector guidance)</span>'
+            : '<span class="k">(above the one-pixel limit of 0.1 \u2014 ' +
               (100 * (1 - (1 - Math.exp(-lam)) / lam)).toFixed(1) +
-              ' % coincidence loss, DQE \u00d7' + coinFactor(lam).toFixed(3) + ')</span>') +
+              ' % loss in the one-pixel model and more in a real camera, DQE \u00d7' + coinFactor(lam).toFixed(3) + ')</span>') +
       '<br>Nyquist <b>' + (2 * v.apx).toFixed(2) + ' ' + ANG + '</b> (k = ' +
       (0.5 / v.apx).toFixed(3) + ' /' + ANG + ') &nbsp;\u00b7&nbsp; ' +
       'in counting mode the summed micrograph should have a mean pixel value of about <b>' +

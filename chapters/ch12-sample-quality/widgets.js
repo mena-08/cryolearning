@@ -38,7 +38,7 @@ CX.widget('w12-conc', {
     const Sig = n * v.t * 1e6;                          /* per um^2 */
     const Ahole = Math.PI * Math.pow(v.d * 1e3 / 2, 2); /* nm^2 */
     const Nhole = n * Ahole * v.t;
-    const K3    = 0.168;
+    const K3    = 0.236;                                /* um^2: 5760 x 4092 px at 1 A/px */
     const perFd = Sig * K3;
     const nn    = Sig > 0 ? 1e3 / (2 * Math.sqrt(Sig)) : 0;
     const aR    = v.D / 20;
@@ -109,12 +109,12 @@ CX.widget('w12-conc', {
       'n = <b>' + fmt(n * 1e21, 2) + ' per mL</b>' +
       ' &nbsp;\u00b7&nbsp; areal density = <b>' + Sig.toFixed(0) + ' per ' + UM + '\u00b2</b> ' + verdict +
       '<br>' + Nhole.toFixed(0) + ' particles per ' + v.d.toFixed(1) + ' ' + UM + ' hole' +
-      ' &nbsp;\u00b7&nbsp; <b>' + perFd.toFixed(0) + '</b> per K3 field (0.168 ' + UM + '\u00b2)' +
+      ' &nbsp;\u00b7&nbsp; <b>' + perFd.toFixed(0) + '</b> per K3 field (0.236 ' + UM + '\u00b2)' +
       ' &nbsp;\u00b7&nbsp; mean spacing ' + nn.toFixed(0) + ' nm' +
       ' &nbsp;\u00b7&nbsp; area coverage ' + (100 * cover).toFixed(1) + '%' +
       '<br><span class="k">micrographs for 100 000 particles: </span><b>' +
       (perFd > 0 ? Math.ceil(1e5 / perFd) : 0) + '</b>' +
-      '<span class="k"> &nbsp;\u00b7&nbsp; at 300 exposures per hour that is </span><b>' +
+      '<span class="k"> &nbsp;\u00b7&nbsp; at an assumed 300 exposures per hour that is </span><b>' +
       (perFd > 0 ? (1e5 / perFd / 300).toFixed(1) : '-') + ' h</b><span class="k"> of collection.</span>'
     );
   }
@@ -240,10 +240,12 @@ CX.widget('w12-stain', {
            'panels share one display scale, so their brightness is directly comparable. At 2 ' +
            'micron defocus the ice panel is the stronger of the two: phase contrast is a ' +
            'powerful mechanism when you are allowed to defocus. Now take the defocus to zero ' +
-           'and watch it vanish while the stain panel does not change at all - that is the ' +
-           'difference the derivation is about. Then switch on shot noise for the second, ' +
-           'separate advantage of stain: a dried heavy-atom film has no high-resolution ' +
-           'information left to protect, so it tolerates ten times the dose.',
+           'and watch it almost vanish (only the small amplitude-contrast term of the CTF, ' +
+           'w = 0.07, survives) while the stain panel, modelled as pure aperture contrast, does ' +
+           'not change at all - that is the difference the derivation is about. Then switch on ' +
+           'shot noise for the second, separate advantage of stain: a dried heavy-atom film has ' +
+           'no high-resolution information left to protect, so in this model it receives ten ' +
+           'times the dose.',
   width: 920, height: 500,
   controls: [
     { id:'df',    label:'Defocus',       min:0.0, max:3.5, step:0.05, value:2.00, unit:UM },
@@ -271,12 +273,11 @@ CX.widget('w12-stain', {
     const nsI = nSigma(0.93, 18.015, [[1, 2], [8, 1]], thAp, lam, gam);
     const S = STAINS[v.stain] || STAINS.ua;
     const nsS = nSigma(S.rho, S.M, S.comp, thAp, lam, gam);
-
-    const sigInt = 6.5262e-4, dV0 = 3.0;
+    const sigInt = 6.5262e-4, dV0 = 3.4;      /* rad/(V A) at 300 kV; protein-minus-ice potential, Chapter 4 */
     const phase = new Float32Array(n * n);
     for (let i = 0; i < n * n; i++) phase[i] = sigInt * dV0 * tmap[i];
     const idealI = ctfImage(phase, n, apix, lam, 2.7, v.df * 1e4, 0.07, 60);
-    const LamIn = 3000;                       /* inelastic mfp at 300 kV, angstrom */
+    const LamIn = 3500;                       /* inelastic mean free path in ice at 300 kV, angstrom (course value) */
     const Dose = v.dose * Math.exp(-v.tice * 10 / LamIn);
     const nePixI = Math.max(1e-3, Dose * apix * apix);
     const rI = CX.rng(4242);
@@ -378,11 +379,11 @@ CX.widget('w12-stain', {
       ANG + '3/Da.<br>' +
       'n x sigma at 300 kV with a 10 mrad aperture: protein <b>' + fmt(nsP, 2) + '</b>, ice <b>' +
       fmt(nsI, 2) + '</b>, ' + S.name + ' <b>' + fmt(nsS, 2) + '</b> per ' + ANG +
-      ' (mean free paths ' + (0.1 / nsP).toFixed(0) + ', ' + (0.1 / nsI).toFixed(0) + ', ' +
-      (0.1 / nsS).toFixed(0) + ' nm).<br>' +
+      ' (path lengths per scattering beyond the aperture ' + (0.1 / nsP).toFixed(0) + ', ' +
+      (0.1 / nsI).toFixed(0) + ', ' + (0.1 / nsS).toFixed(0) + ' nm; not total elastic mean free paths).<br>' +
       'Stain beats ice on amplitude contrast by <b>' +
       ((nsS - nsP) / (nsP - nsI)).toFixed(1) + 'x</b>; with the 10x dose it tolerates, the ' +
-      'per-particle signal-to-noise advantage is <b>' +
+      'per-particle signal-to-noise advantage over amplitude contrast in ice is <b>' +
       ((nsS - nsP) / (nsP - nsI) * Math.sqrt(10)).toFixed(0) + 'x</b>. ' +
       (tS < tp0 ? '<b style="color:#ffb86c">The stain layer is thinner than the particle, so ' +
         'the thickest part is no longer embedded and its contrast is capped.</b>' : '')

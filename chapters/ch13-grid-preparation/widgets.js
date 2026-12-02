@@ -56,9 +56,10 @@ CX.widget('w13-plunge', {
   caption: 'Press play to run one cycle: droplet, blot, drain, plunge. Each phase gets a ' +
            'quarter of the animation even though the physical durations differ, so the fast ' +
            'parts are visible. Pause at any point and scrub with the position slider. The ' +
-           'thickness curve uses the evaporation rate derived in this section and the ' +
-           'centre-to-rim split R^2 / r_meniscus of section 4; the cooling curve is a lumped ' +
-           'exponential with a 1.5 ms time constant. Change the humidity and watch which ' +
+           'thickness curve uses an illustrative blot curve, the evaporation rate derived in ' +
+           'this section and the centre-to-rim split R^2 / r_meniscus of section 4; the cooling ' +
+           'curve is a lumped exponential with a 1.5 ms time constant (a teaching model, not a ' +
+           'measurement). Change the humidity and watch which ' +
            'segment of the thickness curve moves - only the drain segment does, which is the ' +
            'whole argument for humidity control.',
   width: 920, height: 480,
@@ -227,7 +228,7 @@ CX.widget('w13-plunge', {
       margin: { l: 72, r: 20, t: 26, b: 42 },
     });
     q.rect(CW0, 150, CW1 - CW0, 123, { fill: T.ac4, alpha: 0.10 });
-    q.ann(CW1 * 0.97, 288, 'nucleation danger band 150-273 K',
+    q.ann(CW1 * 0.97, 288, 'ice can form between ~150 and 273 K',
           { color: T.ac4, align: 'right' });
     q.vline(0, { color: T.tx3, dash: [3, 3] });
     q.line(tc, Tc, { color: T.ac5, width: 2.2 });
@@ -242,13 +243,13 @@ CX.widget('w13-plunge', {
     }
 
     /* ---------------- readout ---------------- */
-    const Vhole = Math.PI * Math.pow(R_HOLE * 1e-9, 2) * S.h * 1e-9;   /* m^3 */
     const Rmax = (T_ROOM - v.teth) / TAU_COOL;
-    const nuc = 1e18 * Vhole * 40 / Rmax;
+    /* time the lumped model spends between 273 K and 150 K */
+    const tBand = TAU_COOL * Math.log((273 - v.teth) / Math.max(1e-3, 150 - v.teth));
     const warn = v.teth < 91 ? ' <b style="color:#ff7b8a">Ethane at this temperature is at or ' +
       'below its melting point - it will solidify around the grid.</b>' :
-      (v.teth > 115 ? ' <b style="color:#ffb86c">Warm ethane cools more slowly; the margin ' +
-      'against nucleation falls in proportion.</b>' : '');
+      (v.teth > 115 ? ' <b style="color:#ffb86c">Warm ethane cools more slowly: in this model the ' +
+      'cooling rate is proportional to (295 K - ethane temperature).</b>' : '');
     ctx.readout(
       '<b>' + NAMES[S.phase] + '</b> at t = ' + S.t.toFixed(2) + ' s &nbsp;\u00b7&nbsp; ' +
       'film <b>' + (S.h > 2000 ? (S.h / 1000).toFixed(1) + ' ' + UM : S.h.toFixed(0) + ' nm') +
@@ -259,10 +260,11 @@ CX.widget('w13-plunge', {
       (S.evap * S.td).toFixed(0) + ' nm</b> by evaporation at ' + S.evap.toFixed(0) +
       ' nm/s, concentrating the sample <b>' +
       (S.hBlot / Math.max(6, S.hBlot - S.evap * S.td)).toFixed(2) + '\u00d7</b>.<br>' +
-      'Peak cooling rate <b>' + CX.fmtSI(Rmax, 2) + ' K/s</b>; expected ice nuclei in this ' +
-      'hole <b>' + nuc.toExponential(1) + '</b>' +
-      (nuc < 0.01 ? ' <span style="color:#7ee787">(vitrifies with a large margin)</span>' :
-                    ' <span style="color:#ff7b8a">(crystallisation likely)</span>') + warn
+      'Peak cooling rate <b>' + CX.fmtSI(Rmax, 2) + ' K/s</b>; the model spends <b>' +
+      (tBand * 1e3).toFixed(2) + ' ms</b> between 273 and 150 K.' +
+      ' <span class="k">This lumped curve stands for the grid as a whole; the thin film itself, ' +
+      'in direct contact with the ethane, is not limited by its own conduction time (section 3). ' +
+      'Pure water needs roughly 1e5-1e6 K/s.</span>' + warn
     );
   }
 });
@@ -382,15 +384,13 @@ CX.widget('w13-awi', {
     q.ann(Math.pow(10, lo + 0.1), 1.5,
           'all of it, long before any device plunges', { color: T.tx2, align: 'left' });
 
-    const nEnc = v.tp / Tm;
     ctx.readout(
       'At ' + v.TC + ' \u00b0C, water viscosity <b>' + (eta * 1e3).toFixed(2) + ' mPa s</b>; ' +
       'D = kT/6\u03c0\u03b7a = <b>' + (D * 1e12).toFixed(1) + ' ' + UM + '\u00b2/s</b>.<br>' +
       'Mean first-passage time L\u00b2/12D = <b>' +
       (Tm > 1e-3 ? (Tm * 1e3).toFixed(2) + ' ms' : (Tm * 1e6).toFixed(1) + ' \u00b5s') +
-      '</b>, so in ' + v.tp.toFixed(2) + ' s a particle reaches an interface about <b>' +
-      CX.fmtSI(nEnc, 2) + '</b> times, and <b>' + (100 * adsorbed(v.tp)).toFixed(2) +
-      ' %</b> of the sample has arrived there at least once.<br>' +
+      '</b>; by <b>' + v.tp.toFixed(2) + ' s</b>, <b>' + (100 * adsorbed(v.tp)).toFixed(2) +
+      ' %</b> of the sample has reached an interface at least once.<br>' +
       'Number concentration <b>' + CX.fmtSI(cn, 2) + ' m\u207b\u00b3</b>, so the film holds <b>' +
       CX.fmtSI(Gfull, 2) + ' m\u207b\u00b2</b> per side against a jamming coverage of <b>' +
       CX.fmtSI(Gmono, 2) + ' m\u207b\u00b2</b>: even with every particle adsorbed the interface ' +
@@ -432,8 +432,18 @@ function pFun(ux, uy, uz, v) {
     : capAt(x, y, z, 0, 0, 1, v.sig);
   const al = v.tilt * DEG, sx = Math.sin(al), cz = Math.cos(al), f = v.tfrac / 100;
   const untl = p0(ux, uy, uz);
-  /* the tilted subset sees the same distribution rotated about y by alpha */
-  const tlt = p0(cz * ux - sx * uz, uy, sx * ux + cz * uz);
+  if (f === 0) return 0.001 + untl;
+  /* random in-plane particle rotations turn a fixed stage tilt into a ring */
+  let tlt = 0;
+  const nPhi = 72;
+  for (let i = 0; i < nPhi; i++) {
+    const phi = 2 * Math.PI * i / nPhi;
+    const cp = Math.cos(phi), sp = Math.sin(phi);
+    const rx = cp * ux + sp * uy;
+    const ry = -sp * ux + cp * uy;
+    tlt += p0(cz * rx - sx * uz, ry, sx * rx + cz * uz);
+  }
+  tlt /= nPhi;
   return 0.001 + (1 - f) * untl + f * tlt;
 }
 
@@ -520,7 +530,7 @@ CX.widget('w13-orient', {
            'the under-sampled direction. Right: the real deposited density of TRPV1 ' +
            '(EMD-65644) as it would be reconstructed, ideal above and damaged below. Start ' +
            'with a narrow single preferred view, then raise the tilt angle and the tilted ' +
-           'fraction and watch the cone fill.',
+           'fraction and watch the cone shrink.',
   width: 920, height: 500,
   controls: [
     { id:'dist', label:'View distribution', type:'select', value:'one',

@@ -49,11 +49,12 @@
     <li><strong>Nothing.</strong> It passes between the atoms and carries straight on. In a thin
     sample this is the fate of most electrons.</li>
     <li><strong>Elastic scattering.</strong> It is pulled sideways by the positive charge of an
-    atomic nucleus and leaves in a new direction with all of its energy. These electrons carry the
+    atomic nucleus and leaves in a new direction with essentially all of its energy. These electrons carry the
     information about where the atoms are.</li>
     <li><strong>Inelastic scattering.</strong> It collides with one of the sample's own electrons
-    and gives up some energy. That energy breaks chemical bonds: this is radiation damage. The
-    electron, now slightly slower, is focused in the wrong place and only adds fog.</li>
+    and gives up some energy. That energy can break chemical bonds: this is radiation damage. The
+    electron, now slightly slower, is focused in the wrong place and adds mostly a blurred
+    background, a fog.</li>
   </ul>
 
   <div id="wp04-fates"></div>
@@ -72,7 +73,8 @@
   fewer electrons arrive behind it and it looks dark. This is <strong>amplitude contrast</strong>,
   and it is how a gold bead or a heavy-metal stain shows up.</p>
 
-  <p>Protein and ice, though, are made of the same light atoms at nearly the same density. Protein
+  <p>Protein and ice, though, are made of similar light atoms, and their densities differ only
+  modestly. Protein
   removes relatively few additional electrons compared with the water it displaces. If shadows
   were all we had, an unstained protein in ice would be a faint smudge. Much of the useful contrast
   comes from somewhere else, and to find it we have to stop thinking of the electron as a particle.</p>
@@ -99,8 +101,9 @@
   <div class="bigidea">
     <span class="lbl">The problem in one sentence</span>
     <p>A detector counts electrons, and the number it counts depends only on the height of the
-    wave, never on its phase. The sample changed only the phase. A perfect, in-focus microscope
-    would therefore record a perfectly blank picture.</p>
+    wave, never on its phase. A pure phase object changes only the phase. A perfect, in-focus
+    microscope would therefore record a perfectly blank picture of it, and real protein in ice,
+    which is very nearly a pure phase object, gives an almost blank one.</p>
   </div>
 
   <h2 id="p04-s4">4. When does a small wave show? Arrows on a clock</h2>
@@ -124,7 +127,7 @@
   see.</p>
 
   <p>The remedy is clear in principle: <strong>turn the small arrow by another quarter
-  cycle</strong>, so that it lines up with the large one. Everything else in this chapter is about
+  cycle</strong>, so that it lies along the line of the large one, pointing with it or against it. Everything else in this chapter is about
   how the microscope does that, and what it costs.</p>
 
   <details class="code-example" id="p04-code-arrow-contrast">
@@ -176,7 +179,7 @@ for (const phaseDegrees of [90, 0]) {
   a detector can count.</p>
 
   <p>The picture below is not a sketch. It is the electron wave from a row of real protein
-  density, calculated exactly. The line across the middle is the plane of the sample. Each row
+  density, calculated by mathematically letting the wave travel on (lens imperfections, and the fading of fine detail described in section&nbsp;9, are left out). The line across the middle is the plane of the sample. Each row
   shows the brightness a detector would record if the microscope were focused on that plane
   instead of on the sample. Below the middle line is the wave as it really travels on down the
   column. Above the line the lens is focused on a plane the wave has not reached yet; what it
@@ -186,9 +189,9 @@ for (const phaseDegrees of [90, 0]) {
 
   <p>Focusing the microscope on a plane a little away from the sample is called
   <strong>defocus</strong>. Nothing is moved; the current in the objective lens is changed
-  slightly. Cryo-EM images are taken with the lens weakened, which puts the plane in focus about a
-  micrometre <em>above</em> the sample. This is <strong>underfocus</strong>, and on this side protein
-  appears dark against lighter ice. It is why every cryo-EM image is deliberately out of focus,
+  slightly. Cryo-EM images are taken with the lens weakened, which puts the plane in focus about
+  one to a few micrometres <em>above</em> the sample. This is <strong>underfocus</strong>, and on this side protein
+  appears dark against lighter ice. It is why nearly every cryo-EM image is deliberately out of focus,
   and why &ldquo;defocus&rdquo; is the first number quoted for any data set.</p>
 
   <div class="callout note">
@@ -238,8 +241,10 @@ for (const phaseDegrees of [90, 0]) {
   much.</p>
 
   <p>So follow the scattered arrow as we move from coarse detail to fine. It starts at 90&deg;,
-  invisible. A little further out it has been turned towards the unscattered arrow and begins to
-  show. At one particular spacing it has turned a full extra quarter cycle and shows completely. Go
+  invisible. A little further out it has been turned away from the unscattered arrow, towards the
+  opposite direction, and begins to shorten the total: the detail shows, dark. At one particular
+  spacing it has turned a full extra quarter cycle, to point straight against the unscattered
+  arrow, and the dark contrast is strongest. Go
   further and it turns past: at 180&deg; extra it is invisible again, and beyond that it shows
   again but with dark and light exchanged. Plot how much of each spacing reaches the image, and
   you have drawn the contrast transfer function.</p>
@@ -271,14 +276,18 @@ for (const phaseDegrees of [90, 0]) {
        \qquad \text{contrast transferred} = -\sin\chi(k) , \]
   </div>
 
-  <p>where \(\lambda\) is the electron wavelength, \(\Delta f\) the defocus and \(C_s\) the
-  spherical aberration coefficient of the objective lens. You will not need to work with it here;
-  it is the curve you have just drawn.</p>
+  <p>where \(\lambda\) is the electron wavelength, \(\Delta f\) the defocus (positive for underfocus)
+  and \(C_s\) the spherical aberration coefficient of the objective lens. A positive value means
+  that the detail arrives the normal way round, with protein dark. This form leaves out the small
+  amplitude contrast, which makes the transfer start slightly above zero at the coarsest detail
+  (<a href="../ch06-ctf/index.html">chapter&nbsp;6</a> adds it). You will not need to work with the
+  equation here; it is the curve you have just drawn.</p>
 
   <h2 id="p04-s8">8. What the CTF does to a picture</h2>
 
   <p>Now apply that curve to a whole image. Below is a simulated patch of a cryo-EM micrograph:
-  apoferritin molecules in a film of ice, at a realistic electron dose. Three views of the same
+  apoferritin molecules in a film of ice, at a realistic electron dose (by default 40 electrons per
+  square &aring;ngstr&ouml;m, the usual meaning of &ldquo;dose&rdquo; in cryo-EM). Three views of the same
   exposure are shown: the picture itself, its power spectrum (the strength of each spatial
   frequency, with coarse detail at the centre and fine detail at the edge), and the CTF.</p>
 
@@ -288,13 +297,15 @@ for (const phaseDegrees of [90, 0]) {
   <ul>
     <li><strong>Close to focus the molecules vanish.</strong> The CTF starts at nearly zero, so the
     coarse detail that tells your eye &ldquo;there is a particle here&rdquo; is not transferred.
-    The fine detail is all present, buried in noise.</li>
+    Only the finest detail gets through, weakly, thanks to the spherical aberration, and it is
+    buried in noise.</li>
     <li><strong>Far from focus the molecules stand out</strong>, each with a bright halo. But the
     CTF now swings so quickly that fine detail is chopped into many narrow bands of alternating
     sign.</li>
-    <li><strong>The power spectrum shows the CTF directly.</strong> The dark rings are the
-    spacings at which nothing was transferred. They are called <strong>Thon rings</strong>, and
-    measuring where they fall is how the true defocus of every micrograph is found. If the rings
+    <li><strong>The power spectrum shows the CTF directly.</strong> It shows a pattern of bright
+    and dark rings, the <strong>Thon rings</strong>. The dark rings are the spacings at which
+    nothing was transferred, and measuring where they fall is how the true defocus of every
+    micrograph is found. If the rings
     are oval, the lens is focusing more strongly in one direction than the other: astigmatism.</li>
   </ul>
 
@@ -302,8 +313,9 @@ for (const phaseDegrees of [90, 0]) {
     <span class="lbl">In practice</span>
     <p>Single-particle data are collected at a range of defocus values, typically from about 0.8 to
     2.5&nbsp;&micro;m. Near the low end the fine detail is best preserved; near the high end the
-    particles are easiest to find and align. Tomography of cells uses 3 to 6&nbsp;&micro;m, because
-    there the first need is to see anything at all.</p>
+    particles are easiest to find and align. Tomography of cells often uses larger values, around
+    3 to 6&nbsp;&micro;m, because there the first need is to see anything at all; studies that
+    average many copies of a structure cut out of tomograms, aiming at high resolution, use less.</p>
   </div>
 
   <div class="quiz" data-answer="2">
@@ -312,8 +324,9 @@ for (const phaseDegrees of [90, 0]) {
     <button>They crowd inward: the first dark ring moves to coarser detail, and there are more rings.</button>
     <button>Nothing; the rings depend only on the accelerating voltage.</button>
     <p class="why">More defocus means more extra path at every angle, so each scattered arrow
-    reaches its first full turn at a smaller angle, that is, at coarser detail. The whole pattern
-    contracts toward the centre and more rings fit inside the same picture.</p>
+    reaches the extra half turn that makes the first dark ring at a smaller angle, that is, at
+    coarser detail. The whole pattern contracts toward the centre (by a factor of about
+    &radic;2 when the defocus term dominates) and more rings fit inside the same picture.</p>
   </div>
 
   <h3>A phase plate: turning the other arrow</h3>
@@ -332,8 +345,9 @@ for (const phaseDegrees of [90, 0]) {
   beyond some point there is only noise. Nothing in the curve of section&nbsp;7 explains that.</p>
 
   <p>The explanation is that an image is built from many electrons, and they are not perfectly
-  alike. Electrons with slightly different energies are focused at slightly different heights, so
-  each one experiences a slightly different defocus and therefore a slightly different CTF. For
+  alike. Electrons with slightly different energies are focused at slightly different heights, and
+  tiny fluctuations of the lens current and the high voltage do the same. So
+  each electron experiences a slightly different defocus and therefore a slightly different CTF. For
   coarse detail the curves agree and nothing is lost. For fine detail, where the CTF swings fast,
   one electron's peak falls on another's trough, and in the sum they cancel.</p>
 
@@ -343,9 +357,10 @@ for (const phaseDegrees of [90, 0]) {
   above comes from the spread of energies in the beam (temporal coherence, from
   <a href="../p02-inside-the-microscope/index.html#p02-s2">chapter&nbsp;P2</a>). A second comes
   from the size of the source: electrons arriving from slightly different directions lay down
-  slightly shifted images. Movement of the sample during the exposure and the blur of the detector
-  add envelopes of their own. Multiplied together, they set the finest detail a given microscope
-  can deliver, however good the sample.</p>
+  slightly shifted images when the microscope is out of focus. Movement of the sample during the exposure and the blur of the detector
+  add envelopes of their own. Multiplied together, they set how fast the signal fades towards fine
+  detail and so, together with the noise, the finest detail an image can deliver, however good the
+  sample.</p>
 
   <h2 id="p04-s10">10. Putting it right: CTF correction</h2>
 
@@ -368,7 +383,7 @@ for (const phaseDegrees of [90, 0]) {
     <li>Protein in ice is a weak phase object: it shifts the phase of the electron wave by a few
     degrees and blocks almost nothing.</li>
     <li>The scattered wave is 90&deg; out of step with the unscattered wave, which is exactly the
-    relationship a detector cannot see. In focus, the image is blank.</li>
+    relationship a detector cannot see. In focus, the image is almost blank.</li>
     <li>Letting the wave travel, by defocusing, gives each scattered wave an extra phase shift that
     grows with scattering angle, and so with fineness of detail.</li>
     <li>The objective lens sorts the scattered wave by angle: the back focal plane holds the
@@ -382,13 +397,14 @@ for (const phaseDegrees of [90, 0]) {
   </ul>
 
   <div class="quiz" data-answer="1">
-    <p class="q">Why can a single micrograph never contain all of the information about the sample?</p>
+    <p class="q">Why can a single defocused micrograph never contain all of the spatial frequencies up to the limit its pixels allow?</p>
     <button>At the zeros of its CTF nothing was transferred, and no processing can recover what was never recorded.</button>
-    <button>Because the detector has too few pixels.</button>
+    <button>Because beyond the first dark Thon ring the CTF is zero everywhere.</button>
     <button>Because phase flipping destroys the fine detail.</button>
     <p class="why">Flipping restores the sign of what was recorded, but at a zero nothing was
     recorded. Only another image, taken at a defocus whose zeros fall elsewhere, can supply those
-    spatial frequencies.</p>
+    spatial frequencies. Beyond the first zero the CTF does not stay at zero: it swings back to full
+    strength again and again, which is why the rings repeat.</p>
   </div>
 
   <a class="deeper" href="../ch06-ctf/index.html"><b>Go deeper &rarr;</b> Chapter 6 derives the

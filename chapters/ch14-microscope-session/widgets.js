@@ -5,7 +5,7 @@ const P  = CX.PH;
 const AA = '\u00c5';
 const UM = '\u00b5m';
 const DEG = '\u00b0';
-const LAM_EL = 575, LAM_IN = 350;                 /* nm, Chapter 5 Table 5.1 */
+const LAM_EL = 575, LAM_IN = 350;                 /* nm, Chapter 4 Table 4.2 (teaching values) */
 const LAM_TOT = 1 / (1 / LAM_EL + 1 / LAM_IN);    /* 217.6 nm               */
 const LAM300 = P.lambda(300e3);                   /* 0.019687 A             */
 const CS_A = 2.7e7;                               /* Cs = 2.7 mm in A       */
@@ -246,7 +246,7 @@ CX.widget('w14-ice', {
     p.line(ts, snrF, { color:T.ac3, width:2, label:'zero-loss filtered' });
     p.line(ts, snrU, { color:T.ac2, width:2, dash:[6,4], label:'unfiltered' });
     /* the band where the particle fits but the ice is still thin */
-    const floor = diam / 10 + 10, ceil = diam / 10 + 45;
+    const floor = diam / 10 + 10, ceil = diam / 10 + 40;
     p.rect(floor, 0, Math.min(320, ceil) - floor, 1.05, { fill:T.ac, alpha:0.10 });
     p.vline(floor, { color:T.ac, dash:[3,3] });
     p.ann((floor + Math.min(320, ceil)) / 2, 0.30, 'target band', { color:T.ac, align:'center' });
@@ -261,7 +261,7 @@ CX.widget('w14-ice', {
     const zl = Math.exp(-tnm / LAM_IN);
     const ratio = 1 / zl;                       /* I_unf / I_zlp            */
     const tlam = Math.log(ratio);
-    const mult = 1 / (cur * cur);
+    const mult = Math.exp(-20 / LAM_TOT) / (cur * cur);   /* relative to 20 nm, filtered */
     const gain = Math.exp(tnm / (2 * LAM_IN));
     const verdict = tnm < floor ? 'too thin - the particle does not fit, so you are selecting a biased subset'
       : tnm <= ceil ? 'in the target band for this particle'
@@ -273,7 +273,7 @@ CX.widget('w14-ice', {
       ' &rarr; t = <b>' + fmt(tlam * LAM_IN, 0) + ' nm</b> (\u039b<sub>in</sub> = 350 nm)' +
       ' &nbsp;\u00b7&nbsp; zero-loss fraction <b>' + fmt(100 * zl, 1) + '%</b>' +
       '<br>Relative SNR <b>' + fmt(cur, 3) + '</b> &rarr; <b>' + fmt(mult, 2) +
-      '\u00d7</b> the particles of a 20 nm reference; filtering is worth <b>' + fmt(gain, 2) +
+      '\u00d7</b> the particles needed in 20 nm ice with the filter; filtering is worth <b>' + fmt(gain, 2) +
       '\u00d7</b> in SNR here. <span class="k">' + verdict + '</span>' +
       '<br><span class="k">Particles: ' +
       (phantomIsReal ? CXV.provenance('apoferritin_overview') + ', projected and rescaled to ' +
@@ -308,28 +308,28 @@ CX.widget('w14-bis', {
     const tauEff = beta * sEff;
 
     /* ---------- left: hole map ---------- */
-    const cx = 128, cy = 196, R = 112, pitch = 1.3;      /* um hole spacing */
+    const cx = 128, cy = 196, R = 112, pitch = 2.5;      /* um centre-to-centre */
     const sc = R / Math.max(0.5, v.smax);
     g.font = '11.5px ui-sans-serif,system-ui,sans-serif';
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = T.tx2;
     g.fillText('holes reachable from one stage position', 12, 20);
-    g.fillText('(R1.2/1.3 foil, 1.3 ' + UM + ' pitch)', 12, 36);
+    g.fillText('(R1.2/1.3 foil: square lattice, 2.5 ' + UM + ' pitch)', 12, 36);
     g.strokeStyle = T.line; g.lineWidth = 1;
     g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
-    const rows = Math.ceil(v.smax / (pitch * 0.866)) + 1;
-    const cols = Math.ceil(v.smax / pitch) + 1;
+    const rows = Math.ceil(v.smax / pitch) + 1;
+    const cols = rows;
     let nHoles = 0;
     for (let j = -rows; j <= rows; j++) {
       for (let i = -cols; i <= cols; i++) {
-        const hx = (i + (j % 2 ? 0.5 : 0)) * pitch, hy = j * pitch * 0.866;
+        const hx = i * pitch, hy = j * pitch;
         const s = Math.sqrt(hx * hx + hy * hy);
         if (s > v.smax) continue;
         nHoles++;
         const u = CX.clamp(s / Math.max(1e-9, v.smax), 0, 1);
         const lut = CX.getLUT('inferno');
         const idx = Math.round(0.12 + u * 0.82 * 255) * 3;
-        g.beginPath(); g.arc(cx + hx * sc, cy - hy * sc, Math.max(2, 0.42 * pitch * sc), 0, 2 * Math.PI);
+        g.beginPath(); g.arc(cx + hx * sc, cy - hy * sc, Math.max(2, 0.6 * sc), 0, 2 * Math.PI);
         g.fillStyle = 'rgb(' + lut[idx] + ',' + lut[idx + 1] + ',' + lut[idx + 2] + ')';
         g.fill();
         g.strokeStyle = T.bg; g.lineWidth = 0.8; g.stroke();
@@ -439,13 +439,13 @@ function schedule(n, texp, affreq) {
   schedCache[key] = { ev:ev, rate:3600 / steady, cycle:steady };
   return schedCache[key];
 }
-/* hole positions of a group of n, hex-packed around the stage position */
+/* hole positions of a group of n on the square R1.2/1.3 lattice, nearest first */
 function groupHoles(n) {
-  const out = [], pitch = 1.3;
+  const out = [], pitch = 2.5;
   const ring = [[0,0]];
   for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
     if (i === 0 && j === 0) continue;
-    ring.push([(i + (j % 2 ? 0.5 : 0)) * pitch, j * pitch * 0.866]);
+    ring.push([i * pitch, j * pitch]);
   }
   ring.sort((a, b) => (a[0]*a[0]+a[1]*a[1]) - (b[0]*b[0]+b[1]*b[1]));
   for (let i = 0; i < n && i < ring.length; i++) out.push(ring[i]);
@@ -481,7 +481,7 @@ CX.widget('w14-acquire', {
     const holes = groupHoles(v.n);
 
     /* ---------- left: the square and the group ---------- */
-    const cx = 140, cy = 206, pitch = 1.3, sc = 25;
+    const cx = 140, cy = 206, pitch = 2.5, sc = 20, holeR = 0.6 * sc;
     g.font = '11.5px ui-sans-serif,system-ui,sans-serif';
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = T.tx2;
@@ -491,10 +491,10 @@ CX.widget('w14-acquire', {
     g.fillText('reached by image shift, no stage motion', 12, 36);
     /* background lattice */
     for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) {
-      const hx = (i + (j % 2 ? 0.5 : 0)) * pitch, hy = j * pitch * 0.866;
+      const hx = i * pitch, hy = j * pitch;
       const X = cx + hx * sc, Y = cy - hy * sc;
       if (X < 24 || X > 256 || Y < 54 || Y > 356) continue;
-      g.beginPath(); g.arc(X, Y, 0.42 * pitch * sc, 0, 2 * Math.PI);
+      g.beginPath(); g.arc(X, Y, holeR, 0, 2 * Math.PI);
       g.fillStyle = T.pane; g.fill();
       g.strokeStyle = T.line; g.lineWidth = 1; g.stroke();
     }
@@ -504,7 +504,7 @@ CX.widget('w14-acquire', {
     for (let i = 0; i < holes.length; i++) {
       const X = cx + holes[i][0] * sc, Y = cy - holes[i][1] * sc;
       const acq = i < nDoneHere;
-      g.beginPath(); g.arc(X, Y, 0.42 * pitch * sc, 0, 2 * Math.PI);
+      g.beginPath(); g.arc(X, Y, holeR, 0, 2 * Math.PI);
       g.fillStyle = acq ? T.ac3 : T.bg;
       g.globalAlpha = acq ? 0.40 : 1; g.fill(); g.globalAlpha = 1;
       g.strokeStyle = (i === curHole) ? T.ac3 : (acq ? T.ac3 : T.tx3);
@@ -526,7 +526,7 @@ CX.widget('w14-acquire', {
         bx = cx + CXV.lerp(prev[0], target[0], u) * sc;
         by = cy - CXV.lerp(prev[1], target[1], u) * sc;
       } else { bx = cx + target[0] * sc; by = cy - target[1] * sc; }
-      g.beginPath(); g.arc(bx, by, 0.42 * pitch * sc + 6, 0, 2 * Math.PI);
+      g.beginPath(); g.arc(bx, by, holeR + 6, 0, 2 * Math.PI);
       g.strokeStyle = T.ac3; g.lineWidth = 1.6;
       g.globalAlpha = cur.k === 'exp' ? 0.35 + 0.5 * Math.abs(Math.sin(6 * tt)) : 0.28;
       g.stroke(); g.globalAlpha = 1;
@@ -630,7 +630,7 @@ CX.widget('w14-plan', {
   caption: 'Set the particle count you need and the collection strategy; the planner returns the ' +
            'movies, the hours and the resolution those particles should support, using the ' +
            'Rosenthal-Henderson relation of Chapter 9 anchored on its worked example (80 000 ' +
-           'asymmetric units at 2.90 A, B = 86 A2). Watch what happens to the curve past the ' +
+           'asymmetric units at 2.90 ' + AA + ', B = 86 ' + AA + '\u00b2). Watch what happens to the curve past the ' +
            'knee: beyond a point, more microscope time is the wrong intervention.',
   width: 920, height: 400,
   controls: [
@@ -641,7 +641,7 @@ CX.widget('w14-plan', {
     { id:'texp', label:'Exposure time', min:1, max:6, step:0.5, value:3, unit:'s' },
     { id:'B',    label:'B-factor', min:40, max:200, step:2, value:86, unit:AA + '2' },
     { id:'sym',  label:'Symmetry', type:'select', value:1,
-      options:[[1,'C1'],[2,'C2'],[4,'D2'],[7,'D7'],[24,'O (apoferritin)'],[60,'icosahedral']] },
+      options:[[1,'C1'],[2,'C2'],[4,'D2'],[14,'D7'],[24,'O (apoferritin)'],[60,'icosahedral']] },
   ],
   draw(g, v, ctx) {
     const T = CX.theme();

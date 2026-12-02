@@ -178,8 +178,8 @@ CX.widget('w90-synth', {
       'Fourier coefficients used <b>' + o.cnt[R].toFixed(0) + '</b> of ' + (n * n) +
       ' (' + (100 * o.cnt[R] / (n * n)).toFixed(1) + '%)' + DOT +
       'power captured <b>' + (100 * o.cum[R]).toFixed(2) + '%</b>' +
-      '<br><span class="k">Half the power is in the first few shells; all of the recognisable ' +
-      'shape is in the rest. Deposited resolution ' + o.depos + ' ' + ANG +
+      '<br><span class="k">Almost all of the power is in the DC term and the first few shells; ' +
+      'the recognisable detail is in the rest. Deposited resolution ' + o.depos + ' ' + ANG +
       ', but this 64-voxel box is displayed at ' + o.nyq.toFixed(1) + ' ' + ANG +
       ' Nyquist, so nothing finer than that is shown here.</span>'
     );
@@ -283,21 +283,28 @@ CX.widget('w90-swap', {
       title: 'A - apoferritin EMD-68809', xlabel: '2.11 ' + ANG + '/voxel' });
     ctx.image([W, Y, W, Hh], S.bB, n, n, { cmap: 'emgray', percentile: 0.005,
       title: 'B - TRPV1 EMD-65644, side', xlabel: '1.64 ' + ANG + '/voxel' });
+    const fullRand = v.rand && t >= 1;
     ctx.image([2 * W, Y, W, Hh], h1, n, n, { cmap: 'emgray', percentile: 0.005,
-      title: v.rand ? '|A| + random phases' : '|A| with phases of B',
+      title: v.rand ? (fullRand ? '|A| + random phases' : '|A|, phase blend toward random')
+                    : '|A| with phases of B',
       xlabel: 'corr: A ' + c1A.toFixed(2) + ' , B ' + c1B.toFixed(2) });
     ctx.image([3 * W, Y, W, Hh], h2, n, n, { cmap: 'emgray', percentile: 0.005,
-      title: v.rand ? '|B| + random phases' : '|B| with phases of A',
+      title: v.rand ? (fullRand ? '|B| + random phases' : '|B|, phase blend toward random')
+                    : '|B| with phases of A',
       xlabel: 'corr: A ' + c2A.toFixed(2) + ' , B ' + c2B.toFixed(2) });
 
     const verdict = v.rand
-      ? 'With the phases randomised, both hybrids keep perfectly good cryo-EM amplitude spectra ' +
-        'and show no molecule at all.'
-      : (t > 0.5
+      ? (fullRand
+        ? 'With the phases fully randomised, both hybrids keep perfectly good cryo-EM amplitude ' +
+          'spectra and show no molecule at all.'
+        : 'Random phases are only partly blended in; move t to 1 for full randomisation.')
+      : (c1B > c1A && c2A > c2B
         ? 'Panel 3 now correlates more strongly with <b>B</b> (' + c1B.toFixed(2) + ') than with ' +
-          'its own amplitude donor <b>A</b> (' + c1A.toFixed(2) + '), and panel 4 the other way ' +
-          'round. The phases won.'
-        : 'At low blend each hybrid still resembles its own parent; push the slider towards 1.');
+          'its own amplitude donor <b>A</b> (' + c1A.toFixed(2) + '), and panel 4 more strongly ' +
+          'with <b>A</b> (' + c2A.toFixed(2) + ') than with <b>B</b> (' + c2B.toFixed(2) + '). ' +
+          'The phases won.'
+        : 'At this blend at least one hybrid still resembles its own amplitude donor at least as ' +
+          'much as its phase donor; push the slider towards 1.');
 
     ctx.readout(
       'A: ' + CXV.provenance('apoferritin_overview') + '<br>' +
@@ -559,7 +566,7 @@ CX.widget('w90-conv', {
 const AL_A = 1.0;                     /* sampling interval, angstrom per pixel */
 const AL_NF = 192, AL_NC = 48;        /* fine render grid, coarse sampled grid */
 const AL_FIELD = 48;                  /* field of view, angstrom */
-const AL_TH = 22 * Math.PI / 180;     /* pattern direction */
+const AL_TH = 0;                      /* pattern normal along the detector x axis, so the 1-D fold rule applies */
 
 CX.widget('w90-alias', {
   title: 'Aliasing: what happens when the pattern gets finer than the sampling',

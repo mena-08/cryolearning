@@ -32,9 +32,10 @@
   that emerges. Everything hard about the field follows from three facts about that sentence.</p>
 
   <p><strong>First, electrons are a phase-contrast probe.</strong> A protein embedded in ice barely
-  absorbs 300 keV electrons. It does, however, retard their phase, because the electrostatic
-  potential inside the molecule is a region of raised potential energy for a negatively charged
-  particle. A detector counts electrons; it is blind to phase. The entire optical design of a
+  absorbs 300 keV electrons. It does, however, shift their phase. The mean electrostatic
+  potential inside the molecule is positive, which for a negatively charged electron is a region
+  of <em>lowered</em> potential energy: the electron speeds up slightly, its wavelength shortens,
+  and it accumulates extra phase. A detector counts electrons; it is blind to phase. The entire optical design of a
   cryo-electron microscope &mdash; including the deliberate decision to <em>defocus</em>, which in
   light microscopy would be a mistake &mdash; exists to convert that invisible phase modulation into
   recordable intensity. The function that describes this conversion is the contrast transfer
@@ -42,7 +43,7 @@
   (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>).</p>
 
   <p><strong>Second, the specimen is destroyed as you look at it.</strong> Every inelastic scattering
-  event deposits of order 20&nbsp;eV in a structure held together by bonds of a few eV. A dose that
+  event deposits a few tens of eV (the energy-loss spectrum of ice peaks near 20&nbsp;eV) in a structure held together by bonds of a few eV. A dose that
   would give a comfortable signal-to-noise ratio destroys the high-resolution information you came
   for. In practice you spend a total budget of roughly
   \(30\text{--}60\ \mathrm{e^-/\mathring{A}^2}\), and the resulting images have a per-pixel
@@ -119,7 +120,7 @@
       non-relativistic limit drops the bracket, which is legitimate only while
       \(eV \ll 2m_0c^{2} = 1.022\ \mathrm{MeV}\). At 300&nbsp;kV the bracket equals
       \(1 + 300/1022 = 1.294\), so neglecting it inflates \(\lambda\) by
-      \(\sqrt{1.294} = 1.137\) &mdash; the 13.7&nbsp;% error quoted above. Everything in this
+      \(\sqrt{1.294} = 1.137\) &mdash; the 13.7&nbsp;% error quoted below. Everything in this
       course uses the relativistic form.</p>
     </div>
   </div>
@@ -154,24 +155,32 @@
       <p><b>Problem.</b> You plan a 300&nbsp;kV session at a nominal magnification giving a pixel
       size of \(a = 0.83\ \mathrm{\mathring{A}}\), a total dose of
       \(45\ \mathrm{e^-/\mathring{A}^2}\) fractionated into 40 frames, over a 1.5&nbsp;s exposure on
-      a detector running at 40 frames per second. Your target is 2.2&nbsp;&aring;ngstr&ouml;m.
-      Check the sampling, the per-frame dose and the frame rate for consistency.</p>
+      a counting detector whose sensor is read out 1500 times per second; the read-outs are summed
+      into the 40 saved frames. Your target is 2.2&nbsp;&aring;ngstr&ouml;m.
+      Check the sampling, the per-frame dose and the read-out rate for consistency.</p>
 
       <p><b>Solution.</b> Nyquist resolution is \(d_{\mathrm{Nyq}} = 2a = 1.66\
       \mathrm{\mathring{A}}\), so the 2.2&nbsp;&aring; target sits at
       \(1.66/2.2 = 0.75\) of Nyquist. That is on the aggressive side: the CTF
       oscillates fastest near Nyquist and the detector's detective quantum efficiency is lowest
-      there, so a somewhat smaller pixel would be safer. Per-frame dose is
-      \(45/40 = 1.125\ \mathrm{e^-/\mathring{A}^2}\) per frame; per pixel that is
-      \(1.125 \times a^2 = 1.125 \times 0.83^2 = 0.78\ \mathrm{e^-/pixel/frame}\), comfortably
-      inside the counting regime where coincidence loss is negligible (you want well under
-      about 1 e&#8315;/pixel/frame). The requested 40 frames in 1.5&nbsp;s needs
-      \(40/1.5 = 27\) frames per second, which the detector can supply.</p>
+      there, so a somewhat smaller pixel would be safer. Per saved frame the dose is
+      \(45/40 = 1.125\ \mathrm{e^-/\mathring{A}^2}\); per pixel that is
+      \(1.125 \times a^2 = 1.125 \times 0.83^2 = 0.78\ \mathrm{e^-/pixel}\) per saved frame, enough
+      signal for movie alignment (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>).
+      Coincidence loss depends on the sensor read-out, not on the saved frames: the exposure rate
+      \(45/1.5 = 30\ \mathrm{e^-/\mathring{A}^2/s}\) is \(30 \times 0.83^2 = 21\)
+      e&#8315;/pixel/s, so each of the 1500 read-outs per second receives
+      \(21/1500 = 0.014\) e&#8315;/physical pixel. The independent-pixel model of
+      <a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a> gives 0.7&nbsp;% loss at this
+      occupancy; a real camera's event footprint makes the loss detector- and algorithm-dependent.
+      Each saved frame sums \(1500 \times 1.5/40 \approx 56\) read-outs.</p>
 
-      <p><b>Answer.</b> Dose fractionation and frame rate are consistent; the sampling is
-      marginal for the stated target. <b>Sanity check.</b> Total exposure rate is
-      \(45/1.5 = 30\ \mathrm{e^-/\mathring{A}^2/s}\), or \(30 \times 0.83^2 = 21\)
-      e&#8315;/pixel/s &mdash; a normal Krios-class illumination level, so nothing is off by an
+      <p><b>Answer.</b> Dose fractionation and read-out rate are consistent; the sampling is
+      marginal for the stated target. <b>Sanity check.</b> An exposure rate of
+      21 e&#8315;/pixel/s is a normal level for a camera read out at about 1500 frames per second.
+      In the same independent-pixel model, a camera read at 40 frames per second would receive
+      0.52 e&#8315;/pixel/read-out and lose 22&nbsp;% of incident electrons; this is a lower-bound
+      illustration, not a calibrated loss curve for a particular detector. Nothing is off by an
       order of magnitude.</p>
     </div>
   </div>
@@ -247,7 +256,7 @@ for (const pixelSize of [0.83, 0.60]) {
           <td>&#8491; or &micro;m; <strong>underfocus positive</strong> (RELION/CTFFIND convention)</td></tr>
       <tr><td>\(C_s\)</td><td>Spherical aberration coefficient</td><td>mm</td></tr>
       <tr><td>\(\chi(\mathbf k)\)</td><td>Aberration (wave-aberration) function</td><td>rad</td></tr>
-      <tr><td>\(w\)</td><td>Amplitude contrast fraction</td><td>dimensionless, typically 0.07&ndash;0.10</td></tr>
+      <tr><td>\(w\)</td><td>Amplitude contrast fraction</td><td>dimensionless; fitted values are typically 0.07&ndash;0.10 (the physical estimate in Chapter&nbsp;4 is about 0.03)</td></tr>
       <tr><td>\(\Lambda_{\mathrm{el}}, \Lambda_{\mathrm{in}}\)</td>
           <td>Elastic / inelastic mean free path</td><td>nm</td></tr>
       <tr><td>\(D\)</td><td>Electron dose (fluence)</td><td>e&#8315;/&#8491;&#178;</td></tr>
@@ -291,15 +300,17 @@ for (const pixelSize of [0.83, 0.60]) {
     pipeline, then resolution, FSC and validation.</li>
     <li><strong>Chapters 10&ndash;11</strong> are cryo-ET: tilt-series geometry, the missing
     wedge and reconstruction, then subtomogram averaging in cells.</li>
+    <li><strong>Chapters 12&ndash;16</strong> are practice: sample quality, grid preparation,
+    the microscope session, and running the single-particle and cryo-ET pipelines.
+    The Fourier toolkit primer (Chapter&nbsp;90) collects the Fourier mathematics used throughout.</li>
   </ul>
 
   <div class="callout practice">
     <span class="lbl">In practice</span>
-    <p>Accompanying this site is a set of five Jupyter notebooks that implement the heavy numerics
-    in NumPy &mdash; multislice multiple scattering, CTF simulation and fitting, motion correction,
-    weighted back-projection with a missing wedge, and FSC versus particle number. The widgets here
-    are for intuition and are deliberately small; the notebooks are where you can change the physics
-    and see what happens at realistic array sizes.</p>
+    <p>Many sections end with a &ldquo;See it in code&rdquo; panel: a short JavaScript example,
+    with no libraries, that reproduces a number from the text and shows its expected output.
+    The widgets are for intuition and are deliberately small; the code panels show exactly which
+    arithmetic produces each quoted value, so you can change the inputs and rerun it.</p>
   </div>
 
   <div class="callout note">
@@ -318,8 +329,8 @@ for (const pixelSize of [0.83, 0.60]) {
 
   <h2 id="ch00-s6">Recap and self-test</h2>
   <ul class="chk-list">
-    <li>Cryo-EM is phase contrast: the specimen retards the electron phase, and defocus plus
-    aberrations convert that phase into intensity.</li>
+    <li>Cryo-EM is phase contrast: positive projected specimen potential advances the electron
+    wave's phase, and defocus plus aberrations convert that phase into intensity.</li>
     <li>Radiation damage, not diffraction, sets the resolution limit; the dose budget is the
     master constraint on every experimental decision.</li>
     <li>SPA recovers 3D from many randomly oriented copies; cryo-ET recovers it by tilting one

@@ -31,11 +31,11 @@ const pdf = x => Math.exp(-0.5 * x * x) / SQ2PI;
 CX.widget('w11-tm', {
   title: 'Template-matching scores: where the threshold has to go',
   caption: 'Left: the expected number of peaks per unit score. The broad curve is pure noise - ' +
-           'there is no noise in a single trial, but there are 10^10 trials, so its tail reaches ' +
-           '7 sigma on its own. The narrow curve is the real particles. Right: the precision-' +
-           'recall trade-off as the threshold sweeps. Drag the separation down to 5 sigma and ' +
-           'watch precision collapse however you set the threshold - that is the regime a small ' +
-           'complex in a cell is in.',
+           'a single noise trial rarely scores above 3 sigma, but there are 10^10 trials, so the ' +
+           'noise tail reaches about 7 sigma on its own. The narrow curve is the real particles. ' +
+           'Right: the precision-recall trade-off as the threshold sweeps. Drag the separation ' +
+           'down to 5 sigma and watch high precision become available only at a small recall - ' +
+           'most true particles are lost - which is the regime a small complex in a cell is in.',
   width: 920, height: 386,
   controls: [
     { id: 'logm', label: 'log\u2081\u2080 (number of trials)', min: 6, max: 12, step: 0.2, value: 10.6, unit: '' },
@@ -109,16 +109,16 @@ CX.widget('w11-tm', {
 
     ctx.readout(
       'trials <b>' + CX.fmtSI(M, 3) + '</b> &nbsp;\u00b7&nbsp; expected maximum of pure noise ' +
-      '\u221a(2 ln M) = <b>' + emax.toFixed(2) + '\u03c3</b> &nbsp;\u00b7&nbsp; threshold <b>' +
+      '\u221a(2 ln M) = <b>' + emax.toFixed(2) + '\u03c3</b> (leading order) &nbsp;\u00b7&nbsp; threshold <b>' +
       v.thr.toFixed(1) + '\u03c3</b>' +
       '<br>expected false positives <b>' + CX.fmtSI(fp, 3) + '</b> &nbsp;\u00b7&nbsp; ' +
       'true positives kept <b>' + tp.toFixed(0) + '</b> of ' + v.ntrue +
       ' &nbsp;\u00b7&nbsp; precision <b>' + (100 * prec).toFixed(1) + ' %</b>' +
       ' &nbsp;\u00b7&nbsp; recall <b>' + (100 * rec).toFixed(1) + ' %</b>' +
-      '<br><span class="k">A threshold below E[max] is guaranteed to admit noise peaks. Because ' +
+      '<br><span class="k">A threshold below E[max] will almost certainly admit noise peaks. Because ' +
       'the null tail is so steep, moving the threshold by one \u03c3 changes the false-positive ' +
-      'count by two to three orders of magnitude - which is why "pick the top N peaks" is safer ' +
-      'than "pick everything above a fixed correlation".</span>'
+      'count by two to three orders of magnitude - which is why the threshold must be set from ' +
+      'the null statistics, not by eye.</span>'
     );
   }
 });
@@ -206,13 +206,15 @@ CX.widget('w11-fill', {
   caption: 'Each particle contributes its own wedge, rotated into the reference frame by its own ' +
            'orientation. Left: how many particles have measured each Fourier voxel. Middle: the ' +
            'point spread function of the average, which becomes round as the coverage becomes ' +
-           'uniform. Right: coverage and isotropy against particle number. Now set the ' +
-           'orientation spread to 20 deg - a complex locked into a flat membrane - and watch both ' +
-           'curves flatten out at a value no number of particles can improve. Press play to add ' +
+           'uniform. Right: coverage and isotropy against particle number. This is a 2D teaching ' +
+           'model: particles rotate about the tilt axis only, at evenly spaced (golden-ratio) ' +
+           'angles, so it fills faster than random orientations in 3D would. Press play to add ' +
            'the particles one at a time, each bringing its own wedge in at its own in-plane angle ' +
-           '(dashed lines). The holes close within the first ten or fifteen particles, which is ' +
-           'quick; the coverage becomes even, and the point spread function round, an order of ' +
-           'magnitude later.',
+           '(dashed lines): with the full spread the holes close after two particles; by ten ' +
+           'particles the least-covered direction has 90 % of the mean coverage, and by 13 particles ' +
+           'every direction is within 10 % of the mean. Now set the orientation ' +
+           'spread to 20 deg - a narrow range of orientations, as for a complex locked into a flat ' +
+           'membrane - and watch both curves flatten out at a value no number of particles can improve.',
   width: 920, height: 372,
   controls: [
     { id: 'go', label: 'Average the particles in', type: 'play', value: false },
@@ -318,11 +320,12 @@ CX.widget('w11-fill', {
       ' &nbsp;\u00b7&nbsp; e<sub>xz</sub> = <b>' +
       (Number.isFinite(exz) ? exz.toFixed(2) : '\u221e') + '</b>' +
       '<br><span class="k">A single particle covers \u03b1/90' + DEG + ' = ' +
-      (v.amax / 90).toFixed(3) + ' of Fourier space, so with uniformly distributed orientations ' +
-      'the chance that a voxel is still empty after N particles is (1 \u2212 \u03b1/90)^N = </span><b>' +
+      (v.amax / 90).toFixed(3) + ' of Fourier space, so with independent, uniformly random ' +
+      'orientations the chance that a voxel is still empty after N particles is (1 \u2212 \u03b1/90)^N = </span><b>' +
       CX.fmtSI(Math.pow(1 - v.amax / 90, n), 2) + '</b>' +
-      '<span class="k">. Covering every voxel is easy; covering them <i>evenly</i>, which is what ' +
-      'isotropic resolution requires, takes about ten times more.</span>'
+      '<span class="k"> (this widget\'s evenly spaced angles do better than random ones). Covering ' +
+      'every voxel is easy; for random orientations covering them <i>evenly</i>, which is what ' +
+      'isotropic resolution requires, takes about ten times more (Example 11.5).</span>'
     );
   }
 });
@@ -353,8 +356,9 @@ CX.widget('w11-budget', {
            'against particle number for the current B-factor, with two reference curves. Right: ' +
            'the transmitted fraction through the lamella at each tilt, whose series average scales ' +
            'the effective particle number. Try halving the alignment residual and then try ten ' +
-           'times more particles - the first wins, every time, because d goes as sqrt(B) but only ' +
-           'as 1/sqrt(ln N).',
+           'times more particles - at the default settings the first wins, because d goes as ' +
+           'sqrt(B) but only as 1/sqrt(ln N); once the alignment term is small, more particles ' +
+           'become the better buy.',
   width: 920, height: 394,
   controls: [
     { id: 'logn', label: 'log\u2081\u2080 (particles)', min: 2, max: 6, step: 0.05, value: 4.3, unit: '' },
@@ -432,8 +436,8 @@ CX.widget('w11-budget', {
       '<br><span class="k">Also read the right-hand panel as a thickness budget: the ' +
       '\u00b160' + DEG + ' images of a ' + v.t + ' nm lamella transmit ' +
       (100 * Math.exp(-v.t / (LMFP * 0.5))).toFixed(0) + ' % against ' +
-      (100 * Math.exp(-v.t / LMFP)).toFixed(0) + ' % at zero tilt, so the extreme tilts are both ' +
-      'the noisiest and the most radiation-damaged images in the series.</span>'
+      (100 * Math.exp(-v.t / LMFP)).toFixed(0) + ' % at zero tilt, so in a dose-symmetric series ' +
+      'the extreme tilts are both the noisiest and the most radiation-damaged images.</span>'
     );
   }
 });

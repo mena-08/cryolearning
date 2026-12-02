@@ -57,7 +57,7 @@
     A <strong>nanometre</strong> (nm) is a thousandth of a micrometre: ribosomes and proteins.
     An <strong>&aring;ngstr&ouml;m</strong> (&Aring;) is a tenth of a nanometre: atoms and the bonds between
     them. Structural biologists quote the detail in a map in &aring;ngstr&ouml;ms. &ldquo;A 3&nbsp;&Aring;
-    structure&rdquo; means features 3&nbsp;&Aring; apart can be told from one another, which is enough
+    structure&rdquo; means, roughly, that features 3&nbsp;&Aring; apart can be told from one another, which is enough
     to follow the protein chain and place most of its side chains.</p>
   </div>
 
@@ -134,9 +134,9 @@ Electrons: 0.120 nm</samp></pre>
 
   <div class="callout note">
     <span class="lbl">What about super-resolution?</span>
-    <p>Super-resolution light microscopy gets round the limit by making fluorescent labels light up
+    <p>Single-molecule localisation, one family of super-resolution light microscopy, gets round the limit by making fluorescent labels light up
     a few at a time, so that the centre of each blurred disc can be pinpointed to about 20&nbsp;nm.
-    It tells you <em>where</em> a labelled molecule is, in a living cell, which no other method can
+    It tells you <em>where</em> a labelled molecule is, even in a living cell, which electron microscopy cannot
     do. It does not show the shape of the molecule carrying the label.</p>
   </div>
 
@@ -157,7 +157,7 @@ Electrons: 0.120 nm</samp></pre>
   besides light: <strong>X-rays</strong>, which are light of much shorter wavelength;
   <strong>neutrons</strong>; and <strong>electrons</strong>. Neutrons and electrons are particles,
   but every moving particle also behaves as a wave (section&nbsp;4), and both can be given
-  wavelengths far shorter than an atom.</p>
+  wavelengths comparable to, or shorter than, the spacing between atoms.</p>
 
   <p>A short wavelength is not enough, though. To judge a probe you have to ask four questions.</p>
 
@@ -172,17 +172,17 @@ Electrons: 0.120 nm</samp></pre>
   of two things can happen. It can bounce off without losing energy; this is called
   <strong>elastic scattering</strong>, and it is the useful event, because the directions in which
   particles bounce are what tell you where the atoms are. Or it can hand over energy to the atom,
-  which is called <strong>inelastic scattering</strong> or absorption. That energy breaks chemical
+  which is called <strong>inelastic scattering</strong> or absorption. That energy can break chemical
   bonds. Every probe does some of each, and you cannot have the first without the second.</p>
 
   <div id="wp01-probes"></div>
 
   <table>
-    <tr><th>Probe and example setting</th><th>Wavelength</th><th>Mean distance before an interaction</th><th>Energy accounting per coherent event</th></tr>
-    <tr><td><strong>Visible light</strong>, green example</td><td>500&nbsp;nm</td><td>Depends on tissue and wavelength</td><td>No universal value</td></tr>
+    <tr><th>Probe and example setting</th><th>Wavelength</th><th>Mean distance before an interaction</th><th>Energy accounting per structure-carrying (coherent) event</th></tr>
+    <tr><td><strong>Visible light</strong>, green example</td><td>550&nbsp;nm</td><td>Depends on tissue and wavelength</td><td>No universal value</td></tr>
     <tr><td><strong>X-rays</strong>, 8&nbsp;keV in water</td><td>1.55&nbsp;&Aring;</td><td>0.96&nbsp;mm</td><td>256&nbsp;keV in photoabsorbed photons; not necessarily retained locally</td></tr>
     <tr><td><strong>Neutrons</strong>, 2200&nbsp;m/s, bound-atom water model</td><td>1.80&nbsp;&Aring;</td><td>1.77&nbsp;mm, mostly incoherent scattering</td><td>112&nbsp;eV from hydrogen-capture recoil alone; assumes emitted radiation escapes</td></tr>
-    <tr><td><strong>Electrons</strong>, 300&nbsp;keV in the course ice model</td><td>1.97&nbsp;pm</td><td>218&nbsp;nm</td><td>33&nbsp;eV, using a 20&nbsp;eV loss per inelastic event</td></tr>
+    <tr><td><strong>Electrons</strong>, 300&nbsp;keV in the course ice model</td><td>1.97&nbsp;pm</td><td>218&nbsp;nm</td><td>about 64&nbsp;eV, using the measured mean loss of about 39&nbsp;eV per inelastic event in ice</td></tr>
   </table>
 
   <p><strong>What is being counted?</strong> Coherent elastic scattering carries structural
@@ -195,9 +195,15 @@ Electrons: 0.120 nm</samp></pre>
   <a href="../ch04-phase-object/index.html#ch04-s2">chapter&nbsp;4, section&nbsp;2</a>:
   elastic and inelastic mean free paths of 575 and 350&nbsp;nm at 300&nbsp;kV.
   Thus there are \(575/350=1.64\) inelastic events per total elastic event, and
-  \(1.64\times20=33\)&nbsp;eV of energy loss per elastic event in this approximation.
+  \(1.64\times39\approx64\)&nbsp;eV of energy loss per elastic event, using the mean loss of
+  about 39&nbsp;eV per inelastic event measured in amorphous ice
+  (<a href="https://doi.org/10.1016/j.ultramic.2017.10.003">Du and Jacobsen, 2018</a>).
+  The energy-loss spectrum peaks near 20&nbsp;eV, but its long tail of larger losses raises the
+  average to about twice that.
   The combined mean free path is \(1/(1/575+1/350)=218\)&nbsp;nm.
-  The often quoted three-to-one ratio describes a carbon-based estimate, not these ice inputs.
+  The often quoted three-to-one ratio describes a carbon-based estimate, not these ice inputs;
+  Henderson's resulting 60&nbsp;eV per elastic event (three events of about 20&nbsp;eV) ends up
+  close to the 64&nbsp;eV found here.
   Mixing that ratio with the ice animation would be inconsistent.</p>
 
   <p>For <strong>X-rays</strong>, <a href="https://physics.nist.gov/PhysRefData/Xcom/html/xcom1.html">NIST XCOM</a>
@@ -250,9 +256,12 @@ Electrons: 0.120 nm</samp></pre>
   Electron wavelengths use the relativistic formula in chapter&nbsp;1.
   The visible-light example is a chosen wavelength, not a tissue model.</p>
 
-  <p>Electrons have a second advantage. They carry a charge, so they interact with atoms thousands
-  of times more strongly than X-rays. A layer of protein one molecule thick already scatters a
-  useful fraction of the beam. X-rays pass through such a layer almost without noticing it.</p>
+  <p>Electrons have a second advantage. They carry a charge, so they interact with atoms far more
+  strongly than X-rays. With the numbers above, an electron travels on average 575&nbsp;nm of ice
+  between elastic events, an 8&nbsp;keV X-ray about 3&nbsp;cm of water between coherent events
+  (\(1/0.3102\)&nbsp;cm): tens of thousands of times further. A layer of protein one molecule thick
+  already scatters about one per cent of the electrons elastically. X-rays pass through such a
+  layer almost without noticing it.</p>
 
   <div class="callout insight">
     <span class="lbl">Then how does X-ray crystallography work at all?</span>
@@ -276,7 +285,7 @@ Electrons: 0.120 nm</samp></pre>
   <p>In 1924 Louis de Broglie proposed that every moving particle has a wavelength, and that the
   more momentum the particle has, the shorter the wavelength is. For everyday objects the wavelength
   is absurdly small and never noticed. For an electron it is small but very real: a beam of
-  electrons sent through a crystal spreads into a pattern of spots exactly as a beam of X-rays
+  electrons sent through a crystal spreads into a pattern of spots, just as a beam of X-rays
   does.</p>
 
   <p>In a microscope the electrons get their momentum by falling through a voltage. A higher
@@ -289,7 +298,7 @@ Electrons: 0.120 nm</samp></pre>
 
   <div class="bigidea">
     <span class="lbl">The one idea to keep</span>
-    <p>In an electron microscope the wavelength is never the limit. An electron wave is about fifty
+    <p>In an electron microscope the wavelength is not what limits the picture. An electron wave is about fifty
     times finer than an atom. What limits a cryo-EM picture is everything else: imperfect lenses,
     a sample that is destroyed by the beam, and the noise that comes from using very few
     electrons.</p>
@@ -298,7 +307,7 @@ Electrons: 0.120 nm</samp></pre>
   <p>The first of those limits follows directly from section&nbsp;2. Magnetic lenses are far worse
   than glass ones, and they give a sharp image only if they accept a very narrow cone of rays, with
   a numerical aperture of about 0.01. Put that into the formula: 0.61 &times; 1.97&nbsp;pm &divide; 0.01
-  is 1.2&nbsp;&Aring;. The poor lens throws away a factor of a hundred, and the electron's wavelength
+  is 1.2&nbsp;&Aring;. The narrow lens costs a factor of 140 (1.4 &divide; 0.01), and the electron's wavelength
   is so short that the result is still fine enough to separate atoms.
   <a href="../p02-inside-the-microscope/index.html">Chapter&nbsp;P2</a> shows how such a lens works.</p>
 
@@ -311,13 +320,13 @@ Electrons: 0.120 nm</samp></pre>
     <tr><th>The problem</th><th>Why</th><th>What has to be done about it</th></tr>
     <tr><td><strong>The microscope is a vacuum</strong></td>
         <td>Electrons are scattered by air within a fraction of a millimetre, so the whole path from source to detector is pumped out.</td>
-        <td>A wet sample would boil away at once. It is frozen first, so fast that the water turns into a glass instead of ice crystals, and kept at about &minus;180&nbsp;&deg;C.</td></tr>
+        <td>A wet sample would boil away at once. It is frozen first, so fast that the water turns into a glass instead of ice crystals, and kept at about &minus;180&nbsp;&deg;C. That is well below the glass transition near &minus;137&nbsp;&deg;C (136&nbsp;K), and below the roughly 130&ndash;150&nbsp;K (about &minus;143 to &minus;123&nbsp;&deg;C, depending on heating rate) at which the glass can start to crystallise.</td></tr>
     <tr><td><strong>Samples must be thin</strong></td>
         <td>An electron crosses about 350&nbsp;nm of ice, on average, before it loses energy. In a thicker sample almost every electron is scattered several times and the picture is scrambled.</td>
         <td>Molecules are spread in a film of ice a few tens of nanometres thick. Cells, which are far thicker, are thinned to slices of 100&ndash;300&nbsp;nm.</td></tr>
     <tr><td><strong>The beam destroys the sample</strong></td>
-        <td>Each damaging event leaves about 20&nbsp;eV in a molecule whose bonds hold with a few eV each. Bonds break, fragments drift apart, and the fine detail is lost first.</td>
-        <td>Each picture is taken with very few electrons, typically 20 to 60 for every square &aring;ngstr&ouml;m of sample, and then the exposure stops.</td></tr>
+        <td>Each inelastic event leaves on average a few tens of eV (about 40&nbsp;eV in ice) in a molecule whose bonds hold with a few eV each. Bonds break, fragments drift apart, and the fine detail is lost first.</td>
+        <td>A single-particle picture receives very few electrons in total, typically 20 to 60 for every square &aring;ngstr&ouml;m of sample, and then the exposure stops.</td></tr>
   </table>
 
   <p>The third price is the one you will meet every day. Electrons arrive one at a time and at
@@ -332,6 +341,9 @@ Electrons: 0.120 nm</samp></pre>
   <p>The model shows a molecule as a microscope records it at 1.5&nbsp;&micro;m underfocus
   (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a> explains image formation).
   Its outline may be recognisable at modest dose; a recognisable outline is not atomic detail.
+  Here <strong>dose</strong> means the number of electrons that have passed through each square
+  &aring;ngstr&ouml;m, in e&#8315;/&Aring;&sup2; (physicists call this a fluence; it is not the
+  energy absorbed).
   More counts reduce noise, but the high-resolution signal fades during the exposure.
   There is no universal dose at which a molecule becomes recognisable or is destroyed.</p>
   <p>The damage model uses Grant and Grigorieff's measured critical exposure
@@ -418,7 +430,7 @@ Electrons: 0.120 nm</samp></pre>
 
   <h2 id="p01-s8">8. A short history</h2>
 
-  <p>Everything in this chapter was understood in outline by the 1930s: electrons are waves, coils
+  <p>The basic physics in this chapter was understood in outline by the 1930s: electrons are waves, coils
   focus them, and biological samples burn in the beam. Turning that into a method that shows atoms
   in a protein took most of a century, and it took progress on three fronts at once: how to prepare
   the sample, how to compute a structure from noisy pictures, and how to record the electrons.</p>
@@ -428,10 +440,10 @@ Electrons: 0.120 nm</samp></pre>
   <h2 id="p01-s9">Recap</h2>
 
   <ul class="chk-list">
-    <li>From a cell to an atom is a factor of a hundred thousand. Proteins are 5&ndash;10&nbsp;nm across, and seeing how they are built needs detail of a few &aring;ngstr&ouml;ms.</li>
+    <li>From a cell to an atom is a factor of a hundred thousand. Typical proteins are 5&ndash;10&nbsp;nm across, and seeing how they are built needs detail of a few &aring;ngstr&ouml;ms.</li>
     <li>A lens blurs every point into a disc of radius 0.61&nbsp;&lambda;/NA. For visible light that is about 200&nbsp;nm, and magnifying more does not help.</li>
-    <li>X-rays, neutrons and electrons all have short enough wavelengths. Electrons alone can be focused well, interact strongly enough to see a single layer of molecules, and do the least damage for each useful scattering event.</li>
-    <li>A 300&nbsp;kV electron has a wavelength of 1.97&nbsp;pm. The wavelength never limits a cryo-EM picture; the lenses, the damage and the noise do.</li>
+    <li>X-rays, neutrons and electrons all have short enough wavelengths. Of the three, electrons alone are easily focused, interact strongly enough to see a single layer of molecules, and do the least damage for each useful scattering event.</li>
+    <li>A 300&nbsp;kV electron has a wavelength of 1.97&nbsp;pm. The wavelength does not limit a cryo-EM picture; the lenses, the damage and the noise do.</li>
     <li>Electrons demand a vacuum (so samples are frozen), thin samples (a few hundred nanometres at most) and a tiny dose (a few tens of electrons per square &aring;ngstr&ouml;m), which makes every picture noisy.</li>
     <li>A micrograph is a projection. Three dimensions come from many views: by tilting one object (tomography) or by averaging many copies in random orientations (single-particle analysis).</li>
   </ul>
@@ -482,6 +494,10 @@ Electrons: 0.120 nm</samp></pre>
     Table&nbsp;1 and its footnotes give the probe ratios and distinguish recoil deposition
     from escaping reaction products; Figure&nbsp;2 defines the carbon/protein scaling.
     <a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S003358350000305X">Publisher full text</a>.</li>
+    <li>M. Du and C. Jacobsen, &ldquo;Relative merits and limiting factors for x-ray and electron
+    microscopy of thick, hydrated organic materials&rdquo;, <em>Ultramicroscopy</em> 184 (2018),
+    293&ndash;309. <a href="https://doi.org/10.1016/j.ultramic.2017.10.003">DOI</a>.
+    Section&nbsp;6.2: mean energy loss per inelastic event in amorphous ice.</li>
     <li>D. Shi, B. L. Nannenga, M. G. Iadanza and T. Gonen, &ldquo;Three-dimensional electron
     crystallography of protein microcrystals&rdquo;, <em>eLife</em> 2 (2013), e01345.
     <a href="https://doi.org/10.7554/eLife.01345">DOI</a>.

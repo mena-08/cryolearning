@@ -59,11 +59,11 @@
       <tr><td>Micrograph curation</td><td>Subset selection</td><td>Curate Exposures</td></tr>
       <tr><td>Blob / reference-free picking</td><td>Auto-picking, Laplacian-of-Gaussian</td><td>Blob Picker</td></tr>
       <tr><td>Template picking</td><td>Auto-picking with 2D references</td><td>Template Picker</td></tr>
-      <tr><td>Neural picking</td><td><a class="cite" href="../../resources/references.html#ref-bepler-2019-positive">Topaz</a> (external job)</td><td>Topaz Train / Topaz Extract, Deep Picker</td></tr>
+      <tr><td>Neural picking</td><td><a class="cite" href="../../resources/references.html#ref-bepler-2019-positive">Topaz</a> (wrapped in the Auto-picking job from RELION 4)</td><td>Topaz Train / Topaz Extract, Deep Picker</td></tr>
       <tr><td>Extraction</td><td>Particle extraction</td><td>Extract From Micrographs</td></tr>
       <tr><td>2D classification</td><td>2D classification</td><td>2D Classification</td></tr>
       <tr><td>Keeping good classes</td><td>Subset selection</td><td>Select 2D Classes</td></tr>
-      <tr><td>Initial model</td><td>3D initial reference (SGD)</td><td>Ab-Initio Reconstruction</td></tr>
+      <tr><td>Initial model</td><td>3D initial model (SGD in RELION 3; gradient-driven VDAM from RELION 4)</td><td>Ab-Initio Reconstruction</td></tr>
       <tr><td>Consensus refinement</td><td>3D auto-refine</td><td>Homogeneous Refinement; Non-uniform Refinement</td></tr>
       <tr><td>Mask</td><td>Mask creation</td><td>built inside the refinement job; Volume Tools</td></tr>
       <tr><td>Discrete heterogeneity</td><td>3D classification (with or without alignment)</td>
@@ -82,7 +82,7 @@
     <span class="lbl">Note</span>
     <p>Throughout this chapter defocus is <em>underfocus-positive</em>, the convention both
     packages use in their star/cs files: a reported defocus of 1.2&nbsp;&#181;m means the objective
-    lens is weakened so the specimen sits 1.2&nbsp;&#181;m below focus. Pixel size is in
+    lens is weakened so that the plane imaged in focus is 1.2&nbsp;&#181;m from the specimen. Pixel size is in
     &#8491;/px on the <em>detector</em> after any super-resolution binning. Dose is the fluence at
     the specimen in e&#8315;/&#8491;&#178;, not the counts per detector pixel.</p>
   </div>
@@ -116,12 +116,13 @@
 
   <p>The pixel size error is subtler and much more expensive. A 1% error in pixel size propagates
   directly into a 1% error in every distance in your final model; it also degrades the resolution,
-  because the CTF model is fitted in units that are wrong, and the mismatch accumulates with
+  because the CTF model is computed on a frequency scale that is wrong, and the mismatch grows with
   spatial frequency. The standard fix is to refine the pixel size against a known structure or, in
   practice, to rigid-body fit a high-resolution crystal structure into the map and scale until the
-  cross-correlation peaks. RELION exposes this through the <code>--angpix</code> and the
-  per-optics-group pixel size in the star file; cryoSPARC through the Symmetry Expansion/Volume
-  Tools rescale.</p>
+  cross-correlation peaks. In RELION the pixel size lives in the optics table of the star file
+  (per optics group), and magnification can be refined in CTF refinement; in cryoSPARC, Volume
+  Tools can resample a map to a corrected pixel size, and the CTF refinement jobs can refine
+  anisotropic magnification.</p>
 
   <div class="box example">
     <div class="hd">Example 15.1 &mdash; the three numbers to check before you run anything else</div>
@@ -130,12 +131,16 @@
       times the dose per frame equals the total dose the operator recorded in the session log;
       (b) the pixel size in the header matches the magnification the session was set to, using the
       facility's calibration table rather than the microscope's nominal value; (c) a single
-      gain-corrected frame has a mean count per pixel consistent with the dose rate. For
+      gain-corrected frame has a mean count per pixel consistent with the dose per frame. For
       40&nbsp;frames, 1.0&nbsp;e&#8315;/&#8491;&#178; per frame and 1.08&nbsp;&#8491;/px, each
-      frame should average \(1.0 \times 1.08^2 = 1.17\) counts per pixel, which on a counting
-      detector is comfortably in the linear regime. If the mean is 11.7, someone has set the dose
-      rate ten times too high and coincidence loss is eating your high-resolution signal
-      (<a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>).</p>
+      frame should average \(1.0 \times 1.08^2 = 1.17\) counts per pixel. If the mean is 11.7,
+      the dose per frame in the metadata is wrong by a factor of ten (or the frames are not what
+      you think they are), and every dose-weighting calculation downstream will be wrong.
+      Coincidence loss depends on the counts per pixel per <em>internal</em> detector frame, so
+      compare dose rates using the camera's internal frame rate
+      (<a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>), not the mean of a
+      saved fraction. Take the actual loss from the camera's measured response curve: a
+      single-pixel Poisson estimate is only a lower bound.</p>
     </div>
   </div>
 
@@ -147,7 +152,7 @@
   before summing. <em>Global</em> (whole-frame) correction fits one translation per frame.
   <em>Patch</em> (local) correction divides the micrograph into a grid &mdash; 5&times;5 is a good
   default, 7&times;7 for large fields &mdash; fits a trajectory per patch, and regularises them
-  into a smooth polynomial deformation field in \(x\), \(y\) and time. Dose weighting then applies
+  into a smooth deformation field in \(x\), \(y\) and time (a polynomial in MotionCor2). Dose weighting then applies
   a frequency-dependent, dose-dependent filter so that late frames contribute only low
   frequencies, the exposure-dependent amplitude attenuation of <a class="cite" href="../../resources/references.html#ref-grant-2015-measuring">Grant &amp; Grigorieff (2015)</a>.</p>
 
@@ -184,24 +189,25 @@
     <p>Motion correction is the one step where it is worth processing <em>on the fly</em> during
     collection. If the first hundred micrographs show 80&nbsp;&#8491; of motion you want to know
     at 11&nbsp;p.m., not the next morning. Both packages have live-processing modes (RELION's
-    Schedules and cryoSPARC Live) that exist for exactly this.</p>
+    Schemes, called Schedules in version 3.1, and cryoSPARC Live) that exist for exactly this.</p>
   </div>
 
   <h2 id="ch15-s4">4. CTF estimation, and what a bad fit looks like</h2>
 
   <p><strong>What it does.</strong> Fits the defocus \(\Delta f_1, \Delta f_2\), the astigmatism
   angle, and optionally a phase shift (for a Volta phase plate) to the Thon rings in the power
-  spectrum of each micrograph, by maximising the cross-correlation between the computed
-  \(\mathrm{CTF}^2\) and the background-subtracted, rotationally structured spectrum. CTFFIND-4.1
+  spectrum of each micrograph, by maximising the cross-correlation between a model
+  \(\mathrm{CTF}^2\) and the background-subtracted spectrum. CTFFIND-4.1
   is the standard; both packages also offer patch-based estimation that fits a defocus
   <em>gradient</em> across the field, which matters for tilted data and for thick ice.</p>
 
   <p><strong>Parameters that matter.</strong> The defocus search range (set it a little wider than
   the range you asked the microscope for &mdash; a nominal 0.8&ndash;2.0&nbsp;&#181;m series is
   often really 0.6&ndash;2.6&nbsp;&#181;m), the resolution range over which the fit is scored
-  (typically 30&nbsp;&#8491; to 4&nbsp;&#8491;; the low-resolution limit excludes the ice ring and
-  the background hump, the high-resolution limit stops the fit chasing noise), and the spectrum
-  box size (512 is standard; 1024 resolves closely spaced rings at high defocus).</p>
+  (typically 30&nbsp;&#8491; to 4&nbsp;&#8491;; the low-resolution limit excludes the strong
+  low-frequency background, where the background model is poorest; the high-resolution limit
+  stops the fit chasing noise and keeps the water ring near 3.7&nbsp;&#8491; out), and the
+  spectrum box size (512 is standard; 1024 resolves closely spaced rings at high defocus).</p>
 
   <p><strong>The diagnostic.</strong> Two things, always together. First, the overlay image: the
   measured power spectrum with the fitted Thon rings drawn on it, conventionally one half
@@ -225,7 +231,7 @@
     <li>No rings visible beyond 10&nbsp;&#8491; at all: either the ice is thick, the micrograph
     is badly drifted, or you are at very low defocus with nothing to fit. Low defocus is a real
     and common cause and does <em>not</em> mean the micrograph is bad.</li>
-    <li>A strong ring at 3.7&nbsp;&#8491; that the fit keeps trying to explain: that is
+    <li>A sharp ring near 3.7&nbsp;&#8491; that the fit keeps trying to explain: that is
     crystalline ice, not a Thon ring. Exclude it with the high-resolution limit, and treat the
     micrograph with suspicion.</li>
   </ul>
@@ -271,16 +277,20 @@
     <li><strong>CTF fit resolution.</strong> Cut at the knee of the histogram, not at a fixed
     number. Typically this lands at 5&ndash;6&nbsp;&#8491; for a good session.</li>
     <li><strong>Total motion.</strong> Cut the long tail; typically above 30&ndash;50&nbsp;&#8491;.</li>
-    <li><strong>Ice thickness</strong>, estimated from the ratio of the total intensity to the
-    intensity of an empty hole, or from the relative strength of the inelastic background. Both
-    packages report a proxy. Thick ice costs you contrast as \(e^{-t/\Lambda}\) with an inelastic
-    mean free path \(\Lambda \approx 300\)&nbsp;nm at 300&nbsp;kV
+    <li><strong>Ice thickness</strong>, measured at acquisition from energy-filtered or
+    vacuum-referenced intensities (<a href="../ch14-microscope-session/index.html">Chapter&nbsp;14</a>),
+    or estimated afterwards from a power-spectrum proxy such as cryoSPARC's relative ice
+    thickness, which uses the strength of the water ring near 3.7&nbsp;&#8491;. Thick ice costs
+    you zero-loss signal as \(e^{-t/\Lambda_{\mathrm{tot}}}\), with
+    \(\Lambda_{\mathrm{tot}} = 218\ \mathrm{nm}\) (\(\Lambda_{\mathrm{in}} = 350\ \mathrm{nm}\)) at
+    300&nbsp;kV in this course's teaching model
     (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>).</li>
     <li><strong>Astigmatism</strong> above a few hundred &#229;ngstr&#246;ms.</li>
     <li><strong>Defocus outside the intended range</strong> &mdash; usually a sign of a focusing
     failure, and such micrographs often have other problems too.</li>
-    <li><strong>Crystalline ice</strong>, which shows up as sharp Bragg spots in the power
-    spectrum and as a 3.7&nbsp;&#8491; ring. Devitrified squares should go.</li>
+    <li><strong>Crystalline ice</strong>, which shows up as sharp Bragg spots or sharp rings in
+    the power spectrum (near 3.9, 3.7 and 3.4&nbsp;&#8491; for hexagonal ice). Devitrified squares
+    should go.</li>
   </ol>
 
   <p><strong>Failure mode.</strong> Over-curating. If you cut to the best 10% of micrographs you
@@ -305,9 +315,9 @@
   cross-correlation threshold and the minimum inter-particle distance.</p>
 
   <p><strong>Neural picking</strong> (Topaz, <a class="cite" href="../../resources/references.html#ref-wagner-2019-sphire">crYOLO</a>, cryoSPARC's Deep Picker) trains a small
-  convolutional network on a few hundred to a few thousand manually or template-picked particles,
-  usually with positive-unlabelled learning so that unlabelled regions are not treated as hard
-  negatives. It is now the standard for anything small, low-contrast, or in crowded ice, and it
+  convolutional network on a few hundred to a few thousand manually or template-picked particles.
+  Topaz uses positive-unlabelled learning, so that unlabelled regions are not treated as hard
+  negatives. Neural picking is now the standard for anything small, low-contrast, or in crowded ice, and it
   recovers views that template picking misses because no template exists for them yet.</p>
 
   <div class="callout warn">
@@ -339,13 +349,13 @@
   <h2 id="ch15-s7">7. Extraction and the box size</h2>
 
   <p><strong>What it does.</strong> Cuts a square box around each coordinate, optionally
-  normalises it (subtract the mean and divide by the standard deviation of a background annulus,
-  which is what RELION's white/black dust and normalisation options control), optionally inverts
-  the contrast so protein is white, and optionally Fourier-crops ("bins") to a larger pixel
-  size for speed.</p>
+  normalises it (subtract the mean and divide by the standard deviation of the background outside
+  a circle, which RELION's normalisation and background-radius options control; its white/black
+  dust options separately clip outlier pixels), optionally inverts the contrast so protein is
+  white, and optionally Fourier-crops ("bins") to a larger pixel size for speed.</p>
 
-  <p><strong>The parameter that matters is the box size</strong>, and it is set by the CTF
-  delocalisation argument of <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>, not by the particle diameter.</p>
+  <p><strong>The parameter that matters is the box size</strong>, and it is set by the particle
+  diameter <em>plus</em> the CTF delocalisation argument of <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>.</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; the box size from CTF delocalisation</div>
@@ -359,24 +369,29 @@
       result for a group delay:</p>
       \[ \mathbf r_{\mathrm{deloc}}(\mathbf k) = \frac{1}{2\pi}\nabla_{\mathbf k}\chi
          = \lambda k\left(C_s\lambda^2 k^2 - \Delta f\right)\hat{\mathbf k}. \]
-      <p>At the resolutions that matter in cryo-EM the \(C_s\) term is negligible compared with the
+      <p>In underfocus (\(\Delta f > C_s\lambda^2k^2\)) the two terms have opposite signs, so the
+      \(C_s\) term slightly <em>reduces</em> the displacement. It is small compared with the
       defocus term: at \(k = 1/3\ \mathrm{\mathring{A}^{-1}}\), \(C_s\lambda^2k^2 = 2.7\times10^7
       \times 0.0197^2/9 = 1165\ \mathrm{\mathring{A}}\), against a defocus of
-      \(10^4\)&ndash;\(3\times10^4\ \mathrm{\mathring{A}}\). Dropping it,</p>
+      \(10^4\)&ndash;\(3\times10^4\ \mathrm{\mathring{A}}\). Adding the magnitudes of the two
+      terms instead gives a bound that is safe for either sign of defocus, and that is the form
+      used for box sizes:</p>
       <div class="keyeq">
-        <span class="tag">CTF delocalisation</span>
-        \[ r_{\mathrm{deloc}} \;=\; \lambda\,\Delta f\,k_{\mathrm{max}} \;=\;
-           \frac{\lambda\,\Delta f}{d_{\mathrm{min}}} \]
+        <span class="tag">CTF delocalisation (safe bound)</span>
+        \[ r_{\mathrm{deloc}} \;\le\; \lambda\,\Delta f\,k_{\mathrm{max}} + C_s\lambda^{3}k_{\mathrm{max}}^{3}
+           \;=\; \frac{\lambda\,\Delta f}{d_{\mathrm{min}}} + \frac{C_s\lambda^{3}}{d_{\mathrm{min}}^{3}} \]
       </div>
-      <p>with \(\lambda\) and \(\Delta f\) in &#229;ngstr&#246;ms and \(d_{\mathrm{min}}\) the target
-      resolution. Information from the edge of the particle at resolution \(d_{\mathrm{min}}\) is recorded
-      a distance \(r_{\mathrm{deloc}}\) <em>outside</em> the particle's geometrical outline. If the
-      box does not contain it, that information is not merely unused &mdash; it is wrapped around
-      by the periodic Fourier transform and lands on the opposite side of the box as a spurious
-      correlated artefact. The box must therefore satisfy</p>
-      \[ B \;\ge\; D + 2\,r_{\mathrm{deloc}} \;=\; D + \frac{2\lambda \Delta f}{d_{\mathrm{min}}}, \]
+      <p>with \(\lambda\), \(\Delta f\) and \(C_s\) in &#229;ngstr&#246;ms and \(d_{\mathrm{min}}\)
+      the target resolution. Information from the edge of the particle at resolution
+      \(d_{\mathrm{min}}\) is recorded up to a distance \(r_{\mathrm{deloc}}\) <em>outside</em> the
+      particle's geometrical outline. If the box does not contain it, that information is lost,
+      and CTF correction applied to the periodic box spreads signal across the box edge, where it
+      wraps round to the opposite side as an artefact. The box must therefore satisfy</p>
+      \[ B \;\ge\; D + 2\,r_{\mathrm{deloc}}, \]
       <p>with \(D\) the particle diameter, and the result converted to pixels and rounded up to a
-      size with small prime factors.</p>
+      size with small prime factors. The common rule of thumb, a box of at least 1.5&ndash;2
+      particle diameters, is a starting point; this bound tells you when it is not enough (high
+      defocus, high target resolution, small particle).</p>
     </div>
   </div>
 
@@ -387,17 +402,18 @@
       defocus range 0.8&ndash;2.0&nbsp;&#181;m, target 3.0&nbsp;&#8491;. What box?</p>
       <p><b>Solution.</b> Use the worst case in the range, \(\Delta f = 2.0\ \mathrm{\mu m} =
       2\times10^4\ \mathrm{\mathring{A}}\). Then
-      \(r_{\mathrm{deloc}} = \lambda \Delta f / d_{\mathrm{min}} = 0.0197 \times 2\times10^{4} / 3.0
-      \simeq 131.33\ \mathrm{\mathring{A}}\). The required box is about
-      \(200 + 2\times131.33 \simeq 462.67\ \mathrm{\mathring{A}}\), i.e.
-      \(462.67/1.08 \simeq 428.40\) pixels, so at least 429 whole pixels. Round up to a Fourier-friendly size: 432
-      (\(= 2^4\cdot 27\)) or 450 (\(=2\cdot 3^2\cdot 5^2\)). Take <b>448 px</b>
-      (\(=2^6\cdot 7\)), which both packages handle efficiently.</p>
+      \(r_{\mathrm{deloc}} \le 0.0197 \times 2\times10^{4} / 3.0 + 2.7\times10^{7}\times0.0197^{3}/3.0^{3}
+      = 131.33 + 7.65 = 138.98\ \mathrm{\mathring{A}}\). The required box is about
+      \(200 + 2\times138.98 = 477.96\ \mathrm{\mathring{A}}\), i.e.
+      \(477.96/1.08 = 442.55\) pixels, so at least 443 whole pixels. Round up to a Fourier-friendly
+      size: 448 (\(=2^6\cdot 7\)) or 450 (\(=2\cdot 3^2\cdot 5^2\)). Take <b>448 px</b>, which both
+      packages handle efficiently.</p>
       <p><b>Answer.</b> 448&nbsp;px, i.e. 484&nbsp;&#8491;, which is 2.4 particle diameters.
       <b>Sanity check.</b> That is a big box, and it is why extraction and refinement are
       expensive. If you cap the defocus at 1.2&nbsp;&#181;m instead, \(r_{\mathrm{deloc}}\) falls
-      to 79&nbsp;&#8491; and a 336&nbsp;px box suffices &mdash; a factor
-      \((448/336)^2 = 1.8\) less memory and roughly \(1.8\times\log\) less time per FFT. This is
+      to \(78.8 + 7.65 = 86.4\ \mathrm{\mathring{A}}\), the minimum is 346&nbsp;px, and a
+      360&nbsp;px box (\(=2^3\cdot3^2\cdot5\)) suffices &mdash; a factor
+      \((448/360)^2 = 1.5\) less memory and about 1.6 times less time per 2D FFT. This is
       the quantitative argument for collecting at low defocus when the particle is big enough to
       align without the extra contrast.</p>
     </div>
@@ -413,22 +429,25 @@
   <details class="code-example" id="ch15-code-box">
     <summary>See it in code: leave room for the fringes</summary>
     <div class="code-body">
-      <p>Compare two defocus settings in the <a href="#w15-box">extraction-box explorer</a>. Use a 200&nbsp;&#8491; particle, 3&nbsp;&#8491; target resolution, 1.08&nbsp;&#8491;/pixel and the 300&nbsp;kV wavelength of 0.0197&nbsp;&#8491;. One micrometre is 10,000&nbsp;&#8491;.</p>
+      <p>Compare two defocus settings in the <a href="#w15-box">extraction-box explorer</a>. Use a 200&nbsp;&#8491; particle, 3&nbsp;&#8491; target resolution, 1.08&nbsp;&#8491;/pixel, the 300&nbsp;kV wavelength of 0.0197&nbsp;&#8491; and \(C_s = 2.7\ \mathrm{mm} = 2.7\times10^{7}\ \mathrm{\mathring A}\). One micrometre is 10,000&nbsp;&#8491;.</p>
       <p class="code-language">JavaScript · paste into a browser console, or run with Node.js. No libraries needed.</p>
       <pre tabindex="0" aria-label="JavaScript example"><code class="language-javascript">const wavelengthA = 0.0197;
+const csA = 2.7e7;
 const particleDiameterA = 200;
 const targetResolutionA = 3;
 const pixelSizeA = 1.08;
 for (const defocusUm of [1.2, 2.0]) {
-  const fringeRadiusA = wavelengthA * defocusUm * 10000 / targetResolutionA;
+  const defocusTermA = wavelengthA * defocusUm * 10000 / targetResolutionA;
+  const csTermA = csA * wavelengthA ** 3 / targetResolutionA ** 3;
+  const fringeRadiusA = defocusTermA + csTermA;
   const boxWidthA = particleDiameterA + 2 * fringeRadiusA;
   const minimumPixels = Math.ceil(boxWidthA / pixelSizeA);
   console.log(`${defocusUm.toFixed(1)} um: ${fringeRadiusA.toFixed(1)} A fringes, at least ${minimumPixels} px`);
 }</code></pre>
       <p class="code-result-label">Expected output</p>
-      <pre class="code-output"><samp>1.2 um: 78.8 A fringes, at least 332 px
-2.0 um: 131.3 A fringes, at least 429 px</samp></pre>
-      <p>Higher defocus pushes information farther beyond the visible particle, so the box outline must expand to contain the fringes. These are minimum integer widths before rounding up to a software-friendly size such as 336 or 448 pixels. Keep full precision until the final ceiling so rounding does not crop the fringes. The estimate neglects spherical aberration and is not an extraction routine.</p>
+      <pre class="code-output"><samp>1.2 um: 86.4 A fringes, at least 346 px
+2.0 um: 139.0 A fringes, at least 443 px</samp></pre>
+      <p>Higher defocus pushes information farther beyond the visible particle, so the box outline must expand to contain the fringes. These are minimum integer widths before rounding up to a software-friendly size such as 360 or 448 pixels. Keep full precision until the final ceiling so rounding does not crop the fringes. The spherical-aberration term is added as a safe upper bound (in underfocus it actually reduces the displacement slightly); this is an estimate, not an extraction routine.</p>
     </div>
   </details>
 
@@ -461,20 +480,23 @@ for (const defocusUm of [1.2, 2.0]) {
   rotation and translation, assigned a posterior probability over (class, rotation, shift), and
   the references are re-estimated as the probability-weighted average of the aligned particles.
   RELION's implementation is a regularised maximum-likelihood estimate with a learned noise
-  spectrum (<a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">Scheres, 2012</a>); cryoSPARC uses a branch-and-bound accelerated version of the same
-  problem. The result is a set of high-SNR 2D averages and, with them, a verdict on your
-  data.</p>
+  spectrum (<a class="cite" href="../../resources/references.html#ref-scheres-2012-relion">Scheres, 2012</a>); cryoSPARC solves the same
+  kind of problem with an accelerated (branch-and-bound) pose search. The result is a set of
+  high-SNR 2D averages and, with them, a verdict on your data.</p>
 
   <p><strong>Parameters that matter.</strong> The number of classes (one class per
   100&ndash;200 particles, capped at 50&ndash;200 for big sets); the mask diameter (slightly
   larger than the particle &mdash; too small clips density, too large lets neighbours in); the
   number of iterations (25 is a sensible default); and, in RELION, the regularisation parameter
   \(T\) (2 for 2D is standard &mdash; raising it sharpens the classes and increases the risk of
-  classifying noise). cryoSPARC's "force max over poses/shifts" switch does the analogous job.</p>
+  classifying noise). cryoSPARC has no direct \(T\); its "Force max over poses/shifts" (hard
+  rather than probability-weighted pose assignment) and "Initial classification uncertainty
+  factor" settings are the controls with related effects on how sharply particles are assigned.</p>
 
-  <p>The widget below runs a genuine small expectation-maximisation 2D classification in the
-  browser, on particles synthesised by projecting the real apoferritin density
-  (<strong><a class="cite" href="../../resources/references.html#ref-yang-2026-ultra">EMD-68809</a></strong>) in four directions, rotating each by a random in-plane angle and
+  <p>The widget below runs a small 2D classification in the browser, using the hard-assignment
+  form of expectation-maximisation (each particle goes to its single best class and rotation), on
+  particles synthesised by projecting the real TRPV1 density
+  (<strong><a class="cite" href="../../resources/references.html#ref-gao-2026-structures">EMD-65644</a></strong>) in four directions, rotating each by a random in-plane angle and
   adding white noise. Press play and watch the averages emerge from the noise while the class
   occupancies settle.</p>
 
@@ -482,7 +504,7 @@ for (const defocusUm of [1.2, 2.0]) {
 
   <p><strong>The diagnostic.</strong> The gallery of class averages, sorted by occupancy, together
   with the per-class estimated resolution. What you are looking for: secondary-structure-level
-  detail in the best classes (clear &#945;-helices seen end-on as dots), a <em>range</em> of
+  detail in the best classes (&#945;-helices visible as rods side-on or as dots end-on), a <em>range</em> of
   views rather than one, and a sensible distribution of occupancies.</p>
 
   <p><strong>What each kind of bad class means.</strong> This is the part worth memorising.</p>
@@ -532,20 +554,21 @@ for (const defocusUm of [1.2, 2.0]) {
   <h2 id="ch15-s9">9. The initial model</h2>
 
   <p><strong>What it does.</strong> Produces a first 3D volume with no prior structural
-  information, by stochastic gradient descent on the same likelihood target used in refinement
-  (<a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">Punjani et al., 2017</a>; <a class="cite" href="../../resources/references.html#ref-zivanov-2018-tools">Zivanov et al., 2018, for RELION's SGD implementation</a>). Starting from a random blob, the
+  information by gradient-driven optimisation: stochastic gradient descent in cryoSPARC
+  (<a class="cite" href="../../resources/references.html#ref-punjani-2017-cryosparc">Punjani et al., 2017</a>) and RELION 3 (<a class="cite" href="../../resources/references.html#ref-zivanov-2018-tools">Zivanov et al., 2018</a>), or VDAM in RELION 4 and 5. Starting from a random blob, the
   algorithm takes small gradient steps on mini-batches of particles, with a high initial noise
   level and a resolution limit that is raised on a schedule. The output is a 10&ndash;20&nbsp;&#8491;
   volume &mdash; that is all it needs to be.</p>
 
   <p><strong>Parameters that matter.</strong> The number of classes (run 3&ndash;4 even if you
-  believe the sample is homogeneous; the extra classes absorb junk), the symmetry (always run
+  believe the sample is homogeneous; the extra classes absorb junk), the symmetry (usually run
   ab-initio in C1, impose symmetry later), the number of particles (20&ndash;100&nbsp;thousand is
-  plenty; more is slower and no better), and the maximum resolution of the SGD schedule
+  plenty; more is slower and no better), and the maximum resolution of the initial-model schedule
   (9&ndash;12&nbsp;&#8491;).</p>
 
   <p><strong>The diagnostic.</strong> Run it two or three times with different random seeds. If
-  the resulting volumes agree, in shape and in handedness, you have a usable starting model. If
+  the resulting volumes agree in shape (allowing for a mirror image, because the hand is not
+  determined at this stage), you have a usable starting model. If
   they do not, you do not &mdash; and no amount of refinement will fix it. Also check the volume
   against the 2D class averages: project the ab-initio model in the directions the class averages
   suggest and confirm the outlines match.</p>
@@ -560,7 +583,7 @@ for (const defocusUm of [1.2, 2.0]) {
     structured. The protection is to low-pass the starting reference to 40&ndash;60&nbsp;&#8491;,
     hard, so that only the overall envelope survives; and to confirm with an independent ab-initio
     run.</li>
-    <li><strong>Wrong handedness.</strong> SGD cannot determine the hand from projections alone
+    <li><strong>Wrong handedness.</strong> No reconstruction method can determine the hand from projections alone
     &mdash; the data are consistent with both. The signature is &#945;-helices that spiral the
     wrong way in the final map. Flip the volume in \(z\) and re-refine; the FSC will not tell you
     which is right, your model-building will.</li>
@@ -585,13 +608,13 @@ for (const defocusUm of [1.2, 2.0]) {
   the mask, and the angular/translational sampling schedule &mdash; which both packages handle
   automatically and which you should normally not touch.</p>
 
-  <p><strong>Masks.</strong> A refinement mask is a soft-edged binary volume that tells the
+  <p><strong>Masks.</strong> A refinement mask is a soft-edged volume (1 inside, 0 outside, with a smooth fall-off between) that tells the
   algorithm which part of the box contains the molecule. It does two jobs: it keeps solvent noise
   out of the FSC, raising the measured resolution to something meaningful; and it focuses the
   alignment on the ordered part of the complex. Build it by thresholding a low-passed map at a
   contour that just encloses the density, dilating by a few pixels, then applying a raised-cosine
-  soft edge of 5&ndash;8&nbsp;pixels. RELION's Mask creation job takes exactly these three numbers
-  (threshold, extend, soft edge).</p>
+  soft edge of 5&ndash;8&nbsp;pixels. RELION's Mask creation job takes exactly these numbers
+  (an initial low-pass filter, then threshold, extend, soft edge).</p>
 
   <p><strong>What a too-tight mask does.</strong> A mask is a multiplication in real space, which
   is a convolution in Fourier space. The convolution kernel is the transform of the mask, and a
@@ -606,8 +629,9 @@ for (const defocusUm of [1.2, 2.0]) {
     <span class="lbl">Key insight</span>
     <p>The mask correction protocol (<em>high-resolution noise substitution</em>, <a class="cite" href="../../resources/references.html#ref-chen-2013-high">Chen et al.,
     2013</a>) exists precisely to measure this. Randomise the phases of both half-maps beyond some
-    frequency \(k_r\), apply the same mask, recompute the FSC, and subtract the resulting
-    noise-correlation from the masked FSC. Both packages do it automatically; the diagnostic to
+    frequency \(k_r\), apply the same mask, recompute the FSC, and correct the masked FSC beyond
+    \(k_r\) as \(\mathrm{FSC}_{\mathrm{true}} = (\mathrm{FSC}_{\mathrm{masked}} -
+    \mathrm{FSC}_{\mathrm{rand}})/(1 - \mathrm{FSC}_{\mathrm{rand}})\). Both packages do it automatically; the diagnostic to
     look at is the gap between the masked curve and the phase-randomised curve. If the
     phase-randomised curve itself rises above about 0.2, your mask is too tight.</p>
   </div>
@@ -632,14 +656,16 @@ for (const defocusUm of [1.2, 2.0]) {
   together.</p>
 
   <p><strong>When is it worth it?</strong> There is a simple test: these corrections only help
-  where the data have information to correct. Beam-tilt refinement typically gains
-  0.1&ndash;0.3&nbsp;&#8491; on a map already at 2.5&ndash;3.5&nbsp;&#8491;, and nothing at all on
-  a 6&nbsp;&#8491; map. Per-particle defocus matters when the ice is thick relative to the depth
-  of field. The depth of field over which the defocus changes by less than a quarter of a
-  CTF period at resolution \(d\) is roughly \(2d^2/\lambda\); at \(d = 3\)&nbsp;&#8491; and
-  \(\lambda = 0.0197\)&nbsp;&#8491; that is 914&nbsp;&#8491;, i.e. 91&nbsp;nm &mdash; comparable
-  to the ice thickness, which is exactly why per-particle defocus refinement earns its keep at
-  3&nbsp;&#8491; and is pointless at 6&nbsp;&#8491;.</p>
+  where the data have information to correct. Beam-tilt refinement can gain
+  0.1&ndash;0.3&nbsp;&#8491; on a map already at 2.5&ndash;3.5&nbsp;&#8491; when the tilt is
+  significant, and nothing at all on a 6&nbsp;&#8491; map. Per-particle defocus matters when the
+  spread of particle heights is large compared with the depth of field. The defocus change that
+  shifts the CTF phase by a quarter of a period (\(\pi/2\)) at resolution \(d\) is
+  \(d^2/(2\lambda)\); at \(d = 3\)&nbsp;&#8491; and \(\lambda = 0.0197\)&nbsp;&#8491; that is
+  228&nbsp;&#8491;, i.e. 23&nbsp;nm &mdash; comparable to the spread of particle heights in typical
+  ice, which is why per-particle defocus refinement earns its keep at 3&nbsp;&#8491;. At
+  6&nbsp;&#8491; the same criterion gives 91&nbsp;nm, more than the ice is thick, which is why it
+  is pointless there.</p>
 
   <p><strong>The diagnostic.</strong> The FSC before and after, on the same plot, and the fitted
   aberration maps. A beam-tilt fit should look like a smooth low-order phase surface over the
@@ -662,7 +688,7 @@ for (const defocusUm of [1.2, 2.0]) {
     <li><strong>Compositional</strong> &mdash; a subunit present or absent, a ligand bound or not.
     Discrete, so use discrete classification: RELION <em>3D classification</em> (usually
     <em>without</em> alignment, starting from a consensus refinement, which is far faster and more
-    sensitive), or cryoSPARC <em>Heterogeneous Refinement</em>. Signature in a consensus map:
+    sensitive), or cryoSPARC <em>3D Classification</em> (also without alignment) or <em>Heterogeneous Refinement</em>. Signature in a consensus map:
     a region at much lower local resolution than the rest, with weak density at a sensible
     contour.</li>
     <li><strong>Discrete conformational</strong> &mdash; two or three defined states. Same tools,
@@ -700,8 +726,8 @@ for (const defocusUm of [1.2, 2.0]) {
       subtraction. If you get two classes with clearly different, well-resolved bundle positions
       and roughly 60/40 occupancy, it is (a) and you refine them separately. If you get four
       classes that differ by small increments along the same direction with equal occupancies, it
-      is (b) and you should switch to multi-body refinement or 3DVA. The second outcome is more
-      common than the first.</p>
+      is (b) and you should switch to multi-body refinement or 3DVA. In practice the second
+      outcome is common.</p>
     </div>
   </div>
 
@@ -741,9 +767,10 @@ for (const defocusUm of [1.2, 2.0]) {
       <p><b>Answer.</b> About 465,000 particles &mdash; nearly four times as many for a 12%
       improvement in resolution. <b>Sanity check.</b> The brutal exponential is why the
       correct response to "we want 0.4&nbsp;&#8491; better" is almost never "collect four times as
-      much data". It is "make a better grid", because halving the B-factor from 110 to 55 would
-      get you to 3.0&nbsp;&#8491; with the particles you already have. This single calculation is
-      the most useful one in the chapter.</p>
+      much data". It is "make a better grid": if nothing else changed, lowering the B-factor from
+      110 to about 86&nbsp;&#8491;&#178; (\(110\times3.0^2/3.4^2\)) would reach 3.0&nbsp;&#8491;
+      with the particles you already have. This single calculation is the most useful one in the
+      chapter.</p>
     </div>
   </div>
 
@@ -755,15 +782,17 @@ for (const defocusUm of [1.2, 2.0]) {
   0.143 steeply.</p>
 
   <p><strong>Failure signatures.</strong> (i) A corrected FSC that <em>rises</em> at high
-  frequency: over-masking or over-sharpening, and never real. (ii) A long shallow tail above 0.143
+  frequency: over-masking, or duplicate particles shared between the half-sets (for example
+  overlapping picks); never real. Sharpening cannot cause it, because the FSC is unchanged by any
+  radially symmetric amplitude filter. (ii) A long shallow tail above 0.143
   out to Nyquist: the resolution estimate is not meaningful; the map is probably limited by
   something other than signal, often the box or the pixel size. (iii) A shoulder or step in the
   FSC around 8&ndash;10&nbsp;&#8491;: a sign of a mixture of two structural states, or of an
   unmodelled component. (iv) Resolution at exactly Nyquist: re-extract with a smaller pixel size,
   because you are not measuring resolution, you are measuring your own sampling.</p>
 
-  <p><strong>Local resolution.</strong> The FSC is a single number for the whole map and almost
-  always a lie about any particular part of it. Local resolution estimation computes an FSC in a
+  <p><strong>Local resolution.</strong> The FSC gives a single number for the whole map, an
+  average that can badly misrepresent any particular part of it. Local resolution estimation computes an FSC in a
   sliding window (RELION's own, or ResMap, or cryoSPARC's implementation) and colours the surface
   by it. What to look for: a core at or better than the global number, a periphery 1&ndash;2&nbsp;&#8491;
   worse, and flexible loops worse still. What is suspicious: a <em>uniform</em> local resolution
@@ -819,8 +848,9 @@ for (const defocusUm of [1.2, 2.0]) {
     air&ndash;water interface problem (<a href="../ch03-specimens-and-ice/index.html">Chapter&nbsp;3</a>) and no algorithm fixes
     it; a support film, a detergent, or tilted collection does.</li>
     <li>The B-factor is above about \(150\ \mathrm{\mathring{A}^2}\) and the ice is thick or the
-    particles are visibly aggregated. The B-factor is dominated by specimen quality, and four
-    times the data buys only the square root of the improvement you want.</li>
+    particles are visibly aggregated. The B-factor is dominated by specimen quality, and at
+    \(B = 150\ \mathrm{\mathring{A}^2}\) four times the data improves \(1/d^2\) by only
+    \(2\ln 4/150 = 0.018\ \mathrm{\mathring{A}^{-2}}\) (3.5 to 3.2&nbsp;&#8491;, for example).</li>
     <li>Most of your particles disappear in 2D classification because the complex has dissociated.
     No amount of classification recovers a complex that is not in the ice.</li>
     <li>Local resolution shows the region you actually care about at 6&nbsp;&#8491; while the rest
@@ -845,13 +875,15 @@ for (const defocusUm of [1.2, 2.0]) {
       movie per GPU, so \(4000 \times 3\,\mathrm{s}/4 = 50\) minutes. 2D classification of
       1.6&nbsp;M particles in a 112&nbsp;px binned box, 200 classes, 25 iterations: about
       4&ndash;8 GPU-hours. A 3D refinement of 400&nbsp;k particles at 448&nbsp;px is the expensive
-      one &mdash; cost per iteration scales as \(N_{\mathrm{part}} \times B^3\) for the
-      reconstruction and \(N_{\mathrm{part}}\times N_{\mathrm{orient}} \times B^2\log B\) for the
-      alignment &mdash; and typically runs 12&ndash;24 hours on four GPUs.</p>
+      one &mdash; cost per iteration scales roughly as \(N_{\mathrm{part}} \times B^2\) for
+      back-projecting the particles into the 3D Fourier volume and
+      \(N_{\mathrm{part}}\times N_{\mathrm{orient}} \times B^2\) for the alignment (each
+      comparison touches every Fourier pixel) &mdash; and typically runs 12&ndash;24 hours on four GPUs.</p>
       <p><b>Answer.</b> <b>About 2&ndash;3 days of wall-clock GPU time</b> for one complete pass
       from movies to a sharpened map, and 6&ndash;8&nbsp;TB of disk. <b>Sanity check.</b> Note
-      that the single refinement dominates everything else by an order of magnitude, which is why
-      binned early passes are not an optimisation but a working method.</p>
+      that the unbinned high-resolution refinement is the largest single item, several times the
+      cost of the binned 2D classification, which is why binned early passes are not an
+      optimisation but a working method.</p>
     </div>
   </div>
 
@@ -885,7 +917,7 @@ for (const defocusUm of [1.2, 2.0]) {
   <p>Before you believe your own map, and certainly before you deposit it:</p>
 
   <ol>
-    <li>Two independent ab-initio models, from different random seeds, give the same structure.</li>
+    <li>Two independent ab-initio models, from different random seeds, give the same structure (up to handedness).</li>
     <li>The gold-standard half-set split was made before the first 3D step and never broken.</li>
     <li>The corrected FSC falls smoothly through 0.143 and the phase-randomised curve is well
     below the masked one.</li>
@@ -898,8 +930,9 @@ for (const defocusUm of [1.2, 2.0]) {
     close to the half-map FSC at 0.143 &mdash; if the model FSC is much better, you have
     over-fitted the model.</li>
     <li>Features appropriate to the claimed resolution are actually present: side-chain density
-    at 3&nbsp;&#8491;, holes in aromatic rings at 2&nbsp;&#8491;, ordered waters below
-    2&nbsp;&#8491;. A 2&nbsp;&#8491; map without resolved waters is not a 2&nbsp;&#8491; map.</li>
+    at 3&nbsp;&#8491;, holes in aromatic rings around 2&nbsp;&#8491;, ordered waters increasingly
+    visible below about 2.5&nbsp;&#8491;. A claimed 2&nbsp;&#8491; map with no ordered-water
+    density deserves suspicion.</li>
     <li>Deposit the two unfiltered half-maps, the mask and the unsharpened map, not just the
     pretty one.</li>
   </ol>
@@ -909,8 +942,9 @@ for (const defocusUm of [1.2, 2.0]) {
   <ul class="chk-list">
     <li>Every step has a diagnostic. If you cannot name it, you are not running the pipeline, you
     are watching it run.</li>
-    <li>Box size comes from CTF delocalisation, \(r = \lambda\Delta f/d_{\mathrm{min}}\), not from the
-    particle diameter; work binned until the particle set is clean.</li>
+    <li>Box size comes from the particle diameter plus twice the CTF delocalisation,
+    \(r \le \lambda\Delta f/d_{\mathrm{min}} + C_s\lambda^{3}/d_{\mathrm{min}}^{3}\); work binned
+    until the particle set is clean.</li>
     <li>Pick generously and clean computationally: a missed rare view is unrecoverable, a junk
     particle is merely expensive.</li>
     <li>A too-tight mask inflates the FSC by correlating the noise in the two half-maps; the
@@ -927,21 +961,22 @@ for (const defocusUm of [1.2, 2.0]) {
     <ol>
       <li>You collect at 300&nbsp;kV, 0.83&nbsp;&#8491;/px, defocus up to 2.4&nbsp;&#181;m, on a
       140&nbsp;&#8491; particle, and you want 2.5&nbsp;&#8491;. What box size?
-      <em>(answer: \(r = 0.0197\times24000/2.5 = 189\)&nbsp;&#8491;, box \(\ge 140+378 =
-      518\)&nbsp;&#8491; = 624&nbsp;px; round to 640. Note the box is 4.5 particle diameters
-      &mdash; a strong argument for collecting closer to focus.)</em></li>
+      <em>(answer: \(r \le 0.0197\times24000/2.5 + 2.7\times10^{7}\times0.0197^{3}/2.5^{3} =
+      189 + 13 = 202\)&nbsp;&#8491;, box \(\ge 140+405 = 545\)&nbsp;&#8491; = 657&nbsp;px; round to
+      672. Note the box is about 4 particle diameters &mdash; a strong argument for collecting
+      closer to focus.)</em></li>
       <li>Your masked FSC is 0.95 at 4&nbsp;&#8491; and crashes to zero at 3.8&nbsp;&#8491;. What
       is wrong? <em>(answer: the mask is too tight or its edge too sharp; the cliff shape and the
       implausibly high plateau are the signature. Check the phase-randomised curve, re-make the
       mask with more dilation and a 6&ndash;8&nbsp;px soft edge.)</em></li>
       <li>A 2D classification returns 40 classes, all with the same elongated outline and no
-      internal features, and the angular distribution from a subsequent refinement is a narrow
-      band. Processing problem or grid problem? <em>(answer: grid &mdash; preferred orientation at
+      internal features, and the angular distribution from a subsequent refinement is a tight
+      cluster around one viewing direction. Processing problem or grid problem? <em>(answer: grid &mdash; preferred orientation at
       the air&ndash;water interface. Try a support film, a surfactant, or 30&#176; tilted
       collection.)</em></li>
       <li>Your refinement reports 2.9&nbsp;&#8491; from 60,000 particles of a 90&nbsp;kDa protein
       with a Guinier B-factor of \(-130\ \mathrm{\mathring{A}^2}\). Plausible?
-      <em>(answer: very unlikely. Check that the half-sets were never mixed, look for a crunchy
+      <em>(answer: unlikely for so few particles of so small a protein. Check that the half-sets were never mixed, look for a crunchy
       texture, and check whether particle selection used full-dataset 3D information.)</em></li>
       <li>CTF estimation gives a fit resolution of 3.2&nbsp;&#8491; on half your micrographs and
       11&nbsp;&#8491; on the other half, and the two groups differ in defocus. Which group is

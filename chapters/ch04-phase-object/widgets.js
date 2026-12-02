@@ -17,9 +17,11 @@ function sci(v, sig) {
 
 /* ---------------- composition and potentials ---------------------- */
 const N_ICE  = 0.03109;              /* H2O molecules per A^3   (rho 0.93) */
-const N_PROT = 0.11383;              /* protein atoms   per A^3 (rho 1.35) */
+const N_PROT = 0.11372;              /* protein atoms   per A^3 (rho 1.35, Example 4.1) */
 const ICE_AT  = [[1, 2], [8, 1]];                                   /* [Z, count] per H2O */
-const PROT_AT = [[1, 0.498], [6, 0.314], [7, 0.086], [8, 0.098], [16, 0.003]];
+/* atom fractions of Example 4.1; the rounded values sum to 0.999, so normalise to 1 */
+const PROT_AT = [[1, 0.498], [6, 0.314], [7, 0.086], [8, 0.098], [16, 0.003]]
+  .map(a => [a[0], a[1] / 0.999]);
 const V0_ICE = 4.54, V0_PROT = 7.92; /* mean inner potentials, V (Example 4.1) */
 const DV     = V0_PROT - V0_ICE;
 
@@ -46,7 +48,8 @@ function lamEl(kv, which) {
   list.forEach(a => { s += a[1] * wentzel(a[0], kv).tot; });
   return 1 / (n * s) / 10;
 }
-/* inelastic mean free path, nm: Malis form, normalised to 350 nm in ice at 300 kV */
+/* inelastic mean free path, nm: Malis et al. (1988) voltage dependence, scaled to the
+   course teaching value 350 nm in ice at 300 kV (not an instrument calibration) */
 const EM_ICE = 12.93, BETA_C = 20.0, MALIS_K = 1.894;
 function lamIn(kv, which) {
   const F = (1 + kv / 1022) / Math.pow(1 + kv / 511, 2);
@@ -62,17 +65,20 @@ const PARTICLES = [
   { d: 40,  n: 'GFP 27 kDa' },
   { d: 120, n: 'apoferritin' },
   { d: 250, n: '70S ribosome' },
-  { d: 500, n: 'HBV capsid' },
+  { d: 360, n: 'HBV capsid' },
 ];
 
 CX.widget('w04-phase', {
   title: 'Projected potential, phase shift and where the weak-phase approximation dies',
   caption: 'Left: a chord through a spherical particle sitting in an ice film. The grey block ' +
-           'is the enormous but completely uniform phase shift of the ice - invisible, because ' +
+           'is the large but uniform phase shift of the ice - invisible, because ' +
            'only modulation is imaged. The coloured bump is the part that forms your image. ' +
-           'Right: the peak phase shift against particle diameter, with the WPOA bands shaded. ' +
-           'Drag the diameter past the ribosome marker and watch the exit wave leave the linear ' +
-           'regime; drop to 100 kV to see the phase rise by 42% and the boundary move in.',
+           'Right: the peak phase shift against particle diameter for a solid sphere of protein ' +
+           '(dV = 3.38 V), with the WPOA bands shaded. Markers sit at outer diameters as if the ' +
+           'particles were solid; hollow ones (apoferritin, capsids) have shorter maximum paths ' +
+           '(Example 4.5). Drag the diameter past the ribosome marker and watch the exit wave ' +
+           'leave the linear regime; drop to 100 kV to see the phase rise by 42% and the ' +
+           'boundary move in.',
   width: 920, height: 420,
   controls: [
     { id:'d',   label:'Particle diameter', min:20, max:600, step:5, value:250, unit:ANG },
@@ -151,8 +157,8 @@ CX.widget('w04-phase', {
     q.rect(20, 1.0, 580, 0.6, { fill:T.ac4, alpha:0.12 });
     /* band key, stacked in the clear area under the legend */
     q.ann(28, 1.22, '> 1.0 rad: broken, use multislice (Ch 5)', { color:T.ac4, align:'left' });
-    q.ann(28, 1.11, '0.3-1.0 rad: marginal',                    { color:T.ac2, align:'left' });
-    q.ann(28, 1.00, '< 0.3 rad: WPOA excellent',                { color:T.ac3, align:'left' });
+    q.ann(28, 1.11, '0.3-1.0 rad: marginal (omitted term 15-50%)', { color:T.ac2, align:'left' });
+    q.ann(28, 1.00, '< 0.3 rad: WPOA good (omitted term < 15%)', { color:T.ac3, align:'left' });
 
     const ds = CX.linspace(20, 600, 160);
     [[100, T.ac5], [200, T.ac3], [300, T.ac]].forEach(e => {
@@ -181,7 +187,7 @@ CX.widget('w04-phase', {
       'dV = <b>' + DV.toFixed(2) + ' V</b> &nbsp;' + '\u00b7' + '&nbsp; peak V_p excess = <b>' +
       (DV * v.d).toFixed(0) + ' V' + '\u00b7' + ANG + '</b><br>' +
       'particle phase shift <b>' + phiMax.toFixed(3) + ' rad</b> ' +
-      '<span class="k">(WPOA amplitude error ~' + (50 * phiMax).toFixed(0) + '%)</span> ' +
+      '<span class="k">(leading omitted wave term relative to first order ~' + (50 * phiMax).toFixed(0) + '%)</span> ' +
       '&nbsp;vs&nbsp; uniform ice phase shift <b>' + phiIce.toFixed(2) +
       ' rad</b> <span class="k">- unobservable</span><br>' +
       '<span class="k">1 rad boundary at t = </span><b>' + (1 / (sg * DV)).toFixed(0) + ' ' + ANG +
@@ -195,18 +201,20 @@ CX.widget('w04-phase', {
 /* ================================================================== */
 CX.widget('w04-mfp', {
   title: 'Mean free paths versus accelerating voltage',
-  caption: 'Left: elastic (Wentzel model), inelastic (Malis scaling anchored to the measured ' +
-           'value for ice) and total mean free paths. Everything lengthens with voltage, which ' +
-           'is the entire case for 300 kV on thick specimens. Right: the Poisson scattering ' +
-           'budget at your chosen thickness - unscattered, singly scattered (the only part a ' +
-           'linear reconstruction can use) and multiply scattered. Note that the single-' +
+  caption: 'Left: elastic (Wentzel model), inelastic (Malis voltage scaling anchored at the ' +
+           'course teaching value of 350 nm for ice at 300 kV) and total mean free paths. ' +
+           'Everything lengthens with voltage, which is the main case for 300 kV on thick ' +
+           'specimens. Right: the Poisson scattering budget at your chosen thickness - ' +
+           'unscattered, singly scattered (elastic or inelastic; only the single elastic ' +
+           'events carry the linear signal) and multiply scattered. Note that the single-' +
            'scattering fraction peaks when t equals the total mean free path, not at zero ' +
-           'thickness.',
+           'thickness. The protein curves are for pure protein; cytoplasm lies between ice ' +
+           'and protein.',
   width: 920, height: 400,
   controls: [
     { id:'t',   label:'Specimen thickness t', min:10, max:500, step:5, value:100, unit:'nm' },
     { id:'mat', label:'Material', type:'select', value:'ice',
-      options:[['ice', 'vitreous ice'], ['protein', 'protein / cytoplasm']] },
+      options:[['ice', 'vitreous ice'], ['protein', 'protein']] },
     { id:'kv',  label:'Voltage marker', min:60, max:400, step:5, value:300, unit:'kV' },
   ],
   draw(g, v, ctx) {
@@ -282,14 +290,14 @@ const ELEMS = [
 
 CX.widget('w04-xsec', {
   title: 'Elastic scattering cross section versus angle for C, N, O and S',
-  caption: 'The screened Rutherford law: a flat plateau below the screening angle, then a ' +
-           'theta^-4 tail. Everything to the right of the aperture line is physically removed ' +
-           'from the image and becomes amplitude contrast; everything to the left interferes ' +
-           'and becomes phase contrast. Move the aperture and watch the removed fraction in ' +
-           'the readout; raise the voltage and watch the whole distribution compress forward ' +
-           'as lambda shrinks. Sulphur is the only element here whose curve stands clearly ' +
-           'above the rest - which is why S-SAD-like heavy-atom reasoning barely helps in ' +
-           'cryo-EM.',
+  caption: 'The screened Rutherford (Wentzel) model: a flat plateau below the screening angle, ' +
+           'then a theta^-4 tail. Everything to the right of the aperture line is physically ' +
+           'removed from the image; the difference in that loss between protein and ice is the ' +
+           'aperture part of the amplitude contrast. Electrons scattered inside the aperture ' +
+           'interfere with the unscattered beam and give phase contrast. Move the aperture and ' +
+           'watch the removed fraction in the readout; raise the voltage and watch the whole ' +
+           'distribution compress forward as lambda shrinks. Sulphur scatters most per atom, ' +
+           'but it is only about 0.3% of protein atoms, so it adds little to the total.',
   width: 920, height: 420,
   controls: [
     { id:'kv',   label:'Voltage', min:60, max:400, step:5, value:300, unit:'kV' },
@@ -450,11 +458,11 @@ CX.widget('w04-walk', {
   caption: 'Three hundred electrons are fired one after another into the slab. The distance to ' +
            'the next event is drawn from an exponential with the total mean free path, each ' +
            'event is elastic or inelastic in the ratio of the two cross sections, and the ' +
-           'elastic deflection is sampled exactly from the screened-Rutherford law of section ' +
-           '2 - no angle in this picture is invented. Watch the fan build up, and watch the ' +
+           'elastic deflection is sampled from the screened-Rutherford (Wentzel) model of ' +
+           'section 2 (drawn in one plane for clarity). Watch the fan build up, and watch the ' +
            'four tallies on the right walk onto their Poisson predictions. Push the thickness ' +
-           'to 300 nm and the unscattered bar collapses while the plural bar takes over; that ' +
-           'is the whole argument for thin lamellae in one picture. Pause and scrub at any time.',
+           'to 300 nm and the unscattered bar falls while the plural bar takes over; that ' +
+           'is the argument for thin lamellae in one picture. Pause and scrub at any time.',
   hint: 'press play',
   width: 920, height: 440,
   controls: [
@@ -462,7 +470,7 @@ CX.widget('w04-walk', {
     { id:'n',  label:'Electrons fired', min:0, max:NEL, step:1, value:NEL },
     { id:'thk', label:'Specimen thickness', min:20, max:400, step:10, value:100, unit:'nm' },
     { id:'mat', label:'Material', type:'select', value:'ice',
-      options:[['ice','vitreous ice'], ['protein','protein / cytoplasm']] },
+      options:[['ice','vitreous ice'], ['protein','protein']] },
     { id:'kv', label:'Voltage', min:100, max:400, step:20, value:300, unit:'kV' },
   ],
   draw(g, v, ctx) {
@@ -566,7 +574,7 @@ CX.widget('w04-walk', {
               { color:cols[i], align:'center' });
       }
     }
-    B.ann(3.6, 1.16, 'white bar = Poisson prediction', { color:T.tx2, align:'right' });
+    B.ann(3.6, 1.16, 'horizontal line = Poisson prediction', { color:T.tx2, align:'right' });
     B.ann(-0.6, 1.16, done + ' electrons fired', { color:T.tx, align:'left' });
 
     /* ---------------- readout ---------------- */
@@ -585,8 +593,9 @@ CX.widget('w04-walk', {
       (done ? (100 * obs[3] / done).toFixed(1) : '0.0') + '%</b><br>' +
       '<span class="k">Of the whole run, ' + (100 * W.nOut / NEL).toFixed(1) +
       ' % left with a net angle beyond a 20 mrad objective aperture and would be stopped by ' +
-      'it - that is the amplitude contrast of section 5. Inelastic events are drawn without ' +
-      'deflection because their characteristic angle, \u0394E/2E_0, is a few tens of ' +
+      'it; the difference in this loss between protein and ice is the aperture part of the ' +
+      'amplitude contrast of section 5. Inelastic events are drawn without ' +
+      'deflection because their characteristic angle is a few tens of ' +
       'microradians; it is the energy they take, not the direction, that matters.</span>');
   }
 });

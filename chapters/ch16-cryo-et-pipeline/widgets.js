@@ -339,16 +339,15 @@ CX.widget('w16-lamella', {
     const ts = CX.linspace(70, 400, 180);
     const dc = CX.map(ts, t => dCount(t, A, v.nt, v.rho));
     const dd = CX.map(ts, t => dDOF(t));
-    const dach = CX.map(ts, (t, i) => Math.max(dc[i], dd[i]));
-    const finite = Array.prototype.slice.call(dach).filter(x => Number.isFinite(x) && x < 900);
+    const finite = Array.from(dc).concat(Array.from(dd)).filter(x => Number.isFinite(x) && x < 900);
     const hi = Math.min(80, Math.max(16, 1.5 * (finite.length ? Math.max.apply(null, finite) : 14)));
     const ystep = hi > 60 ? 20 : hi > 30 ? 10 : hi > 16 ? 5 : 2;
     const yt = [];
     for (let y = ystep; y <= hi - 0.5 * ystep; y += ystep) yt.push(y);
     const r2 = ctx.plot({
       rect: [0, 216, 920, 220], xlim: [70, 400], ylim: [hi, 3],
-      xlabel: 'lamella thickness t (nm)', ylabel: 'achievable resolution (' + ANG + ')',
-      title: 'Count-and-contrast limit against the depth-of-field limit',
+      xlabel: 'lamella thickness t (nm)', ylabel: 'resolution estimate / bound (' + ANG + ')',
+      title: 'Count-and-contrast estimate and single-defocus whole-slab bound',
       margin: { l: 62, r: 18, t: 26, b: 42 },
       xfmt: x => x.toFixed(0), yfmt: y => y.toFixed(0), yticks: yt,
     });
@@ -356,9 +355,8 @@ CX.widget('w16-lamella', {
     r2.ann(160, hi - 0.055 * (hi - 3), 'what the field actually mills',
            { color: T.ac3, align: 'center' });
     r2.line(ts, dc, { color: T.ac, width: 1.5, dash: [5, 4], label: 'count-and-contrast limit' });
-    r2.line(ts, dd, { color: T.ac5, width: 1.5, dash: [2, 3], label: 'depth-of-field limit' });
-    r2.line(ts, dach, { color: T.ac2, width: 2.4, label: 'achievable = worse of the two' });
-    const dnow = Math.max(dCount(v.t, A, v.nt, v.rho), dDOF(v.t));
+    r2.line(ts, dd, { color: T.ac5, width: 1.5, dash: [2, 3], label: 'single-defocus whole-slab bound' });
+    const dnow = dCount(v.t, A, v.nt, v.rho);
     r2.vline(v.t, { color: T.tx2, dash: [3, 3] });
     if (dnow < 900) {
       r2.points([v.t], [dnow], { color: T.ac2, size: 5 });
@@ -368,8 +366,8 @@ CX.widget('w16-lamella', {
 
     /* ---------- verdict ---------- */
     let verdict, vcol;
-    if (v.t > 280 || v.t < 85 || A < 0.30 || cov > 0.55) { verdict = 'REJECT'; vcol = T.ac4; }
-    else if (v.t > 230 || A < 0.62 || c > 0.6) { verdict = 'MARGINAL'; vcol = T.ac2; }
+    if (v.t > 250 || v.t < 85 || A < 0.30 || cov > 0.55) { verdict = 'REJECT'; vcol = T.ac4; }
+    else if (v.t > 220 || v.t < 100 || A < 0.62 || c > 0.6) { verdict = 'MARGINAL'; vcol = T.ac2; }
     else { verdict = 'ACCEPT'; vcol = T.ac3; }
     const Np = nPart(v.t, A, v.nt, v.rho);
     ctx.readout(
@@ -383,7 +381,7 @@ CX.widget('w16-lamella', {
       CX.fmtSI(Np, 3) + '</b> in the project<br>' +
       'count-and-contrast limit <b>' + (dCount(v.t, A, v.nt, v.rho) < 900 ?
         dCount(v.t, A, v.nt, v.rho).toFixed(1) + ' ' + ANG : 'no usable signal') +
-      '</b>, depth-of-field limit <b>' + dDOF(v.t).toFixed(1) + ' ' + ANG +
+      '</b>, single-defocus whole-slab bound <b>' + dDOF(v.t).toFixed(1) + ' ' + ANG +
       '</b> &nbsp;\u00b7&nbsp; B = ' + B_INSITU + ' ' + ANG + '\u00b2 assumed' +
       '<br><span class="k">' + CXV.provenance(MAP) +
       ' \u2014 shown for shape and contrast only, not as a resolution claim</span>'
@@ -518,7 +516,7 @@ CX.widget('w16-acquire', {
            'REAL deposited density - the in-situ yeast 80S ribosome EMD-57666, integrated ' +
            'along y to give a two-dimensional x-z section. Watch the power spectrum: the ' +
            'missing wedge is the dark bowtie that never fills. Then switch to the ' +
-           'unidirectional scheme and look at the right-hand plot.',
+           'unidirectional scheme and look at the lower right-hand plot.',
   hint: 'press play, then scrub',
   width: 920, height: 468,
   controls: [
@@ -784,11 +782,12 @@ CX.widget('w16-sta', {
     }
     const Benv = 2000;                      /* per-particle envelope, A^2, display sampling */
     const ssnr1 = k => v.snr * Math.exp(-Benv * k * k / 4);
-    const fscX = CX.map(ks, k => { const s = cntX * ssnr1(k); return s / (1 + s); });
-    const fscZ = CX.map(ks, k => { const s = cntZ * ssnr1(k); return s / (1 + s); });
+    /* half-map FSC: each half-map averages half of the observations */
+    const fscX = CX.map(ks, k => { const s = 0.5 * cntX * ssnr1(k); return s / (1 + s); });
+    const fscZ = CX.map(ks, k => { const s = 0.5 * cntZ * ssnr1(k); return s / (1 + s); });
     const q1 = ctx.plot({
       rect: [0, 222, 462, 246], xlim: [0, kNyq], ylim: [0, 1],
-      xlabel: 'spatial frequency k (1/' + ANG + ')', ylabel: 'FSC = SSNR/(1+SSNR)',
+      xlabel: 'spatial frequency k (1/' + ANG + ')', ylabel: 'half-map FSC = SSNR\u00bd/(1+SSNR\u00bd)',
       title: 'Resolution along x (measured) and z (into the wedge)',
       margin: { l: 62, r: 16, t: 26, b: 42 },
       xfmt: x => x.toFixed(3), yfmt: y => y.toFixed(1),
@@ -802,7 +801,7 @@ CX.widget('w16-sta', {
     function resOf(cnt) {
       let kk = 0;
       for (let j = 0; j < nK; j++) {
-        const s = cnt * ssnr1(ks[j]);
+        const s = 0.5 * cnt * ssnr1(ks[j]);
         if (s / (1 + s) >= 0.143) kk = ks[j];
       }
       return kk > 0 ? 1 / kk : Infinity;

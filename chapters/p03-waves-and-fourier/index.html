@@ -107,8 +107,8 @@ for (const wavelengthAngstrom of [100, 10]) {
   <h2 id="p03-s2">2. Adding waves makes shapes</h2>
 
   <p>Add two sine waves and the result is no longer a sine wave. Add more, with well-chosen
-  amplitudes and phases, and you can build any shape at all. Joseph Fourier found this about two
-  hundred years ago, and everything else in this chapter follows from it.</p>
+  amplitudes and phases, and you can build practically any shape. Joseph Fourier proposed this about
+  two hundred years ago, and everything else in this chapter follows from it.</p>
 
   <p>The recipe is strict. Take a pattern that repeats, and call the length of one repeat the
   <em>box</em>. The only waves you will ever need are those that fit a whole number of times into
@@ -126,7 +126,7 @@ for (const wavelengthAngstrom of [100, 10]) {
     after a dozen waves. The square wave still has ripples after twenty, and a small overshoot
     next to each jump never goes away however many waves you add.</li>
     <li><strong>Sliding the shape changes only the phases.</strong> The bars stay exactly as they
-    are and every clock hand turns. The amplitudes say <em>how much</em> of each wave the shape
+    are and every clock hand turns, except that of the flat wave 0, which has no phase. The amplitudes say <em>how much</em> of each wave the shape
     contains. The phases say <em>where</em> the shape is.</li>
   </ul>
 
@@ -166,11 +166,14 @@ for (const wavelengthAngstrom of [100, 10]) {
 
   <h3>Pixels set a limit: the Nyquist frequency</h3>
 
-  <p>A detector does not record a continuous curve. It records one number per pixel. To show that
-  a wave is there at all you need at least two samples per wavelength, one for the crest and one
-  for the trough. The wave with exactly two pixels per wavelength is the finest that a row of
-  pixels can hold. Its frequency is called the <strong>Nyquist frequency</strong>, and it is the
-  right-hand end of the bar chart above: 128 samples, so at most 64 waves.</p>
+  <p>A detector does not record a continuous curve. It records one number per pixel. Two pixels
+  per wavelength is the boundary. At exactly two pixels per wavelength the samples can only
+  alternate high and low: the wave's height can be measured, but not where its crests sit, and an
+  unlucky phase puts every sample on a zero, so the wave vanishes. Any wave with more than two
+  pixels per wavelength can be recovered in full. A wave with fewer than two pixels per wavelength
+  is mistaken for a different, slower wave. The boundary frequency is called the
+  <strong>Nyquist frequency</strong>, and it is the right-hand end of the bar chart above:
+  128 samples, so at most 64 waves across the box.</p>
 
   <p>The practical rule is short. With a pixel size of 1&nbsp;&Aring;, nothing finer than
   2&nbsp;&Aring; can be recorded, however good the microscope. With 0.8&nbsp;&Aring; pixels the
@@ -197,15 +200,16 @@ for (const wavelengthAngstrom of [100, 10]) {
         <text x="552" y="36">8 pixels per wave:</text>
         <text x="552" y="54">the dots follow the wave</text>
         <text x="552" y="118">2 pixels per wave:</text>
-        <text x="552" y="136">the Nyquist limit</text>
+        <text x="552" y="136">the Nyquist boundary</text>
         <text x="552" y="192">fewer than 2 pixels per wave:</text>
         <text x="552" y="210" style="fill:var(--ac4)">the dots trace a slower</text>
         <text x="552" y="228" style="fill:var(--ac4)">wave that is not there</text>
       </g>
     </svg>
     <figcaption>Sampling a wave (the thin curve) with a row of 16 pixels. Each dot is the value recorded at
-    the centre of one pixel. Top: plenty of samples. Middle: two samples per wavelength, just
-    enough for the dots to alternate up and down. Bottom: thirteen wavelengths in sixteen pixels.
+    the centre of one pixel. Top: plenty of samples. Middle: two samples per wavelength, the
+    Nyquist boundary. With the lucky phase drawn here the dots alternate up and down; slide the
+    wave by a quarter wavelength and every dot would sit on zero. Bottom: thirteen wavelengths in sixteen pixels.
     The dots now fit a wave with only three wavelengths (dashed), which was never in the sample.
     Such a false wave is called an <em>alias</em>.</figcaption>
   </figure>
@@ -219,10 +223,11 @@ for (const wavelengthAngstrom of [100, 10]) {
     <button>1.2&nbsp;&Aring;, the size of one pixel.</button>
     <button>2.4&nbsp;&Aring;, two pixels.</button>
     <button>0.6&nbsp;&Aring;, half a pixel.</button>
-    <p class="why">A wave needs at least two samples per wavelength, one on the crest and one in
-    the trough. The finest wave that 1.2&nbsp;&Aring; pixels can hold therefore has a wavelength
-    of 2.4&nbsp;&Aring;. To reach 2&nbsp;&Aring; you would have to record again at a higher
-    magnification, with pixels of 1&nbsp;&Aring; or smaller.</p>
+    <p class="why">Two pixels, 2.4&nbsp;&Aring;, is the Nyquist boundary. Even a wave of exactly
+    that wavelength cannot be recorded with its phase, so in practice the finest detail you can
+    rely on is a little coarser. Nothing finer than 2.4&nbsp;&Aring; can be recorded without
+    turning into a false, slower wave. To reach 2&nbsp;&Aring; you would have to record again at
+    a higher magnification, with pixels smaller than 1&nbsp;&Aring;.</p>
   </div>
 
   <h2 id="p03-s4">4. Waves in two dimensions</h2>
@@ -258,8 +263,8 @@ for (const wavelengthAngstrom of [100, 10]) {
   <p>A real picture is the sum of very many such waves: a small image of 64 &times; 64 pixels
   contains about two thousand of them. Its Fourier transform is usually shown as an image too.
   Each pixel of that image stands for one wave, and its brightness shows how strong the wave is.
-  What programs display is normally the amplitude squared, called the <strong>power
-  spectrum</strong>. Either way, the phases are not shown.</p>
+  Programs often display the amplitude squared, called the <strong>power
+  spectrum</strong>, usually on a logarithmic scale. Either way, the phases are not shown.</p>
 
   <p>Almost every picture of a molecule has a transform of the same general kind.</p>
   <ul>
@@ -352,13 +357,14 @@ for (const wavelengthAngstrom of [100, 10]) {
 
   <p>The last step of the widget is the <strong>convolution theorem</strong>, and it is worth
   saying slowly: <em>convolving two things in real space is the same as multiplying their
-  transforms in Fourier space.</em> A blur therefore does nothing more than turn each wave of the
-  picture down by a set amount, a different amount for each spatial frequency. No wave gets mixed
-  with any other.</p>
+  transforms in Fourier space.</em> A blur therefore does nothing more than multiply each wave of
+  the picture by a set factor, a different factor for each spatial frequency. Most factors turn a
+  wave down; a factor of zero erases it, and a negative factor turns it upside down. No wave gets
+  mixed with any other.</p>
 
   <div class="callout insight">
     <span class="lbl">Why the next chapter needs this</span>
-    <p>A microscope convolves the true picture of the sample with its point spread function. By
+    <p>For a thin sample, a microscope (to a good approximation) convolves the true picture of the sample with its point spread function. By
     the theorem, that is the same as multiplying the transform of the true picture by a curve that
     says, for each spatial frequency, how much of that wave gets through. For an electron
     microscope the curve is called the <strong>contrast transfer function</strong>. It is far
@@ -384,8 +390,9 @@ for (const wavelengthAngstrom of [100, 10]) {
   <div id="wp03-xcorr"></div>
 
   <p>Cross-correlation is convolution's close cousin. The arithmetic is the same except that
-  neither picture is flipped before the two are slid over each other, so the same Fourier shortcut
-  applies: transform both, multiply, transform back. That shortcut is what makes the method usable
+  neither picture is flipped before the two are slid over each other, so a similar Fourier shortcut
+  applies: transform both, multiply them with the phases of the template's transform reversed
+  (that is how &ldquo;no flip&rdquo; shows up in Fourier space), and transform back. That shortcut is what makes the method usable
   at all, because a single cryo-EM project computes such comparisons many millions of times.</p>
 
   <ul>
@@ -430,8 +437,8 @@ for (const wavelengthAngstrom of [100, 10]) {
   map of a molecule is a sum of such waves, and its 3-D Fourier transform has one point for each
   of them. Distance from the centre still means fineness of detail, so resolution becomes the
   radius of a sphere instead of a circle. One further fact ties this chapter to the rest of the
-  primer. A microscope image is a projection: the density of the molecule added up along the
-  direction of view. The 2-D transform of that projection is exactly one flat slice through the
+  primer. A microscope image of a thin sample is, to a good approximation, a projection: the density of the molecule added up along the
+  direction of view. The 2-D transform of a projection is exactly one flat slice through the
   centre of the molecule's 3-D transform, at right angles to the direction of view. Record enough
   views from different directions and the slices fill the whole 3-D transform, which can then be
   transformed back into a 3-D map. <a href="../p06-tomography/index.html">Chapter&nbsp;P6</a>
@@ -482,8 +489,8 @@ for (const wavelengthAngstrom of [100, 10]) {
     band-pass filters.</li>
     <li>A. V. Oppenheim and J. S. Lim, &ldquo;The importance of phase in signals&rdquo;,
     <em>Proceedings of the IEEE</em> 69(5) (1981) 529&ndash;541,
-    <a href="https://doi.org/10.1109/PROC.1981.12022">doi:10.1109/PROC.1981.12022</a>: the original
-    amplitude-and-phase swap experiment of section 6.</li>
+    <a href="https://doi.org/10.1109/PROC.1981.12022">doi:10.1109/PROC.1981.12022</a>: the classic
+    demonstration of the amplitude-and-phase swap experiment of section 6.</li>
     <li>Density shown in the widgets: EMDB entries EMD-68809 (human apoferritin), EMD-65644 (rat
     TRPV1) and EMD-57666 (yeast 80S ribosome in situ), reduced to 64 voxels per side.</li>
     <li>On this site: <a href="../ch90-fourier-toolkit/index.html">A Fourier toolkit for

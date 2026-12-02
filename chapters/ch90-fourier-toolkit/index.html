@@ -44,18 +44,22 @@
     differently. The <em>only</em> reason to prefer the plane-wave basis is that it
     <strong>diagonalises</strong> every linear, shift-invariant operation. A microscope that
     treats every part of the field of view the same way must act on each plane wave by simple
-    multiplication. That single fact is why the contrast transfer function is a function of one
-    variable \(k\) rather than a \(N^2 \times N^2\) matrix.</p>
+    multiplication. That single fact is why the contrast transfer function is a function of
+    spatial frequency (and, without astigmatism, of the single variable \(k = |\mathbf k|\))
+    rather than a \(N^2 \times N^2\) matrix.</p>
   </div>
 
   <p>The physical reason this basis is the natural one for a transmission electron microscope is
   worth stating once, here, because the rest of the course leans on it. In the back focal plane of
   the objective lens, each point corresponds to one scattering angle, and a scattering angle
-  corresponds to one spatial frequency through \(\theta = \lambda k\). <strong>The back focal
+  corresponds to one spatial frequency through \(\theta = \lambda k\) (for the small angles of
+  electron microscopy). <strong>The back focal
   plane physically <em>is</em> the Fourier plane of the specimen.</strong> When the lens imposes an
   aberration phase shift \(\chi(k)\), it is multiplying the Fourier coefficients of the exit wave
   one by one. The microscope performs the transform for you, in hardware, at the speed of light;
-  the computer only does it again afterwards because the detector threw the phase away.</p>
+  the computer only does it again afterwards because the detector records intensity, not the
+  complex electron wave. The CTF has already turned the specimen's phase into intensity
+  contrast, and the image's own Fourier phases are what the computer then works with.</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; the discrete plane waves are orthogonal, so the basis works</div>
@@ -78,8 +82,9 @@
   </div>
 
   <p>Two consequences follow immediately and will be used throughout. First, because the basis is
-  orthogonal, <strong>Parseval's theorem</strong> holds: the total squared intensity of an image
-  equals the total squared modulus of its Fourier coefficients (up to the normalisation constant).
+  orthogonal, <strong>Parseval's theorem</strong> holds: the sum of the squared pixel values of an
+  image equals the sum of the squared moduli of its Fourier coefficients (up to the normalisation
+  constant, \(1/N\) per dimension for the DFT used here).
   Noise power and signal power can therefore be budgeted in either space, and
   <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> always budgets them in Fourier space, shell by shell. Second,
   because the transform is linear, anything you can say about a sum of images you can say about the
@@ -117,8 +122,9 @@
   <p>A spatial frequency of \(0.25\ \mathring{\mathrm A}^{-1}\) <em>is</em> 4&nbsp;&#8491;
   resolution; no factor is needed. If instead you adopt \(\omega = 2\pi k\), every transform picks
   up \(1/2\pi\) factors and the familiar cryo-EM formulas change shape. You can tell which
-  convention a paper uses by looking at its aberration function. Ours, the one used by CTFFIND,
-  RELION, cryoSPARC and <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>, is</p>
+  convention a paper uses by looking at its aberration function. Ours (CTFFIND, RELION, cryoSPARC
+  and <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> use the same ordinary-frequency form,
+  though some write it with the opposite overall sign) is</p>
 
   \[ \chi(k) = \pi \lambda k^2 \left( \tfrac12 C_s \lambda^2 k^2 - \Delta f \right) , \]
 
@@ -173,7 +179,7 @@
     repeating pattern. If the left edge does not match the right edge, the implied discontinuity
     radiates a cross of spurious high-frequency power through the origin of the power spectrum. The
     cure is to taper the edges (a soft mask, a Hann or Tukey window) before transforming &mdash;
-    standard practice in every CTF estimation program.</li>
+    common practice in CTF estimation and motion-correction programs.</li>
   </ol>
 
   <div class="box worked">
@@ -233,10 +239,11 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
   <p>Three things in that widget are worth dwelling on. The first shell alone &mdash; the DC term
   &mdash; is a uniform grey: the average density, and nothing else. By the time the sum reaches
   about 25&nbsp;&#8491; you can see that there is a particle and roughly how big it is, but not what
-  it is. The outer shells, which contain only a few per cent of the total power, are where all the
-  shape lives. That power imbalance is exactly why the Guinier plot and the B-factor of
-  <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> exist: a filter that treats all frequencies equally is
-  dominated by the handful of low-frequency terms.</p>
+  it is. The outer shells, which here hold only about one per cent of the total power, are where
+  all the detail that identifies the molecule lives. That power imbalance is why
+  <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> examines amplitudes on
+  a logarithmic Guinier plot and re-weights shells with a B-factor: on a linear scale, and in any
+  unweighted sum, the handful of low-frequency terms dominate.</p>
 
   <h2 id="ch90-s3">3. Amplitude and phase</h2>
 
@@ -249,18 +256,18 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
   array, its transform obeys <strong>Friedel (Hermitian) symmetry</strong>,
   \(F(-\mathbf k) = F^*(\mathbf k)\): amplitudes are centrosymmetric, phases antisymmetric. Half of
   the transform is therefore redundant, which is why FFT libraries offer a real-to-complex mode
-  that stores only \(N(N/2+1)\) coefficients, and why the number of <em>independent</em>
-  measurements in a shell is half the number of voxels in it &mdash; a factor that matters when you
+  that stores only \(N(N/2+1)\) coefficients, and why the number of <em>independent</em> complex
+  values in a shell is half the number of voxels in it &mdash; a factor that matters when you
   count degrees of freedom in <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>.</p>
 
   <div class="callout insight">
     <span class="lbl">Key insight</span>
     <p>Amplitudes say <em>what spacings are present</em>. Phases say <em>where things are</em>.
     Structure &mdash; the fact that density is <em>here</em> and not <em>there</em> &mdash; is
-    carried almost entirely by phase. Two different molecules have remarkably similar amplitude
-    spectra, because the radial amplitude falloff of any globular protein is dominated by the same
-    atomic scattering factors and the same solvent contrast. They have completely different
-    phases.</p>
+    carried almost entirely by phase. Two different molecules have remarkably similar
+    <em>rotationally averaged</em> amplitude spectra, because the radial amplitude falloff of any
+    globular protein is dominated by the same atomic scattering factors and the same solvent
+    contrast. They have completely different phases.</p>
   </div>
 
   <p>This is not a slogan to be taken on trust; it is a numerical fact you can see. The widget
@@ -299,10 +306,11 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <p>Because the contrast transfer function is real but <em>signed</em>, CTF modulation is a
     phase operation disguised as an amplitude one: wherever \(\mathrm{CTF}(k) &lt; 0\) the
     coefficient is multiplied by a negative number, which adds \(\pi\) to its phase. An
-    uncorrected image has the right amplitudes almost everywhere and systematically wrong phases in
-    alternate frequency bands &mdash; which is precisely why it looks like a strange, ringing
-    caricature of the molecule rather than a blurred version of it. Phase flipping, the crudest CTF
-    correction, does nothing but undo those \(\pi\)s.</p>
+    uncorrected image therefore has amplitudes scaled by \(|\mathrm{CTF}|\) (zero at the nodes)
+    and systematically wrong phases in alternate frequency bands &mdash; which is precisely why it
+    looks like a strange, ringing caricature of the molecule rather than a blurred version of it.
+    Phase flipping, the crudest CTF correction, undoes those \(\pi\)s and nothing else; the
+    \(|\mathrm{CTF}|\) amplitude modulation remains.</p>
   </div>
 
   <h2 id="ch90-s4">4. The pairs and theorems worth memorising</h2>
@@ -317,7 +325,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <tbody>
       <tr><td>\(\delta(x)\)</td><td>\(1\)</td><td>a point scatterer illuminates all frequencies equally</td></tr>
       <tr><td>\(1\)</td><td>\(\delta(k)\)</td><td>flat background lives entirely at the origin</td></tr>
-      <tr><td>\(\cos(2\pi k_0 x)\)</td><td>\(\tfrac12[\delta(k-k_0)+\delta(k+k_0)]\)</td><td>lattice fringes, Thon rings of a crystal</td></tr>
+      <tr><td>\(\cos(2\pi k_0 x)\)</td><td>\(\tfrac12[\delta(k-k_0)+\delta(k+k_0)]\)</td><td>lattice fringes; a Friedel pair of diffraction spots</td></tr>
       <tr><td>\(e^{-x^2/2\sigma^2}\)</td><td>\(\sigma\sqrt{2\pi}\, e^{-2\pi^2\sigma^2 k^2}\)</td><td>Gaussian blur, B-factor, envelopes</td></tr>
       <tr><td>box of width \(w\)</td><td>\(w\,\mathrm{sinc}(\pi w k)\)</td><td>detector pixel aperture; sharp filters</td></tr>
       <tr><td>comb \(\sum_m \delta(x - m\Delta)\)</td><td>\(\frac1\Delta \sum_m \delta(k - m/\Delta)\)</td><td>sampling, aliasing, crystal lattices</td></tr>
@@ -337,14 +345,16 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
 
   <h3>Similarity</h3>
 
-  <p>Stretching a function by a factor \(\alpha\) compresses its transform by the same factor:</p>
+  <p>Scaling the argument by a factor \(\alpha\) compresses the function (for \(\alpha&gt;1\)) and
+  expands its transform by the same factor:</p>
 
   \[ f(\alpha x) \;\longleftrightarrow\; \frac{1}{|\alpha|} F\!\left(\frac{k}{\alpha}\right) . \]
 
-  <p>This is the formal statement of &ldquo;bigger object, finer diffraction pattern&rdquo;, and in
-  practice it is what makes binning intelligible: halving the sampling halves the frequency range
-  you retain. Note the amplitude factor \(1/|\alpha|\) &mdash; forget it and your rescaled maps
-  come out with the wrong contrast.</p>
+  <p>Read with \(\alpha&lt;1\), this is the formal statement of &ldquo;bigger object, finer
+  diffraction pattern&rdquo;, and in
+  practice it is what makes binning intelligible: binning by 2 doubles the pixel size and so
+  halves the frequency range you retain. Note the amplitude factor \(1/|\alpha|\) &mdash; forget
+  it and your rescaled maps come out with the wrong contrast.</p>
 
   <h3>Shift &mdash; the engine of every alignment in cryo-EM</h3>
 
@@ -375,11 +385,13 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
 
   <p>Read it in both directions, because cryo-EM uses it both ways.</p>
 
-  <p><strong>Forwards: translation is invisible to the amplitudes.</strong>
-  \(|G(\mathbf k)| = |F(\mathbf k)|\). The power spectrum of a micrograph does not care where the
-  particles are. That is why CTF estimation works on a whole micrograph without knowing anything
-  about particle positions (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>), and equally why the power spectrum
-  can never be used to find them.</p>
+  <p><strong>Forwards: a global translation is invisible to the amplitudes.</strong>
+  \(|G(\mathbf k)| = |F(\mathbf k)|\). The power spectrum therefore cannot determine the absolute
+  origin of a micrograph. It can depend on <em>relative</em> particle positions, through
+  interference terms between particles, although tile and ensemble averaging largely wash those
+  terms out. That is why CTF estimation works on a whole micrograph without knowing anything
+  about particle positions (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>), and why the
+  power spectrum is no tool for finding them.</p>
 
   <p><strong>Backwards: a shift is a linear phase ramp, so you can measure it and you can apply
   it.</strong> If two movie frames differ by a translation, the phase difference
@@ -388,17 +400,18 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
   the peak of the cross-correlation, &sect;6 &mdash; is how MotionCor2 and RELION's own motion
   correction estimate frame shifts (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>). And because a sub-pixel
   translation is just a multiplication by \(e^{-2\pi i \mathbf k\cdot\mathbf r_0}\), it can be
-  <em>applied</em> exactly, with no interpolation blurring at all. Every modern package shifts
-  particles in Fourier space for exactly this reason.</p>
+  <em>applied</em> exactly (cyclically, within the box), with no interpolation blurring at all.
+  Most packages shift particles in Fourier space for exactly this reason.</p>
 
   <div class="box worked">
     <div class="hd">Example 90.3 &mdash; how big a phase does a sub-pixel shift make?</div>
     <div class="bd">
       <p><b>Problem.</b> A movie frame is displaced by \(r_0 = 0.37\) px at
       \(a = 1.07\ \mathring{\mathrm A}/\mathrm{px}\), i.e. \(0.396\ \mathring{\mathrm A}\). How much
-      phase error does leaving it uncorrected introduce at 20&nbsp;&#8491; and at 3&nbsp;&#8491;?
-      At what resolution does the error reach \(90^\circ\), the point at which averaging that
-      frequency adds nothing?</p>
+      phase error does leaving it uncorrected introduce at 20&nbsp;&#8491; and at 3&nbsp;&#8491;,
+      for Fourier components along the direction of the shift? At what resolution does the error
+      reach \(90^\circ\), the point at which that frame contributes nothing to the average at that
+      frequency?</p>
       <p><b>Solution.</b> The phase error is \(\Delta\phi = 2\pi k r_0\) radians with \(r_0\) in
       &#8491;. At \(d = 20\ \mathring{\mathrm A}\), \(k = 0.05\ \mathring{\mathrm A}^{-1}\) and
       \(\Delta\phi = 2\pi (0.05)(0.396) = 0.124\ \mathrm{rad} = 7.1^\circ\) &mdash; negligible. At
@@ -406,13 +419,12 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
       \(\Delta\phi = 2\pi (0.333)(0.396) = 0.829\ \mathrm{rad} = 47.5^\circ\) &mdash; serious.
       Setting \(\Delta\phi = \pi/2\) gives \(k = 1/(4 r_0) = 1/(4\times 0.396) = 0.631\)
       \(\mathring{\mathrm A}^{-1}\), i.e. \(d = 1.58\ \mathring{\mathrm A}\).</p>
-      <p><b>Answer.</b> \(7^\circ\) at 20&nbsp;&#8491;, \(48^\circ\) at 3&nbsp;&#8491;, and complete
-      cancellation at 1.6&nbsp;&#8491;. <b>Sanity check.</b> The rule of thumb is that residual
+      <p><b>Answer.</b> \(7^\circ\) at 20&nbsp;&#8491;, \(48^\circ\) at 3&nbsp;&#8491;, and no useful
+      contribution at 1.6&nbsp;&#8491;. <b>Sanity check.</b> The rule of thumb is that residual
       alignment error must be well under \(d/4\) to be harmless at resolution \(d\); here
       \(r_0 = 0.4\ \mathring{\mathrm A}\) and \(d/4 = 0.75\ \mathring{\mathrm A}\) at 3&nbsp;&#8491;,
-      so we are marginal at 3&nbsp;&#8491; and lost below 1.6&nbsp;&#8491; &mdash; which is exactly
-      the regime where per-particle motion correction (Bayesian polishing) starts to pay for
-      itself.</p>
+      so we are marginal at 3&nbsp;&#8491; and lost below 1.6&nbsp;&#8491; &mdash; the regime in
+      which per-particle motion correction (Bayesian polishing) starts to pay for itself.</p>
     </div>
   </div>
 
@@ -425,7 +437,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
 
   <p>Differentiating amplifies high frequencies linearly, which is why every edge detector is a
   high-pass filter and why the Laplacian-of-Gaussian used in template-free particle picking is
-  simply the band-pass \(-4\pi^2k^2 e^{-2\pi^2\sigma^2k^2}\): the Laplacian lifts the high
+  simply a band-pass proportional to \(-4\pi^2k^2 e^{-2\pi^2\sigma^2k^2}\): the Laplacian lifts the high
   frequencies, the Gaussian stops them running away into noise. It is also, incidentally, why
   solving Poisson's equation for the electrostatic potential of an atomic model
   (<a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>) is a division by \(4\pi^2k^2\) in Fourier space rather than
@@ -488,8 +500,8 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>), and the detector <strong>MTF</strong>
     (<a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>). Because they multiply in Fourier space, their real-space
     PSFs <em>convolve</em>, and the net blur is wider than any of them alone. Because they multiply,
-    too, a zero anywhere in the product is a zero in the product &mdash; which is the entire
-    motivation for collecting a defocus series.</p>
+    too, a zero in any one factor is a zero in the product &mdash; which is the main
+    motivation for collecting data over a range of defocus values.</p>
   </div>
 
   <p>This also answers a question that puzzles most newcomers: why is the CTF a multiplication? Not
@@ -514,12 +526,13 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
          = 98.4\ \mathring{\mathrm A} . \]
       <p>Information from a point at the particle edge is spread over a disc of this radius, so the
       box must be at least \(150 + 2 \times 98.4 = 347\ \mathring{\mathrm A}\) across, i.e.
-      \(347/1.07 = 324\) px, rounded up to a convenient 360 or 384.</p>
+      \(347/1.07 = 324.1\), so at least 325 px, rounded up to a convenient 360 or 384.</p>
       <p><b>Answer.</b> &#8776;&nbsp;100&nbsp;&#8491; of delocalisation each side; a box of at least
-      324&nbsp;px, so use 360&nbsp;px. <b>Sanity check.</b> Doubling the defocus to 3&nbsp;&#181;m
-      doubles the delocalisation to 197&nbsp;&#8491; and demands a 690&nbsp;px box &mdash; which is
-      the real, usually unstated, cost of collecting at high defocus, and a good reason that modern
-      high-resolution sessions sit at 0.8&ndash;1.5&nbsp;&#181;m.</p>
+      325&nbsp;px, so use 360&nbsp;px. <b>Sanity check.</b> Doubling the defocus to 3&nbsp;&#181;m
+      doubles the delocalisation to 197&nbsp;&#8491; and demands a box of
+      \((150 + 2\times197)/1.07 \approx 508\) px, so 512 in practice &mdash; which is
+      the real, usually unstated, cost of collecting at high defocus, and one reason that
+      high-resolution sessions usually sit at about 0.8&ndash;1.5&nbsp;&#181;m.</p>
     </div>
   </div>
 
@@ -550,17 +563,19 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
       <p><b>Problem.</b> A K3 micrograph is \(5760 \times 4092\) px. You wish to correlate it
       against a \(200\times200\) px template at every position. Compare the cost of direct
       evaluation with the FFT route (pad to \(8192\times8192\)).</p>
-      <p><b>Solution.</b> Direct: one multiply&ndash;accumulate per template pixel per output
-      position, \(5760\times4092\times200^2 = 9.4\times10^{11}\) operations. FFT route: three
-      transforms of \(M = 8192^2 = 6.7\times10^7\) points. A complex FFT costs about \(5M\log_2 M\)
-      floating-point operations, \(= 5 \times 6.7\times10^7 \times 23 = 7.7\times10^9\) each, so
-      \(2.3\times10^{10}\) for three, plus \(6.7\times10^7\) multiplications in between.</p>
-      <p><b>Answer.</b> \(9.4\times10^{11}\) versus \(2.3\times10^{10}\): the FFT route is
-      <b>about 40&nbsp;times cheaper</b>, and the gap widens as the template grows.
+      <p><b>Solution.</b> Direct: one multiply&ndash;accumulate (two floating-point operations)
+      per template pixel per output position,
+      \(5760\times4092\times200^2 = 9.4\times10^{11}\) multiply&ndash;accumulates, or
+      \(1.9\times10^{12}\) operations. FFT route: three transforms of
+      \(M = 8192^2 = 2^{26} = 6.7\times10^7\) points. A complex FFT costs about \(5M\log_2 M\)
+      floating-point operations, \(= 5 \times 6.7\times10^7 \times 26 = 8.7\times10^9\) each, so
+      \(2.6\times10^{10}\) for three, plus \(6.7\times10^7\) complex multiplications in between.</p>
+      <p><b>Answer.</b> \(1.9\times10^{12}\) versus \(2.6\times10^{10}\) operations: the FFT route is
+      <b>about 70&nbsp;times cheaper</b>, and the gap widens as the template grows.
       <b>Sanity check.</b> If the template were only \(16\times16\) the direct cost would be
-      \(6\times10^{9}\) and direct evaluation would win &mdash; which is exactly why small kernels
-      (a \(3\times3\) Sobel, a \(5\times5\) blur) are still applied in real space and large ones
-      never are.</p>
+      \(1.2\times10^{10}\) operations and direct evaluation would win &mdash; which is exactly why
+      small kernels (a \(3\times3\) Sobel, a \(5\times5\) blur) are still applied in real space and
+      large ones rarely are.</p>
     </div>
   </div>
 
@@ -643,7 +658,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     translation) pair is the orientation assignment. <b>Template matching in tomograms</b>
     (<a href="../ch11-subtomogram-averaging/index.html">Chapter&nbsp;11</a>): the 3-D version, with the extra subtlety that the
     reference must be multiplied by the missing wedge of the tomogram before correlating, or the
-    normalisation is wrong and the scores are meaningless.</p>
+    normalisation is wrong and the scores are biased by orientation.</p>
   </div>
 
   <div class="callout warn">
@@ -702,11 +717,16 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <div class="bd">
       <p>Three sightings you will actually encounter.</p>
       <p><b>(i) Gold lattice fringes at the wrong spacing.</b> UltrAuFoil grids give sharp Au(111)
-      fringes at 2.355&nbsp;&#8491;. Collected at 1.3&nbsp;&#8491;/px, Nyquist is 2.6&nbsp;&#8491;
-      and the gold reflection at \(k = 0.425\ \mathring{\mathrm A}^{-1}\) lies beyond the Nyquist
-      frequency of \(0.385\ \mathring{\mathrm A}^{-1}\). It does not disappear; it folds back to
-      \(|0.425 - 0.769| = 0.344\ \mathring{\mathrm A}^{-1}\), appearing as a spurious ring at
-      2.9&nbsp;&#8491; that can be mistaken for a Thon ring and corrupt a CTF fit.</p>
+      fringes at 2.355&nbsp;&#8491;. Collected at 1.3&nbsp;&#8491;/px, Nyquist is 2.6&nbsp;&#8491;.
+      Take fringes whose normal lies along a detector axis: their reflection at
+      \(k = 0.425\ \mathring{\mathrm A}^{-1}\) lies beyond the Nyquist frequency of
+      \(0.385\ \mathring{\mathrm A}^{-1}\). It does not disappear; it folds back to
+      \(|0.425 - 0.769| = 0.344\ \mathring{\mathrm A}^{-1}\), a spurious spot at 2.9&nbsp;&#8491;.
+      Aliasing acts on each detector axis separately, so other azimuths fold differently: along
+      the diagonals both components (\(0.425/\sqrt2 = 0.300\ \mathring{\mathrm A}^{-1}\)) stay
+      below Nyquist and do not fold at all. The polycrystalline gold ring is therefore distorted
+      into an orientation-dependent pattern with apparent spacings between the true 2.355 and
+      2.9&nbsp;&#8491;, which can be mistaken for Thon-ring structure and corrupt a CTF fit.</p>
       <p><b>(ii) A power spectrum that will not fall off.</b> Properly sampled data show a power
       spectrum decaying smoothly towards Nyquist. Data that were decimated (every second pixel
       kept) rather than Fourier-cropped show a spectrum that flattens or even turns up near
@@ -723,9 +743,10 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
   <div class="box worked">
     <div class="hd">Example 90.7 &mdash; K3 super-resolution, and what it is actually for</div>
     <div class="bd">
-      <p><b>Problem.</b> A K3 at 105,000&times; has a physical pixel of
+      <p><b>Problem.</b> A K3 is set to a magnification giving a physical pixel of
       \(0.53\ \mathring{\mathrm A}\) at the specimen. In super-resolution mode the counting
-      algorithm localises each electron to a quarter-pixel and the camera outputs
+      algorithm assigns each electron to one of four sub-pixels (half the physical pixel pitch in
+      each direction) and the camera outputs
       \(0.265\ \mathring{\mathrm A}/\mathrm{px}\). What Nyquist limits apply, and what is gained by
       Fourier-cropping the super-resolution movie back to
       \(0.53\ \mathring{\mathrm A}/\mathrm{px}\)?</p>
@@ -733,11 +754,12 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
       \(d = 2 \times 0.265 = 0.53\ \mathring{\mathrm A}\), i.e.
       \(k_{\mathrm{Nyq}} = 1.887\ \mathring{\mathrm A}^{-1}\). Counted (physical) Nyquist:
       \(d = 1.06\ \mathring{\mathrm A}\), \(k_{\mathrm{Nyq}} = 0.943\ \mathring{\mathrm A}^{-1}\).
-      No protein data set approaches either. The gain is not resolution: it is that the detector's
-      own MTF, which extends past the physical Nyquist, is sampled rather than aliased, so the
-      aliased MTF tail no longer folds noise into the band of interest. Fourier-cropping back to
-      \(0.53\ \mathring{\mathrm A}/\mathrm{px}\) then discards an empty frequency band exactly,
-      leaving a file one quarter the size with no information lost.</p>
+      Even record-resolution protein maps (about 1.2&nbsp;&#8491;; <a class="cite" href="../../resources/references.html#ref-nakane-2020-single">Nakane et al. (2020)</a>) do not reach either. The gain is
+      not resolution: it is that the detector's own MTF, which extends past the physical Nyquist,
+      is sampled rather than aliased, so the aliased MTF tail no longer folds noise into the band of
+      interest. Fourier-cropping back to \(0.53\ \mathring{\mathrm A}/\mathrm{px}\) then discards,
+      cleanly, a band that holds essentially no specimen signal, leaving a file one quarter the size
+      with no useful information lost.</p>
       <p><b>Answer.</b> Nyquist \(0.53\ \mathring{\mathrm A}\) super-res,
       \(1.06\ \mathring{\mathrm A}\) counted; Fourier cropping to
       \(0.53\ \mathring{\mathrm A}/\mathrm{px}\) costs nothing and buys a 4&times; smaller file and
@@ -760,7 +782,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
   whether the image is \(256^2\) or \(4096^2\). A bigger image gives you <em>more</em> independent
   frequency samples, not better ones.</p>
 
-  <p>The fix is averaging, and it takes two forms, both used in every CTF estimation program you
+  <p>The fix is averaging, and it takes two forms, both used in CTF estimation programs you
   will run.</p>
 
   <ol>
@@ -776,8 +798,8 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     an annulus grows as \(2\pi k\), so high-frequency shells average many more samples than
     low-frequency ones. When the objective lens is astigmatic the rings are ellipses, not circles,
     and the average must be taken along the fitted ellipses &mdash; averaging over circles smears
-    an astigmatic CTF into mush and is the most common cause of an underestimated fit
-    resolution.</li>
+  an astigmatic CTF into mush and is a common cause of an underestimated fit
+  resolution.</li>
   </ol>
 
   <div class="box worked">
@@ -797,7 +819,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
       <p><b>Answer.</b> 861 pixels, &#8776;&nbsp;430 independent, 4.8% error on the shell mean from
       a single tile. <b>Sanity check.</b> At \(k = 0.05\ \mathring{\mathrm A}^{-1}\)
       (20&nbsp;&#8491;) the radius is only 27 pixels, giving \(M \approx 86\) and an 11% error
-      &mdash; which is why the first Thon ring is always the noisiest part of the fit, and why
+      &mdash; which is why the lowest-frequency part of the fit is the noisiest, and one reason
       CTFFIND is given a resolution range that excludes the lowest frequencies.</p>
     </div>
   </div>
@@ -806,9 +828,10 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <span class="lbl">Note</span>
     <p>So a Thon-ring pattern (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>) is exactly this: a tile-averaged
     periodogram of a micrograph, in which \(|{\rm CTF}(k)|^2\) modulates the broad, smoothly falling
-    power spectrum of amorphous ice and carbon. The rings are the CTF <em>zeros</em>; the squaring
-    is why you see \(|{\rm CTF}|\) and lose its sign, and why a power spectrum alone cannot tell
-    over- from underfocus without the astigmatism or a tilt to break the degeneracy. The same shell
+    power spectrum of amorphous ice and carbon. The dark rings are the CTF <em>zeros</em>; the
+    squaring is why you see \(|{\rm CTF}|\) and lose its sign, and why a power spectrum
+    distinguishes over- from underfocus only weakly, through the spherical-aberration and
+    amplitude-contrast terms. The same shell
     averaging, applied to the product of two half-maps instead of to one map's modulus, is the
     Fourier shell correlation of <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>.</p>
   </div>
@@ -848,7 +871,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <thead><tr><th>Filter</th><th>\(W(k)\)</th><th>Used for</th></tr></thead>
     <tbody>
       <tr><td>Sharp low-pass</td><td>\(1\) for \(k\le k_c\), else \(0\)</td><td>never, unless you want rings</td></tr>
-      <tr><td>Cosine-edge low-pass</td><td>raised cosine over a few \(\Delta k\)</td><td>the default in RELION / cryoSPARC</td></tr>
+      <tr><td>Cosine-edge low-pass</td><td>raised cosine over a few \(\Delta k\)</td><td>common in RELION / cryoSPARC</td></tr>
       <tr><td>Gaussian</td><td>\(e^{-k^2/2\sigma_k^2}\)</td><td>display, denoising, no ringing</td></tr>
       <tr><td>High-pass</td><td>\(1 - e^{-k^2/2\sigma_k^2}\)</td><td>removing ice gradients and background ramps</td></tr>
       <tr><td>Band-pass</td><td>product of the two above</td><td>particle picking, 20&ndash;200&nbsp;&#8491; band</td></tr>
@@ -892,7 +915,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
         <li>\(d=3.2\): \(k^2 = 0.0977\), factor \(e^{2.44} = 11.5\).</li>
         <li>\(d=2.5\) (beyond the resolution limit): \(k^2 = 0.16\), factor \(e^{4.0} = 54.6\).</li>
       </ul>
-      <p><b>Answer.</b> Essentially nothing below 10&nbsp;&#8491;, a factor of 11.5 at the
+      <p><b>Answer.</b> Essentially nothing at resolutions coarser than 10&nbsp;&#8491;, a factor of 11.5 at the
       resolution limit, and a factor of 55 just beyond it &mdash; where there is no signal, only
       noise. <b>Sanity check.</b> This is why sharpening is <em>always</em> paired with a low-pass
       at the FSC-determined resolution: the exponential is blind to whether the shell contains
@@ -912,9 +935,9 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
       additive noise \(N\) uncorrelated with the signal. Seek the linear estimator
       \(\hat F = W G\) minimising \(E\big[|F - WG|^2\big]\) frequency by frequency. Expanding, and
       writing \(S = E|F|^2\) and \(N_p = E|N|^2\) for the signal and noise power spectra,</p>
-      \[ E|F - WG|^2 = S - W H^* S - W^* H S + |W|^2 \left( |H|^2 S + N_p \right) . \]
+      \[ E|F - WG|^2 = S - W H S - W^* H^* S + |W|^2 \left( |H|^2 S + N_p \right) . \]
       <p>Differentiating with respect to \(W^*\) and setting the result to zero gives
-      \(H S = W(|H|^2 S + N_p)\), hence</p>
+      \(H^* S = W(|H|^2 S + N_p)\), hence</p>
       \[ W(\mathbf k) = \frac{H^*(\mathbf k)\,S(\mathbf k)}{|H(\mathbf k)|^2 S(\mathbf k) + N_p(\mathbf k)}
          = \frac{H^*(\mathbf k)}{|H(\mathbf k)|^2 + 1/\mathrm{SSNR}(\mathbf k)} , \]
       <p>where \(\mathrm{SSNR} = S/N_p\) is the spectral signal-to-noise ratio. <b>Assumptions:</b>
@@ -932,11 +955,12 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <p>You will meet this formula three times without it being named. RELION's 3-D reconstruction
     step accumulates \(\sum \mathrm{CTF}\cdot F\) in the numerator and
     \(\sum \mathrm{CTF}^2 + 1/\tau^2\) in the denominator: that is a Wiener filter with the
-    regularisation parameter \(\tau^2\) playing the role of the signal power spectrum. cryoSPARC's
-    CTF correction in 2-D classification is the same object. And the &ldquo;deconvolution&rdquo;
-    slider in Warp and IsoNet that makes tomograms suddenly legible
-    (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>) is a Wiener filter with an assumed SSNR falloff &mdash;
-    which is why it is a display aid and not a quantitative operation.</p>
+    regularisation parameter \(\tau^2\) playing the role of the signal power spectrum. CTF-weighted
+    2-D class averaging uses the same kind of estimator. And the &ldquo;deconvolution&rdquo;
+    filter offered by tomography packages such as Warp and IsoNet, which makes tomograms suddenly
+    legible (<a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>), is a Wiener-like
+    filter with an assumed SSNR falloff &mdash; which is why it is a visualisation and
+    preprocessing aid, not a quantitative operation.</p>
   </div>
 
   <h2 id="ch90-s10">10. Three dimensions and the projection&ndash;slice theorem</h2>
@@ -950,9 +974,9 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <div class="hd">Derivation &mdash; the projection&ndash;slice (central section) theorem</div>
     <div class="bd">
       <p>Let \(\rho(x,y,z)\) be the 3-D density and let \(p(x,y) = \int \rho(x,y,z)\,\mathrm dz\)
-      be its projection along \(z\) &mdash; which is exactly what a transmission electron
-      micrograph of a thin specimen records, in the weak-phase approximation of
-      <a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>. Take the 2-D transform of the projection:</p>
+      be its projection along \(z\) &mdash; the projected potential that a thin weak-phase
+      specimen presents to the imaging system (<a href="../ch04-phase-object/index.html">Chapter&nbsp;4</a>),
+      before CTF and envelope filtering. Take the 2-D transform of the projection:</p>
       \[ \begin{aligned}
          P(k_x,k_y) &amp;= \iint p(x,y)\, e^{-2\pi i(k_x x + k_y y)}\,\mathrm dx\,\mathrm dy \\
                     &amp;= \iiint \rho(x,y,z)\, e^{-2\pi i(k_x x + k_y y + 0\cdot z)}
@@ -988,9 +1012,11 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
   <p>The same geometry explains why the <em>shell</em> is the natural unit of 3-D bookkeeping. A
   shell at radius \(k\) of thickness \(\Delta k\) contains \(4\pi k^2 \Delta k / (\Delta k)^3\)
   voxels &mdash; growing as \(k^2\) &mdash; so the outer shells hold the overwhelming majority of a
-  volume's voxels, yet the smallest share of its power. That single asymmetry is behind the FSC,
-  local resolution estimation, B-factor fitting, and the fact that doubling resolution costs
-  roughly a factor of eight in particle number.</p>
+  volume's voxels, yet the smallest share of its power. That asymmetry is behind the FSC,
+  local resolution estimation and B-factor fitting, and it is one reason each gain in resolution
+  costs disproportionately more particles (the B-factor envelope of
+  <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> is the other, larger
+  one).</p>
 
   <h2 id="ch90-s11">Recap and self-test</h2>
 
@@ -1014,7 +1040,7 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
     <li>Sampling convolves the spectrum with a comb, so frequencies above \(1/2a\) fold back
     irreversibly; downsample by Fourier cropping, never by decimation.</li>
     <li>A single periodogram has 100% relative error at every frequency no matter how large the
-    image; Thon rings exist because of tile and shell averaging.</li>
+    image; Thon rings become measurable only through tile and shell averaging.</li>
     <li>Sharp cutoffs ring because box and sinc are a transform pair; B-factor sharpening is
     \(e^{+|B|k^2/4}\) and must always be paired with a low-pass; the Wiener filter is the MMSE
     interpolation between deconvolution and matched filtering.</li>
@@ -1029,22 +1055,27 @@ With wave: 3.0, 2.0, 1.0, 2.0</samp></pre>
       <em>(answer: \(\Delta k = 1/(400\times0.86) = 2.91\times10^{-3}\ \mathring{\mathrm A}^{-1}\);
       \(k = 0.4\), index \(0.4/2.91\times10^{-3} = 138\).)</em></li>
       <li>You shift an image by exactly half a pixel using a Fourier phase ramp, then shift it back.
-      Have you lost anything? <em>(answer: in exact arithmetic, nothing &mdash; the two phase ramps
-      multiply to 1. Real losses come from the implied cyclic wrap at the box edge and from
-      finite precision, not from the operation itself. Doing the same with real-space bilinear
-      interpolation would low-pass the image twice.)</em></li>
-      <li>Why does the power spectrum of a micrograph look the same whether the particles are
-      clustered in one corner or spread evenly? <em>(answer: shift theorem &mdash; translations
-      change only phases, and \(|F|^2\) discards phase. Equivalently, the power spectrum is the
-      transform of the autocorrelation, which is translation invariant.)</em></li>
+      Have you lost anything? <em>(answer: in exact arithmetic, almost nothing &mdash; the two
+      phase ramps multiply to 1, and even the cyclic wrap at the box edge is undone. The one catch
+      is the Nyquist term of an even-sized box: a half-pixel shift makes it purely imaginary, so
+      it is lost if the shifted image is stored as a real array. Beyond that, only rounding error
+      remains. Doing the same with real-space bilinear interpolation would low-pass the image
+      twice.)</em></li>
+      <li>Why does shifting the <em>whole</em> micrograph leave its power spectrum unchanged?
+      <em>(answer: shift theorem &mdash; a global translation changes only phases, by a linear
+      ramp, and \(|F|^2\) discards phase. Equivalently, the power spectrum is the transform of the
+      autocorrelation, which is translation invariant. Moving individual particles relative to one
+      another is different: it changes the interference terms between them.)</em></li>
       <li>A kernel is a hard disc of radius 3&nbsp;px in Fourier space. Sketch its real-space form
       and say what artefact it will create. <em>(answer: an Airy-like \(J_1\) pattern with the first
       dark ring at \(r = 0.61/k_c\); concentric haloes around every particle, plus a &#8776;&nbsp;9%
       Gibbs overshoot at every sharp edge.)</em></li>
-      <li>A gold reflection at 2.355&nbsp;&#8491; is recorded at \(1.5\ \mathring{\mathrm A}/\mathrm{px}\).
-      Where does it appear? <em>(answer: \(k = 0.4246\), \(1/a = 0.6667\),
+      <li>A gold reflection at 2.355&nbsp;&#8491;, with its fringe normal along a detector axis, is
+      recorded at \(1.5\ \mathring{\mathrm A}/\mathrm{px}\). Where does it appear?
+      <em>(answer: \(k = 0.4246\), \(1/a = 0.6667\),
       \(k_{\mathrm{Nyq}} = 0.3333\). It aliases to \(|0.4246-0.6667| = 0.2421\
-      \mathring{\mathrm A}^{-1}\), a false ring at 4.13&nbsp;&#8491;.)</em></li>
+      \mathring{\mathrm A}^{-1}\), a false spot at 4.13&nbsp;&#8491;. Other azimuths fold
+      differently, axis by axis.)</em></li>
       <li>You sharpen with \(B = -150\ \mathring{\mathrm A}^2\) and forget the low-pass. By how much
       is a noise-only shell at 2&nbsp;&#8491; amplified? <em>(answer: \(\exp(150/(4\times4)) =
       \exp(9.375) = 1.2\times10^4\). The map will look like static.)</em></li>

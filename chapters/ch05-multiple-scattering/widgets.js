@@ -11,16 +11,17 @@ const IK = '1/' + ANG;
 const M0C2 = 510998.95;
 function beta(V) { const g = 1 + V / M0C2; return Math.sqrt(1 - 1 / (g * g)); }
 const B300 = beta(3e5);
-function thetaE(V, dE) {
-  const Eeff = V * (1 + V / M0C2) / (1 + V / (2 * M0C2));
-  return (dE || 20) / Eeff;
+/* mean free paths in nm, anchored at 300 kV, matching Chapter 4 Table 4.2:
+   elastic scales as beta^2 (reproduces the Wentzel values); inelastic follows the
+   Malis et al. (1988) form, 106 F E0 / (Em ln(2 beta_c E0 / Em)) with Em = 12.93 eV
+   for ice and a 20 mrad collection semi-angle, normalised to the 300 kV input */
+function malis(kv) {
+  const F = (1 + kv / 1022) / Math.pow(1 + kv / 511, 2);
+  return F * kv / Math.log(2 * 20 * kv / 12.93);
 }
-const LOG300 = Math.log(2 / thetaE(3e5, 20));
-/* mean free paths in nm, anchored at 300 kV (Rice 2018 / Yesibolati 2020) */
+const MALIS300 = malis(300);
 function Lel(V, Lel300) { return Lel300 * beta(V) * beta(V) / (B300 * B300); }
-function Lin(V, Lin300) {
-  return Lin300 * beta(V) * beta(V) / (B300 * B300) * LOG300 / Math.log(2 / thetaE(V, 20));
-}
+function Lin(V, Lin300) { return Lin300 * malis(V / 1e3) / MALIS300; }
 function fact(n) { let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }
 function pois(n, mu) { return Math.exp(-mu) * Math.pow(mu, n) / fact(n); }
 
@@ -45,11 +46,12 @@ function cmul(ar, ai, br, bi, N) {
 CX.widget('w05-poisson', {
   title: 'Poisson statistics of scattering order',
   caption: 'Every electron takes an independent walk through the specimen, so the number of ' +
-           'scattering events it suffers is Poisson-distributed with mean t/Lambda. Push the ' +
+           'scattering events it suffers is Poisson-distributed with mean t/Lambda_tot. Push the ' +
            'thickness through the 100-300 nm range a FIB lamella actually occupies and watch ' +
-           'the unscattered bar collapse while the n>=2 bars take over. The right panel adds ' +
-           'the zero-loss fraction, which is what an energy filter keeps, and the readout turns ' +
-           'that into the SNR you gain by filtering.',
+           'the unscattered bar collapse while the n>=2 bars take over. Mean free paths follow ' +
+           'the Chapter 4 teaching model (Table 4.2), scaled from the 300 kV values you set. ' +
+           'The right panel adds the zero-loss fraction, which is what an energy filter keeps, ' +
+           'and the readout turns that into the SNR you gain by filtering.',
   width: 920, height: 400,
   controls: [
     { id:'t',   label:'Specimen thickness', min:10,  max:500, step:5,  value:150, unit:'nm' },
@@ -122,7 +124,7 @@ CX.widget('w05-poisson', {
       'zero-loss fraction <b>' + (100 * Math.exp(-v.t / lin)).toFixed(1) + '%</b> ' +
       '<span class="k">&middot; filtering gains</span> <b>' + gain.toFixed(2) + '\u00d7</b> ' +
       '<span class="k">in SNR, equivalent to</span> <b>' + (gain * gain).toFixed(2) + '\u00d7</b> ' +
-      '<span class="k">fewer particles; net of 80% slit transmission,</span> <b>' +
+      '<span class="k">fewer particles; SNR gain net of an assumed 80% filter transmission,</span> <b>' +
       (gain * Math.sqrt(0.8)).toFixed(2) + '\u00d7</b>'
     );
   }
@@ -166,10 +168,10 @@ CX.widget('w05-multislice', {
            '(384 A wide). Potentials are quoted relative to the surrounding ice. Press play and ' +
            'the wave steps down through the specimen slice by slice; pause whenever you like and ' +
            'drag the depth slider to scrub back and forth through the same calculation. The ' +
-           'second panel is the one to watch: it is |psi|^2 at every depth the wave has reached, ' +
+           'second panel is the one to watch: it shows | |psi|^2 - 1 | at every depth the wave has reached, ' +
            'so you literally see the scattered wave peel off each feature and spread sideways ' +
            'between slices. Ahead of the wave the illumination is still the incident plane wave, ' +
-           'so that region is drawn flat at 1. A pure phase object has |psi|^2 = 1 everywhere by ' +
+           'so that region is drawn blank (no deviation from 1). A pure phase object has |psi|^2 = 1 everywhere by ' +
            'construction, so every ripple in that panel and in the exit-intensity profile beside ' +
            'it is Fresnel propagation inside the specimen - the projection approximation failing, ' +
            'with no multiple scattering involved. The phase panel compares the multislice phase ' +
@@ -493,7 +495,7 @@ CX.widget('w05-divergence', {
            'slices). Each exit wave is pushed through a real CTF and the amplitude of the ' +
            'linear-response part of the image is recovered with a matched filter, calibrated so ' +
            'that the weak-phase model returns the true thickness exactly. Left: the recovered ' +
-           'signal grows, saturates near sigma*dV*t = pi/2 and reverses sign past pi, while the ' +
+           'signal grows, saturates and reverses sign (beyond the analytic sigma*dV*t = pi/2 and pi points, because the cos(phi) - 1 term also contributes), while the ' +
            'weak-phase line climbs off the top of the panel. Right: the same thing as a fraction ' +
            'of what linear theory promised. Bottom: the actual image profiles - note where the ' +
            'weak-phase intensity goes negative, which is impossible and tells you the ' +
@@ -501,7 +503,7 @@ CX.widget('w05-divergence', {
            'the three models coincide exactly in the thin limit.',
   width: 920, height: 520,
   controls: [
-    { id:'dV', label:'\u0394V protein - ice', min:1.0, max:6.0, step:0.1,  value:3.5, unit:'V' },
+    { id:'dV', label:'\u0394V protein - ice', min:1.0, max:6.0, step:0.1,  value:3.4, unit:'V' },
     { id:'kv', label:'Voltage',               min:80,  max:300, step:20,   value:300, unit:'kV' },
     { id:'df', label:'Defocus \u0394f',       min:0.2, max:3.0, step:0.1,  value:1.0, unit:'\u00b5m' },
     { id:'dz', label:'Slice \u0394z',         min:5,   max:80,  step:5,    value:20,  unit:ANG },
@@ -638,7 +640,7 @@ CX.widget('w05-ewald', {
   caption: 'Elastic scattering samples a sphere of radius 1/lambda, not a plane. The left panel ' +
            'draws that sphere against the rel-rods of a slab of thickness t (half-length 1/2t); ' +
            'the vertical axis is exaggerated by the factor printed in the readout, because ' +
-           '1/lambda is 50.8 1/A while the frequencies of interest are below 1 1/A. Where the ' +
+           '1/lambda is 50.8 1/A at 300 kV while the frequencies of interest are below 1 1/A. Where the ' +
            'sphere leaves the rods, the projection approximation has failed. The right panel ' +
            'turns that crossing into the familiar d = sqrt(lambda t) and places your current ' +
            'specimen on it.',

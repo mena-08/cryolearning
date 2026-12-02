@@ -34,8 +34,9 @@
   <p><strong>Stage drift</strong> is the boring one: thermal and mechanical relaxation of the
   holder after a stage move, decaying roughly exponentially with a time constant of a few seconds.
   It is uniform across the field, it is the same for every particle, and waiting 10&ndash;30&nbsp;s
-  after a stage move largely removes it. Modern automated acquisition (EPU, SerialEM,
-  Leginon) uses image shift rather than stage movement precisely to avoid re-exciting it.</p>
+  after a stage move largely removes it. Automated acquisition (EPU, SerialEM, Leginon) commonly
+  reaches several holes from one stage position with beam-image shift, which saves time and avoids
+  re-exciting this drift.</p>
 
   <p><strong>Specimen charging</strong> is the fast one. A 300&nbsp;keV electron passing through
   vitreous ice ejects secondary electrons; the irradiated patch, being a poor conductor at
@@ -59,11 +60,12 @@
 
   <div class="callout insight">
     <span class="lbl">Key insight</span>
-    <p>All three mechanisms are driven by the <em>accumulated</em> dose, not by time, and all three
-    are largest at the start because the stored stress and the charging transient are largest when
-    they have not yet been released. Typical behaviour on a carbon support: 10&ndash;40&nbsp;&#8491;
-    of total motion over a 40&nbsp;e&#8315;/&#8491;&#178; exposure, with 50&ndash;80&nbsp;% of it in
-    the first 3&ndash;4&nbsp;e&#8315;/&#8491;&#178;. That is exactly the dose that carries the
+    <p>Charging and doming are driven by the <em>accumulated</em> dose, not by time (stage drift is
+    the exception: it decays with time after a stage move), and both are largest at the start,
+    because the stored stress and the charging transient are largest before they have been
+    released. On holey-carbon grids, beam-induced translations of several to a few tens of
+    &aring;ngstr&ouml;ms are common (up to about 50&nbsp;&#8491; has been reported), and most of the
+    motion happens in the first few e&#8315;/&#8491;&#178;. That early dose carries the
     highest-resolution information (Section&nbsp;6), which is the central cruelty of the subject:
     <strong>the frames you need most are the frames that are blurred worst</strong>.</p>
   </div>
@@ -78,19 +80,23 @@
       <p><b>Solution.</b> Uniform linear motion of total length \(D\) within one frame gives
       \(E_{\mathrm d}(k) = \mathrm{sinc}(\pi k D) = \sin(\pi k D)/(\pi k D)\) along the drift
       direction, whose first zero is at \(k = 1/D\). For the first frame, \(k = 1/12\
-      \mathrm{\mathring A^{-1}}\), i.e. the frame carries <b>no information beyond
-      12&nbsp;&#8491;</b> along the direction of motion, and is attenuated to
-      \(\mathrm{sinc}(\pi\times12/20) = 0.50\) even at 20&nbsp;&#8491;. For the twentieth frame,
+      \mathrm{\mathring A^{-1}}\): along the direction of motion the envelope reaches zero at
+      12&nbsp;&#8491;, and beyond it only weak side-lobes of alternating sign remain
+      (\(|E_{\mathrm d}| &lt; 0.22\)). Even at 20&nbsp;&#8491; the signal is attenuated to
+      \(\mathrm{sinc}(\pi\times12/20) = 0.50\). For the twentieth frame,
       \(D = 0.4\ \mathrm{\mathring A}\), the first zero is at 0.4&nbsp;&#8491; &mdash; far beyond
       Nyquist &mdash; and the attenuation at 3&nbsp;&#8491; is
       \(\mathrm{sinc}(\pi\times0.4/3) = 0.97\).</p>
-      <p><b>Answer.</b> Frame 1 is useless beyond 12&nbsp;&#8491;; frame 20 is essentially sharp.
+      <p><b>Answer.</b> Frame 1 retains almost nothing finer than 12&nbsp;&#8491; along the drift
+      direction; frame 20 is essentially sharp.
       <b>Sanity check.</b> Note what this means: motion correction can align the <em>centroid</em>
       of frame 1 but cannot undo the blur <em>within</em> it. The only remedy is more frames
       (shorter exposure each), which is free on a counting detector &mdash; the subject of the next
-      section &mdash; and this is precisely why detector frame rates climbed from 40&nbsp;fps on a
-      K2 to 1500&nbsp;fps in the K3's and Falcon&nbsp;4's internal electron-event
-      representation.</p>
+      section &mdash; and it is one reason detector readout rates climbed. Compared on the same
+      basis, raw internal readout, a K2 Summit reads out about 400 frames per second, a K3 about
+      1500, and a Falcon&nbsp;4 about 250. The K2 saved movie frames as sums of these raw frames,
+      at much lower rates; the Falcon&nbsp;4's electron-event representation (EER) instead stores
+      every detected electron in its raw-frame time bin.</p>
     </div>
   </div>
 
@@ -126,10 +132,11 @@
       to \(N\) regardless of how it is divided, and read noise, which is added \(F\) times:</p>
       \[ \mathrm{SNR}_{\mathrm{sum}} = \frac{N}{\sqrt{N + F\sigma_r^2}} . \]
       <p>For a counting direct-electron detector, each arriving electron is identified as an event
-      and written as a single count: \(\sigma_r = 0\) <em>exactly</em>, and the expression collapses
-      to \(\mathrm{SNR} = \sqrt N\) with no dependence on \(F\) whatever. Fractionation is free.
-      For a CCD or an integrating detector, \(\sigma_r\) is of order 2&ndash;15&nbsp;e&#8315; per
-      pixel per readout and the penalty is catastrophic.</p>
+      and written as a single count, so in this idealisation \(\sigma_r = 0\) and the expression
+      collapses to \(\mathrm{SNR} = \sqrt N\) with no dependence on \(F\) whatever. Fractionation is
+      free. For a CCD or an integrating detector, read noise expressed in incident-electron units is
+      not zero; the values used below (2&ndash;10&nbsp;e&#8315; per pixel per readout) are
+      illustrative, and with them the penalty is large.</p>
       <p>Two caveats bound the freedom. First, counting requires that at most one electron land in a
       pixel per frame, or two arrivals are counted as one &mdash; <em>coincidence loss</em>. Keeping
       the per-frame dose below about 1&nbsp;e&#8315;/pixel is the constraint that ties frame rate to
@@ -145,17 +152,19 @@
       <p><b>Problem.</b> 40&nbsp;e&#8315;/&#8491;&#178; at 1&nbsp;&#8491;/px, so
       \(N = 40\ \mathrm{e^-/pixel}\). Compare the summed SNR for 1 frame and for 40 frames on
       (a) a counting detector, \(\sigma_r = 0\); (b) a modern scientific CMOS,
-      \(\sigma_r = 2\ \mathrm{e^-}\); (c) a film-era CCD, \(\sigma_r = 10\ \mathrm{e^-}\).</p>
+      \(\sigma_r = 2\ \mathrm{e^-}\); (c) an older CCD, \(\sigma_r = 10\ \mathrm{e^-}\) (illustrative
+      read-noise values).</p>
       <p><b>Solution.</b> (a) \(40/\sqrt{40} = 6.32\) for both 1 and 40 frames.
       (b) one frame: \(40/\sqrt{40+4} = 6.03\); forty frames: \(40/\sqrt{40+160} = 2.83\).
       (c) one frame: \(40/\sqrt{40+100} = 3.38\); forty frames: \(40/\sqrt{40+4000} = 0.63\).</p>
       <p><b>Answer.</b> Counting: no penalty. sCMOS: 2.1&times; worse when fractionated. CCD:
-      10&times; worse. <b>Sanity check.</b> The CCD figure of 0.63 is below one, meaning a
-      fractionated CCD exposure would be pure noise &mdash; which is exactly why nobody tried movie
-      mode before direct detectors existed, and why the technique appeared essentially the moment
-      they did. Note too that the <em>single-frame</em> CCD number, 3.38, is already half of the
-      counting detector's 6.32: read noise hurts even without fractionation, which is the DQE
-      argument of <a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>.</p>
+      5.4&times; worse when fractionated, and 10&times; worse than the counting detector.
+      <b>Sanity check.</b> The fractionated CCD figure of 0.63 is below one: per pixel, read noise
+      would swamp the shot-noise-limited signal. This is why movie-mode correction of
+      single-particle images became routine only once direct detectors with fast, low-noise
+      readout arrived. Note too that the <em>single-frame</em> CCD number, 3.38, is already only
+      about half of the counting detector's 6.32: read noise hurts even without fractionation,
+      which is the DQE argument of <a href="../ch02-detectors-and-dose/index.html">Chapter&nbsp;2</a>.</p>
     </div>
   </div>
 
@@ -194,8 +203,8 @@
          \mathcal F^{-1}\!\left\{\frac{F_i(\mathbf k)\,F_j^*(\mathbf k)\,W(\mathbf k)}
               {\sqrt{\langle|F_i|^2\rangle\,\langle|F_j|^2\rangle}}\right\}(\boldsymbol\Delta) , \]
       <p>with \(W(\mathbf k)\) a bandpass. The bandpass matters more than anything else in the
-      algorithm: the lowest frequencies are dominated by ice-thickness gradients and carry no
-      alignment information, and the highest frequencies are pure noise, so a typical window passes
+      algorithm: the lowest frequencies are dominated by ice-thickness gradients and carry little
+      reliable alignment information, and the highest frequencies are mostly noise, so a typical window passes
       roughly 1/100 to 1/8&nbsp;&#8491;&#8315;&#185;. The normalisation in the denominator makes the
       peak height a correlation coefficient rather than an energy, so peaks from frames of different
       dose are comparable.</p>
@@ -246,7 +255,7 @@
       <p><b>Problem.</b> Four frames. The true \(x\) positions are
       \(s = (0, 6, 9, 10)\ \mathrm{\mathring A}\). All six pairwise measurements are perfect except
       \(d_{13}\) (true value \(0-9 = -9\)), which the correlation peak gets wrong by
-      \(+12\ \mathrm{\mathring A}\), returning \(-21\). Compare the sequential estimate (chain
+      12&nbsp;&#8491;, returning \(-21\) (an error of \(-12\ \mathrm{\mathring A}\)). Compare the sequential estimate (chain
       \(d_{12}, d_{23}, d_{34}\)) with the full least-squares estimate.</p>
       <p><b>Solution.</b> The sequential chain never uses \(d_{13}\) and returns the truth exactly
       &mdash; but only because the error happened to land on an unused measurement; had it landed on
@@ -266,12 +275,12 @@
     </div>
   </div>
 
-  <p>The widget below builds a synthetic dose-fractionated movie with a drift you control, runs the
+  <p>The first widget below builds a synthetic dose-fractionated movie with a drift you control, runs the
   real algorithm on it &mdash; bandpassed Fourier cross-correlations, parabolic sub-pixel peaks, and
-  the regularised least-squares solve above &mdash; and shows you the recovered trajectory against
-  the truth.</p>
+  the regularised least-squares solve above (using frame pairs up to three apart rather than all
+  pairs) &mdash; and shows you the recovered trajectory against the truth.</p>
 
-  <p>Before the algorithm, the phenomenon. Press play on the widget below and watch the exposure
+  <p>The second widget shows the phenomenon itself. Press play on it and watch the exposure
   happen: twelve frames arrive one at a time, each almost pure noise on its own, and two sums are
   accumulated side by side. The uncorrected sum is sharp for the first two or three frames and then
   smears as the early fast drift carries the specimen several pixels; the aligned sum, in which
@@ -303,7 +312,8 @@
   rather than the unrestricted tensor-product basis shown here. Patch size must be chosen for
   the available signal, not treated as a universal software default. The number of free parameters here is
   \(2(A+1)(B+1)C\) &mdash; for \(A=B=2, C=3\) that is 54 numbers describing the entire deformation
-  of the field over the whole exposure, fitted to \(2 \times 25 \times F\) patch measurements. The
+  of the field over the whole exposure, fitted (for a \(5\times5\) patch grid) to
+  \(2 \times 25 \times F\) patch measurements. The
   problem is comfortably overdetermined, which is what makes it work.</p>
 
   <div class="box derivation">
@@ -341,8 +351,9 @@
       is not usable on single frames.</p>
       <p><b>Answer.</b> About \(4\times4\) to \(5\times5\) patches per frame for the stated inputs.
       <b>Sanity check.</b> Two tricks buy more. Grouping \(G\) frames before
-      correlating multiplies \(\rho\) by \(G\) (signal grows as \(G\), noise variance as \(G\)), so
-      grouping 3 frames triples the PNR and lets you use \(9\times9\) patches. And the deformation
+      correlating multiplies \(\rho\) by \(G\) (signal variance grows as \(G^2\), noise variance as
+      \(G\)), so grouping 3 frames triples the PNR and, at the same PNR of 5, allows patches of
+      about 340&nbsp;px, a \(12\times12\) grid. And the deformation
       field is <em>fitted</em>, not used point by point: each patch measurement is one data point
       constraining 54 global parameters, so individually marginal patches are acceptable as long as
       they are unbiased. Both are why real pipelines run finer patch grids than this estimate
@@ -394,22 +405,21 @@
   <div class="box example">
     <div class="hd">Example 7.6 &mdash; When polishing helps and when it lies to you</div>
     <div class="bd">
-      <p><b>When it helps.</b> A 1.2&nbsp;MDa complex on a carbon grid with 25&nbsp;&#8491; of
-      beam-induced motion, already at 3.2&nbsp;&#8491; after patch-based correction. Polishing
-      typically returns 0.1&ndash;0.4&nbsp;&#8491;, with the largest gains on datasets whose motion
-      is large and <em>spatially structured</em> &mdash; precisely the case a global or low-order
-      polynomial model cannot capture. The diagnostic that polishing is doing real work is that the
-      fitted trajectories of neighbouring particles agree with one another without having been
-      forced to; if you dial \(\sigma_{\mathrm{div}}\) down to zero and the resolution does not
-      collapse, the trajectories were never spatially coherent and the gain came from somewhere
-      else.</p>
-      <p><b>When it lies.</b> Polishing adds \(2 \times F\) free parameters per particle and fits
-      them against the current reference. Fit them against a reference built from the <em>same</em>
-      particles and you have a textbook overfitting machine: the particle images are nudged into
-      agreement with the noise in the reference, and the FSC between the two half-sets rises even
+      <p><b>When it helps.</b> Consider (as an illustration) a 1.2&nbsp;MDa complex on a carbon grid
+      with 25&nbsp;&#8491; of beam-induced motion, already at 3.2&nbsp;&#8491; after patch-based
+      correction. Polishing might improve this by a few tenths of an &aring;ngstr&ouml;m; the gain
+      varies widely between data sets, and is largest when the motion is large and <em>spatially
+      structured</em> &mdash; precisely the case a global or low-order polynomial model cannot
+      capture. A sign that the spatial prior is doing real work is that the fitted trajectories of
+      neighbouring particles agree with one another; if switching the spatial coupling off barely
+      changes the result, the coupling was contributing little and any gain came from elsewhere.</p>
+      <p><b>When it lies.</b> Polishing adds about \(2 \times F\) free parameters per particle and fits
+      them against the current reference. If that reference contains the <em>other</em> half-set
+      (for example a map refined from all particles), the particle images are nudged into agreement
+      with noise shared between the halves, and the FSC between the two half-sets rises even
       though the map has not improved. The gold-standard discipline of
-      <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> &mdash; two completely independent half-sets, each polished
-      against its own reference &mdash; is what makes the reported number honest. Two further
+      <a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a> &mdash; two independent half-sets, each polished
+      against its own half-map &mdash; is what keeps the reported number honest. Two further
       failure modes are worth knowing: on very thin, very low-contrast ice the per-particle
       likelihood is so flat that the posterior is essentially the prior, so you spend an hour of
       compute to apply a smooth global field you already had; and on a dataset dominated by
@@ -434,8 +444,8 @@
 
   <div class="keyeq">
     <span class="tag">Critical exposure (<a class="cite" href="../../resources/references.html#ref-grant-2015-measuring">Grant &amp; Grigorieff, 2015</a>; 300 kV)</span>
-    \[ N_{\mathrm e}(k) = a\,k^{\,b} + c, \qquad
-       a = 0.245,\quad b = -1.665,\quad c = 2.81 , \]
+    \[ N_{\mathrm e}(k) = a\,k^{-b} + c, \qquad
+       a = 0.245,\quad b = 1.665,\quad c = 2.81 , \]
   </div>
 
   <p>with \(k\) in &#8491;&#8315;&#185; and \(N_{\mathrm e}\) in e&#8315;/&#8491;&#178;.
@@ -453,7 +463,8 @@
   <table>
     <caption>Table 7.1 &mdash; critical exposure and surviving amplitude, computed from
     \(N_{\mathrm e} = 0.245\,k^{-1.665} + 2.81\) for a 40&nbsp;e&#8315;/&#8491;&#178; exposure in
-    40 frames of 1&nbsp;e&#8315;/&#8491;&#178;.</caption>
+    40 frames of 1&nbsp;e&#8315;/&#8491;&#178;, evaluated at each frame midpoint (accumulated
+    exposures 0.5, 9.5, 19.5 and 39.5&nbsp;e&#8315;/&#8491;&#178;).</caption>
     <thead><tr><th>Resolution</th><th>\(k\) (&#8491;&#8315;&#185;)</th>
       <th>\(N_{\mathrm e}\) (e&#8315;/&#8491;&#178;)</th>
       <th>\(q\) at frame 1</th><th>frame 10</th><th>frame 20</th><th>frame 40</th></tr></thead>
@@ -463,7 +474,7 @@
       <tr><td>10 &#8491;</td><td class="num">0.100</td><td class="num">14.1</td>
           <td class="num">0.982</td><td class="num">0.715</td><td class="num">0.502</td><td class="num">0.247</td></tr>
       <tr><td>5 &#8491;</td><td class="num">0.200</td><td class="num">6.4</td>
-          <td class="num">0.961</td><td class="num">0.478</td><td class="num">0.223</td><td class="num">0.047</td></tr>
+          <td class="num">0.962</td><td class="num">0.475</td><td class="num">0.217</td><td class="num">0.045</td></tr>
       <tr><td>3 &#8491;</td><td class="num">0.333</td><td class="num">4.3</td>
           <td class="num">0.944</td><td class="num">0.334</td><td class="num">0.106</td><td class="num">0.011</td></tr>
       <tr><td>2 &#8491;</td><td class="num">0.500</td><td class="num">3.6</td>
@@ -539,10 +550,11 @@
       <p><b>Answer.</b> A 53&nbsp;% SNR improvement at 3&nbsp;&#8491; and 68&nbsp;% at
       2&nbsp;&#8491;, for free, by multiplication. <b>Sanity check.</b> The gain is negligible at
       low resolution, which it must be, because nothing is damaged there &mdash; and the filter
-      correctly reduces to "add them all equally" in that limit. A 53&nbsp;% amplitude gain at
-      3&nbsp;&#8491; corresponds, through \(\exp(-Bk^2/4)\), to a B-factor improvement of
-      \(4\ln(1.53)/(1/3)^2 = 15\ \mathrm{\mathring A^2}\), which is the right order for the
-      improvement people report when they switch dose weighting on.</p>
+      correctly reduces to "add them all equally" in that limit. A 53&nbsp;% SNR gain at fixed noise
+      is a 53&nbsp;% amplitude gain at 3&nbsp;&#8491;, which corresponds, through
+      \(\exp(-Bk^2/4)\), to a B-factor improvement of
+      \(4\ln(1.53)/(1/3)^2 = 15\ \mathrm{\mathring A^2}\), the same order as the improvement
+      typically seen when dose weighting is switched on.</p>
     </div>
   </div>
 
@@ -624,8 +636,8 @@ for (const resolution of [20, 5]) {
     <li>Half or more of the motion happens in the first few e&#8315;/&#8491;&#178;, which is the
     dose that carries the high-resolution signal. Alignment recovers the centroid of a frame but
     cannot undo blur within it.</li>
-    <li>Fractionation costs \(F\sigma_r^2\) of variance. With a counting detector
-    \(\sigma_r = 0\) and it is free; with a CCD it is ruinous.</li>
+    <li>Fractionation costs \(F\sigma_r^2\) of variance. With an idealised counting detector
+    \(\sigma_r = 0\) and it is free; with a CCD the penalty is large.</li>
     <li>Alignment is a least-squares problem over all frame pairs. With every pair measured,
     \(\hat{\mathbf s}_i = \frac1F\sum_j \mathbf d_{ij}\), so a single bad correlation peak is
     diluted by a factor \(F\). A curvature penalty \(\mu\lVert\mathbf s_{i+1}-2\mathbf s_i+
@@ -654,8 +666,9 @@ for (const resolution of [20, 5]) {
       PNR scales linearly with \(G\))</em></li>
       <li>At what resolution is the critical exposure equal to the full 40&nbsp;e&#8315;/&#8491;&#178;
       exposure? <em>(answer: solve \(0.245k^{-1.665}+2.81 = 40\), giving
-      \(k^{-1.665} = 151.8\), \(k = 0.0487\), i.e. about 20.5&nbsp;&#8491;. Below that resolution the
-      whole exposure is usable; above it, most of it is not)</em></li>
+      \(k^{-1.665} = 151.8\), \(k = 0.0490\ \mathrm{\mathring A^{-1}}\), i.e. about 20.4&nbsp;&#8491;.
+      At coarser detail the amplitude in the last frame is still more than \(e^{-1/2} = 61\%\) of
+      its starting value; at finer detail the late frames contribute progressively less)</em></li>
       <li>Your dose-weighted sum gives a worse CTF fit than the unweighted one. Is something broken?
       <em>(answer: no &mdash; this is expected and is why both sums are written. Fit the CTF on the
       unweighted sum)</em></li>

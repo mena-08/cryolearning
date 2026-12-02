@@ -23,9 +23,9 @@
   <p>An X-ray photon is scattered by the electron density \(\rho_e(\mathbf r)\). A neutron is
   scattered by nuclei. A fast electron is scattered by the <em>total electrostatic potential</em>
   \(V(\mathbf r)\) &mdash; the nuclear charges <em>minus</em> the screening by the atomic
-  electrons. This distinction is the origin of nearly every quantitative difference between
-  cryo-EM and crystallography, including the fact that electron maps show hydrogens and charge
-  states that X-ray maps at the same resolution do not.</p>
+  electrons. This distinction is the origin of many quantitative differences between
+  cryo-EM and X-ray crystallography: electron scattering weights hydrogen more heavily than
+  X-ray scattering does, and it is sensitive to the charge state of atoms.</p>
 
   <p>The potential obeys Poisson's equation,</p>
 
@@ -39,9 +39,10 @@
 
   <p>with \(\varrho\) the total charge density in \(\mathrm{C\,m^{-3}}\), \(Z_j\) the atomic
   number of nucleus \(j\) at position \(\mathbf R_j\), \(e\) the elementary charge and
-  \(\varepsilon_0\) the vacuum permittivity. \(V\) is <em>positive</em> everywhere inside matter
-  (the nuclei win at short range), typically a few volts when averaged over a molecule and tens of
-  volts at an atomic core.</p>
+  \(\varepsilon_0\) the vacuum permittivity. In the independent-atom model below, \(V\) is
+  <em>positive</em> everywhere inside matter (the nuclei win at short range). Averaged over a
+  whole specimen it is a few volts; close to a nucleus it reaches tens to hundreds of volts and
+  diverges at the nucleus itself.</p>
 
   <h3>The independent atom model</h3>
 
@@ -52,14 +53,15 @@
 
   \[ V(\mathbf r) \;\approx\; \sum_j V_j^{\mathrm{atom}}\!\left(|\mathbf r - \mathbf R_j|\right) \]
 
-  <p>The IAM ignores bonding charge redistribution and formal charges. It is accurate to a few
-  percent of the total potential beyond about \(0.5\ \mathrm{\mathring{A}}\) from a nucleus, and
-  it fails visibly at two places that matter in modern cryo-EM: at \(\sim1.8\ \mathrm{\mathring{A}}\)
-  and better, the bonding density between covalently bonded atoms is visible as excess density at
-  the bond midpoint; and charged side chains (Glu, Asp carboxylates; the phosphate backbone of
-  nucleic acids) have visibly <em>reduced</em> potential, because adding an electron to an atom
-  partially cancels the nuclear charge it was screening. The second effect is strong: a formally
-  negative oxygen can lose a large fraction of its apparent density in a 2&nbsp;&aring; map.</p>
+  <p>The IAM ignores the redistribution of electrons by chemical bonding and by formal charges.
+  Two consequences matter in modern cryo-EM. First, bonding moves electron density between
+  atoms; because the Mott&ndash;Bethe factor \(1/s^{2}\) (below) amplifies small changes of the
+  electron density at low spatial frequency, the true potential differs noticeably from the IAM
+  sum, and calculated mean inner potentials differ from measured ones. Second, charged groups
+  (Glu and Asp carboxylates; the phosphate backbone of nucleic acids) have <em>reduced</em>
+  potential, because an added electron partially cancels the nuclear charge it screens. This
+  effect is strong: a formally negative oxygen can lose much of its apparent density in a
+  2&nbsp;&aring; map.</p>
 
   <h3>Scattering factors and Mott&ndash;Bethe</h3>
 
@@ -105,8 +107,8 @@
       frequency". At large \(s\) (fine detail) the electron cloud contributes nothing,
       \(f_X \to 0\), and \(f_e \to 2Z/(a_0 q^{2})\) &mdash; pure Rutherford scattering off the
       bare nucleus, \(\propto Z\). At small \(s\) the screening is nearly complete,
-      \(Z - f_X \to 0\) like \(s^{2}\) (because \(f_X(s) \approx Z - \tfrac{8\pi^{2}}{3}\langle
-      r^{2}\rangle s^{2}\)), and the \(1/s^{2}\) divergence is exactly cancelled, leaving a finite
+      \(Z - f_X \to 0\) like \(s^{2}\) (because \(f_X(s) \approx Z\left[1-\tfrac{8\pi^{2}}{3}\langle
+      r^{2}\rangle s^{2}\right]\)), and the \(1/s^{2}\) divergence is exactly cancelled, leaving a finite
       \(f_e(0) \propto Z\langle r^{2}\rangle\). This finite limit is the mean-inner-potential
       contribution and is the quantity that gives cryo-EM its low-resolution contrast.</p>
       <p><b>Caveats.</b> The formula is non-relativistic and first-Born. Relativistic correction:
@@ -147,8 +149,9 @@
     <p>\(f_e(0)\) is <em>not</em> monotonic in \(Z\): carbon scatters more strongly at zero angle
     than oxygen, because \(f_e(0)\propto Z\langle r^{2}\rangle\) and carbon's valence electrons are
     much more diffuse. At large angles the ordering reverts to \(\propto Z\). This is why the
-    low-resolution contrast of biological matter is carbon-dominated while the high-angle
-    (dark-field, large-aperture) signal is sulphur- and phosphorus-dominated.</p>
+    low-resolution contrast of biological matter is carbon-dominated, while at high angles
+    (dark-field, large-aperture signal) heavier atoms such as sulphur and phosphorus scatter most
+    strongly per atom.</p>
   </div>
 
   <div class="box worked">
@@ -156,9 +159,9 @@
     <div class="bd">
       <p><b>Problem.</b> Compute the mean inner potential \(V_0\) of vitreous ice
       (\(\rho = 0.93\ \mathrm{g\,cm^{-3}}\)) and of protein
-      (\(\rho = 1.35\ \mathrm{g\,cm^{-3}}\), atomic composition H 49.8&nbsp;%, C 31.4&nbsp;%,
+      (\(\rho = 1.35\ \mathrm{g\,cm^{-3}}\); atom fractions H 49.8&nbsp;%, C 31.4&nbsp;%,
       N 8.6&nbsp;%, O 9.8&nbsp;%, S 0.3&nbsp;%), using Table 4.1. Hence give the potential
-      difference that produces all cryo-EM contrast.</p>
+      difference that produces the phase contrast of protein in ice.</p>
 
       <p><b>Solution.</b> The mean inner potential is the volume average of \(V\), i.e. the
       \(q=0\) Fourier component divided by the volume:</p>
@@ -168,39 +171,46 @@
       = 3.11\times10^{22}\ \mathrm{cm^{-3}} = 0.0311\ \mathrm{\mathring{A}^{-3}}\). Per molecule
       \(\sum f_e(0) = 2(0.530)+1.990 = 3.050\ \mathrm{\mathring{A}}\). Hence
       \(V_0 = 47.878\times0.0311\times3.050 = 4.54\ \mathrm{V}\).</p>
-      <p><em>Protein.</em> Mean atomic mass
-      \(\bar M = 0.498(1.008)+0.314(12.011)+0.086(14.007)+0.098(15.999)+0.003(32.06)
-      = 7.142\ \mathrm{g\,mol^{-1}}\) per atom, so
-      \(n = (1.35)(6.022\times10^{23})/7.142 = 0.1138\ \mathrm{\mathring{A}^{-3}}\). Mean
-      \(f_e(0) = 0.498(0.530)+0.314(2.511)+0.086(2.219)+0.098(1.990)+0.003(5.172)
-      = 1.454\ \mathrm{\mathring{A}}\). Hence
-      \(V_0 = 47.878\times0.1138\times1.454 = 7.92\ \mathrm{V}\).</p>
+      <p><em>Protein.</em> The rounded atom fractions sum to 99.9&nbsp;%, so divide each by
+      0.999 to normalise them. Mean atomic mass
+      \(\bar M = [0.498(1.008)+0.314(12.011)+0.086(14.007)+0.098(15.999)+0.003(32.06)]/0.999
+      = 7.149\ \mathrm{g\,mol^{-1}}\) per atom, so
+      \(n = (1.35)(6.022\times10^{23})/7.149 = 0.1137\ \mathrm{\mathring{A}^{-3}}\). Mean
+      \(f_e(0) = [0.498(0.530)+0.314(2.511)+0.086(2.219)+0.098(1.990)+0.003(5.172)]/0.999
+      = 1.455\ \mathrm{\mathring{A}}\). Hence
+      \(V_0 = 47.878\times0.1137\times1.455 = 7.92\ \mathrm{V}\).</p>
 
       <p><b>Answer.</b> \(V_0^{\mathrm{ice}} = 4.5\ \mathrm{V}\),
       \(V_0^{\mathrm{protein}} = 7.9\ \mathrm{V}\),
       \(\Delta V = 3.4\ \mathrm{V}\), to the precision used here.
       <b>Sanity check.</b> <a class="cite" href="../../resources/references.html#ref-yesibolati-2020-mean">Yesibolati et al. (2020)</a>
       measured \(4.48\pm0.19\ \mathrm{V}\) for <em>liquid water</em> by electron holography.
-      This is a useful comparison, not a measurement of vitreous ice or protein.
-      The illustrative protein-minus-ice value \(\Delta V=3.4\ \mathrm{V}\) used below
-      comes from the stated composition, densities and independent-atom model.</p>
+      This is a useful comparison, not a measurement of vitreous ice or protein. Note that the
+      same independent-atom calculation at liquid-water density (\(1.00\ \mathrm{g\,cm^{-3}}\))
+      gives 4.88&nbsp;V, about 9&nbsp;% above that measurement, because the IAM ignores
+      bonding. So treat 4.5&nbsp;V and 7.9&nbsp;V as model values. The illustrative
+      protein-minus-ice value \(\Delta V=3.4\ \mathrm{V}\) used below comes from the stated
+      composition, densities and independent-atom model.</p>
     </div>
   </div>
 
   <div class="box example">
-    <div class="hd">Example 4.2 &mdash; Why cryo-EM maps show hydrogens and X-ray maps do not</div>
+    <div class="hd">Example 4.2 &mdash; Why hydrogen matters more in cryo-EM maps than in X-ray maps</div>
     <div class="bd">
-      <p>In X-ray terms hydrogen has \(Z=1\) and is essentially invisible: its contribution to the
-      structure factor is \(1/6\) of carbon's and \(1/8\) of oxygen's, and at the resolution of a
+      <p>In X-ray terms hydrogen has \(Z=1\) and is nearly invisible: at zero angle its
+      scattering is \(1/6\) of carbon's and \(1/8\) of oxygen's, and at the resolution of a
       typical crystal structure it is below noise. In electron terms, Table 4.1 gives
-      \(f_e(0)_{\mathrm H}/f_e(0)_{\mathrm C} = 0.530/2.509 = 0.21\) &mdash; relatively twice as
-      favourable &mdash; and, more importantly, protein is almost half hydrogen by atom count, so
-      hydrogen contributes \(0.498\times0.530/1.446 = 18\%\) of the total zero-angle scattering of
-      protein. Hydrogens become individually visible in cryo-EM maps at about 1.2&nbsp;&aring;.
+      \(f_e(0)_{\mathrm H}/f_e(0)_{\mathrm C} = 0.530/2.511 = 0.21\) (against 0.17 for X-rays)
+      and \(f_e(0)_{\mathrm H}/f_e(0)_{\mathrm O} = 0.530/1.990 = 0.27\) (against 0.125, about
+      twice as favourable). More importantly, protein is almost half hydrogen by atom count, so
+      hydrogen contributes \(0.4985\times0.530/1.455 = 18\%\) of the total zero-angle scattering
+      of protein (atom fraction normalised as in Example 4.1). Hydrogen densities have been
+      reported in cryo-EM maps at about 1.2&nbsp;&aring; resolution.
       Conversely, the same Mott&ndash;Bethe numerator \(Z - f_X\) makes electron maps acutely
       sensitive to <em>formal charge</em>: a carboxylate oxygen carrying extra electron density has
-      a reduced \(Z - f_X\) and can nearly vanish, which is a well-documented artefact in
-      high-resolution cryo-EM maps and an opportunity (it reports protonation states directly).</p>
+      a reduced \(Z - f_X\) and its density can nearly vanish. Weak Asp and Glu side-chain density
+      is common in cryo-EM maps; charge is one cause and radiation damage (decarboxylation) is
+      another, so weak density alone does not report a protonation state.</p>
     </div>
   </div>
 
@@ -212,8 +222,10 @@
 
   <ul class="chk-list">
     <li><strong>Elastic scattering</strong> off the screened nuclear Coulomb field. The electron
-    changes direction, loses essentially no energy (recoil is \(\sim\!2m_e E/M_{\mathrm{nucleus}}
-    \sim 10^{-5}E\)), and <em>retains coherence</em> with the unscattered wave. This is the signal.</li>
+    changes direction, loses essentially no energy (even a head-on collision transfers at most a
+    few \(\times10^{-4}\) of \(E\) to a carbon nucleus, and the small-angle scattering that forms
+    the image transfers far less), and <em>retains coherence</em> with the unscattered wave. This
+    is the signal.</li>
     <li><strong>Inelastic scattering</strong> off the atomic electrons: plasmon excitation
     (\(\sim\!20\ \mathrm{eV}\)), valence and inner-shell ionisation. The electron loses energy,
     scatters through a very small angle, loses coherence, and leaves behind an ionised, chemically
@@ -226,7 +238,9 @@
     <div class="bd">
       <p>Model an atom as a nucleus of charge \(Ze\) screened by a Yukawa cloud:</p>
       \[ V(r) = \frac{Ze}{4\pi\varepsilon_0 r}\,e^{-r/R},
-         \qquad R = a_0 Z^{-1/3} \ \ (\text{Thomas-Fermi screening radius}) \]
+         \qquad R = a_0 Z^{-1/3} \ \ (\text{Wentzel screening radius}) \]
+      <p>(The Thomas&ndash;Fermi radius, \(0.885\,a_0Z^{-1/3}\), is slightly smaller; the
+      Wentzel choice is the conventional one for this estimate.)</p>
       <p>The Fourier transform of the Yukawa form is elementary,
       \(\int (e^{-r/R}/r)e^{-i\mathbf q\cdot\mathbf r}\mathrm d^{3}r = 4\pi/(q^{2}+q_0^{2})\)
       with \(q_0 = 1/R = Z^{1/3}/a_0\). Inserting into the Born amplitude of the previous box and
@@ -235,7 +249,8 @@
          \qquad
          \frac{\mathrm d\sigma}{\mathrm d\Omega} = |f(q)|^{2}
          = \frac{4\gamma^{2}Z^{2}}{a_0^{2}\,(q^{2}+q_0^{2})^{2}} \]
-      <p>with \(q = 2k_0\sin(\theta/2)\) and \(k_0 = 2\pi/\lambda\). This is the screened
+      <p>with \(q = 2k_0\sin(\theta/2)\) and \(k_0 = 2\pi/\lambda\). In this box \(\theta\) is the
+      full scattering angle (it was \(2\theta\) in the definition of \(s\) above). This is the screened
       Rutherford law: the familiar \(1/\theta^{4}\) Rutherford tail, cut off below the
       <em>screening angle</em></p>
       \[ \theta_0 \simeq \frac{q_0}{k_0} = \frac{\lambda Z^{1/3}}{2\pi a_0} \]
@@ -256,28 +271,31 @@
       (\(Z=16\)) scatters only \(16^{4/3}/6^{4/3} = 3.7\) times as much as carbon rather than 7.1
       times. \(\sigma_{\mathrm{el}}\propto \lambda^{2}\gamma^{2}\), so it falls with voltage: a
       300&nbsp;kV electron is scattered half as often as a 100&nbsp;kV one. And the <em>angular</em>
-      distribution is set by \(\theta_0\), which is a few tens of milliradians &mdash; wide enough
-      that a 20&nbsp;mrad objective aperture removes a substantial fraction of elastically
-      scattered electrons.</p>
-      <p><b>Accuracy.</b> The Wentzel model with a Thomas&ndash;Fermi radius reproduces tabulated
-      (Mott, relativistic Hartree&ndash;Fock) cross sections for light elements to roughly
-      \(\pm30\%\) and gets the trends exactly right. Use it for reasoning, not for a simulation:
+      distribution is set by \(\theta_0\), which at 300&nbsp;kV is about 6&nbsp;mrad for H,
+      11&nbsp;mrad for C and 15&nbsp;mrad for S &mdash; wide enough that a 20&nbsp;mrad
+      objective aperture removes a substantial fraction (about 22&ndash;36&nbsp;% for C, N, O
+      and S) of elastically scattered electrons.</p>
+      <p><b>Accuracy.</b> The Wentzel model with this screening radius reproduces tabulated
+      (Mott, relativistic Hartree&ndash;Fock) cross sections for light elements only roughly (of
+      order tens of percent) but gives the main trends. Use it for reasoning, not for a simulation:
       for that, use parameterised \(f_e(s)\).</p>
     </div>
   </div>
 
   <h3>Inelastic scattering and the \(\sigma_{\mathrm{in}}/\sigma_{\mathrm{el}}\) ratio</h3>
 
-  <p>The inelastic cross section follows from the Bethe theory: the electron couples to the
-  \(Z\) atomic electrons individually rather than to the nucleus coherently, so it scales roughly
-  as \(Z\) rather than \(Z^{4/3}\), and the characteristic angle is tiny,</p>
+  <p>The inelastic cross section follows from the Bethe theory: the electron interacts with the
+  atomic electrons individually rather than with the screened nucleus as a whole, so the cross
+  section grows more slowly with \(Z\) than the elastic one (combined with the \(20/Z\) rule
+  below, roughly as \(Z^{1/3}\)). The characteristic angle, set by the mean energy loss
+  \(E_m\), is tiny:</p>
 
   \[ \theta_E = \frac{E_m}{\gamma m_0 c^{2}\beta^{2}}
-     \;\approx\; \frac{E_m}{2E_0}
-     \qquad\text{(about } 2\times10^{-5}\ \mathrm{rad}
+     \qquad\text{(about } 3\times10^{-5}\ \mathrm{rad}
      \text{ for } E_m = 13\ \mathrm{eV},\ E_0 = 300\ \mathrm{keV}) \]
 
-  <p>so <strong>essentially all inelastically scattered electrons pass through the objective
+  <p>(The non-relativistic estimate \(\theta_E\approx E_m/2E_0\) gives \(2\times10^{-5}\)
+  rad.) So <strong>almost all inelastically scattered electrons pass through the objective
   aperture</strong>. An energy filter selects electrons by their energy loss.
   <a class="cite" href="../../resources/references.html#ref-langmore-1992-quantitative">Langmore and Smith (1992)</a>
   discuss quantitative elastic and inelastic scattering in ice.
@@ -293,25 +311,32 @@
   <div class="callout warn">
     <span class="lbl">Common pitfall</span>
     <p>The number 3 is quoted everywhere, but check what it refers to before you use it
-    quantitatively. (i) It is a per-atom rule derived for carbon; applied atom-by-atom to water it
-    gives a larger ratio, because hydrogen's \(20/Z = 20\) is unphysical. (ii) "Elastic cross
-    section" sometimes means the total over all angles and sometimes only the part scattered
-    <em>outside the objective aperture</em>, which is 3&ndash;5 times smaller. With the Wentzel
-    total and the measured inelastic mean free path, the effective ratio for vitreous ice at
-    300&nbsp;kV comes out at \(\Lambda_{\mathrm{el}}/\Lambda_{\mathrm{in}} = 575/350 = 1.6\), not
-    3. The physics that matters is unaffected and is stated in the next callout.</p>
+    quantitatively. (i) It is an approximate per-atom rule; applied atom-by-atom to water it
+    gives a larger ratio (about 4.4), partly because hydrogen's \(20/Z = 20\) is unphysical.
+    (ii) "Elastic cross section" sometimes means the total over all angles and sometimes only
+    the part scattered <em>outside the objective aperture</em>, which for a 20&nbsp;mrad
+    aperture is about 4 times smaller for C, N and O. With the Wentzel total and this course's
+    inelastic mean free path (Table 4.2), the effective ratio for vitreous ice at 300&nbsp;kV
+    comes out at \(\Lambda_{\mathrm{el}}/\Lambda_{\mathrm{in}} = 575/350 = 1.6\), not 3. The
+    physics that matters is unaffected and is stated in the next callout.</p>
   </div>
 
   <div class="callout insight">
     <span class="lbl">Key insight &mdash; the fundamental reason cryo-EM is dose-limited</span>
     <p>Elastic scattering supplies structural contrast, while inelastic interactions can damage
-    the molecule and add background. For an illustrative mean energy loss of 20&nbsp;eV and
-    two to three inelastic events per useful elastic event, the energy deposited would be
-    \(20\times(2\text{--}3)=40\text{--}60\ \mathrm{eV}\) per useful elastic event.
-    These are model inputs, not a universal measured ratio.
+    the molecule and add background.
     <a class="cite" href="../../resources/references.html#ref-henderson-1995-potential">Henderson (1995)</a>
-    analyses the radiation-damage limit on imaging a single biological molecule and the need to
-    average many copies. Chapter&nbsp;9 develops the
+    estimated about 60&nbsp;eV deposited per elastic event, from roughly three inelastic
+    events per elastic event (a carbon-based ratio) of about 20&nbsp;eV each. With this course's
+    ice model (\(575/350 = 1.64\) inelastic events per elastic event) and the measured mean loss
+    of about 39&nbsp;eV per inelastic event in amorphous ice
+    (<a class="cite" href="../../resources/references.html#ref-du-2018-relative">Du &amp; Jacobsen (2018)</a>;
+    the loss spectrum peaks near the 20&nbsp;eV plasmon, but its high-loss tail raises the mean),
+    the figure is \(1.64\times39\approx64\ \mathrm{eV}\) &mdash; close to Henderson's, partly
+    because the two simplifications cancel. These are model inputs, not a universal measured
+    ratio.
+    Henderson also analyses the radiation-damage limit on imaging a single biological molecule
+    and the need to average many copies. Chapter&nbsp;9 develops the
     <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson (2003)</a>
     particle-number relation.</p>
   </div>
@@ -347,25 +372,34 @@
          \qquad
          \begin{aligned}
            P(0) &amp;= e^{-t/\Lambda} \quad\text{(unscattered)}\\
-           P(1) &amp;= \frac{t}{\Lambda}e^{-t/\Lambda} \quad\text{(single scattering: the useful signal)}\\
+           P(1) &amp;= \frac{t}{\Lambda}e^{-t/\Lambda} \quad\text{(single scattering)}\\
            P(\ge 2) &amp;= 1 - e^{-t/\Lambda}\left(1+\frac{t}{\Lambda}\right)
          \end{aligned} \]
-      <p>The single-scattering (kinematical) approximation that underlies the projection
-      assumption, the central-slice theorem and every linear CTF model is the statement
-      \(P(\ge2)\ll P(1)\). <a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a> is about what to do when it is
+      <p>With \(\Lambda=\Lambda_{\mathrm{tot}}\), \(P(1)\) counts single elastic and single
+      inelastic events. Only the single <em>elastic</em> events, a fraction
+      \((t/\Lambda_{\mathrm{el}})e^{-t/\Lambda_{\mathrm{tot}}}\) of the electrons, carry the useful
+      linear signal. The single-scattering (kinematical) approximation that
+      underlies the projection assumption, the central-slice theorem and every linear CTF model
+      is the statement \(P(\ge2)\ll P(1)\). <a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a> is about what to do when it is
       not.</p>
     </div>
   </div>
 
   <table>
-    <caption>Table 4.2 &mdash; mean free paths in vitreous ice and in protein. Elastic values are
-    the Wentzel model of &sect;2 evaluated for the real compositions
-    (\(n_{\mathrm{H_2O}}=0.0311\ \mathrm{\mathring{A}^{-3}}\),
-    \(n_{\mathrm{protein\ atoms}}=0.1138\ \mathrm{\mathring{A}^{-3}}\)); inelastic values are
-    teaching inputs anchored at \(\Lambda_{\mathrm{in}}=350\ \mathrm{nm}\) for ice at
-    300&nbsp;kV, rather than exact instrument-independent measurements. For the log-ratio
-    thickness method and its mean-free-path calibration, see
-    <a class="cite" href="../../resources/references.html#ref-malis-1988-eels">Malis et al. (1988)</a>.</caption>
+    <caption>Table 4.2 &mdash; model mean free paths in vitreous ice and in protein. Elastic
+    values are the Wentzel cross sections of &sect;2 summed over the compositions of
+    Example 4.1 (\(n_{\mathrm{H_2O}}=0.0311\ \mathrm{\mathring{A}^{-3}}\);
+    \(n_{\mathrm{protein\ atoms}}=0.1137\ \mathrm{\mathring{A}^{-3}}\)). Inelastic values are
+    teaching inputs: the voltage dependence of the
+    <a class="cite" href="../../resources/references.html#ref-malis-1988-eels">Malis et al. (1988)</a>
+    formula (\(E_m=12.9\ \mathrm{eV}\), 20&nbsp;mrad collection angle), scaled to
+    \(\Lambda_{\mathrm{in}}=350\ \mathrm{nm}\) for ice at 300&nbsp;kV, and divided by the
+    protein-to-ice electron-density ratio (1.397) for protein. They are not instrument
+    calibrations: measured apparent values depend on slit width and aperture (Chapter&nbsp;3).
+    \(\Lambda_{\mathrm{tot}}\) combines the unrounded values. For comparison,
+    <a class="cite" href="../../resources/references.html#ref-grimm-1996-determination">Grimm et al. (1996)</a>
+    measured \(203\pm33\ \mathrm{nm}\) for the inelastic mean free path in ice at 120&nbsp;kV;
+    the model's 231&nbsp;nm lies within that interval.</caption>
     <thead><tr><th></th><th colspan="3">Vitreous ice</th><th colspan="3">Protein</th></tr>
       <tr><th>kV</th><th>\(\Lambda_{\mathrm{el}}\)</th><th>\(\Lambda_{\mathrm{in}}\)</th>
           <th>\(\Lambda_{\mathrm{tot}}\)</th>
@@ -374,10 +408,12 @@
     <tbody>
       <tr><td class="num">100</td><td class="num">287 nm</td><td class="num">208 nm</td><td class="num">121 nm</td>
           <td class="num">208 nm</td><td class="num">149 nm</td><td class="num">87 nm</td></tr>
+      <tr><td class="num">120</td><td class="num">328 nm</td><td class="num">231 nm</td><td class="num">136 nm</td>
+          <td class="num">239 nm</td><td class="num">165 nm</td><td class="num">98 nm</td></tr>
       <tr><td class="num">200</td><td class="num">461 nm</td><td class="num">298 nm</td><td class="num">181 nm</td>
-          <td class="num">335 nm</td><td class="num">214 nm</td><td class="num">131 nm</td></tr>
+          <td class="num">335 nm</td><td class="num">214 nm</td><td class="num">130 nm</td></tr>
       <tr><td class="num">300</td><td class="num">575 nm</td><td class="num">350 nm</td><td class="num">218 nm</td>
-          <td class="num">418 nm</td><td class="num">250 nm</td><td class="num">156 nm</td></tr>
+          <td class="num">418 nm</td><td class="num">251 nm</td><td class="num">157 nm</td></tr>
     </tbody>
   </table>
 
@@ -403,9 +439,10 @@
       and simply false at high tilt &mdash; which is exactly the observed pattern: SPA reaches
       atomic resolution, subtomogram averaging from lamellae reaches 3&ndash;5&nbsp;&aring; with
       effort, and the highest tilts of a thick tilt series contribute almost nothing beyond
-      alignment. Note also \(P(1)\) itself peaks at \(t=\Lambda_{\mathrm{tot}}\): there is an
-      optimum ice thickness for pure single-scattering signal, around 220&nbsp;nm at 300&nbsp;kV,
-      which is far thicker than you want for other reasons.</p>
+      alignment. Note also that the single-scattering probability peaks at
+      \(t=\Lambda_{\mathrm{tot}}\), and so does the probability of exactly one elastic event and
+      nothing else: there is an optimum ice thickness for pure single-scattering signal, around
+      220&nbsp;nm at 300&nbsp;kV, which is far thicker than you want for other reasons.</p>
     </div>
   </div>
 
@@ -421,7 +458,7 @@
       \mathring{A}^{-1}}\) at 300&nbsp;kV &mdash; a factor 1.42 in favour of 100&nbsp;kV. But the
       multiple-scattering fraction in a film of thickness \(t\) goes the other way. For
       \(t = 50\ \mathrm{nm}\): \(\bar m = 50/121 = 0.413\) at 100&nbsp;kV versus
-      \(50/218 = 0.229\) at 300&nbsp;kV, giving \(P(\ge2) = 6.4\%\) versus \(2.3\%\). For
+      \(50/218 = 0.229\) at 300&nbsp;kV, giving \(P(\ge2) = 6.5\%\) versus \(2.3\%\). For
       \(t = 200\ \mathrm{nm}\): \(\bar m = 1.65\) versus \(0.917\), so \(P(\ge2) = 49\%\) versus
       \(23\%\).</p>
       <p><b>Answer.</b> At 50&nbsp;nm, the model gives 42&nbsp;% more phase shift per unit
@@ -430,8 +467,9 @@
       information per radiation damage. <a class="cite" href="../../resources/references.html#ref-peet-2019-energy">Peet, Henderson &amp; Russo (2019)</a>
       measured energy-dependent scattering and damage and found an advantage for 100&nbsp;keV
       for many thin single-particle specimens. Chromatic aberration also matters:
-      \(\Delta f_{\mathrm{chrom}}=C_c\Delta E/E_0\) is three times larger at 100 than at
-      300&nbsp;kV for the same \(C_c\) and energy loss.</p>
+      \(\Delta f_{\mathrm{chrom}}\approx C_c\Delta E/E_0\) is three times larger at 100 than at
+      300&nbsp;kV for the same \(C_c\) and energy loss (about 2.7 times once the relativistic
+      correction to this formula is included).</p>
     </div>
   </div>
 
@@ -444,12 +482,13 @@
   the distance to each event drawn from an exponential whose mean is \(\Lambda_{\mathrm{tot}}\)
   and each elastic deflection sampled from the screened-Rutherford law plotted above. Watch two
   things. The fan that builds up is the specimen's scattering cone, and the few electrons that
-  swing far out of it are the ones a 20&nbsp;mrad objective aperture will stop &mdash; those are
-  your amplitude contrast. And the four tallies on the right walk onto the black Poisson bars as
+  swing far out of it are the ones a 20&nbsp;mrad objective aperture will stop &mdash; the
+  difference in that loss between protein and ice is the aperture part of your amplitude
+  contrast (&sect;5). And the four tallies on the right walk onto the horizontal Poisson marks as
   the count grows, which is what it means to say that
-  \(P(n) = e^{-m}m^{n}/n!\): not a property of any electron, but the shape the histogram takes
-  once you have enough of them. Take the thickness to 300&nbsp;nm and the unscattered tally
-  collapses while the plural tally takes over.</p>
+  \(P(m) = e^{-\bar m}\bar m^{\,m}/m!\): not a property of any electron, but the shape the
+  histogram takes once you have enough of them. Take the thickness to 300&nbsp;nm and the
+  unscattered tally falls while the plural tally takes over.</p>
 
   <div id="w04-walk"></div>
 
@@ -524,7 +563,7 @@
 
   <p>The interaction parameter is the single most useful number in this chapter. Note that it
   <em>decreases</em> with voltage (faster electrons interact less), which is why low-voltage
-  microscopes give more contrast per electron.</p>
+  microscopes give a larger phase shift, and so more phase contrast, per electron.</p>
 
   <table>
     <caption>Table 4.3 &mdash; wavelength, relativistic factor and interaction parameter. Phase
@@ -536,11 +575,11 @@
       <th>\(t\) at \(\sigma\Delta V t = 1\) rad</th></tr></thead>
     <tbody>
       <tr><td class="num">100 kV</td><td class="num">0.03701</td><td class="num">1.1957</td>
-          <td class="num">9.24&#215;10&#8315;&#8308;</td><td class="num">0.155 rad</td><td class="num">32 nm</td></tr>
+          <td class="num">9.24&#215;10&#8315;&#8308;</td><td class="num">0.157 rad</td><td class="num">32 nm</td></tr>
       <tr><td class="num">200 kV</td><td class="num">0.02508</td><td class="num">1.3914</td>
-          <td class="num">7.29&#215;10&#8315;&#8308;</td><td class="num">0.122 rad</td><td class="num">41 nm</td></tr>
+          <td class="num">7.29&#215;10&#8315;&#8308;</td><td class="num">0.124 rad</td><td class="num">40 nm</td></tr>
       <tr><td class="num">300 kV</td><td class="num">0.01969</td><td class="num">1.5871</td>
-          <td class="num">6.53&#215;10&#8315;&#8308;</td><td class="num">0.109 rad</td><td class="num">46 nm</td></tr>
+          <td class="num">6.53&#215;10&#8315;&#8308;</td><td class="num">0.111 rad</td><td class="num">45 nm</td></tr>
     </tbody>
   </table>
 
@@ -598,9 +637,9 @@
   <div class="callout insight">
     <span class="lbl">Key insight &mdash; the right \(V_p\) is a difference, not an absolute</span>
     <p>A 100&nbsp;nm ice film imposes an absolute phase shift of
-    \(\sigma V_0^{\mathrm{ice}} t = (6.53\times10^{-4})(4.53)(1000) = 2.96\ \mathrm{rad}\) at
-    300&nbsp;kV. That is far outside the weak-phase regime &mdash; and it does not matter at all,
-    because it is <em>uniform</em>. A constant phase shift is an unobservable global offset; what
+    \(\sigma V_0^{\mathrm{ice}} t = (6.53\times10^{-4})(4.54)(1000) = 2.96\ \mathrm{rad}\) at
+    300&nbsp;kV. That is far outside the weak-phase regime &mdash; and it does not matter for the
+    WPOA, because it is <em>uniform</em> (to the extent that the ice thickness is). A constant phase shift is an unobservable global offset; what
     the microscope images is the <em>modulation</em> of the phase, i.e. the protein's potential
     minus the potential of the ice it displaces. The quantity to test against the WPOA is always
     \(\sigma\,\Delta V\,t_{\mathrm{particle}}\), never \(\sigma V_0 t_{\mathrm{total}}\). The same
@@ -690,7 +729,7 @@ for (const pathLength of [65, 250]) {
   aperture but have lost coherence. With an energy filter they are physically removed; without
   one, chromatic aberration smears them into a broad background that carries no high-resolution
   information. Either way they are subtracted from the coherent image, and again differentially,
-  because \(\Lambda_{\mathrm{in}}\) is shorter in protein (250&nbsp;nm) than in ice (350&nbsp;nm).</p>
+  because \(\Lambda_{\mathrm{in}}\) is shorter in protein (251&nbsp;nm) than in ice (350&nbsp;nm).</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; the complex potential, and where \(\arcsin w\) comes from</div>
@@ -735,18 +774,19 @@ for (const pathLength of [65, 250]) {
       20&nbsp;mrad objective aperture and an energy filter, using the working cross sections
       and potentials in this chapter. Distinguish intensity loss from amplitude loss.</p>
       <p><b>Solution.</b> The denominator is the phase gradient,
-      \(\sigma\Delta V = (6.53\times10^{-4})(3.38) = 2.21\times10^{-3}\ \mathrm{rad/\mathring{A}}\).</p>
+      \(\sigma\Delta V = (6.53\times10^{-4})(3.38) = 2.21\times10^{-3}\ \mathrm{rad/\mathring{A}}\)
+      (unrounded \(\Delta V = 7.92-4.54 = 3.38\ \mathrm{V}\)).</p>
       <p><em>Elastic term.</em> Integrating the Wentzel differential cross section beyond
       20&nbsp;mrad for the stated compositions gives an excess intensity-removal coefficient
       \(\Delta\mu_{I,\mathrm{el}}=1.27\times10^{-5}\ \mathrm{\mathring{A}^{-1}}\).
       Its contribution to the amplitude ratio is
       \(a_{\mathrm{el}}=1.27\times10^{-5}/(2\times2.21\times10^{-3})=0.0029\).</p>
-      <p><em>Inelastic term.</em> From Table 4.2,
-      \(\Delta\mu_{I,\mathrm{in}}=1/2500-1/3500
-      =1.14\times10^{-4}\ \mathrm{\mathring{A}^{-1}}\), giving
-      \(a_{\mathrm{in}}=1.14\times10^{-4}/(2\times2.21\times10^{-3})=0.0258\).</p>
-      <p><b>Answer.</b> \(a=0.0029+0.0258=0.0287\) and
-      \(w=a/\sqrt{1+a^2}\approx0.0287\), dominated by the inelastic term in this filtered model.
+      <p><em>Inelastic term.</em> From the unrounded Table 4.2 values (251 and 350&nbsp;nm),
+      \(\Delta\mu_{I,\mathrm{in}}=1/2506-1/3501
+      =1.13\times10^{-4}\ \mathrm{\mathring{A}^{-1}}\), giving
+      \(a_{\mathrm{in}}=1.13\times10^{-4}/(2\times2.21\times10^{-3})=0.0257\).</p>
+      <p><b>Answer.</b> \(a=0.0029+0.0257=0.0286\) and
+      \(w=a/\sqrt{1+a^2}\approx0.029\), dominated by the inelastic term in this filtered model.
       <b>Sanity check.</b> In focus, the intensity decrement is
       \(2a\phi=\Delta\mu_I t\), exactly the first-order Beer&ndash;Lambert loss.
       Omitting the factor of two in the amplitude exponent would double the predicted shadow.
@@ -760,17 +800,19 @@ for (const pathLength of [65, 250]) {
     <p>The model says \(w\) is a constant. It is not, for at least five reasons. <b>(1) It is
     frequency dependent.</b> The aperture-removal term depends on how much of the scattering at
     spatial frequency \(k\) falls outside \(\beta\), which varies with \(k\); the inelastic term
-    does not. <b>(2) It depends on your optics.</b> Most modern cryo-EM is done with no objective
-    aperture at all, or a very large one, which kills the elastic term entirely. <b>(3) It depends
-    on the energy filter.</b> With a 10&nbsp;eV slit the inelastic electrons are gone and behave
+    does not. <b>(2) It depends on your optics.</b> Many datasets are collected with no objective
+    aperture, which removes the elastic aperture term entirely, and the term changes with
+    aperture size. <b>(3) It depends
+    on the energy filter.</b> With a 10&nbsp;eV slit nearly all inelastic electrons are gone and behave
     as removal; without one they are present as background and behave as a contrast
     <em>dilution</em>, which is a different mathematical object. <b>(4) The fitted value absorbs
     other physics</b> &mdash; low-frequency solvent structure, Ewald-sphere curvature, the
     nonlinear \(\sigma^{2}V_p^{2}\) term of the WPOA, and errors in the background model of the
     power spectrum. <b>(5) It differs between specimen regions</b>: a particle on carbon has a
     different \(w\) from one in free ice. In practice, fix \(w = 0.07\text{--}0.10\), be aware
-    that it trades off against defocus in the fit (a wrong \(w\) biases \(\Delta f\) by of order
-    tens of nanometres), and never interpret a fitted \(w\) as a physical measurement.</p>
+    that it trades off against defocus in the fit (a 0.1 error in \(w\) shifts the fitted
+    \(\Delta f\) by roughly \(0.1/(\pi\lambda k^{2})\), about 16&nbsp;nm if the fit is dominated by
+    \(k=0.1\ \mathrm{\mathring{A}^{-1}}\) at 300&nbsp;kV), and never interpret a fitted \(w\) as a physical measurement.</p>
   </div>
 
   <h2 id="ch04-s6">6. Contrast of protein against ice, and the SNR you actually get</h2>
@@ -808,15 +850,17 @@ for (const pathLength of [65, 250]) {
       <p>(b) \(C = 2(2.22\times10^{-3})(250)(0.3) = 0.333\);
       \(\mathrm{SNR} = 0.333\sqrt{3}\times2.0 = 1.15\).</p>
 
-      <p><b>Answer.</b> Half a unit of SNR per pixel for the small protein &mdash; invisible; just
-      over one for the ribosome &mdash; visible, and indeed ribosomes are the standard thing you
-      <em>can</em> see by eye in a raw tomogram. <b>Sanity check.</b> Averaging over the
-      \(\pi(32)^{2}/1 \approx 3200\) pixels covered by the small particle lifts the SNR to
-      \(0.55\sqrt{3200} = 31\), which is why 2-D class averages of 150&nbsp;kDa particles look
-      clean while individual particles look like noise. At 3&nbsp;&aring; resolution, where the
-      relevant \(t\) is not the whole particle but the few-&aring;ngstr&ouml;m-scale density
-      fluctuation within it, \(C\) drops by an order of magnitude and the per-particle SNR is
-      \(\sim0.01\text{--}0.05\) &mdash; which is the whole reason \(10^{4}\)&ndash;\(10^{6}\)
+      <p><b>Answer.</b> Half a unit of SNR per pixel for the small protein &mdash; invisible pixel
+      by pixel; just over one for the ribosome &mdash; visible, and indeed ribosomes are among the
+      things you <em>can</em> see by eye in a raw tomogram. <b>Sanity check.</b> Summing the
+      signal over the \(\pi(32)^{2}/1 \approx 3200\) pixels covered by the small particle lifts
+      the whole-particle SNR to about \(0.55\sqrt{3200} = 31\) (ignoring the drop of contrast
+      towards the particle edge), which is why a low-pass-filtered micrograph or a template
+      search can still locate a 150&nbsp;kDa particle that looks like noise pixel by pixel. At
+      3&nbsp;&aring; resolution, where the relevant \(t\) is not the whole particle but the
+      few-&aring;ngstr&ouml;m-scale density fluctuation within it, \(C\) drops by roughly an order
+      of magnitude and the per-particle SNR at that resolution becomes very small (of order
+      \(10^{-2}\) in this rough estimate) &mdash; a main reason why \(10^{4}\)&ndash;\(10^{6}\)
       particles are needed.</p>
     </div>
   </div>
@@ -824,7 +868,7 @@ for (const pathLength of [65, 250]) {
   <div class="box example">
     <div class="hd">Example 4.8 &mdash; Three ways the small \(\Delta V\) shows up in the lab</div>
     <div class="bd">
-      <p><b>(i) The 3.4&nbsp;V problem has no optical fix, only a phase-plate fix.</b> Because the
+      <p><b>(i) Low-resolution contrast needs defocus or a phase plate.</b> Because the
       contrast is \(2\sigma\Delta V t|\sin\chi|\), the only free factor is \(|\sin\chi|\). At low
       \(k\), \(\sin\chi \to 0\), so low-resolution contrast is lost &mdash; and low-resolution
       contrast is what you need to <em>find</em> particles. The two ways out are large defocus
@@ -832,17 +876,21 @@ for (const pathLength of [65, 250]) {
       delocalisation and fast CTF oscillation) and a phase plate with \(\varphi=\pi/2\),
       which replaces \(\chi\) by \(\chi-\pi/2\), so \(T=\cos\chi\) for \(w=0\).
       Positive \(T\) gives dark contrast in this convention. See <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>.</p>
-      <p><b>(ii) Negative stain works because \(\Delta V\) is enormous.</b> Uranyl acetate has
-      \(Z=92\) uranium at high density: the mean inner potential of the stain is tens of volts and
-      the aperture-removal term is huge, so the image is amplitude-dominated and visible at exact
-      focus. The price is that you image the stain cast, not the molecule, and resolution is
-      limited to ~18&nbsp;&aring; by the stain grain.</p>
-      <p><b>(iii) Detergent and lipid are nearly invisible, nanodiscs almost so.</b> The mean
-      inner potential of a lipid acyl chain region is close to that of ice (both are low-density,
-      light-atom material), so the contrast of a detergent micelle or a nanodisc belt against ice
-      is only a fraction of a protein's. This is why membrane-protein micelles are hard to pick
-      and easy to mistake for particles, and why amphipol and nanodisc densities are weak and
-      poorly resolved in the final map.</p>
+      <p><b>(ii) Negative stain works mainly through amplitude contrast.</b> Uranyl acetate
+      contains uranium (\(Z=92\)), which scatters strongly to high angles: in the Wentzel model
+      its elastic cross section beyond a 10&ndash;20&nbsp;mrad aperture is about 60&ndash;110
+      times that of carbon (Chapter&nbsp;12). The objective aperture therefore removes far more
+      intensity from the stain than from the protein, so the image is amplitude-dominated and
+      visible at exact focus. (The stain's mean inner potential is also higher: about 10&nbsp;V by
+      the same independent-atom estimate for crystalline uranyl acetate dihydrate at
+      \(2.89\ \mathrm{g\,cm^{-3}}\).) The price is that you image the stain cast, not the molecule,
+      and resolution is typically limited to roughly 15&ndash;20&nbsp;&aring;.</p>
+      <p><b>(iii) Detergent and lipid give weaker contrast than protein.</b> A hydrocarbon core
+      of density about \(0.86\ \mathrm{g\,cm^{-3}}\) has an independent-atom mean inner potential
+      of about 6.3&nbsp;V, between ice (4.5&nbsp;V) and protein (7.9&nbsp;V), so the contrast of a
+      detergent micelle or a nanodisc belt against ice is roughly half that of protein of the same
+      thickness. This is one reason why empty micelles can be mistaken for particles, and why
+      micelle, amphipol and nanodisc densities are weak and poorly resolved in the final map.</p>
     </div>
   </div>
 
@@ -851,14 +899,17 @@ for (const pathLength of [65, 250]) {
     <li>Electrons scatter from the electrostatic potential, which Poisson's equation ties to
     nuclear charge minus electron screening; Mott&ndash;Bethe,
     \(f_e(s) = 0.023934(Z-f_X)/s^{2}\), converts X-ray form factors into electron scattering
-    factors and explains both the visibility of hydrogen and the disappearance of formal
-    negative charges.</li>
+    factors and explains both the relative weight of hydrogen and the weakening of formally
+    negative groups.</li>
     <li>\(V_0 = 47.878\,n\,\overline{f_e(0)}\) gives 4.5&nbsp;V for vitreous ice and 7.9&nbsp;V
-    for protein; the 3.4&nbsp;V difference is the source of all cryo-EM contrast.</li>
+    for protein (independent-atom model values); the 3.4&nbsp;V difference is the source of the
+    phase contrast of protein in ice.</li>
     <li>\(\sigma_{\mathrm{el}} \approx \gamma^{2}Z^{4/3}\lambda^{2}/\pi\) (Wentzel);
-    \(\sigma_{\mathrm{in}}/\sigma_{\mathrm{el}} \approx 20/Z \approx 3\) for carbon. Each
-    inelastic event deposits ~20&nbsp;eV, so a few tens of eV are destroyed per useful elastic
-    event. That ratio is why cryo-EM is dose-limited and why averaging is compulsory.</li>
+    \(\sigma_{\mathrm{in}}/\sigma_{\mathrm{el}} \approx 20/Z \approx 3\) for carbon (1.6 for ice
+    with this course's mean free paths). At a measured mean loss of about 39&nbsp;eV per
+    inelastic event in ice, that is about 64&nbsp;eV deposited per elastic event,
+    similar to Henderson's estimate of about 60&nbsp;eV. That ratio is why cryo-EM is
+    dose-limited and why averaging is compulsory.</li>
     <li>\(\Lambda = 1/n\sigma\); at 300&nbsp;kV in ice, \(\Lambda_{\mathrm{el}}=575\),
     \(\Lambda_{\mathrm{in}}=350\), \(\Lambda_{\mathrm{tot}}=218\ \mathrm{nm}\). The Poisson
     distribution with mean \(t/\Lambda\) gives the single- versus multiple-scattering budget.</li>
@@ -866,8 +917,9 @@ for (const pathLength of [65, 250]) {
     \(\partial_z\phi = (i\lambda/4\pi)\nabla_\perp^{2}\phi + i\sigma V\phi\): dropping the first
     term gives the phase object, \(\psi = \exp(i\sigma V_p)\), valid for
     \(t \lesssim d^{2}/\lambda\); expanding the exponential gives the weak-phase object,
-    \(\psi \approx 1 + i\sigma V_p\), valid for \(\sigma\Delta V t \lesssim 0.3\ \mathrm{rad}\),
-    i.e. about 150&nbsp;&aring; of protein at 300&nbsp;kV.</li>
+    \(\psi \approx 1 + i\sigma V_p\), with an omitted term below about 15&nbsp;% for
+    \(\sigma\Delta V t \lesssim 0.3\ \mathrm{rad}\), i.e. about 135&nbsp;&aring; of protein at
+    300&nbsp;kV.</li>
     <li>Aperture cut-off and energy filtering remove intensity; the wave-amplitude attenuation
     exponent is half the intensity exponent. The illustrative calculation gives \(w\approx0.029\).
     With \(T=-\sqrt{1-w^2}\sin\chi+w\cos\chi\) and \(I=1-2\mathcal F^{-1}\{\widehat\Phi T\}\),
@@ -880,14 +932,14 @@ for (const pathLength of [65, 250]) {
   <div class="box example"><div class="hd">Self-test</div><div class="bd">
     <ol>
       <li>Carbon has \(f_e(0) = 2.51\ \mathrm{\mathring{A}}\) and oxygen only
-      \(1.98\ \mathrm{\mathring{A}}\), despite oxygen having more electrons. Why?
+      \(1.99\ \mathrm{\mathring{A}}\), despite oxygen having more electrons. Why?
       <em>(answer: \(f_e(0) \propto Z\langle r^{2}\rangle\) via the small-\(s\) expansion of
       \(Z - f_X\); carbon's valence shell is much more diffuse, and the larger \(\langle
       r^{2}\rangle\) more than compensates for the smaller \(Z\))</em></li>
       <li>You switch from 300&nbsp;kV to 100&nbsp;kV. What happens to the phase shift imposed by
       your particle, and to the fraction of electrons that scatter more than once in 50&nbsp;nm
       of ice? <em>(answer: phase shift rises by \(9.24/6.53 = 1.42\times\) since
-      \(\sigma\) increases; multiple scattering rises from \(P(\ge2)=2.3\%\) to \(6.4\%\) because
+      \(\sigma\) increases; multiple scattering rises from \(P(\ge2)=2.3\%\) to \(6.5\%\) because
       \(\Lambda_{\mathrm{tot}}\) falls from 218 to 121&nbsp;nm &mdash; a good trade in thin ice,
       a bad one in thick)</em></li>
       <li>A 100&nbsp;nm ice film imposes a 3&nbsp;rad phase shift, far outside the WPOA. Why does
@@ -902,8 +954,9 @@ for (const pathLength of [65, 250]) {
       for a thin specimen imaged at 2&nbsp;&aring;? <em>(answer: the POA validity limit is
       \(t \lesssim d^{2}/\lambda = 4/0.0197 = 203\ \mathrm{\mathring{A}} = 20\ \mathrm{nm}\),
       which is less than the \(\sim45\ \mathrm{nm}\) at which \(\sigma\Delta V t\) reaches
-      1&nbsp;rad; Fresnel propagation inside the specimen, not the strength of the potential, is
-      the first thing to break at high resolution)</em></li>
+      1&nbsp;rad and the WPOA is broken (Table 4.4); Fresnel propagation inside the specimen, not
+      the strength of the potential, is then the first thing to break at high resolution. With a
+      stricter 0.3&nbsp;rad WPOA tolerance (about 14&nbsp;nm) the two limits are comparable)</em></li>
     </ol>
   </div></div>
 </article>

@@ -435,7 +435,7 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       { title: 'Tilt, stop, expose', text: 'For this example the stage stops every <b>3\u00b0</b> from \u221260\u00b0 to +60\u00b0: (120/3) + 1 = <b>41 pictures</b>. A chosen total exposure of 120 e\u207b/\u00c5\u00b2 gives 120/41 = 2.93 per picture. This is an acquisition budget, not a damage-free threshold: fine detail is lost progressively. The beam is blanked while the stage moves.' },
       { title: 'A tilted slab is a thick slab', text: 'The beam path is thickness \u00f7 cos(tilt). At <b>60\u00b0 it doubles</b>; at 70\u00b0 the multiplier is 1/cos(70\u00b0) = 2.92. Fewer electrons cross without losing energy, making filtered high-tilt pictures darker and noisier. Thickness and obstruction by the grid and holder limit the usable range. Try a 300 nm sample.' },
       { title: 'Order 1: bidirectional', text: 'Start flat, tilt step by step to +60\u00b0, come back and do the other half. The first half is recorded from a fresh sample. But the low tilts of the second half, which are among the best views, are taken after <b>half the budget</b> has already been spent.' },
-      { title: 'Order 2: dose-symmetric', text: 'Alternate: 0\u00b0, +3\u00b0, \u22123\u00b0, \u22126\u00b0, +6\u00b0, and so on outward. Now the <b>low tilts</b>, where the path through the ice is shortest and the picture is best, are all taken <b>first</b>, while the sample is fresh. The damaged sample is left for the high tilts, which were poor anyway. This is the standard order today.' },
+      { title: 'Order 2: dose-symmetric', text: 'Alternate in pairs: 0\u00b0, +3\u00b0, \u22123\u00b0, \u22126\u00b0, +6\u00b0, and so on outward. Now the <b>low tilts</b>, where the path through the ice is shortest and the picture is best, are all taken <b>first</b>, while the sample is fresh. The damaged sample is left for the high tilts, which were poor anyway. This order (Hagen, Wan and Briggs, 2017) is now the usual choice for high-resolution subtomogram averaging.' },
     ],
     draw(g, v, api) {
       const T = CX.theme();
@@ -577,11 +577,11 @@ function drawView(g, T, cx, cy, side, n, p, pmax, deg, o) {
       dens(api, [296, 2, 286, 326], st.one, n, st.omax, { title: k ? (w ? 'View ' + k + ', filtered, smeared back' : 'View ' + k + ' smeared back') : 'Nothing added yet',
         xlabel: w ? 'light bands either side: the filter has subtracted the blur' : 'each stripe: \u201csomewhere along this line\u201d' });
       dens(api, [590, 2, 286, 326], st.disp, n, st.max, { title: 'Sum of ' + k + (k === 1 ? ' view' : ' views'),
-        xlabel: w ? 'sharp: coarse detail is no longer over-counted' : 'right shapes, wrapped in fog' });
+        xlabel: w ? 'sharp: coarse detail is no longer over-weighted' : 'right shapes, wrapped in fog' });
       api.readout('<span class="k">views added</span> <b>' + k + ' of ' + NA + '</b>, 3\u00b0 apart over a full half turn \u00b7 <span class="k">method</span> <b>' +
         (w ? 'weighted' : 'simple') + ' back-projection</b><br>Ideal line integrals omit the CTF and noise to isolate reconstruction weighting. ' +
         (w ? 'Before smearing, each view is filtered: coarse detail is turned down and fine detail up, in proportion to its spatial frequency (a ramp). That undoes the crowding of the spokes at the centre of Fourier space.'
-           : 'Where the object really is, every smear agrees and the sum piles up. But every spoke of Fourier space passes through the centre, so coarse detail is counted 60 times and fine detail once: the result is a blurred object.'));
+           : 'Where the object really is, every smear agrees and the sum piles up. The radial spokes are packed most densely near the centre of Fourier space, so simple back-projection overweights low spatial frequencies and produces a blurred object.'));
     },
   });
 })();
@@ -1068,7 +1068,7 @@ function particle() {
       { label: '32 copies, varied directions', values: { k: 9, go: false, dose: 3, same: false } },
       { label: '32 copies, all the same direction', values: { k: 9, go: false, dose: 3, same: true } },
     ],
-    title: 'Averaging subtomograms: less noise and no wedge',
+    title: 'Averaging subtomograms: less noise and complementary wedges',
     caption: 'Every copy of the molecule was reconstructed from noisy views between \u221260\u00b0 and +60\u00b0, so each is noisy and smeared along the beam. ' +
              'But each copy lay at a different angle in the cell. Rotate them all into the same orientation and average: press play and watch the noise fall and the wedge fill. ' +
              'Then tick the box to see what happens when all copies lie the same way.',

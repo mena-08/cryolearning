@@ -13,13 +13,13 @@ const STAGES = [
   { c:1,  r:1, t:'Vitrify',          ch:'Ch 3',  b:'common',
     d:'Plunge-freeze into liquid ethane at around 1e5 K/s so the water solidifies amorphously. The ice must be thick enough to hold the particle and thin enough that most electrons scatter at most once.' },
   { c:2,  r:0, t:'FIB mill',         ch:'Ch 3',  b:'et',
-    d:'For cells: thin a 5-micron-thick frozen cell down to a 100-200 nm lamella with a focused gallium ion beam. Without this step nothing gets through the specimen.' },
+    d:'For cells: thin a frozen cell several micrometres thick down to a 100-200 nm lamella with a focused ion beam (usually gallium). Without this step almost no electrons cross the specimen without scattering.' },
   { c:2,  r:2, t:'Screen grid',      ch:'Ch 3',  b:'spa',
     d:'Atlas and hole-level screening: find squares whose ice has the right thickness and whose particles have not adsorbed to the air-water interface in a single preferred orientation.' },
   { c:3,  r:1, t:'TEM column',       ch:'Ch 1',  b:'common',
-    d:'Field-emission gun, condenser system, objective lens with its spherical and chromatic aberration, projector system. The objective lens is where image formation and every aberration happens.' },
+    d:'Field-emission gun, condenser system, objective lens with its spherical and chromatic aberration, projector system. The objective lens forms the image, and its aberrations dominate image formation.' },
   { c:4,  r:1, t:'Detector',         ch:'Ch 2',  b:'common',
-    d:'A counting CMOS direct electron detector running at 40-1500 frames per second records the exposure as a movie. DQE, MTF and coincidence loss all live here.' },
+    d:'A counting CMOS direct electron detector, whose sensor is read out internally at 40-1500 frames per second depending on the model, records the exposure as a movie. DQE, MTF and coincidence loss all live here.' },
   { c:5,  r:0, t:'Tilt series',      ch:'Ch 10', b:'et',
     d:'Tilt the stage over roughly +/-60 degrees in a dose-symmetric order, one movie per tilt. Specimen thickness grows as 1/cos(alpha), so the highest tilts are by far the noisiest.' },
   { c:5,  r:2, t:'Many fields',      ch:'Ch 8',  b:'spa',
@@ -138,7 +138,7 @@ CX.widget('w00-map', {
 const FEATURES = [
   [1.54, 'C-C bond'], [2.3, 'Au lattice'], [2.8, 'water O-O'], [3.4, 'base stacking'],
   [4.8, 'beta-sheet'], [5.4, 'alpha-helix pitch'], [10, 'helix diameter'], [20, 'domain'],
-  [37, 'lipid bilayer'], [100, 'ribosome subunit'], [250, 'ribosome'],
+  [37, 'lipid bilayer'], [110, 'nucleosome'], [250, 'ribosome'],
 ];
 
 /* smallest k > 0 with chi(k) - asin(w) = -n*pi, i.e. the n-th CTF zero
@@ -206,7 +206,7 @@ CX.widget('w00-scale', {
       p.points([f[0]], [rowsY[row]], { color: ok ? T.ac3 : T.ac4, size: 3.2 });
       p.ann(f[0], rowsY[row], ' ' + f[1], { color: ok ? T.tx2 : T.tx3, align: 'left' });
     });
-    p.ann(p.invX(p.x0 + 6), 0.93, 'below Nyquist: unrecoverable', { color: T.ac4, align: 'left' });
+    p.ann(p.invX(p.x0 + 6), 0.93, 'finer than Nyquist: unrecoverable', { color: T.ac4, align: 'left' });
     p.ann(dNyq, 0.05, ' d_Nyq = ' + dNyq.toFixed(2) + ' ' + ANG, { color: T.ac4, align: 'left', box: true });
 
     /* ---------- panel 2: CTF out to Nyquist ---------- */
@@ -217,7 +217,7 @@ CX.widget('w00-scale', {
       rect: [0, 182, MWS(), 238], xlim: [0, kmax], ylim: [-1.25, 1.35],
       xlabel: 'spatial frequency k (1/' + ANG + ')', ylabel: 'CTF',
       margin: { l: 56, r: 20, t: 26, b: 44 },
-      title: 'Contrast transfer function out to Nyquist (Chapter 6)',
+      title: 'Contrast transfer function out to Nyquist (Chapter 6; w = 0.07)',
       xfmt: x => x.toFixed(2),
       yticks: [-1, -0.5, 0, 0.5, 1],
     });
@@ -226,10 +226,10 @@ CX.widget('w00-scale', {
 
     const kz1 = ctfZero(1, lam, v.cs, v.df * 1e4, w);
     const kz2 = ctfZero(2, lam, v.cs, v.df * 1e4, w);
-    const kz0 = ctfZero(0, lam, v.cs, v.df * 1e4, w);   /* low-frequency crossing */
+    const kz0 = ctfZero(0, lam, v.cs, v.df * 1e4, w);   /* high-frequency zero where Cs overtakes defocus and chi returns to asin(w) */
     if (Number.isFinite(kz0) && kz0 < kmax) {
       q.vline(kz0, { color: T.tx3, dash: [3, 3] });
-      q.ann(kz0, -1.14, ' k=0 crossing', { color: T.tx3, align: 'left' });
+      q.ann(kz0, -1.14, ' Cs-dominated zero', { color: T.tx3, align: 'left' });
     }
     if (Number.isFinite(kz1) && kz1 < kmax) {
       q.vline(kz1, { color: T.ac2, dash: [5, 4], width: 1.6 });

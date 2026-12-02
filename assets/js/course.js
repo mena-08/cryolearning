@@ -36,7 +36,7 @@ window.COURSE = {
         { id: 'p06', num: 'P6', slug: 'p06-tomography', short: 'Tomography', title: 'Tomography: 3-D from tilted views', mins: 35,
           blurb: 'Tilt, record, back-project. Watch a tomogram assemble and see what the missing wedge does to it.' },
         { id: 'p07', num: 'P7', slug: 'p07-single-particles', short: 'Single particles', title: 'Single particles: 3-D from many copies', mins: 35,
-          blurb: 'Pick, align, classify, average, reconstruct: how a million noisy particles become an atomic map.' },
+          blurb: 'Pick, align, classify, average, reconstruct: how hundreds of thousands of noisy particle images become a near-atomic map.' },
         { id: 'p08', num: 'P8', slug: 'p08-crystals-and-microed', short: 'Crystals & MicroED', title: 'Crystals, helices and MicroED', mins: 25,
           blurb: 'When molecules are ordered: 2-D crystals, helical tubes and electron diffraction from microcrystals.' },
       ],

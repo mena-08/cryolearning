@@ -80,7 +80,7 @@
   <div id="wp07-micrograph"></div>
 
   <p>Notice what the defocus slider does. Near focus, a weak phase object has little contrast.
-  Moving the lens away from focus turns its effect on the electron wave into visible contrast,
+  Defocusing the objective lens turns the phase shifts that the specimen gives the electron wave into visible contrast,
   while altering different spatial frequencies differently
   (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>).
   The needed defocus depends on the specimen and imaging method, not a universal rule that every
@@ -213,7 +213,7 @@ for (const particleCount of [1, 4, 100]) {
     <span class="lbl">Why small proteins are hard</span>
     <p>The score is built from the signal in a single image. A large particle such as a ribosome
     or a virus gives a strong shadow and a clear peak. A small protein gives a faint shadow, and
-    its peak sinks into the noise. The microscope can resolve atoms in either. It is the
+    its peak sinks into the noise. The microscope can resolve atoms in either. It is mainly the
     alignment that sets the lower size limit of the method.</p>
   </div>
 
@@ -226,9 +226,9 @@ for (const particleCount of [1, 4, 100]) {
 
   <p><strong>2-D classification</strong> deals with both problems together. It sorts the images
   into groups that look alike, and it builds the references as it goes. The recipe is short:
-  deal the images into groups at random, average each group, move every image to the group whose
-  average it matches best, average again, and repeat. The demonstration below runs exactly this
-  on 240 simulated images.</p>
+  deal the images into groups at random, average each group, turn every image to its best fit
+  and move it to the group whose average it matches best, average again, and repeat. The
+  demonstration below runs exactly this on 240 simulated images.</p>
 
   <div id="wp07-classify"></div>
 
@@ -243,7 +243,7 @@ for (const particleCount of [1, 4, 100]) {
     there is trouble ahead (section&nbsp;7).</li>
     <li><strong>Judging the quality.</strong> In good data the class averages already show fine
     internal structure, such as the stripes of &alpha;-helices. If they stay smooth however long
-    the classification runs, a 3-D map will not be sharp either.</li>
+    the classification runs, a 3-D map is unlikely to be sharp either.</li>
   </ul>
 
   <div class="callout note">
@@ -261,8 +261,9 @@ for (const particleCount of [1, 4, 100]) {
   X-ray views allow a CT scanner to rebuild a body. The cleanest way to see how the views fit
   together is in Fourier space.</p>
 
-  <p>Take the Fourier transform of one particle image. That flat sheet of numbers turns out to
-  be identical to one flat <strong>slice</strong> through the middle of the 3-D Fourier transform
+  <p>Take the Fourier transform of one particle image. Apart from the filtering by the contrast
+  transfer function (<a href="../p04-image-formation/index.html">chapter&nbsp;P4</a>), that flat
+  sheet of numbers is one flat <strong>slice</strong> through the middle of the 3-D Fourier transform
   of the molecule: the slice that lies at right angles to the viewing direction. This is the
   <strong>central slice theorem</strong>, the same one that tomography relies on. A particle seen
   from another direction supplies another slice, tilted differently. Collect enough directions
@@ -333,13 +334,15 @@ for (const particleCount of [1, 4, 100]) {
     incorrect self-consistent answer: convergence alone does not validate it.</li>
   </ol>
 
-  <p>The demonstration runs the same projection-matching loop in one dimension fewer: a flat
-  object and noisy one-dimensional projections. This keeps the exhaustive search fast enough
-  to watch live. A full 3-D orientation-and-shift search is too costly for this live animation;
-  a much coarser search can be fast but does not reliably find the right answer.
+  <p>The demonstration below is a teaching simplification: it runs the same projection-matching
+  loop in one dimension fewer, with a flat object and noisy one-dimensional projections. The
+  central slice theorem holds there too: each 1-D projection supplies one line through the
+  centre of the object's 2-D transform. Each projection needs one unknown angle instead of three
+  angles and two shifts, so an exhaustive search can run live in the browser; the full 3-D
+  search would need far more computation per round than a live animation allows.
   The flat demonstration starts from random assignments, giving a blob. It uses centred data,
-  Gaussian noise, hard assignments and a non-negative reconstruction inside a disc; it is not
-  a complete microscope simulation. The FSC demonstration below, in contrast, reconstructs
+  Gaussian noise, hard assignments and a non-negative reconstruction inside a disc; it has no
+  CTF and is not a microscope simulation. The FSC demonstration below, in contrast, reconstructs
   a genuine 3-D volume from CTF-filtered particle images.</p>
 
   <div id="wp07-projmatch"></div>
@@ -418,8 +421,9 @@ for (const particleCount of [1, 4, 100]) {
     <em>right</em>. It is a single number for the whole map, although the rigid core of a protein
     is nearly always sharper than its floppy surface loops, and <em>local resolution</em> maps
     exist to show this. And it is an average over all directions. Set the viewing directions in
-    the widget to &ldquo;preferred orientation&rdquo; and see how little the curve cares that the
-    map has been smeared.</p>
+    the widget to &ldquo;within 15 degrees of the pore axis&rdquo;: the curve is no worse, and in
+    this simulation it usually reports a finer number, although the map is smeared along the
+    pore axis.</p>
   </div>
 
   <a class="deeper" href="../ch09-resolution-and-validation/index.html"><b>Go deeper &rarr;</b>
@@ -474,8 +478,8 @@ for (const particleCount of [1, 4, 100]) {
   lecture; Aiyer et al., chapter&nbsp;8).</p>
 
   <p>The slices of section&nbsp;5 then all lie near one plane, and a cone of Fourier space
-  receives no data. The map is fine in some directions and smeared in the one that was never
-  properly seen, as you found in the last widget. The warning signs are 2-D class averages that
+  receives no data. The map is fine in some directions and smeared along the dominant viewing
+  direction, as the FSC widget of section&nbsp;6 showed. The warning signs are 2-D class averages that
   all look alike, and density that seems stretched along one axis. Remedies include changing the
   support or buffer, or collecting tilted images. Aiyer et al. describe an influenza haemagglutinin
   example using a 40° stage tilt; it improved the sampling but is not a universal optimum.</p>
@@ -523,7 +527,7 @@ for (const particleCount of [1, 4, 100]) {
       <g transform="translate(616 86) scale(1 1.2)" class="soft"><use href="#p7body"/><use href="#p7armA"/></g>
       <path class="badln" d="M668,36 V126" marker-end="url(#p7ahr)" marker-start="url(#p7ahr)"/>
       <text class="sm" x="628" y="150" text-anchor="middle">the map is smeared along</text>
-      <text class="sm" x="628" y="165" text-anchor="middle">the direction never seen</text>
+      <text class="sm" x="628" y="165" text-anchor="middle">the dominant viewing direction</text>
 
       <path class="ln" d="M8,180 H752" stroke-dasharray="2 5"/>
       <!-- row 2: heterogeneity -->
@@ -543,7 +547,7 @@ for (const particleCount of [1, 4, 100]) {
       <text class="sm" x="598" y="302" text-anchor="middle">two maps, each from its own particles</text>
     </svg>
     <figcaption>Top: when one view dominates, a cone of the 3-D Fourier transform stays empty and
-    the map is stretched along that direction. Bottom: averaging two states blurs whatever
+    the map is stretched along the dominant viewing direction. Bottom: averaging two states blurs whatever
     differs between them; sorting the particles in three dimensions gives one sharp map per
     state, each from fewer particles.</figcaption>
   </figure>
@@ -602,8 +606,8 @@ for (const particleCount of [1, 4, 100]) {
   <ul class="chk-list">
     <li>A frozen film of purified protein holds many copies in random orientations. Each gives
     one projection, recorded at a dose so low that noise dominates.</li>
-    <li>Averaging \(N\) aligned images of the same view improves the signal-to-noise ratio by
-    \(\sqrt{N}\).</li>
+    <li>Averaging \(N\) aligned images of the same view improves the amplitude signal-to-noise
+    ratio by \(\sqrt{N}\), if the noise in different images is independent.</li>
     <li>Aligning means finding the shift and rotation that maximise the cross-correlation with a
     reference. Its accuracy is limited by the signal in a single image, which is why small
     particles are hard.</li>
@@ -612,13 +616,14 @@ for (const particleCount of [1, 4, 100]) {
     <li>Each image supplies one central slice of the 3-D Fourier transform. Projection matching
     finds the unknown viewing directions by repeatedly comparing the images with projections of
     the current map.</li>
-    <li>Resolution is where the Fourier shell correlation between two independent half-maps
-    falls below 0.143. More particles improve it, ever more slowly.</li>
+    <li>A common resolution criterion is where the Fourier shell correlation between two
+    independent half-maps first falls below 0.143. More particles generally improve it, ever
+    more slowly.</li>
     <li>Aligning noise to a reference reproduces the reference. Preferred orientation smears the
     map in one direction. Mixed states blur what differs, until 3-D classification separates
     them.</li>
-    <li>Helices appear near 8&nbsp;&Aring;, separate strands near 4.5&nbsp;&Aring;, side chains
-    near 3.5&nbsp;&Aring;.</li>
+    <li>As rough guides, helices appear as rods near 8&ndash;10&nbsp;&Aring;, separate strands
+    near 4.5&nbsp;&Aring;, bulky side chains near 3.5&nbsp;&Aring;.</li>
   </ul>
 
   <div class="quiz" data-answer="1">
@@ -634,7 +639,8 @@ for (const particleCount of [1, 4, 100]) {
 
   <p>Single-particle analysis needs enough usable copies, with sufficient signal and a suitable
   spread of views. Sometimes the copies arrange themselves into a flat sheet, a helical
-  filament or a small three-dimensional crystal. Then their orientations are no longer unknown,
+  filament or a small three-dimensional crystal. Then the packing ties their orientations
+  together, so they no longer have to be found one particle at a time,
   and a different and older set of tools applies. That is the subject of
   <a href="../p08-crystals-and-microed/index.html">chapter&nbsp;P8</a>.</p>
 

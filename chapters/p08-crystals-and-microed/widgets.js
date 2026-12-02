@@ -397,7 +397,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       api.readout('<span class="k">dose</span> <b>' + v.dose + ' e−/Å²</b> · <span class="k">expected signal/noise power</span> <b>' + snr + '</b> · <span class="k">correlation with the noise-free image</span> <b>' + (cur.c0 * 100).toFixed(0) + ' %</b>' +
         (v.step >= 2 ? '<br><span class="k">the mask keeps</span> <b>' + (cur.kept * 100).toFixed(1) + ' %</b> <span class="k">of the transform, and with it that share of the noise</span>' +
           (v.step >= 3 ? ' \u00b7 <span class="k">resemblance after filtering</span> <b>' + (cur.c1 * 100).toFixed(0) + ' %</b>' : '') : '') +
-        (v.bend ? '<br>The lattice is bent by up to 13 \u00c5. The spots far from the centre smear out, so very small discs now cut away real detail. Correcting the bend first is called <b>unbending</b>.' : '') +
+        (v.bend ? '<br>The lattice is bent by up to 13 \u00c5 along each axis. The spots far from the centre smear out, so very small discs now cut away real detail. Correcting the bend first is called <b>unbending</b>.' : '') +
         (MOT[v.mot].real ? PROV() : ''));
     },
   });
@@ -575,7 +575,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
   CX.widget('wp08-tilt', {
     primary: ['tilt', 'go', 'clear'],
     title: 'Tilting a flat crystal: lattice lines and the missing cone', hint: 'drag to tilt', drag: true,
-    caption: 'Left: a 2-D crystal seen edge-on in the beam. Middle: its transform, also from the side. Because the sheet is one molecule thick, each spot is stretched into a continuous <b>lattice line</b> ' +
+    caption: 'Left: a 2-D crystal seen edge-on in the beam. Middle: its transform, also from the side. Because the sheet does not repeat periodically across its thickness, each spot is stretched into a continuous <b>lattice line</b> ' +
              '(drawn wider where the amplitude is larger). One image measures only the horizontal plane. Drag either picture to tilt the crystal and watch the plane cut each line at a new height.',
     width: 880, height: 424,
     controls: [
@@ -625,7 +625,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       for (let i = -2; i <= 2; i++) S.circle(g, LXC + i * MW * c, yd, 3.2, { fill: T.ac2 });
       S.text(g, 'detector', 24, yd + 13, { size: 11, color: T.ac3 });
       S.text(g, 'spacing seen along the beam:\n' + BOX.toFixed(0) + ' \u00c5 \u00d7 cos ' + Math.abs(v.tilt) + '\u00b0 = ' + (BOX * c).toFixed(0) + ' \u00c5', LXC, 384, { align: 'center', size: 11.5, color: T.tx2 });
-      S.text(g, 'a sheet one molecule thick', LXC, 316, { align: 'center', size: 11, color: T.tx3, box: true });
+      S.text(g, 'a sheet with no repeat\nthrough its thickness', LXC, 316, { align: 'center', size: 11, color: T.tx3, box: true });
 
       /* ---------- reciprocal space, lab frame: the lattice lines turn with the crystal ---------- */
       S.panel(g, 244, 8, 368, 408, {});
@@ -1024,7 +1024,7 @@ const noteAt = (g, str, x, y, T) => S.text(g, str, x, y, { align: 'center', base
       plot.line(curveX, curveY, { color: T.ac2, width: 2 });
       api.readout('<span class="k">' + R.name + ':</span> wavelength <b>' + R.lam.toFixed(4) + ' \u00c5</b> \u00b7 <span class="k">stage</span> <b>' + ang.toFixed(0) + '\u00b0</b> \u00b7 <span class="k">spots in this frame</span> <b>' + hot.length +
         '</b> \u00b7 <span class="k">a sweep of ' + v.rng + '\u00b0 records</span> <b>' + (fEnd * 100).toFixed(0) + ' %</b> <span class="k">of the ' + NP + ' reflections to 3 \u00c5</span>' +
-        '<br><b>Kinematic intensities (single scattering)</b>; ' +
+        '<br><b>Kinematical intensities (single scattering)</b>; ' +
         (v.rad === 'e300' ? 'Poisson electron counts at 0.01 e−/Å²/s × ' + ((end - start) / 0.5).toFixed(2) + ' s = <b>' + (0.01 * (end - start) / 0.5).toFixed(3) + ' e−/Å² per frame</b>.' : 'Poisson photon counts on the same illustrative numerical scale, not a calibrated X-ray exposure.') +
         ' Absolute electron-count scale is illustrative: the strongest reflection at exact Bragg gives 3000 expected counts at 300 nm and 0.02 e−/Å²; counts scale with thickness squared and the integrated rocking curve. Spot glyph radius uses square-root counts, capped for display. No detector background, damage, mosaicity or multiple scattering.' +
         '<br>The shaded band is one frame centred on the example peak. The first zeros have |s| = 1/t, so reducing thickness broadens excitation. Thickness here means path along the beam, held fixed during rotation; an actual tilted plate also changes path length. The small finite lattice need not have exactly rotation-range/180° completeness.');

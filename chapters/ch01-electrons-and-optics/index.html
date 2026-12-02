@@ -91,8 +91,8 @@
       \(1.29354\). Then</p>
       \[ \lambda = \frac{6.62607\times10^{-34}}
           {\sqrt{2(9.10938\times10^{-31})(1.60218\times10^{-19})(3\times10^{5})(1.29354)}}
-          = 1.9688\times10^{-12}\ \mathrm{m}. \]
-      <p>That is \(\lambda = 1.9688\ \mathrm{pm} = 0.019688\ \mathrm{\mathring{A}}\). The Lorentz
+          = 1.9687\times10^{-12}\ \mathrm{m}. \]
+      <p>That is \(\lambda = 1.9687\ \mathrm{pm} = 0.019687\ \mathrm{\mathring{A}}\). The Lorentz
       factor is \(\gamma = 1 + 300\,000/510\,999 = 1.5871\), hence
       \(\beta = \sqrt{1 - 1/1.5871^{2}} = 0.7765\) and
       \(v = 0.7765c = 2.328\times10^{8}\ \mathrm{m\,s^{-1}}\). The electron crosses the
@@ -101,7 +101,7 @@
 
       <p>The non-relativistic wavelength would be
       \(12.264/\sqrt{3\times10^{5}} = 0.022392\ \mathrm{\mathring{A}} = 2.2392\ \mathrm{pm}\),
-      too large by \(2.2392/1.9688 - 1 = 13.7\,\%\).</p>
+      too large by \(2.2392/1.9687 - 1 = 13.7\,\%\).</p>
 
       <p><b>Answer.</b> \(\lambda = 1.969\ \mathrm{pm}\), \(\gamma = 1.587\), \(\beta = 0.777\);
       the non-relativistic value is 13.7&nbsp;% too long. The corresponding numbers are
@@ -120,7 +120,7 @@
       <p>A wave of wavelength \(\lambda\) cannot in principle resolve better than about
       \(\lambda/2\). At 300&nbsp;kV that is \(0.0098\ \mathrm{\mathring{A}}\) &mdash; about one
       hundred and fiftieth of a C&ndash;C bond length, and some 120 times finer than the best
-      cryo-EM map ever published (apoferritin, about 1.2&nbsp;&aring;). Compare the competition: a visible-light microscope at
+      published single-particle maps (apoferritin, about 1.2&nbsp;&aring;). Compare the competition: a visible-light microscope at
       \(\lambda = 550\ \mathrm{nm}\) is stopped dead at \(\sim\!200\ \mathrm{nm}\) by exactly this
       limit, and a synchrotron beamline at 1&nbsp;&aring; operates within a factor of a few of it.</p>
 
@@ -175,8 +175,8 @@ for (const voltageKV of [200, 300]) {
   <p>Three families of electron source are in use, and in cryo-EM only the last two matter.
   A <strong>thermionic</strong> source (tungsten hairpin at 2700&nbsp;K, or LaB<sub>6</sub> at
   1800&nbsp;K) emits over the Richardson barrier: cheap, robust, dim, and with a thermal energy
-  spread of order \(k_BT\) broadened by the Boersch effect to 1&ndash;2.5&nbsp;eV. A
-  <strong>Schottky</strong> emitter (ZrO/W(100), 1800&nbsp;K, extraction field
+  spread of order \(k_BT\) broadened by the Boersch effect to about 1&ndash;3&nbsp;eV. A
+  <strong>Schottky</strong> emitter (ZrO/W(100), about 1700&ndash;1800&nbsp;K, extraction field
   \(\sim\!0.5\ \mathrm{V\,nm^{-1}}\)) lowers the barrier with the applied field so that emission
   is still thermally assisted but comes from a tip of radius \(\sim\!0.5\ \mathrm{\mu m}\): this
   is the &ldquo;XFEG&rdquo; or &ldquo;field-emission gun&rdquo; of a Krios or Glacios. A
@@ -187,17 +187,18 @@ for (const voltageKV of [200, 300]) {
   periodic flashing to clean the tip.</p>
 
   <table>
-    <caption>Table 1.1 &mdash; electron sources. Reduced brightness \(B_r\) and energy spread
-    \(\Delta E\) (FWHM) are representative published values; individual emitters vary by a factor
-    of a few and \(B_r\) falls over the tip's lifetime.</caption>
+    <caption>Table 1.1 &mdash; electron sources. Reduced brightness \(B_r\) (brightness divided by
+    \(V^{*}\), so independent of voltage) and energy spread \(\Delta E\) (FWHM) are representative
+    published values; sources differ, individual emitters vary by a factor of a few, and \(B_r\)
+    falls over the tip's lifetime.</caption>
     <thead><tr><th>Source</th><th>\(B_r\) (A&nbsp;m<sup>&minus;2</sup>&nbsp;sr<sup>&minus;1</sup>&nbsp;V<sup>&minus;1</sup>)</th>
       <th>\(\Delta E\) FWHM</th><th>virtual source size</th><th>Used for</th></tr></thead>
     <tbody>
-      <tr><td>W hairpin, thermionic</td><td class="num">~10<sup>4</sup></td><td class="num">1.5&ndash;2.5 eV</td>
+      <tr><td>W hairpin, thermionic</td><td class="num">~10<sup>4</sup></td><td class="num">1.5&ndash;3 eV</td>
           <td class="num">30&ndash;50 µm</td><td>Teaching, negative stain</td></tr>
       <tr><td>LaB<sub>6</sub>, thermionic</td><td class="num">~10<sup>6</sup></td><td class="num">1.0&ndash;2.0 eV</td>
           <td class="num">5&ndash;20 µm</td><td>Screening, 120 kV work</td></tr>
-      <tr><td>Schottky ZrO/W (XFEG)</td><td class="num">1&ndash;5&nbsp;&times;&nbsp;10<sup>7</sup></td><td class="num">0.6&ndash;0.9 eV</td>
+      <tr><td>Schottky ZrO/W (XFEG)</td><td class="num">1&ndash;5&nbsp;&times;&nbsp;10<sup>7</sup></td><td class="num">0.6&ndash;1.0 eV</td>
           <td class="num">15&ndash;30 nm</td><td>Standard SPA and cryo-ET</td></tr>
       <tr><td>Cold FEG</td><td class="num">1&ndash;5&nbsp;&times;&nbsp;10<sup>8</sup></td><td class="num">0.25&ndash;0.4 eV</td>
           <td class="num">3&ndash;5 nm</td><td>Sub-2 &#8491; SPA, EELS</td></tr>
@@ -224,8 +225,10 @@ for (const voltageKV of [200, 300]) {
   <em>destroy</em> brightness, never create it. Acceleration is the exception: boosting the
   electron energy compresses the transverse angles without changing the area, so \(B\) grows in
   proportion to the (relativistically corrected) accelerating voltage. Dividing it out gives the
-  <strong>reduced brightness</strong> \(B_r\), which is conserved all the way from the tip to the
-  specimen. This is why manufacturers quote \(B_r\): it is a property of the emitter alone.</p>
+  <strong>reduced brightness</strong> \(B_r\), which an ideal column conserves all the way from
+  the tip to the specimen; aberrations and imperfect alignment can only lower its effective value.
+  This is why manufacturers quote \(B_r\): it characterises the emitter and its operating
+  conditions, independent of the accelerating voltage.</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; what brightness buys you: dose rate against coherence</div>
@@ -249,9 +252,11 @@ for (const voltageKV of [200, 300]) {
         \[ J\,x_c^{2} \;=\; \frac{\pi}{4}\,B_r V^{*}\lambda^{2} \;=\; \text{constant for a given gun and voltage} \]
       </div>
 
-      <p>The \(\alpha^{2}\) cancels exactly. You cannot buy coherence with intensity or intensity
-      with coherence by playing with the condenser: the product is pinned by \(B_r\). The only way
-      to move it is a better emitter. That single equation is the entire argument for why cryo-EM
+      <p>The \(\alpha^{2}\) cancels exactly. You can trade coherence against intensity with the
+      condenser, but you cannot improve their product; it is pinned by \(B_r\). Because
+      \(\lambda^{2} = h^{2}/(2m_0eV^{*})\), it does not even depend on the accelerating voltage:
+      \(J\,x_c^{2} = \pi B_r h^{2}/(8m_0e)\). The only way to move it is a brighter emitter.
+      Together with the energy spread (next subsection), this is the main argument for why cryo-EM
       moved from LaB<sub>6</sub> to Schottky to cold field emission.</p>
     </div>
   </div>
@@ -272,11 +277,13 @@ for (const voltageKV of [200, 300]) {
   <p>with \(C_c\) the chromatic aberration coefficient of the objective (2.0&ndash;2.7&nbsp;mm on a
   300&nbsp;kV instrument), \(\sigma_E\) the standard deviation of the energy distribution
   (\(=\Delta E_{\mathrm{FWHM}}/2.355\) for a Gaussian), \(\sigma_I/I\) the rms objective lens
-  current ripple and \(\sigma_V/V\) the high-tension ripple; both are around
-  \(1\ \mathrm{ppm}\) on a modern instrument. The factor 2 on the current term is because focal
-  power goes as \(I^{2}\) (Section&nbsp;3). Strictly, the energy term carries a relativistic
-  correction factor \((1+V/m_0c^2)/(1+V/2m_0c^2) = 1.23\) at 300&nbsp;kV; we quote the
-  uncorrected form and note where it matters.</p>
+  current ripple and \(\sigma_V/V\) the high-tension ripple. We take both as \(1\ \mathrm{ppm}\),
+  the order of magnitude of modern specifications; actual values are instrument-dependent.
+  The factor 2 on the current term is because focal
+  power goes as \(I^{2}\) (Section&nbsp;3). Strictly, the energy and high-tension terms carry a
+  relativistic correction factor \((1+eV/m_0c^2)/(1+eV/2m_0c^2) = 1.23\) at 300&nbsp;kV. We quote
+  the uncorrected form; with the factor included, the focal spreads of Example&nbsp;1.3 rise by
+  6&ndash;8&nbsp;% and the information limits by 3&ndash;4&nbsp;%.</p>
 
   <p>Averaging the contrast transfer function over a Gaussian distribution of defocus with standard
   deviation \(\Delta\) multiplies it by the <strong>temporal coherence envelope</strong></p>
@@ -302,9 +309,11 @@ for (const voltageKV of [200, 300]) {
   <p>which has the alarming property of depending on <em>defocus</em>: the larger the defocus, the
   faster the envelope kills high frequencies. This is one of the two reasons the field has moved
   to ever lower defocus (the other is contrast delocalisation,
-  <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>). Note that \(E_s\) has a maximum where
-  \(C_s\lambda^{2}k^{2}=\Delta f\) &mdash; the achromatic circle, visible in Thon-ring patterns as
-  a ring of unusually sharp contrast.</p>
+  <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>). Note that \(E_s\) returns to 1 where
+  \(C_s\lambda^{2}k^{2}=\Delta f\): there \(\chi\) is stationary (\(\partial\chi/\partial k = 0\))
+  and the delocalisation vanishes. For 1&nbsp;&micro;m underfocus at 300&nbsp;kV with
+  \(C_s = 2.7\ \mathrm{mm}\) this happens at \(k \approx 0.98\ \mathrm{\mathring{A}^{-1}}\), beyond
+  the band of most data sets.</p>
 
   <div class="box derivation">
     <div class="hd">Derivation &mdash; van Cittert&ndash;Zernike in the form used in EM</div>
@@ -342,11 +351,15 @@ for (const voltageKV of [200, 300]) {
       \(\Delta r &lt; 0.71\,x_c\), and for \(\mu &gt; 0.88\) you need
       \(\Delta r &lt; x_c/\pi = \lambda/(2\pi\alpha)\).</p>
 
-      <p><b>The rule that follows:</b> any two points in the specimen that you want to interfere
-      &mdash; which, for a phase-contrast image, means every pair of points inside one particle
-      &mdash; must lie within \(x_c\) of each other. If \(x_c\) is smaller than your particle, the
-      outer parts of the particle are imaged incoherently with respect to the centre and the
-      high-resolution signal is simply not there.</p>
+      <p><b>The rule that follows:</b> two points in the specimen interfere in the image only if
+      they lie well within \(x_c\) of each other. Which points must interfere? In a defocused
+      phase-contrast image, the wave scattered to frequency \(k\) interferes with the unscattered
+      wave from a point displaced by the delocalisation distance
+      \(R(k) = \lambda k\,|\Delta f - C_s\lambda^{2}k^{2}|\)
+      (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>). So it is \(R(k)\), not the particle
+      diameter, that must stay below \(x_c\). The spatial-coherence envelope above states exactly
+      this: \(E_s = \exp[-(\pi\alpha R/\lambda)^{2}]\), which is close to 1 for
+      \(R \ll x_c\) and has fallen to \(e^{-\pi^{2}/4} = 0.085\) at \(R = x_c\).</p>
     </div>
   </div>
 
@@ -365,14 +378,14 @@ for (const voltageKV of [200, 300]) {
       \(\sqrt{0.98 + 4.0 + 1.0}\times10^{-6} = 2.44\times10^{-6}\). Hence</p>
       \[ \Delta_{\mathrm{XFEG}} = 2.7\ \mathrm{mm}\times 2.44\times10^{-6}
           = 6.6\ \mathrm{nm} = 66\ \mathrm{\mathring{A}}, \]
-      \[ d_{\mathrm{info}} = \sqrt{\pi(0.019688)(66)/2} = \sqrt{2.041} = 1.43\ \mathrm{\mathring{A}} .\]
+      \[ d_{\mathrm{info}} = \sqrt{\pi(0.019687)(66)/2} = \sqrt{2.041} = 1.43\ \mathrm{\mathring{A}} .\]
 
       <p>For the CFEG, \(\sigma_E = 0.3/2.355 = 0.127\ \mathrm{eV}\),
       \(\sigma_E/E = 4.25\times10^{-7}\), quadrature sum
       \(\sqrt{0.18+4.0+1.0}\times10^{-6} = 2.28\times10^{-6}\),
       \(\Delta = 6.2\ \mathrm{nm}\), \(d_{\mathrm{info}} = 1.38\ \mathrm{\mathring{A}}\).</p>
 
-      <p>Coherence width: \(x_c = \lambda/2\alpha = 0.019688/(2\times5\times10^{-5})
+      <p>Coherence width: \(x_c = \lambda/2\alpha = 0.019687/(2\times5\times10^{-5})
       = 197\ \mathrm{\mathring{A}}\), i.e. 20&nbsp;nm; the first zero of \(\mu\) is at
       \(0.61\lambda/\alpha = 240\ \mathrm{\mathring{A}}\).</p>
 
@@ -381,19 +394,20 @@ for (const voltageKV of [200, 300]) {
       high-tension instabilities already dominate the energy spread</em>. A CFEG only pays for
       itself once \(\sigma_I/I\) and \(\sigma_V/V\) are pushed below \(\sim\!0.3\ \mathrm{ppm}\);
       with \(0.2\ \mathrm{ppm}\) supplies the CFEG figure drops to
-      \(\Delta = 1.6\ \mathrm{nm}\) and \(d_{\mathrm{info}} = 0.71\ \mathrm{\mathring{A}}\) while
-      the XFEG only reaches \(1.07\ \mathrm{\mathring{A}}\). This is exactly why the CFEG upgrade
-      is sold together with new electronics.</p>
+      \(\Delta = 1.7\ \mathrm{nm}\) and \(d_{\mathrm{info}} = 0.72\ \mathrm{\mathring{A}}\) while
+      the XFEG reaches only \(0.95\ \mathrm{\mathring{A}}\). A cold FEG therefore pays off only on a
+      column whose lens and high-tension supplies are correspondingly stable.</p>
 
-      <p><b>Sanity check, and a warning.</b> A 197&nbsp;&aring; coherence width sounds comfortable
-      next to a 200&nbsp;&aring; particle &mdash; until you evaluate \(\mu\) there. At
-      \(\Delta r = x_c\), \(u = \pi\) and \(\mu = 0.18\): the two sides of the particle are almost
-      <em>in</em>coherent with respect to each other. Getting \(\mu &gt; 0.8\) across
-      200&nbsp;&aring; needs \(u \lesssim 1.3\), i.e.
-      \(\alpha \lesssim \lambda\,u/(2\pi\Delta r) = 0.02\ \mathrm{mrad}\). This is precisely why
-      high-resolution single-particle sessions run with the smallest C2 aperture and the most
-      spread beam the dose budget will tolerate, and why closing the C2 aperture visibly extends
-      the Thon rings.</p>
+      <p><b>Sanity check: what the coherence width has to cover.</b> A 197&nbsp;&aring; coherence
+      width is not compared with the particle diameter but with the delocalisation
+      \(R(k) = \lambda k\,|\Delta f - C_s\lambda^{2}k^{2}|\). At 3&nbsp;&aring;
+      (\(k = 1/3\ \mathrm{\mathring{A}^{-1}}\)) and 1&nbsp;&micro;m underfocus,
+      \(R = 58\ \mathrm{\mathring{A}}\) and \(E_s = \exp[-(\pi\alpha R/\lambda)^{2}] = 0.81\) for
+      \(\alpha = 0.05\ \mathrm{mrad}\). At 2.5&nbsp;&micro;m underfocus, \(R = 156\
+      \mathrm{\mathring{A}}\) and \(E_s = 0.21\). This is why high-resolution sessions use a small
+      illumination angle &mdash; a small source image (a higher spot-size or gun-lens setting) in a
+      parallel beam &mdash; together with modest defocus, and why reducing \(\alpha\) visibly
+      extends the Thon rings at high defocus.</p>
     </div>
   </div>
 
@@ -501,15 +515,18 @@ for (const voltageKV of [200, 300]) {
       \[ \theta = \sqrt{5.67\times10^{4}}\times9.42\times10^{-3}
          = 238\times9.42\times10^{-3} = 2.24\ \mathrm{rad} = 128^{\circ}. \]
 
-      <p><b>Answer.</b> \(f \approx 1.9\ \mathrm{mm}\), image rotation \(\approx 128^{\circ}\).</p>
+      <p><b>Answer.</b> \(f \approx 1.9\ \mathrm{mm}\) in the weak-lens approximation, image
+      rotation \(\approx 128^{\circ}\).</p>
 
-      <p><b>Sanity check.</b> Published objective focal lengths for 300&nbsp;kV cryo instruments
-      are 1.7&ndash;3&nbsp;mm, and the rule of thumb \(C_s \approx f\) then predicts
-      \(C_s \approx 2\ \mathrm{mm}\) &mdash; against the nominal
-      \(C_s = 2.7\ \mathrm{mm}\) of a Krios. Both land in the right place. The rotation is a real,
-      daily nuisance: change the magnification and the image rotates, which is why every
-      acquisition program stores an image-rotation calibration per magnification, and why stage
-      and beam-shift axes have to be re-calibrated whenever the objective current changes.</p>
+      <p><b>Sanity check.</b> This lens is not weak: \(k^{2} = eB_0^{2}a^{2}/(8m_0V^{*}) = 0.51\).
+      For Glaser's bell field the exact field-free-space focal-length magnitude is
+      \(|f|=a\omega/|\sin(\pi\omega)|\), with \(\omega=\sqrt{1+k^2}=1.229\). This gives
+      \(|f|=2.80\ \mathrm{mm}\); Busch's formula overestimates \(1/f\) by about 50&nbsp;% here. Either way the focal length is a few
+      millimetres, the same scale as the nominal \(C_s = 2.7\ \mathrm{mm}\) of a Krios (the rough
+      rule of thumb is \(C_s \sim f\)). The rotation is a real, daily nuisance: every lens in the
+      column rotates the image, and changing the magnification changes the intermediate and
+      projector excitations, so the image rotates. Acquisition programs therefore store an
+      image-rotation calibration, and stage- and beam-shift calibrations, for each magnification.</p>
     </div>
   </div>
 
@@ -520,7 +537,8 @@ for (const voltageKV of [200, 300]) {
   <div class="callout insight">
     <span class="lbl">Scherzer's theorem</span>
     <p>For an electron lens that is (1) rotationally symmetric, (2) static, (3) free of space
-    charge, and (4) operated without a mirror or crossover of the axial potential, the third-order
+    charge, and (4) traversed without the electrons reversing direction (no mirror), with a smooth
+    field and a real image, the third-order
     spherical aberration coefficient \(C_s\) and the chromatic aberration coefficient \(C_c\) are
     both strictly positive. They can be made small, but never zero and never negative.</p>
   </div>
@@ -574,20 +592,20 @@ for (const voltageKV of [200, 300]) {
     <caption>Table 1.2 &mdash; the aberrations that matter in cryo-EM, with their ray-aberration
     radius and typical magnitudes on a 300&nbsp;kV Krios-class instrument.</caption>
     <thead><tr><th>Aberration</th><th>Symbol</th><th>Ray radius</th><th>Typical value</th>
-      <th>How it is removed</th></tr></thead>
+      <th>How it is handled</th></tr></thead>
     <tbody>
       <tr><td>Defocus</td><td>\(\Delta f\)</td><td class="num">\(\Delta f\,\alpha\)</td>
           <td class="num">0.3&ndash;2.5 µm (deliberate)</td><td>Fitted, not removed (Ch 6)</td></tr>
       <tr><td>Spherical</td><td>\(C_s\)</td><td class="num">\(C_s\alpha^{3}\)</td>
           <td class="num">2.7 mm</td><td>Modelled in the CTF; hexapole corrector</td></tr>
       <tr><td>Chromatic</td><td>\(C_c\)</td><td class="num">\(C_c\,\alpha\,\Delta E/E\)</td>
-          <td class="num">2.0&ndash;2.7 mm</td><td>Energy filter, monochromator, better supplies</td></tr>
+          <td class="num">2.0&ndash;2.7 mm</td><td>Mitigated: energy filter removes energy-loss electrons; CFEG or monochromator and stable supplies narrow the focal spread; C<sub>c</sub> corrector</td></tr>
       <tr><td>Two-fold astigmatism</td><td>\(A_1\)</td><td class="num">\(A_1\alpha\)</td>
           <td class="num">&lt; 50 &#8491; after stigmation</td><td>Objective stigmators; fitted per micrograph</td></tr>
       <tr><td>Axial coma</td><td>\(B_2\)</td><td class="num">\(\sim B_2\alpha^{2}\)</td>
-          <td class="num">\(B_2 = C_s\tau\), \(\tau\lt0.1\) mrad</td><td>Coma-free alignment; beam-tilt refinement (Ch 8)</td></tr>
+          <td class="num">\(B_2 = 3C_s\tau\), \(\tau\lesssim0.1\) mrad</td><td>Coma-free alignment; beam-tilt refinement (Ch 8)</td></tr>
       <tr><td>Three-fold astigmatism</td><td>\(A_2\)</td><td class="num">\(\sim A_2\alpha^{2}\)</td>
-          <td class="num">100&ndash;1000 &#8491;</td><td>Hexapole stigmators; refined in RELION/cryoSPARC</td></tr>
+          <td class="num">100&ndash;1000 &#8491; (instrument-dependent)</td><td>Corrector stigmators if fitted; refined in RELION/cryoSPARC</td></tr>
       <tr><td>Diffraction (not an aberration)</td><td>&mdash;</td><td class="num">\(0.61\lambda/\alpha\)</td>
           <td class="num">2.0 &#8491; at 6 mrad</td><td>Open the aperture &mdash; at a price</td></tr>
     </tbody>
@@ -650,22 +668,22 @@ for (const voltageKV of [200, 300]) {
   <div class="box worked">
     <div class="hd">Example 1.6 &mdash; optimum aperture and point resolution at 300&nbsp;kV</div>
     <div class="bd">
-      <p><b>Problem.</b> For \(\lambda = 0.019688\ \mathrm{\mathring{A}}\) and
+      <p><b>Problem.</b> For \(\lambda = 0.019687\ \mathrm{\mathring{A}}\) and
       \(C_s = 2.7\ \mathrm{mm} = 2.7\times10^{7}\ \mathrm{\mathring{A}}\), find
       \(\alpha_{\mathrm{opt}}\), the resulting blur radius, the Scherzer point resolution and the
       Scherzer defocus.</p>
 
       <p><b>Solution.</b>
-      \(1.41\lambda/C_s = 1.41\times0.019688/2.7\times10^{7} = 1.028\times10^{-9}\), and the fourth
+      \(1.41\lambda/C_s = 1.41\times0.019687/2.7\times10^{7} = 1.028\times10^{-9}\), and the fourth
       root is \(\alpha_{\mathrm{opt}} = 5.66\times10^{-3}\ \mathrm{rad} = 5.7\ \mathrm{mrad}\).
       The two blur terms are
       \(\tfrac14C_s\alpha^{3} = 6.75\times10^{6}\times(5.66\times10^{-3})^{3} = 1.23\
       \mathrm{\mathring{A}}\) and
       \(0.61\lambda/\alpha = 0.01201/5.66\times10^{-3} = 2.12\ \mathrm{\mathring{A}}\), giving
       \(r = \sqrt{1.23^{2}+2.12^{2}} = 2.45\ \mathrm{\mathring{A}}\).</p>
-      <p>Scherzer: \(d_{\mathrm{Sch}} = 0.66\,(2.7\times10^{7})^{1/4}(0.019688)^{3/4}
+      <p>Scherzer: \(d_{\mathrm{Sch}} = 0.66\,(2.7\times10^{7})^{1/4}(0.019687)^{3/4}
       = 0.66\times72.1\times0.0526 = 2.50\ \mathrm{\mathring{A}}\), at
-      \(\Delta f_{\mathrm{Sch}} = 1.2\sqrt{2.7\times10^{7}\times0.019688} = 875\
+      \(\Delta f_{\mathrm{Sch}} = 1.2\sqrt{2.7\times10^{7}\times0.019687} = 875\
       \mathrm{\mathring{A}} = 87.5\ \mathrm{nm}\).</p>
 
       <p><b>Answer.</b> \(\alpha_{\mathrm{opt}} \approx 5.7\ \mathrm{mrad}\), blur radius
@@ -675,14 +693,15 @@ for (const voltageKV of [200, 300]) {
       <p><b>Sanity check and the cryo-EM caveat.</b> Two independent criteria agree to 2&nbsp;%,
       which is reassuring. But notice what the answer says: a perfectly aligned uncorrected
       300&nbsp;kV microscope has a <em>point</em> resolution of 2.5&nbsp;&aring; &mdash; and cryo-EM
-      maps routinely reach 1.8&nbsp;&aring;. The resolution is not point resolution: cryo-EM is
+      maps can reach well below 2&nbsp;&aring;. The resolution is not point resolution: cryo-EM is
       coherent phase-contrast imaging, the CTF oscillations beyond the first zero carry real
       information, and that information is recovered by fitting and correcting the CTF
       (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>) rather than by throwing the rays away with an aperture.
-      In practice most SPA data is collected with a 100&nbsp;µm objective aperture (roughly
+      In practice SPA data are commonly collected with a 100&nbsp;µm objective aperture (roughly
       \(\alpha \approx 20\ \mathrm{mrad}\) at \(f\approx2.5\ \mathrm{mm}\)) or with
       <em>no objective aperture at all</em>; the aperture, when used, is there to block
-      high-angle and inelastically scattered electrons and to raise contrast, not to optimise a
+      electrons scattered to high angles (mostly elastically, since inelastic scattering is
+      concentrated at small angles), which adds amplitude contrast; it is not there to optimise a
       geometric blur.</p>
     </div>
   </div>
@@ -700,18 +719,19 @@ for (const voltageKV of [200, 300]) {
              = 18\ \mathrm{\mathring{A}} . \]
       <p>With the relativistic correction factor 1.23 it is 22&nbsp;&aring;. Taking the inelastic
       mean free path in vitreous ice at 300&nbsp;kV as
-      \(\Lambda_{\mathrm{in}} \approx 350\ \mathrm{nm}\), the unscattered (zero-loss) fraction is
+      \(\Lambda_{\mathrm{in}} \approx 350\ \mathrm{nm}\), the fraction with no inelastic event (the zero-loss fraction) is
       \(\exp(-t/\Lambda_{\mathrm{in}})\): \(\exp(-100/350) = 0.75\) for a 100&nbsp;nm film, and
       \(\exp(-300/350) = 0.42\) for a 300&nbsp;nm lamella.</p>
 
       <p><b>Answer.</b> Inelastic electrons are delocalised by about 2&nbsp;nm &mdash; comparable
       to a protein domain &mdash; and they make up 25&nbsp;% of the beam in thin ice but
-      58&nbsp;% in a lamella. <b>Consequence.</b> They contribute an almost featureless background
+      58&nbsp;% in a lamella. <b>Consequence.</b> They contribute a largely featureless background
       that dilutes contrast without carrying usable high-resolution signal. Removing them with a
-      zero-loss energy filter (10&ndash;20&nbsp;eV slit) improves image contrast by roughly
-      \(1/\sqrt{\text{zero-loss fraction}}\) &mdash; marginal at 100&nbsp;nm, transformative at
-      300&nbsp;nm. That is exactly why energy filters are standard on cryo-ET instruments and
-      optional on SPA instruments.</p>
+      zero-loss energy filter (10&ndash;20&nbsp;eV slit) raises the relative image contrast by up
+      to \(1/(\text{zero-loss fraction})\) and the shot-noise-limited signal-to-noise ratio by up to
+      \(1/\sqrt{\text{zero-loss fraction}}\) &mdash; marginal at 100&nbsp;nm, large at
+      300&nbsp;nm. That is why energy filters are standard on cryo-ET instruments and
+      less critical, though common, on SPA instruments.</p>
     </div>
   </div>
 
@@ -719,27 +739,27 @@ for (const voltageKV of [200, 300]) {
     <div class="hd">Example 1.8 &mdash; how much beam tilt can you tolerate?</div>
     <div class="bd">
       <p><b>Problem.</b> A residual beam tilt \(\tau\) in a system with spherical aberration
-      \(C_s\) induces axial coma with coefficient \(B_2 = C_s\tau\), contributing a phase</p>
+      \(C_s\) induces axial coma with coefficient \(B_2 = 3C_s\tau\) (expand the \(C_s\) term of
+      \(\chi\) about the tilted beam direction and keep the term cubic in \(k\)), contributing a phase</p>
       \[ \chi_{\mathrm{coma}}(k) = \frac{2\pi}{\lambda}\cdot\frac{1}{3}\,B_2\,\alpha^{3}\cos\phi
-        = \frac{2\pi}{3}\,C_s\,\tau\,\lambda^{2}k^{3}\cos\phi . \]
+        = 2\pi\,C_s\,\tau\,\lambda^{2}k^{3}\cos\phi . \]
       <p>Using the Rayleigh criterion that an aberration is harmless while it keeps the phase error
       below \(\pi/4\), what is the maximum tolerable \(\tau\) for 3&nbsp;&aring; and for
       2&nbsp;&aring; information at 300&nbsp;kV with \(C_s = 2.7\ \mathrm{mm}\)?</p>
 
-      <p><b>Solution.</b> \(\tfrac{2\pi}{3}C_s\lambda^{2} = 2.094\times2.7\times10^{7}
-      \times3.876\times10^{-4} = 2.19\times10^{4}\ \mathrm{\mathring{A}^{3}}\). At
+      <p><b>Solution.</b> \(2\pi C_s\lambda^{2} = 6.283\times2.7\times10^{7}
+      \times3.876\times10^{-4} = 6.58\times10^{4}\ \mathrm{\mathring{A}^{3}}\). At
       \(k = 1/3\ \mathrm{\mathring{A}^{-1}}\), \(k^{3} = 0.0370\), so the coefficient of
-      \(\tau\) is 812, and \(\tau &lt; 0.785/812 = 9.7\times10^{-4}\ \mathrm{rad}\). At
-      \(k = 1/2\), \(k^{3} = 0.125\), coefficient 2740, and
-      \(\tau &lt; 0.785/2740 = 2.9\times10^{-4}\ \mathrm{rad}\).</p>
+      \(\tau\) is 2435, and \(\tau &lt; 0.785/2435 = 3.2\times10^{-4}\ \mathrm{rad}\). At
+      \(k = 1/2\), \(k^{3} = 0.125\), coefficient 8220, and
+      \(\tau &lt; 0.785/8220 = 9.6\times10^{-5}\ \mathrm{rad}\).</p>
 
-      <p><b>Answer.</b> About 1&nbsp;mrad for 3&nbsp;&aring;, 0.29&nbsp;mrad for 2&nbsp;&aring;.
+      <p><b>Answer.</b> About 0.3&nbsp;mrad for 3&nbsp;&aring;, 0.1&nbsp;mrad for 2&nbsp;&aring;.
       Since the tolerance scales as \(k^{-3}\), pushing from 3&nbsp;&aring; to 1.5&nbsp;&aring;
-      costs a factor of eight. <b>Sanity check.</b> Coma-free alignment on a Krios routinely
-      achieves better than 0.1&nbsp;mrad, comfortably inside the 2&nbsp;&aring; requirement &mdash;
-      and RELION and cryoSPARC both refine a residual per-optics-group beam tilt afterwards,
-      which typically comes out at 0.05&ndash;0.3&nbsp;mrad and is worth 0.1&ndash;0.2&nbsp;&aring;
-      of final resolution on a good data set.</p>
+      costs a factor of eight. <b>Sanity check.</b> A careful coma-free alignment aims for about
+      0.1&nbsp;mrad, which only just meets the 2&nbsp;&aring; requirement. Beam-image shift, used to
+      collect several holes per stage position, adds deliberate beam tilt as well. This is why
+      RELION and cryoSPARC refine the residual beam tilt per optics group after collection.</p>
     </div>
   </div>
 
@@ -759,9 +779,9 @@ for (const voltageKV of [200, 300]) {
   lines. Third, nothing resembling a point ever forms. The right-hand panels run the same optics
   in real units: as the plane sweeps through the caustic the geometric spot contracts to its
   tightest at \(\Delta f = \tfrac34 C_s\alpha_{\mathrm{max}}^{2}\), then opens again into the bright ring
-  of the marginal focus. Read the last line of the readout before you move on &mdash; the entire
-  caustic is tens of nanometres long, yet the wavefront strays from a sphere by less than one
-  wavelength, which is exactly why \(C_s\) is treated as a phase error in
+  of the marginal focus. Read the last line of the readout before you move on &mdash; at the
+  default settings the caustic is about a hundred nanometres long, yet the wavefront strays from a
+  sphere by less than one wavelength, which is why \(C_s\) is treated as a phase error in
   <a href="../ch06-ctf/index.html">Chapter 6</a> rather than as a geometric blur.</p>
 
   <div id="w01-wavefront"></div>
@@ -787,8 +807,10 @@ for (const voltageKV of [200, 300]) {
           \(\Delta E\) to \(&lt;0.15\) eV at a large current cost</td><td>Slit width</td></tr>
       <tr><td>C1 condenser</td><td>Demagnifies the source image; this is &ldquo;spot
           size&rdquo;</td><td>Spot size 1&ndash;11</td></tr>
-      <tr><td>C2 condenser + C2 aperture</td><td>Sets convergence angle and illuminated area;
-          the aperture (50/70/100/150 µm) sets \(\alpha\) and hence coherence</td>
+      <tr><td>C2 condenser + C2 aperture</td><td>Sets the illuminated area and, with the aperture
+          (50/70/100/150 µm), the beam current. In parallel illumination the local illumination
+          angle \(\alpha\), and hence the spatial coherence, is set by the size of the source image
+          (spot size, gun lens)</td>
           <td>Intensity/brightness knob; aperture choice</td></tr>
       <tr><td>C3 condenser</td><td>Third condenser on Titan-class columns; makes the illumination
           genuinely parallel over a µm-scale field</td><td>&ldquo;Parallel&rdquo; preset</td></tr>
@@ -816,17 +838,23 @@ for (const voltageKV of [200, 300]) {
 
   <h3>5.1 Parallel versus convergent illumination</h3>
 
-  <p>For single-particle work you want <em>parallel</em> illumination: a convergence semi-angle
-  \(\alpha \lesssim 0.05\ \mathrm{mrad}\) over a field of 1&ndash;2&nbsp;µm. Three reasons. First,
-  the spatial coherence envelope above: convergence kills high frequencies, and the damage scales
-  with defocus. Second, a convergent beam makes the defocus vary across the field. Third, the CTF
-  is only well defined for a plane wave; with a convergent probe each image point sees a different
-  effective illumination tilt. Three-condenser columns achieve this with a dedicated
-  &ldquo;parallel&rdquo; preset; on two-condenser columns true parallel illumination exists only at
-  one specific C2 setting, which is why older instruments are fussier.</p>
+  <p>For single-particle work you want <em>parallel</em> illumination: the source image sits in
+  the front focal plane of the objective pre-field, so the central ray reaching every point of a
+  1&ndash;2&nbsp;µm field travels parallel to the axis. The local spread of directions,
+  \(\alpha\), is a separate quantity set by the size of the source image; a typical target is
+  \(\alpha \lesssim 0.05\ \mathrm{mrad}\). There are three reasons to insist on parallelism. First,
+  in a convergent or divergent beam each field point is illuminated with a different beam tilt,
+  which through \(C_s\) adds a position-dependent coma (Example&nbsp;1.8). Second, the defocus and
+  the magnification then vary across the field, so particles from different places are imaged
+  slightly differently. Third, the CTF of
+  <a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> assumes one illumination direction for the
+  whole image. Three-condenser columns achieve this with a dedicated
+  &ldquo;parallel&rdquo; preset over a range of illuminated areas; on two-condenser columns parallel
+  illumination exists only at one specific C2 setting, so the exposure rate must be adjusted
+  with spot size, gun lens, C2 aperture or magnification instead.</p>
 
-  <p>Convergent illumination is wanted in STEM, in 4D-STEM/ptychography, and in cryo-ET when you
-  want a small, bright, well-defined probe on a tracking area.</p>
+  <p>Convergent (focused) illumination is wanted in STEM and in 4D-STEM/ptychography, including
+  cryo-STEM tomography.</p>
 
   <h3>5.2 Magnification, camera length and what &ldquo;nominal&rdquo; means</h3>
 
@@ -854,9 +882,9 @@ for (const voltageKV of [200, 300]) {
     <p>Never take the pixel size from the nominal magnification. Calibrate it against a known
     lattice &mdash; gold (111) at 2.355&nbsp;&aring;, graphene (100) at 2.13&nbsp;&aring;, or
     catalase &mdash; or, better, refine it against a known atomic model at the end of processing.
-    A 1&nbsp;% pixel-size error puts a 1&nbsp;% systematic error straight into every bond length in
-    your deposited model, and it is the single most common cause of a map that refines to good
-    FSC but poor geometry.</p>
+    A 1&nbsp;% pixel-size error scales every distance in the map by 1&nbsp;%, so the deposited model
+    has either distorted bond lengths or a poor fit to the map. It is a common cause of a map
+    that refines to good FSC but poor geometry.</p>
   </div>
 
   <p>In diffraction mode the projector system sets the <strong>camera length</strong> \(L\), the
@@ -881,13 +909,16 @@ for (const voltageKV of [200, 300]) {
   \(+15^{\circ}\), note the image shift, tilt to \(-15^{\circ}\), and adjust \(z\) until the shift
   vanishes. Working at eucentric height means (a) the objective runs at its standard, calibrated
   current so \(C_s\), magnification and image rotation match the calibration tables, and (b) a tilt
-  series stays on target. Off-eucentric collection is the single most common reason a tilt series
-  drifts out of the hole.</p>
+  series stays on target. Off-eucentric collection is a common reason for a tilt series to
+  drift out of the field of view.</p>
 
-  <p><strong>Parallel illumination.</strong> Spread the beam with C2 until the diffraction pattern
-  of the condenser aperture is sharp (on a three-condenser column, select the parallel preset and
-  verify). Then set the illuminated area just larger than the hole you are imaging &mdash; any
-  larger and you are irradiating neighbouring holes you have not collected yet.</p>
+  <p><strong>Parallel illumination.</strong> In diffraction mode, first focus the diffraction
+  pattern so that the edge of the objective aperture is sharp; then adjust the beam intensity (C2)
+  until the diffraction spots or rings of a test specimen are as sharp as possible. The source
+  image then sits in the front focal plane of the objective pre-field. On a three-condenser column,
+  select the parallel preset and verify it the same way. Then set the illuminated area just larger
+  than the hole you are imaging &mdash; any larger and you are irradiating neighbouring holes you
+  have not collected yet.</p>
 
   <p><strong>Objective astigmatism.</strong> Two-fold astigmatism makes the focal length depend on
   azimuth; it turns the Thon rings from circles into ellipses. Correct it on amorphous carbon by
@@ -899,9 +930,9 @@ for (const voltageKV of [200, 300]) {
   <p><strong>Beam tilt and coma-free alignment.</strong> &ldquo;Beam tilt&rdquo; means deflecting
   the illumination so it arrives at the specimen at an angle to the optic axis. The coma-free axis
   is the direction for which an induced beam tilt produces no coma. The classical procedure is the
-  Zemlin tableau: record CTFs at a ring of beam tilts, and adjust the tilt-purity pivot points
-  until the defocus and astigmatism are the same all round the ring. Example&nbsp;1.8 gives the
-  tolerance: better than 0.1&nbsp;mrad for 2&nbsp;&aring; work.</p>
+  Zemlin tableau: record CTFs at a ring of beam tilts and adjust the beam direction until the
+  tableau is symmetric, i.e. opposite tilts give the same defocus and astigmatism. Example&nbsp;1.8
+  gives the tolerance: about 0.1&nbsp;mrad for 2&nbsp;&aring; work.</p>
 
   <p><strong>Rotation centre and pivot points.</strong> Wobbling the objective current must make
   the image breathe about its centre, not sweep sideways; that aligns the beam to the objective
@@ -930,17 +961,18 @@ for (const voltageKV of [200, 300]) {
   <p>The <strong>Volta phase plate</strong> is a continuous amorphous-carbon film held at
   \(\sim\!200^{\circ}\mathrm{C}\) and placed in the back focal plane. The intense unscattered beam
   locally modifies the film's surface potential (the Volta potential), creating a self-aligned
-  phase shift that grows towards \(\pi/2\) as the spot is &ldquo;conditioned&rdquo;. The CTF then
+  phase shift that grows with the accumulated exposure of that spot; it is used while the shift
+  is near \(\pi/2\). The CTF then
   becomes approximately \(+\cos\chi\) instead of \(-\sin\chi\), with near-maximal dark-object contrast at low
   frequency and no need for high defocus. The costs are real: the phase shift drifts during a
   session and must be tracked, there is a low-frequency cut-on where the shift is incomplete, and
   high-resolution performance has generally been slightly worse than conventional defocus
   imaging.</p>
 
-  <p>The <strong>laser phase plate</strong> replaces the carbon film with a standing wave in a
-  high-finesse optical cavity. A relativistic electron passing through the intense optical field
-  acquires a ponderomotive phase shift with no material in the beam at all, so there is no
-  charging, no contamination and no drift. Prototypes have demonstrated a stable, tunable
+  <p>The <strong>laser phase plate</strong> replaces the carbon film with a standing light wave
+  in a high-finesse optical cavity. An electron passing through the intense optical field
+  acquires a ponderomotive phase shift with no material in the beam, so there is nothing to
+  charge or contaminate. Prototypes have demonstrated a stable, tunable
   \(\pi/2\) shift and in-focus phase-contrast imaging of biological specimens.</p>
 
   <p><a href="../ch06-ctf/index.html">Chapter&nbsp;6</a> derives the modified transfer function
@@ -958,15 +990,15 @@ for (const voltageKV of [200, 300]) {
     the non-relativistic formula is 13.7&nbsp;% too long. Diffraction (\(\lambda/2\approx0.01\)
     &aring;) is never the limit &mdash; aberrations, coherence, detectors and dose are.</li>
     <li>Reduced brightness \(B_r = B/V^{*}\) is the conserved property of the gun, and it fixes the
-    product \(J\,x_c^{2}\): you cannot trade coherence for flux by adjusting the condenser.</li>
+    product \(J\,x_c^{2}\): the condenser can trade coherence against flux but cannot improve their product.</li>
     <li>Temporal coherence is set by the focal spread
     \(\Delta = C_c\sqrt{(\sigma_E/E)^{2}+(2\sigma_I/I)^{2}+(\sigma_V/V)^{2}}\) and gives
     \(d_{\mathrm{info}} = \sqrt{\pi\lambda\Delta/2}\); spatial coherence by the illumination angle
     through van Cittert&ndash;Zernike, \(x_c = \lambda/2\alpha\).</li>
     <li>The paraxial ray equation \(r'' + eB_z^{2}r/(8m_0V^{*}) = 0\) has a positive-definite
     coefficient: all round magnetic lenses converge, and Scherzer's theorem says all of them have
-    \(C_s, C_c &gt; 0\). The small pole-piece gap that minimises \(C_s\) is what limits specimen
-    tilt and gives cryo-ET its missing wedge.</li>
+    \(C_s, C_c &gt; 0\). A narrow pole-piece gap gives a strong, low-\(C_s\) objective but restricts
+    specimen tilt; the missing wedge of cryo-ET is not a direct consequence of Scherzer's theorem.</li>
     <li>Disc of least confusion: \(r_{\mathrm{LC}} = \tfrac14C_s\alpha_{\mathrm{max}}^{3}\) at
     \(\Delta f = \tfrac34C_s\alpha_{\mathrm{max}}^{2}\); optimum aperture
     \(\alpha_{\mathrm{opt}}\approx1.09(\lambda/C_s)^{1/4}\). But cryo-EM is coherent phase contrast,
@@ -979,12 +1011,14 @@ for (const voltageKV of [200, 300]) {
       <li>Why does halving the energy spread of the source buy almost nothing on an instrument with
       1&nbsp;ppm lens and high-tension ripple? <em>(answer: the three terms in \(\Delta\) add in
       quadrature, and at \(\Delta E = 0.7\) eV the energy term \(9.9\times10^{-7}\) is already
-      smaller than the \(2\times10^{-6}\) current term; halving it changes the quadrature sum by
-      about 3&nbsp;%)</em></li>
-      <li>You close the C2 aperture from 100&nbsp;µm to 50&nbsp;µm. What happens to the convergence
+      smaller than the \(2\times10^{-6}\) current term; halving it lowers the focal spread by
+      about 6&nbsp;% and the information limit by about 3&nbsp;%)</em></li>
+      <li>On a column in parallel illumination you raise the spot-size number, which shrinks the
+      source image, while keeping the illuminated area fixed. What happens to the illumination
       angle, the coherence width, the exposure rate and the Thon rings? <em>(answer: \(\alpha\)
-      halves, \(x_c = \lambda/2\alpha\) doubles, the exposure rate falls as \(\alpha^{2}\) so by
-      about 4&times;, and the Thon rings extend to higher frequency because \(E_s\) decays more
+      falls in proportion to the source-image size, \(x_c = \lambda/2\alpha\) rises in
+      proportion, the exposure rate falls as \(\alpha^{2}\) because \(J = B\pi\alpha^{2}\), and the
+      Thon rings persist to higher frequency at a given defocus because \(E_s\) decays more
       slowly)</em></li>
       <li>A round magnetic lens is run with the current reversed. Does the image move, rotate,
       defocus, or none of these? <em>(answer: the focusing depends on \(B_z^{2}\) so the focus is
@@ -997,9 +1031,9 @@ for (const voltageKV of [200, 300]) {
       CTF as a known, deterministic phase that is measured and corrected, not as a random blur)</em></li>
       <li>Your pixel size is calibrated as 1.06&nbsp;&aring; but the true value is
       1.07&nbsp;&aring;. What happens to the refined atomic model? <em>(answer: every distance in
-      the map is 0.94&nbsp;% too small; bond lengths come out short, the real-space correlation
-      stays high, and geometry restraints fight the map &mdash; the classic signature of a
-      magnification error)</em></li>
+      the map is 0.93&nbsp;% too small. A model refined into it has either compressed bonds or
+      ideal bonds that no longer fit the map; geometry restraints fight the map &mdash; the
+      classic signature of a magnification error)</em></li>
       <li>Why is an energy filter close to mandatory for cryo-ET of 300&nbsp;nm lamellae but
       optional for 60&nbsp;nm ice? <em>(answer: the zero-loss fraction
       \(e^{-t/\Lambda_{\mathrm{in}}}\) falls from 0.84 to 0.42, so more than half the electrons in

@@ -324,8 +324,8 @@ CX.widget('w08-cover', {
            'to the nearest measured plane: dark means covered, bright means a hole. The right ' +
            'panel converts that into the fraction of each Fourier shell that is actually ' +
            'measured, for an object of the stated diameter. Start in "uniform" and raise N to ' +
-           'watch the holes close; then switch to "preferred" and discover that 10 000 ' +
-           'particles in one orientation leave the same hole as 100 did. Press play to insert ' +
+           'watch the holes close; then switch to "preferred" and discover that 300 ' +
+           'particles in one orientation leave almost the same hole as 100 did. Press play to insert ' +
            'the particles one at a time: the first dozen each punch a visible dark stripe into ' +
            'the map, the hundredth is almost invisible, and the measured-shell curve on the ' +
            'right marches outwards and then stalls. In the preferred-orientation modes it ' +
@@ -428,7 +428,7 @@ CX.widget('w08-cover', {
       '</b>, worst gap <b>' + worst.toFixed(1) + DEG + '</b>' +
       ' &nbsp;\u00b7&nbsp; 90% coverage holds to <b>' +
       (Number.isFinite(k90) ? (1 / k90).toFixed(1) + ' ' + ANG : 'beyond Nyquist') + '</b>' +
-      '<br><span class="k">Crowther says N = \u03c0D/d, i.e. ' + N + ' views support ' +
+      '<br><span class="k">Crowther (a single-axis estimate) says N = \u03c0D/d, i.e. ' + N + ' views support ' +
       dCrow.toFixed(1) + ' ' + ANG + ' for a ' + v.D + ' ' + ANG + ' particle. ' +
       'In the preferred-orientation modes the median gap stays small while the worst gap ' +
       'does not: the average is measured, one cone is not, and no number of extra copies ' +
@@ -762,7 +762,7 @@ CX.widget('w08-class2d', {
       ' &nbsp;\u00b7&nbsp; purity <b>' + (100 * pur).toFixed(0) + '%</b>' +
       '<br><span class="k">The E-step evaluates ' + (K * SHIFTS.length * NT) +
       ' poses per particle and keeps all of them with posterior weights; the M-step is the ' +
-      'weighted sum of equation (8.5). Nothing here is a hard assignment, which is why the ' +
+      'posterior-weighted average derived in the text (here without a CTF). Nothing here is a hard assignment, which is why the ' +
       'averages stay smooth rather than locking onto noise at low SNR.</span>'
     );
   }

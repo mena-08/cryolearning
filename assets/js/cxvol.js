@@ -243,7 +243,9 @@ function provenance(name) {
  *          astig     defocus difference between the two axes, um      (0)
  *          astigAngle  direction of the more defocused axis, radians  (0)
  *          w         amplitude-contrast fraction                      (0.07)
- *          phasePlate  extra phase of the unscattered wave, radians   (0)
+ *          phasePlate  phase shift of the scattered waves relative to the unscattered
+ *                    beam, radians; positive adds to the specimen's own shift (pi/2 is
+ *                    an ideal phase plate)                              (0)
  *          bfactor   envelope exp(-B k^2 / 4), B in square angstrom   (0 = no envelope)
  *          ctf       false -> perfect transfer of the phase as amplitude: the
  *                    "ideal microscope" that does not exist, for comparisons

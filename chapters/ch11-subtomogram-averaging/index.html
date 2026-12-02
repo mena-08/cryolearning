@@ -92,13 +92,13 @@
       thousand noise peaks; you must work at \(6\text{--}7\sigma\).
       <b>Sanity check.</b> This is why template-matching score histograms in real papers show the
       true particles sitting barely above a null distribution whose tail reaches \(6\text{--}7\sigma\)
-      on its own, and why the "obvious" choice of taking the top \(N\) peaks is safer than taking
-      everything above a fixed correlation value. Note also that the trials are <em>not</em>
-      independent &mdash; adjacent voxels and adjacent orientations are correlated, which reduces the
-      effective \(M_{\mathrm{tr}}\) &mdash; while the tomogram contains real non-target density
-      (other ribosomes, membranes, ice contamination) that correlates with the template far better
-      than noise does. The two effects push in opposite directions and the Gaussian estimate is a
-      floor, not a guarantee.</p>
+      on its own, and why the threshold has to be set from the statistics of the null (or a top-\(N\)
+      choice checked against them), never by eye on a correlation value. Note also that the trials are
+      <em>not</em> independent &mdash; adjacent voxels and adjacent orientations are correlated, which
+      reduces the effective \(M_{\mathrm{tr}}\) &mdash; while the tomogram contains real non-target
+      density (other ribosomes, membranes, ice contamination) that correlates with the template far
+      better than noise does. The two effects push in opposite directions, so the Gaussian estimate is
+      a rough guide, not a guarantee.</p>
     </div>
   </div>
 
@@ -144,14 +144,15 @@
       produces a confident average, your pipeline is reporting its input.</p>
       <p><strong>(iii) Split before you pick.</strong> If both half-sets were picked and aligned with
       the same reference, their Fourier shell correlation is inflated at exactly the frequencies the
-      reference contained. Independent picking, or at minimum independent refinement from a strongly
-      low-passed common start, is the gold-standard protocol
-      (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>).</p>
+      reference contained. Independent refinement of the two half-sets from a strongly low-passed
+      common start is the gold-standard protocol
+      (<a href="../ch09-resolution-and-validation/index.html">Chapter&nbsp;9</a>); independent picking
+      is stronger still.</p>
       <p><strong>(iv) Orthogonal validation.</strong> Check that the picked coordinates obey a
       constraint the template knows nothing about: ribosomes should sit at a plausible distance from
       the ER membrane and show polysome spacing; nuclear pore complexes should lie in the nuclear
-      envelope; a secretion system should be in the inner membrane. Noise peaks are distributed
-      uniformly.</p>
+      envelope; a secretion system should span the cell envelope. Noise peaks show no such
+      organisation.</p>
       <p><strong>(v) Look at the score histogram.</strong> A real population produces a visible
       shoulder or second mode above the null. If the histogram is a single smooth Gaussian tail with
       your threshold somewhere in it, you are picking the tail of the noise, no matter how good the
@@ -186,10 +187,11 @@
       <p>Membrane-bound ribosomes are the classic case where geometry beats correlation. Segment the
       ER membrane (&sect;8), then place a seed every 25&nbsp;nm on the cytosolic face, oriented with
       the large subunit's exit tunnel along the local normal. Extract, average, and let the alignment
-      pull each seed onto the nearest real ribosome. The yield is lower than template matching, but
-      the false-positive population is essentially eliminated, the orientation prior is physically
-      motivated rather than template-derived, and &mdash; crucially &mdash; the resulting average's
-      relationship to the membrane is a <em>measurement</em> rather than something you built in.
+      pull each seed onto the nearest real ribosome. Seeds that land on bare membrane must then be
+      removed by classification, but every candidate starts in a physically sensible place, the
+      orientation prior is physically motivated rather than template-derived, and &mdash; crucially
+      &mdash; the resulting average's relationship to the membrane is a <em>measurement</em> rather
+      than something you built in.
       <a class="cite" href="../../resources/references.html#ref-pfeffer-2015-structure">Pfeffer et al. (2015)</a> resolved the ribosome&ndash;translocon complex
       in native ER membranes, but used ribosome template matching and classification, not the
       geometric picking procedure illustrated here.</p>
@@ -209,7 +211,9 @@
   <ul class="chk-list">
     <li><strong>The defocus at every tilt</strong>, from the particle's own 3D coordinates, using the
     geometry derived in <a href="../ch10-cryo-et-tilt-series/index.html#ch10-s8">Chapter&nbsp;10&nbsp;&sect;8</a>:
-    \(\Delta f_p(\alpha) = \Delta f_0(\alpha) \pm (X_p\sin\alpha + Z_p\cos\alpha)\).</li>
+    \(\Delta f_p(\alpha) = \Delta f_0(\alpha) - w_p = \Delta f_0(\alpha) - (Z_p\cos\alpha - X_p\sin\alpha)\),
+    where \(w_p\) is the particle's height towards the electron source (in software that stores
+    \(Z\) inverted, the sign of the \(Z\) term flips; calibrate it from the observed defocus gradient).</li>
     <li><strong>The dose weight at every tilt</strong>, from the accumulated exposure at the moment
     that image was recorded (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>) &mdash; which in a dose-symmetric
     series is a strong function of \(|\alpha|\).</li>
@@ -225,21 +229,23 @@
       origin, in a 200&nbsp;nm lamella. The on-axis defocus is \(3.20\ \mathrm{\mu m}\) at every tilt.
       Find its defocus and its detector position at \(\alpha = +45^\circ\) and \(\alpha = -45^\circ\),
       and decide whether \(Z_p\) may be ignored for a 4&nbsp;&#8491; target at 300&nbsp;kV.</p>
-      <p><b>Solution.</b> With \(\sin 45^\circ = \cos 45^\circ = 0.7071\):</p>
+      <p><b>Solution.</b> With \(\sin 45^\circ = \cos 45^\circ = 0.7071\), in the course coordinate
+      frame (beam along \(-z\), so \(w_p\) is positive towards the source and
+      \(\Delta f_p = \Delta f_0 - w_p\)):</p>
       \[ \begin{aligned}
-         \alpha = +45^\circ:\quad &amp; X_p\sin\alpha + Z_p\cos\alpha = 848.5 + 495.0 = 1343.5\ \mathrm{\mathring{A}}
-           \;\Rightarrow\; \Delta f_p = 3.334\ \mathrm{\mu m},\\
-         &amp; u_p = X_p\cos\alpha - Z_p\sin\alpha = 848.5 - 495.0 = 353.5\ \mathrm{\mathring{A}},\quad v_p = -400\ \mathrm{\mathring{A}};\\
-         \alpha = -45^\circ:\quad &amp; -848.5 + 495.0 = -353.5\ \mathrm{\mathring{A}}
-           \;\Rightarrow\; \Delta f_p = 3.165\ \mathrm{\mu m},\quad u_p = 1343.5\ \mathrm{\mathring{A}} .
+         \alpha = +45^\circ:\quad &amp; w_p = Z_p\cos\alpha - X_p\sin\alpha = 495.0 - 848.5 = -353.5\ \mathrm{\mathring{A}}
+           \;\Rightarrow\; \Delta f_p = 3.235\ \mathrm{\mu m},\\
+         &amp; u_p = X_p\cos\alpha + Z_p\sin\alpha = 848.5 + 495.0 = 1343.5\ \mathrm{\mathring{A}},\quad v_p = -400\ \mathrm{\mathring{A}};\\
+         \alpha = -45^\circ:\quad &amp; w_p = 495.0 + 848.5 = 1343.5\ \mathrm{\mathring{A}}
+           \;\Rightarrow\; \Delta f_p = 3.066\ \mathrm{\mu m},\quad u_p = 848.5 - 495.0 = 353.5\ \mathrm{\mathring{A}} .
          \end{aligned} \]
       <p>The tolerance for a \(\pi/4\) phase error at 4&nbsp;&#8491; is
       \(\delta f = d^2/4\lambda = 16/(4\times 0.0197) = 203\ \mathrm{\mathring{A}}\). The height term
-      alone contributes \(Z_p\cos\alpha = 495\ \mathrm{\mathring{A}}\), two and a half times the
+      alone contributes \(Z_p\cos\alpha = 495\ \mathrm{\mathring{A}}\), about two and a half times the
       tolerance.</p>
-      <p><b>Answer.</b> The defocus swings by 0.17&nbsp;&micro;m across the series for this one
+      <p><b>Answer.</b> The defocus changes by 0.17&nbsp;&micro;m between \(\pm 45^\circ\) for this one
       particle, and \(Z_p\) must be carried explicitly. <b>Sanity check.</b> A particle on the tilt
-      axis at \(Z_p = 0\) would see a constant defocus; the 0.17&nbsp;&micro;m swing here comes almost
+      axis at \(Z_p = 0\) would see a constant defocus; the 0.17&nbsp;&micro;m swing here comes
       entirely from \(X_p\), i.e. from the tilt-induced gradient, and the \(Z_p\) term is what
       survives even at \(\alpha = 0\). That residual is the depth-of-field limit, and it is why a
       per-particle \(Z\) refinement is part of every high-resolution cryo-ET pipeline.</p>
@@ -250,8 +256,9 @@
 
   <p>Write the forward model for one particle. Let \(R_p\) be the rotation taking the reference frame
   into particle \(p\)'s frame, \(F(\mathbf k)\) the true structure in the reference frame,
-  \(W_p\) the particle's sampling (missing-wedge and dose) weight and \(C_p\) its 3D contrast transfer
-  function, both defined in the lab frame of its own tilt series. After rotating particle \(p\) into
+  \(W_p\) the particle's sampling (missing-wedge) mask and \(C_p\) its 3D contrast transfer
+  function, including the per-tilt dose weighting, both defined in the lab frame of its own tilt
+  series. After rotating particle \(p\) into
   the reference frame and removing its translation, the measurement is</p>
 
   <div class="keyeq">
@@ -283,14 +290,16 @@
       and the number of particles that saw this voxel, so a frequency measured by ten particles and
       one measured by a thousand come out on the same scale. The \(1/\mathrm{SNR}\) term is what
       prevents the division from exploding where \(c_p\) crosses zero or where no particle contributed
-      at all. In RELION this is \(1/\mathrm{SNR} = 1/\tau^2\) estimated from the running Fourier shell
-      correlation; in emClarity and M it is a tuned constant times a resolution-dependent model.</p>
+      at all. In RELION this term is \(\sigma^2/\tau^2\), with \(\tau^2\) estimated from the running
+      Fourier shell correlation; other packages use related, often simpler, regularisation.</p>
       <p>Two warnings fall straight out of the formula. First, omitting \(w_p\) from the denominator
-      &mdash; averaging subtomograms naively &mdash; downweights every voxel by the fraction of
-      particles that failed to measure it, producing a systematic low-pass along \(z\) that looks
+      &mdash; averaging subtomograms naively &mdash; scales every voxel by the fraction of particles
+      that measured it. With evenly spread orientations that is a nearly uniform scale factor, but
+      with uneven orientation coverage it becomes a direction-dependent attenuation that looks
       exactly like genuine anisotropic resolution. Second, if the data were CTF-corrected by phase
-      flipping before extraction, \(c_p\) must be replaced by \(|c_p|\) and the amplitudes are no
-      longer restored; the two conventions are not interchangeable.</p>
+      flipping before extraction, the data already carry \(|c_p|\) rather than \(c_p\): the numerator
+      must use \(|c_p|\), while the denominator keeps \(c_p^{\,2}\); applying \(c_p\) again would
+      re-flip the phases. The two conventions are not interchangeable.</p>
     </div>
   </div>
 
@@ -332,12 +341,14 @@
   <p>Press play on the widget below to watch that happen one particle at a time. Each new
   subtomogram arrives with its own wedge, rotated into the reference frame by its own orientation
   (the dashed lines mark the wedge the newest particle brought), and the coverage map behind it
-  brightens wherever that wedge lands. Two different things are worth timing separately. The dark
-  holes &mdash; voxels no particle has measured at all &mdash; disappear within the first ten or
-  fifteen particles. The <em>evenness</em> of the coverage, which is what the point spread function
-  and the isotropy curve actually respond to, takes roughly an order of magnitude longer, and the
-  middle panel stays visibly elongated along z long after the left panel has stopped looking
-  empty.</p>
+  brightens wherever that wedge lands. The widget is a two-dimensional teaching model (rotations
+  about the tilt axis only) with evenly spaced, golden-ratio orientations rather than random ones,
+  so it fills faster than Example&nbsp;11.5. The holes close after two particles; by ten particles
+  the least-covered direction has 90&nbsp;% of the mean coverage, and by 13 particles every
+  direction is within 10&nbsp;% of the mean. Random orientations in 3D
+  cluster by chance, which is why they need of order 13 particles to plug every hole and of order
+  100 for even coverage. Now narrow the orientation spread to \(20^\circ\): the holes never close and
+  the middle panel stays elongated along z however many particles you add.</p>
 
   <div id="w11-fill"></div>
 
@@ -380,15 +391,15 @@ for (const particles of [13, 100]) {
       <a href="../ch10-cryo-et-tilt-series/index.html#ch10-s7">Chapter&nbsp;10&nbsp;&sect;7</a> over the complement of the cone gives</p>
       \[ e_{xz} = \sqrt{\frac{3-\sin^2\alpha_{\mathrm{max}}}{2\sin^2\alpha_{\mathrm{max}}}} . \]
       <p>At \(\alpha_{\mathrm{max}}=60^\circ\): missing fraction \(1-0.866 = 0.134\) and
-      \(e_{xz} = \sqrt{2.25/1.5} = 1.225\). (Both were confirmed against direct numerical integration
-      over a Fourier ball.)</p>
+      \(e_{xz} = \sqrt{2.25/1.5} = 1.225\). (Both follow from integrating over the cosine of the
+      polar angle, \(\mu\): the measured set is \(|\mu| \le \sin\alpha_{\mathrm{max}}\).)</p>
       <p><b>Answer.</b> 13.4&nbsp;% missing and an elongation of 1.22 &mdash; better than the 33&nbsp;%
       and 1.55 of a single particle, but <em>irreducibly</em> so: collecting more particles cannot
       shrink the cone, because every particle has the same polar angle. <b>Sanity check.</b> This is
-      exactly the familiar situation in single-particle analysis with a preferred orientation, and it
-      is why in-situ structures of flat-membrane complexes are consistently worse along \(z\) than
-      their resolution number suggests, and why tilting the whole grid, or finding vesicles and
-      membrane invaginations where the same complex sits at other angles, is worth real effort.</p>
+      the tomographic analogue of preferred orientation in single-particle analysis, and it is why
+      in-situ structures of flat-membrane complexes are often worse along \(z\) than their global
+      resolution number suggests, and why tilting the whole grid, or finding vesicles and membrane
+      invaginations where the same complex sits at other angles, is worth real effort.</p>
     </div>
   </div>
 
@@ -441,7 +452,7 @@ for (const particles of [13, 100]) {
       distributed through the whole volume rather than stuck on its surface.
       <b>Sanity check.</b> The comparison understates the gain, because each particle image carries
       information at every spatial frequency where the reference has signal, whereas a gold bead
-      supplies two numbers. This is the quantitative reason "M-style" refinement improves resolution
+      supplies two numbers. This is one quantitative reason "M-style" refinement improves resolution
       so markedly: it converts the structure you are solving into the fiducial that solves the
       geometry, and iterates.</p>
     </div>
@@ -449,14 +460,15 @@ for (const particles of [13, 100]) {
 
   <div class="callout insight">
     <span class="lbl">Why 2D beats 3D, in four sentences</span>
-    <p>The 2D tilt image is the measurement; the tomogram is an inference from it, and inference is
-    lossy and irreversible. In 2D the contrast transfer function is an exactly known, invertible
-    scalar at every frequency; in 3D it is a wedge-supported volume that cannot be divided out where
-    the wedge is empty. In 2D the noise is close to independent between pixels, so a likelihood can be
-    written honestly; back-projection correlates it in a way that depends on the weighting scheme you
-    chose. And only in 2D can you refine things that vary <em>within</em> a tilt series &mdash;
-    per-tilt specimen deformation, per-particle per-tilt motion, per-particle defocus &mdash; because
-    once the tilts are merged those degrees of freedom no longer exist in the data structure.</p>
+    <p>The 2D tilt image is the measurement; the tomogram is an inference from it, made with choices
+    (weighting, interpolation, geometry) fixed before any particle was seen. In 2D the contrast
+    transfer function is a single modelled scalar at every frequency; in 3D it is a wedge-supported
+    volume that cannot be divided out where the wedge is empty. In 2D the noise is close to
+    independent between pixels, so a likelihood can be written honestly; back-projection correlates
+    it in a way that depends on the weighting scheme you chose. And only in 2D can you refine things
+    that vary <em>within</em> a tilt series &mdash; per-tilt specimen deformation, per-particle
+    per-tilt motion, per-particle defocus &mdash; because once the tilts are merged those degrees of
+    freedom no longer exist in the data structure.</p>
   </div>
 
   <h2 id="ch11-s6">6. Classification and heterogeneity in a cell</h2>
@@ -472,9 +484,9 @@ for (const particles of [13, 100]) {
   <ol>
     <li><strong>Classification splits, it does not create.</strong> With \(N\) particles and \(K\)
     classes you have \(N/K\) particles per class, and by the <a class="cite" href="../../resources/references.html#ref-rosenthal-2003-optimal">Rosenthal&ndash;Henderson</a> scaling of
-    &sect;7 the resolution of each class degrades as \(\sqrt{B/(2\ln(N/K))}\). Splitting 5000
-    ribosomes into six classes leaves 830 each: enough to tell a rotated from an unrotated ribosome,
-    nowhere near enough to see a ligand.</li>
+    &sect;7 the resolution of each class degrades to \(\sqrt{B/(2\ln(N/(K N_0)))}\). Splitting 5000
+    ribosomes into six classes leaves about 830 each: enough to tell a rotated from an unrotated
+    ribosome, nowhere near enough to see a small-molecule ligand.</li>
     <li><strong>Focused classification is almost always the right tool.</strong> Align on the whole
     particle, then classify with a mask around the region that actually differs (a factor-binding
     site, a translocon, a gate). This concentrates the limited statistical power where the difference
@@ -494,17 +506,18 @@ for (const particles of [13, 100]) {
       occupancies and different elongation factors bound. In-cell data sets of tens of thousands of
       70S ribosomes have been separated into classes whose tRNA and factor densities correspond to
       recognisable steps of the elongation cycle (<a class="cite" href="../../resources/references.html#ref-xue-2022-visualizing">Xue et al., 2022</a>), giving the
-      <em>populations</em> of structural states in their cellular context. <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. (2021)</a> pushed in-cell 70S ribosomes to around 3.5&nbsp;&#8491; in
-      <em>Mycoplasma pneumoniae</em> and could place a bound antibiotic directly, which is the
-      strongest possible demonstration that in-situ maps can be interpreted at the level of a small
+      <em>populations</em> of structural states in their cellular context. <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. (2021)</a> pushed in-cell 70S ribosomes to 3.5&nbsp;&#8491; in
+      chloramphenicol-treated <em>Mycoplasma pneumoniae</em> and could place the bound antibiotic
+      directly, a clear demonstration that in-situ maps can be interpreted at the level of a small
       ligand.</p>
       <p>The cautionary half of the example: the classes that separate most readily in situ are often
       not biological at all. The first split a classifier finds is frequently "near the lamella
       surface" versus "in the middle", because the surface particles are damaged and have lower
       high-resolution signal. The second is often "top of the ice" versus "bottom", because of the
-      defocus gradient through \(Z\). Both must be removed &mdash; by discarding the outer
-      20&ndash;30&nbsp;nm of the lamella and by refining per-particle defocus &mdash; before any class
-      is interpreted as a conformation.</p>
+      defocus gradient through \(Z\). Both must be removed &mdash; by discarding particles in the
+      outer few tens of nanometres of the lamella (about 30&nbsp;nm in the gallium-milled lamellae of
+      &sect;7) and by refining per-particle defocus &mdash; before any class is interpreted as a
+      conformation.</p>
     </div>
   </div>
 
@@ -528,11 +541,14 @@ for (const particles of [13, 100]) {
   is the exact B-factor equivalent of a Gaussian positional error of standard deviation
   \(\sigma_{\mathrm{res}}\), derived in <a href="../ch10-cryo-et-tilt-series/index.html#ch10-s3">Chapter&nbsp;10&nbsp;&sect;3</a>. The
   thickness enters through \(\bar T(t)\), the tilt-series-averaged transmitted fraction
-  \(\langle \exp(-t/\Lambda\cos\alpha)\rangle\): losing useful electrons is statistically identical to
-  having fewer particles. \(N_0\) is an empirical constant that absorbs the particle's mass,
-  symmetry and scattering contrast; the value \(N_0 \approx 66\) used below is calibrated so that
+  \(\langle \exp(-t/\Lambda\cos\alpha)\rangle\) with the teaching value \(\Lambda = 350\ \mathrm{nm}\):
+  losing useful electrons is, to a first approximation, equivalent to having fewer particles.
+  \(N_0\) is an empirical constant that absorbs the particle's mass, symmetry and scattering
+  contrast; the value \(N_0 \approx 66\) used below is a teaching calibration, chosen so that
   30&nbsp;000 ribosome-sized particles with \(B_{\mathrm{tot}} = 151\ \mathrm{\mathring{A}^2}\) land at
-  3.5&nbsp;&#8491;, which is about where the best published in-cell ribosome averages sit.</p>
+  3.5&nbsp;&#8491;, which is about where the best published in-cell ribosome averages sit
+  (3.5&nbsp;&#8491; from 17&nbsp;890 ribosomes in
+  <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al., 2021</a>).</p>
 
   <div class="box worked">
     <div class="hd">Example 11.9 &mdash; Which knob is worth turning?</div>
@@ -552,12 +568,12 @@ for (const particles of [13, 100]) {
       \(d = \sqrt{328/(2\times 7.84)} = 4.57\ \mathrm{\mathring{A}}\). Better alignment instead:
       \(B_{\mathrm{align}} = 8\pi^2(0.7)^2 = 39\), \(B_{\mathrm{tot}} = 189\),
       \(d = \sqrt{189/11.08} = 4.13\ \mathrm{\mathring{A}}\).</p>
-      <p><b>Answer.</b> Halving the alignment residual beats a ten-fold increase in data.
+      <p><b>Answer.</b> Roughly halving the alignment residual beats a ten-fold increase in data.
       <b>Sanity check.</b> The asymmetry is built into the functional form: \(d\) depends on
-      \(B_{\mathrm{tot}}\) as a square root but on \(N\) only through a logarithm. That single
-      observation explains the whole arc of the field since 2017 &mdash; dose-symmetric collection,
-      per-particle 3D CTF and tilt-image-level refinement are all attacks on \(B_{\mathrm{tot}}\),
-      and all of them beat buying more microscope time.</p>
+      \(B_{\mathrm{tot}}\) as a square root but on \(N\) only through a logarithm. That observation
+      explains much of the progress since 2017 &mdash; dose-symmetric collection, per-particle 3D CTF
+      and tilt-image-level refinement are all attacks on \(B_{\mathrm{tot}}\), and when the alignment
+      term is large they beat buying more microscope time.</p>
     </div>
   </div>
 
@@ -670,7 +686,7 @@ for (const particles of [13, 100]) {
     of a cell. Large community data sets of <em>Chlamydomonas reinhardtii</em> and related organisms
     are being released explicitly for this purpose. It works today for abundant, large, distinctive
     complexes &mdash; ribosomes, proteasomes, nucleosome arrays, photosystems &mdash; and the
-    statistics of &sect;1 say exactly why it does not yet work for a 150&nbsp;kDa enzyme.</li>
+    statistics of &sect;1 explain why it does not yet work for a 150&nbsp;kDa enzyme.</li>
   </ul>
 
   <h2 id="ch11-s10">Recap and self-test</h2>
@@ -682,17 +698,18 @@ for (const particles of [13, 100]) {
     growing as \(\sqrt N\); low-passed templates, decoys, independent half-sets and orthogonal
     geometric checks are the defences.</li>
     <li>Every subtomogram carries a per-particle 3D CTF
-    (\(\Delta f_p(\alpha)=\Delta f_0 \pm (X_p\sin\alpha + Z_p\cos\alpha)\)), a dose weight and a
+    (\(\Delta f_p(\alpha)=\Delta f_0 - (Z_p\cos\alpha - X_p\sin\alpha)\)), a dose weight and a
     sampling weight, and all three enter the Wiener average
     \(\hat F = \sum w_p c_p \tilde V_p / (\sum w_p c_p^2 + 1/\mathrm{SNR})\).</li>
     <li>About 13 randomly oriented particles plug every hole in the wedge and about 100 make the
     sampling isotropic &mdash; but particles in a flat membrane leave an irreducible missing cone of
     fraction \(1-\sin\alpha_{\mathrm{max}}\).</li>
     <li>Refining against the 2D tilt images rather than the tomogram turns the particles themselves
-    into fiducials, enables per-tilt deformation and per-particle defocus, and is what took in-situ
-    work from nanometres to ångströms.</li>
-    <li>Resolution scales as \(\sqrt{B_{\mathrm{tot}}}\) but only as \(1/\sqrt{\ln N}\): fixing the
-    alignment residual is worth far more than collecting ten times more data.</li>
+    into fiducials, enables per-tilt deformation and per-particle defocus, and is a major reason
+    in-situ work moved from nanometres to ångströms.</li>
+    <li>Resolution scales as \(\sqrt{B_{\mathrm{tot}}}\) but only as \(1/\sqrt{\ln N}\): when the
+    alignment term is a large part of \(B_{\mathrm{tot}}\), reducing the residual is worth more than
+    collecting ten times more data.</li>
     <li>A 2&ndash;4&nbsp;nm tomogram supports claims about location, connectivity and gross shape, and
     does not support threshold-dependent measurements, orientation-dependent thicknesses, or
     arguments from absent density.</li>
@@ -723,10 +740,10 @@ for (const particles of [13, 100]) {
       gives \(\sqrt{400/12.81} = 5.6\ \mathrm{\mathring{A}}\) &mdash; a 20&nbsp;% gain for a ten-fold
       cost)</em></li>
       <li>Why is it a mistake to feed cryoCARE-denoised or SIRT-reconstructed subtomograms into
-      averaging, even though they look so much better? <em>(answer: both apply an unknown, possibly
-      half-set-correlated filter that is not represented in \(c_p\) or \(w_p\), so the Wiener weighting
-      is wrong and the FSC between half-maps is inflated; denoise to find the particles, extract from
-      the raw data)</em></li>
+      averaging, even though they look so much better? <em>(answer: both apply a filter that is not
+      represented in \(c_p\) or \(w_p\), so the Wiener weighting is wrong; cryoCARE's is nonlinear and
+      learned from the whole data set, so it can also correlate the half-sets and inflate the FSC;
+      denoise to find the particles, extract from the raw data)</em></li>
     </ol>
   </div></div>
 </article>

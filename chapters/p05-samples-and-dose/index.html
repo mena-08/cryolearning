@@ -54,11 +54,12 @@
         <td>Turn the water into a solid: dry it out and replace it (section&nbsp;2), or freeze it (sections&nbsp;3 and 4).</td></tr>
     <tr><td><strong>Thickness</strong></td>
         <td>Electrons interact with matter very strongly. In ice, a 300&nbsp;keV electron travels
-        about 350&nbsp;nm on average before it loses energy in a collision. A bacterium is about
-        1000&nbsp;nm thick, a human cell 5000 to 20&nbsp;000&nbsp;nm.</td>
+        about 350&nbsp;nm on average before it loses energy in a collision (the course's
+        teaching value). A bacterium is about 1000&nbsp;nm thick; a human cell is several
+        thousand nanometres thick or more.</td>
         <td>Spread purified molecules into a film a few tens of nanometres thick (sections&nbsp;5 and 6), or carve a thin window out of a cell (section&nbsp;7).</td></tr>
     <tr><td><strong>Radiation damage</strong></td>
-        <td>Every electron that loses energy in the sample breaks chemical bonds. The beam destroys
+        <td>An electron that loses energy in the sample can break chemical bonds. The beam destroys
         the structure while it records it.</td>
         <td>Use as few electrons as possible, and spend them only on the picture you keep (sections&nbsp;8 and 9).</td></tr>
   </table>
@@ -72,8 +73,9 @@
   Here 1&nbsp;MeV = 1.602&times;10<sup>&minus;13</sup>&nbsp;J and the last factor converts
   grams to kilograms. A 50&nbsp;e&#8315;/&Aring;&sup2; exposure therefore gives about
   \(50\times3.84=192\) million gray, neglecting energy carried away by secondary electrons.
-  This is an energy-per-mass estimate, not a biological survival prediction; it explains why
-  damage, rather than living material, is the subject of the rest of this chapter.</p>
+  This is an energy-per-mass estimate, not a prediction of what survives. It shows why
+  radiation damage, not the vacuum or the thickness, sets the limits discussed in the rest of
+  this chapter.</p>
 
   <h2 id="p05-s2">2. The room-temperature answer: replace the water</h2>
 
@@ -84,7 +86,7 @@
     <li><strong>Fix.</strong> Soak the tissue in a cross-linker such as glutaraldehyde. Each
     cross-linker molecule has two reactive ends, and it staples neighbouring proteins and lipids
     together so that nothing moves.</li>
-    <li><strong>Dehydrate.</strong> Wash with more and more alcohol until no water is left.</li>
+    <li><strong>Dehydrate.</strong> Pass the tissue through solutions with more and more alcohol (or acetone) until no water is left.</li>
     <li><strong>Embed.</strong> Let a liquid resin soak in, then harden it into a block of plastic.</li>
     <li><strong>Section.</strong> Shave slices 50 to 100&nbsp;nm thick off the block with a diamond knife.</li>
     <li><strong>Stain.</strong> Soak the slices in salts of heavy metals such as uranium and lead.
@@ -110,9 +112,9 @@
 
   <div id="wp05-stain"></div>
   <p>The ice simulation uses a weak-phase object with an illustrative peak of 0.1&nbsp;rad,
-  justified by the scale estimate in <a href="../ch06-ctf/index.html">chapter&nbsp;6,
+  of the same size as the scale estimate in <a href="../ch06-ctf/index.html">chapter&nbsp;6,
   example&nbsp;6.1</a>: \(6.53\times10^{-4}\ \mathrm{rad/(V\,\mathring A)}
-  \times2.9\ \mathrm V\times50\ \mathring A=0.095\ \mathrm{rad}\).
+  \times3.4\ \mathrm V\times50\ \mathring A=0.111\ \mathrm{rad}\).
   The EMDB map does not measure an absolute phase shift. Stain instead uses the aperture-loss
   coefficients derived in <a href="../ch12-sample-quality/index.html">chapter&nbsp;12,
   example&nbsp;12.12</a>: protein 1.308&times;10<sup>&minus;4</sup>, ice
@@ -128,7 +130,7 @@
       <span class="lbl">What stain is good for</span>
       <p>It takes ten minutes, needs very little protein and a simple room-temperature microscope,
       and the particles are obvious at a glance. It tells you whether your sample is intact, all
-      one size, and not clumped. Almost every cryo-EM project still begins with a negative-stain
+      one size, and not clumped. Many cryo-EM projects begin with a negative-stain
       grid.</p>
     </div>
     <div class="callout warn">
@@ -164,17 +166,19 @@
   <p>The way out is speed. Cool water quickly enough and the molecules slow to a halt before they
   can arrange themselves. The result is a solid with the disorder of a liquid: a glass. It is called
   <strong>vitreous ice</strong> (from the Latin for glass), and making it is called
-  <strong>vitrification</strong>. A protein in vitreous ice is still surrounded by water molecules
-  in the positions they had in solution.</p>
+  <strong>vitrification</strong>. A protein in vitreous ice is still surrounded by water
+  molecules in essentially the arrangement they had in solution.</p>
 
   <p>&ldquo;Quickly enough&rdquo; is not one universal rate. Dubochet et al. (1988,
   p.&nbsp;153) estimated an order of 10<sup>6</sup>&nbsp;K/s for pure water.
   <a href="https://doi.org/10.1103/PhysRevResearch.7.013095">Mowry et al. (2025)</a>
-  measured 6.4&times;10<sup>6</sup>&nbsp;K/s in thin films, detecting crystalline fractions
-  below 0.1%. Their introduction identifies 160&ndash;232&nbsp;K as the range where
+  measured a critical cooling rate of 6.4&times;10<sup>6</sup>&nbsp;K/s for pure water in
+  206&nbsp;nm films, with diffraction able to detect a crystalline fraction below 0.1%.
+  Their introduction identifies 160&ndash;232&nbsp;K as the range where
   crystallisation can occur within tens of microseconds. Solutes and sample geometry change
-  the required rate. Try different rates below; the nucleation and growth rates in this
-  two-dimensional animation are schematic, not a fit to those experiments.</p>
+  the required rate. Try different rates below. The rate at which the first tiny crystal seeds
+  form (<em>nucleation</em>) and the rate at which they grow are schematic in this
+  two-dimensional animation, not a fit to those experiments.</p>
 
   <p>The ordered dots represent oxygen <em>columns</em> of hexagonal ice I<sub>h</sub>
   viewed down the c axis, not a full water-molecule model.
@@ -223,11 +227,15 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
 
   <div class="callout insight">
     <span class="lbl">A glass is only patient, not stable</span>
-    <p>Vitreous ice is metastable. Its glass transition is near
-    136&nbsp;K (&minus;137&nbsp;&deg;C; Mowry et al., introduction), so the cold chain
-    stays below this temperature. Crystallisation is not instantaneous on crossing one
-    magic line: its rate depends strongly on temperature and preparation
-    (Dubochet et al., &sect;3.6). Keep the grid cold during storage, transfer and imaging.</p>
+    <p>Vitreous ice is <em>metastable</em>: it can persist while kept cold, but crystalline ice is
+    the more stable state. Its glass transition is conventionally placed near 136&nbsp;K
+    (&minus;137&nbsp;&deg;C; Mowry et al., introduction), where molecular mobility begins to
+    revive. Warmed further, to roughly 130&ndash;150&nbsp;K depending on heating rate and time,
+    it crystallises (<em>devitrifies</em>) into small crystals of cubic ice; D&rsquo;Imprima
+    et al. (&sect;3.1) quote an estimate of about &minus;143&nbsp;&deg;C. Crystallisation is not
+    instantaneous on crossing one magic line: its rate depends strongly on temperature and
+    preparation (Dubochet et al., &sect;3.6). So the cold chain is designed to keep the grid
+    below about 136&nbsp;K, usually with a margin, during storage, transfer and imaging.</p>
   </div>
 
   <h2 id="p05-s4">4. Plunge freezing, step by step</h2>
@@ -244,20 +252,23 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
 
   <div class="callout note">
     <span class="lbl">Why ethane, when liquid nitrogen is colder?</span>
-    <p>Liquid nitrogen sits exactly at its own boiling point. A room-temperature grid makes it boil
-    on contact, and for an instant the grid is wrapped in a jacket of nitrogen gas. Gas is a poor
-    conductor of heat, so the film cools tens of times more slowly, which is slow enough for ice
-    crystals to form. Liquid ethane kept at about &minus;180&nbsp;&deg;C by a surrounding bath of
-    liquid nitrogen is almost a hundred degrees <em>below</em> its boiling point. This
-    subcooling permits much better thermal contact than the insulating vapour layer around
-    a grid in boiling nitrogen. Switch the cryogen in the widget and compare the two
-    approximate cooling curves; both thermal resistances from chapter&nbsp;3 are included.</p>
+    <p>Liquid nitrogen sits at its own boiling point (77&nbsp;K, &minus;196&nbsp;&deg;C). A
+    room-temperature grid makes it boil on contact, and for an instant the grid is wrapped in a
+    jacket of nitrogen gas (the <em>Leidenfrost effect</em>). Gas is a poor conductor of heat, so
+    in the chapter&nbsp;3 model the film cools tens of times more slowly, which is slow enough
+    for ice crystals to form. Liquid ethane boils at &minus;89&nbsp;&deg;C and freezes at
+    &minus;183&nbsp;&deg;C. Kept at about &minus;180&nbsp;&deg;C by a surrounding bath of liquid
+    nitrogen, it is about ninety degrees <em>below</em> its boiling point, so it does not boil
+    around the grid and keeps good thermal contact. Propane, or an ethane&ndash;propane mixture
+    that stays liquid at liquid-nitrogen temperature, is used in the same way. Switch the
+    cryogen in the widget and compare the two approximate cooling curves; both thermal
+    resistances from chapter&nbsp;3 are included.</p>
   </div>
 
   <div class="quiz" data-answer="2">
     <p class="q">A colleague suggests skipping the ethane and plunging grids straight into liquid nitrogen, &ldquo;because it is colder&rdquo;. What would happen?</p>
     <button>The ice would be better, because a colder liquid always cools faster.</button>
-    <button>The nitrogen would boil where it touches the warm grid, the gas would insulate the film, and the slower cooling would give crystalline ice.</button>
+    <button>The nitrogen would boil where it touches the warm grid, the gas would insulate the film, and the film would usually cool too slowly, risking crystalline ice.</button>
     <button>Nothing would change: only the final temperature matters, not the path to it.</button>
     <p class="why">What matters is how fast the water passes through the temperatures at which ice
     can form, and that is decided by how well heat flows out of the film. A liquid that boils on
@@ -319,7 +330,8 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
   <div class="callout warn">
     <span class="lbl">The surface of the film is not a friendly place</span>
     <p>A film 50&nbsp;nm thick is nearly all surface. In the second or so between blotting and
-    freezing, a protein diffuses to the top or bottom of the film tens of thousands of times, and
+    freezing, a protein diffuses to the top or bottom of the film tens of thousands of times or
+    more (chapter&nbsp;3, example&nbsp;3.4), and
     the boundary between water and air is sticky: the water-avoiding parts of a protein prefer to
     poke out into the air. <a href="https://doi.org/10.7554/eLife.34257">Noble et al. (2018)</a>
     found approximately 90% of particles adsorbed to an air&ndash;water interface across
@@ -348,14 +360,16 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
 
   <p><strong>High-pressure freezing.</strong> Plunge freezing vitrifies water to a depth of roughly
   10&nbsp;&micro;m; deeper inside, the heat cannot escape fast enough. A piece of tissue is frozen
-  instead under about 2000 atmospheres of pressure while jets of liquid nitrogen cool it. Ice
-  crystals need room to expand, and the pressure denies them that room, so water can be vitrified
-  at cooling rates a thousand times lower. This reaches about 200&nbsp;&micro;m into the sample.</p>
+  instead under about 2100&nbsp;bar (roughly 2000 atmospheres) while jets of liquid nitrogen
+  cool it. Ice takes up more room than liquid water, so high pressure opposes its formation and
+  slows the nucleation of crystals. Water can then be vitrified at cooling rates roughly a
+  hundred to a thousand times lower. This reaches about 200&nbsp;&micro;m into the sample.</p>
 
   <p><strong>Cryo-FIB milling.</strong> Whether plunge-frozen or high-pressure-frozen, the cell is
   then far too thick for the beam. The frozen cell goes into a second microscope that has a
-  <strong>focused ion beam</strong> (FIB): a fine jet of gallium ions that knocks atoms off
-  whatever it strikes, like a sand-blaster with a jet only tens of nanometres wide. The beam comes in at a shallow
+  <strong>focused ion beam</strong> (FIB): usually a fine jet of gallium ions (newer instruments
+  also use plasma ion sources such as argon or xenon) that knocks atoms off whatever it strikes,
+  like a sand-blaster with a jet only tens of nanometres wide. The beam comes in at a shallow
   angle and removes everything above and below a chosen plane. What is left is a
   <strong>lamella</strong>: a window 100 to 200&nbsp;nm thick cut through the middle of the cell,
   never thawed, never stained, never touched by a knife.</p>
@@ -369,15 +383,18 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
 
   <h2 id="p05-s8">8. Radiation damage and the dose budget</h2>
 
-  <p>Now the third problem. An electron that loses energy in the sample leaves that energy behind,
-  and about 20&nbsp;eV is several times more than it takes to break a chemical bond. Broken bonds
+  <p>Now the third problem. An electron that loses energy in the sample leaves that energy behind.
+  A single energy loss is typically a few tens of electronvolts, several times more than it takes
+  to break a chemical bond (a few electronvolts). Broken bonds
   mean fragments that drift apart, side chains that fall off, and eventually hydrogen gas that
   collects into bubbles and tears the sample open. Cooling the sample does not prevent the bonds
   from breaking, but it holds the fragments in place for longer, which is the second reason cryo-EM
   is done cold.</p>
 
   <p>The amount of beam a sample has received is measured in electrons per square &aring;ngstr&ouml;m
-  (e&#8315;/&Aring;&sup2;) and is called the <strong>dose</strong> or exposure. Damage does not
+  (e&#8315;/&Aring;&sup2;) and is called the <strong>dose</strong> or exposure. Strictly, this is
+  a fluence: electrons per area. The radiation dose of section&nbsp;1, energy per mass in gray,
+  is proportional to it. Damage does not
   happen all at once, and this is the important part: <strong>the finest details are destroyed
   first.</strong> A side chain needs to move only an &aring;ngstr&ouml;m to blur a 3&nbsp;&Aring;
   feature. The overall shape of a protein survives far longer.</p>
@@ -390,9 +407,10 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
 
   <div class="bigidea">
     <span class="lbl">The one idea to keep</span>
-    <p>Each electron both records the structure and damages it. Fine detail is recorded only by the
-    first few electrons per square &aring;ngstr&ouml;m; the rest of the exposure adds contrast for
-    coarse features. No single molecule can ever be photographed sharply. The way round is to
+    <p>Each electron both records the structure and damages it. Fine detail is recorded mostly by the
+    first ten or so electrons per square &aring;ngstr&ouml;m; the rest of the exposure adds contrast for
+    coarse features. No single molecule can be photographed sharply enough to show its fine
+    detail. The way round is to
     photograph many identical molecules gently and add the pictures
     (<a href="../p07-single-particles/index.html">chapter&nbsp;P7</a>).</p>
   </div>
@@ -400,7 +418,7 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
   <table>
     <tr><th>Total dose</th><th>What it is used for, and what it does</th></tr>
     <tr><td>below 1 e&#8315;/&Aring;&sup2;</td><td>Finding your way: maps of the grid, of a square, of a hole.</td></tr>
-    <tr><td>the first 10 to 15</td><td>Carry nearly all the information finer than about 4&nbsp;&Aring;.</td></tr>
+    <tr><td>the first 10 to 15</td><td>Carry most of the information finer than about 4&nbsp;&Aring;: roughly 60&ndash;80% of what an unlimited exposure could add there.</td></tr>
     <tr><td>40 to 60</td><td>A typical single-particle exposure. The later part adds little fine detail but makes the particles easy to find and align.</td></tr>
     <tr><td>about 100</td><td>A whole tilt series for tomography: the budget is shared between 40 or more pictures of the same area.</td></tr>
     <tr><td>from about 150</td><td>Bubbles of hydrogen gas begin to form; by a few hundred the sample is visibly wrecked.</td></tr>
@@ -418,7 +436,7 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
     <button>Twice the 3&nbsp;&Aring; signal, so a clearly better map.</button>
     <button>Almost no extra 3&nbsp;&Aring; signal: that detail was destroyed long before. Only the coarse features gain.</button>
     <button>A map at 1.5&nbsp;&Aring;, because twice the electrons resolve half the distance.</button>
-    <p class="why">The 3&nbsp;&Aring; detail has largely gone after about 10&nbsp;e&#8315;/&Aring;&sup2;.
+    <p class="why">The 3&nbsp;&Aring; detail is mostly gone by about 10&ndash;15&nbsp;e&#8315;/&Aring;&sup2;.
     Electrons that arrive later see a molecule that no longer has it. They still add to the
     coarse picture, and to the noise. To improve the fine detail you need more particles, not more
     electrons per particle.</p>
@@ -463,11 +481,11 @@ for (const coolingRateKPerSecond of [1e6, 6.4e6]) {
     <li>Plunge freezing: glow-discharge the grid, apply 3&nbsp;&micro;L, blot to a film tens of
     nanometres thick, plunge into liquid ethane, keep under liquid nitrogen.</li>
     <li>A grid is a 3&nbsp;mm mesh, carrying a support film with micrometre-sized holes, each
-    spanned by ice a little thicker than the particle. Particles collect at the two surfaces of
-    that film.</li>
+    spanned by ice a little thicker than the particle. Many particles, often most, collect at the
+    two surfaces of that film.</li>
     <li>Cells are thinned to a 100 to 200&nbsp;nm lamella with a focused ion beam, then imaged by
     tomography.</li>
-    <li>Fine detail is destroyed within the first few e&#8315;/&Aring;&sup2;. Exposures are limited
+    <li>Fine detail is largely destroyed within the first ten or so e&#8315;/&Aring;&sup2;. Exposures are limited
     to tens of e&#8315;/&Aring;&sup2;, and searching and focusing are done away from the target.</li>
   </ul>
 

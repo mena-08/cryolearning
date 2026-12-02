@@ -38,11 +38,11 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
     steps: [
       { title: 'The whole column', text: 'Electrons are made at the top and fly <b>down</b>. Above the sample, lenses prepare the beam. Below it, lenses turn what the sample did to the beam into a magnified image. The right-hand labels are the names of the controls you will find on the microscope.' },
       { title: 'Electron gun', text: 'A sharp metal tip held at <b>\u2212300 000 V</b> releases electrons. A stack of plates at stepwise less negative voltage, ending at 0 V, accelerates them to 78 % of the speed of light. From here on their energy never changes, unless the sample takes some.' },
-      { title: 'Condenser lenses', text: 'The first lens (C1) makes a small image of the source; the second (C2) spreads that into a <b>parallel</b> beam a micrometre or two wide on the sample. The aperture below trims away the badly focused outer electrons.' },
-      { title: 'Specimen stage', text: 'The grid, 3 mm across, sits on a rod that enters from the side and is kept near <b>\u2212180 \u00b0C</b>. Most electrons pass straight through. A minority are scattered by the atoms of the sample (amber): those carry the information.' },
+      { title: 'Condenser lenses', text: 'The first lens (C1) makes a small image of the source; the second (C2) spreads that into a <b>parallel</b> beam a micrometre or two wide on the sample (on a two-condenser microscope, at one particular C2 setting). The aperture below trims away the badly focused outer electrons.' },
+      { title: 'Specimen stage', text: 'The grid, 3 mm across, sits in a holder (a side-entry rod on some microscopes, an autoloader cartridge on others) and is kept near <b>\u2212180 \u00b0C</b>. Most electrons pass straight through. A minority are scattered by the atoms of the sample (amber): those carry the information.' },
       { title: 'Objective lens', text: 'The most important lens. It gathers the scattered electrons leaving each point of the sample and brings them back together at one point of the first image. Electrons scattered too far hit the <b>objective aperture</b> and are removed.' },
       { title: 'Intermediate and projector lenses', text: 'Each lens takes the image made by the one above it and enlarges it again. Their currents are changed together by one control: <b>magnification</b>. Watch the beam get wider on the way down.' },
-      { title: 'Energy filter and detector', text: 'A magnet sorts the electrons by energy and a slit keeps only those that lost none in the sample. The detector, a silicon chip, registers <b>each electron individually</b>. A picture is nothing more than the map of where they landed.' },
+      { title: 'Energy filter and detector', text: 'A magnet sorts the electrons by energy and a slit keeps only those that lost little or no energy in the sample. The detector, a silicon chip, registers <b>each electron individually</b> (in counting mode). A picture is nothing more than the map of where they landed.' },
     ],
     draw(g, v) {
       const T = CX.theme(), act = v.step - 1;
@@ -198,7 +198,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
         q.line([i, i], [1, SRC[k].size], { color: T[SRC[k].col], width: on ? 30 : 22, alpha: on ? 0.95 : 0.35 });
       });
       api.readout('<span class="k">' + s.name + ':</span> ' + s.how + ' \u00b7 tip at <b>' + s.temp + '</b> \u00b7 energy spread <b>' + s.dE +
-        ' eV</b> \u00b7 source size <b>' + (s.size >= 1000 ? (s.size / 1000) + ' \u00b5m' : s.size + ' nm') + '</b> \u00b7 brightness <b>\u00d7' + s.bright +
+        ' eV</b> \u00b7 source size <b>' + (v.src === 'w' ? 'over ' : '') + (s.size >= 1000 ? (s.size / 1000) + ' \u00b5m' : s.size + ' nm') + '</b> \u00b7 brightness <b>\u00d7' + s.bright +
         '</b> (tungsten = 1) \u00b7 <span class="k">values from Williams &amp; Carter, table 5.1</span><br><span class="k">at ' + v.kv + ' kV:</span> speed <b>' + (P.beta(v.kv * 1e3) * 100).toFixed(1) + ' %</b> of light \u00b7 wavelength <b>' +
         (P.lambda(v.kv * 1e3) * 100).toFixed(2) + ' pm</b> \u00b7 the voltage sets the wavelength, the source sets the coherence');
     },
@@ -302,7 +302,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
       api.readout('<span class="k">lens current</span> <b>' + v.cur + ' %</b> \u00b7 <span class="k">focus</span> <b>' +
         (zf !== null && zf < 1 ? (zf < 0 ? 'inside the lens' : (zf * 100).toFixed(0) + ' % of the way from the lens to the bottom') : 'beyond the picture') +
         '</b> \u00b7 <span class="k">rotation</span> <b>' + rot.toFixed(0) + '\u00b0</b><br>' +
-        'Strength grows as the <b>square</b> of the current, and faster electrons are harder to bend: the focal length scales as voltage \u00f7 current\u00b2.');
+        'Strength grows as the <b>square</b> of the current, and faster electrons are harder to bend: for a weak lens the focal length scales roughly as accelerating voltage divided by current squared; at these speeds the exact voltage factor includes relativity.');
     },
   });
 })();
@@ -362,7 +362,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
       const lo = Math.min.apply(null, hits), hi = Math.max.apply(null, hits), blur = hi - lo;
       S.line(g, DX, CX.clamp(lo, AY - 150, AY + 150), DX, CX.clamp(hi, AY - 150, AY + 150), { color: T.ac2, width: 9, cap: 'butt' });
       let status;
-      if (!real) status = 'the object is inside the focal length: the rays never meet, there is no image';
+      if (!real) status = 'the object is inside the focal length: the rays spread apart after the lens and never meet, so there is no real image';
       else if (blur < 4) status = '<b>in focus</b>: all rays from one point of the object reach one point of the detector';
       else if (vi < DX - LX) status = 'the image forms <b>above</b> the detector: the lens is too strong (<b>overfocus</b>)';
       else status = 'the image would form <b>beyond</b> the detector: the lens is too weak (<b>underfocus</b>)';
@@ -397,7 +397,7 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   CX.widget('wp02-mag', {
     primary: ['lm'],
     title: 'Magnification is really pixel size',
-    caption: 'Left: one apoferritin molecule (13 nm across) as it lands on the detector pixels. Right: the patch of a 1.2 \u00b5m hole ' +
+    caption: 'Left: one apoferritin molecule (12 nm across) as it lands on the detector pixels. Right: the patch of a 1.2 \u00b5m hole ' +
              'that the whole detector covers. More magnification gives finer pixels and a smaller patch.',
     width: 880, height: 400,
     controls: [
@@ -562,12 +562,15 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
   function nEvents(u, mean) { let k = 0, p = Math.exp(-mean), c = p; while (u > c && k < 8) { k++; p *= mean / k; c += p; } return k; }
   const lossOf = (e, mean) => { const n = nEvents(e.r1, mean); return n ? n * (15 + 14 * e.r2) + 70 * e.r3 * e.r3 * e.r3 : 0; };
   const XE = CX.linspace(0, 100, 300);
+  /* a fixed large sample of electrons, used only to count the inelastic electrons that still pass the slit */
+  const rs = CX.rng(81), SAMP = [];
+  for (let i = 0; i < 4000; i++) SAMP.push({ r1: rs(), r2: rs(), r3: rs() });
 
   CX.widget('wp02-filter', {
     primary: ['th'],
     title: 'The energy filter', animate: true,
     caption: 'A magnet bends the beam through a quarter turn. Electrons that lost energy in the sample (amber to red) are slower and ' +
-             'are bent more tightly, so they arrive at a different height and are stopped by the slit. Make the sample thicker and see how many are lost.',
+             'are bent more tightly, so they arrive at a different height. The slit blocks electrons outside its selected energy window, although a few electrons with small losses can still pass. Make the sample thicker and see how many are lost.',
     width: 880, height: 400,
     controls: [
       { id: 'th', label: 'Sample thickness', min: 20, max: 600, step: 10, value: 150, unit: 'nm' },
@@ -622,17 +625,21 @@ const S = CXS, P = CX.PH, TAU = S.TAU;
       p.ann(3, 0.0285, '\u2191 zero-loss peak (off scale)', { color: T.ac, baseline: 'top' });
       p.ann(26, CX.clamp(ys[66] + 0.0025, 0.003, 0.026), 'plasmon losses', { color: T.ac2 });
       /* tally */
-      const frac = v.slit ? p0 : 1;
+      let nIn = 0;
+      if (v.slit) SAMP.forEach(e => { const l = lossOf(e, mean); if (l > 0 && l <= v.w / 2) nIn++; });
+      const pIn = nIn / SAMP.length, frac = v.slit ? p0 + pIn : 1;
       S.text(g, 'Reaching the camera', 562, 282, { size: 12, color: T.tx2, bold: true });
       S.rrect(g, 562, 296, 300, 20, 4, { color: T.line, fill: T.pane });
       S.rrect(g, 562, 296, 300 * p0, 20, 4, { fill: T.ac });
       if (!v.slit) S.rrect(g, 562 + 300 * p0, 296, 300 * (1 - p0), 20, 4, { fill: T.ac2 });
+      else if (pIn > 0) S.rrect(g, 562 + 300 * p0, 296, 300 * pIn, 20, 4, { fill: T.ac2 });
       S.text(g, 'clean: lost no energy', 562, 330, { size: 11, color: T.ac });
       S.text(g, v.slit ? 'removed by the slit' : 'fog: lost energy', 862, 330, { size: 11, color: v.slit ? T.tx3 : T.ac2, align: 'right' });
       api.readout('<span class="k">sample</span> <b>' + v.th + ' nm</b> \u00b7 <span class="k">electrons that lose no energy</span> <b>' + (p0 * 100).toFixed(0) +
         ' %</b> \u00b7 <span class="k">reaching the camera</span> <b>' + (frac * 100).toFixed(0) + ' %</b>' +
-        (v.slit ? ', all of them clean' : ', of which <b>' + ((1 - p0) * 100).toFixed(0) + ' %</b> are out-of-focus fog') +
-        '<br>An electron crosses about <b>' + MFP + ' nm</b> of ice, on average, before it loses energy. A 60 nm single-particle film barely needs a filter; a 300 nm lamella of a cell does.');
+        (v.slit ? (pIn >= 0.005 ? ', including <b>' + (pIn * 100).toFixed(0) + ' %</b> of all electrons that lost no more than ' + v.w / 2 + ' eV and still pass the centred slit' : ', all of them clean')
+          : ', of which <b>' + ((1 - p0) * 100).toFixed(0) + ' %</b> are out-of-focus fog') +
+        '<br>An electron crosses about <b>' + MFP + ' nm</b> of ice, on average, before it loses energy (teaching value). In a 60 nm single-particle film about 16 % of the electrons lose energy, so a filter helps less; in a 300 nm lamella of a cell about 58 % do, and a filter is needed.');
     },
   });
 })();

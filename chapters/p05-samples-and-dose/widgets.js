@@ -56,9 +56,9 @@ function apoModel() {
   const dref = sum / cnt, tp = new Float32Array(n * n);
   for (let z = 0; z < n; z++) for (let i = 0; i < n * n; i++) tp[i] += a * p[z * n * n + i] / dref;   /* angstrom of protein per column */
   const phase = CXV.toPhase(tp, 0.1, 0);
-  /* Equivalent protein path from sigma * deltaV * t; chapter 6, example 6.1.
+  /* Equivalent protein path from sigma * deltaV * t, deltaV = 3.4 V; chapter 6, example 6.1.
      The stain envelope is deliberately a coarse geometric mask, not an atomic model. */
-  for (let i = 0; i < tp.length; i++) tp[i] = phase[i] / (6.53e-4 * 2.9);
+  for (let i = 0; i < tp.length; i++) tp[i] = phase[i] / (6.53e-4 * 3.4);
   return (APO = { n: n, a: a, p: p, env: env, zs: zs, dref: dref, tp: tp, phase: phase });
 }
 
@@ -166,7 +166,7 @@ function apoModel() {
       api.readout('<span class="k">dose</span> <b>' + (dose < 10 ? dose.toFixed(1) : dose.toFixed(0)) + ' e\u207b/\u00c5\u00b2</b> = ' + (dose * ap2).toFixed(0) +
         ' electrons per pixel \u00b7 <span class="k">contrast in stain</span> <b>' + (cS * 100).toFixed(0) + ' %</b> \u00b7 <span class="k">contrast in ice</span> <b>' + (cI * 100).toFixed(0) +
         ' %</b> (separately stretched displays)' +
-        '<br>Ice: peak phase 0.1 rad, from σΔVt ≈ (6.53×10⁻⁴)(2.9)(50) = 0.095 rad (chapter 6, example 6.1); CTF at 1.5 µm underfocus, Cs = 2.7 mm, amplitude fraction 0.07.' +
+        '<br>Ice: illustrative peak phase 0.1 rad, of the size of σΔVt ≈ (6.53×10⁻⁴)(3.4)(50) = 0.111 rad (chapter 6, example 6.1); CTF at 1.5 µm underfocus, Cs = 2.7 mm, amplitude fraction 0.07.' +
         '<br>Stain: exponential aperture loss, nσ = 5.93×10⁻⁴ Å⁻¹ for uranyl acetate and 1.308×10⁻⁴ Å⁻¹ for protein (chapter 12, example 12.12; 10 mrad aperture). Pure-amplitude cos(χ) transfer at zero defocus; linear propagation, no multiple scattering or stain granularity. The 20 Å envelope and its segmentation are illustrative.' +
         '<br>Poisson counting model; no detector losses or radiation damage here. Phase and amplitude images use periodic image boxes. Stain is not assumed 13× stronger than phase contrast in ice: that ratio compares aperture contrast only.' +
         '<br><span class="k">' + CXV.provenance('apoferritin_overview') + '</span>');
@@ -467,9 +467,9 @@ function apoModel() {
     [-40, 0, 40].forEach(dx => S.rrect(g, cx + dx - 14, 344, 28, 4, 1, { fill: T.ac5 }));
     IONS.forEach(e => { const u = (t * 0.45 * e.sp + e.off) % 1; S.circle(g, cx - 80 + e.x * 160 + 6 * Math.sin(u * 9 + e.off * 20), 112 + u * 228, 2, { fill: T.tx, alpha: 0.8 }); });
     S.text(g, 'high voltage between the plates', cx, 82, { align: 'center', size: 11, color: T.ac5 });
-    S.callout(g, 'plasma: gas with\nits electrons\nstripped off', cx + 50, 200, cx + 150, 150, { size: 11, color: T.tx2 });
+    S.callout(g, 'plasma: gas in which\nsome molecules have\nlost electrons', cx + 50, 200, cx + 150, 150, { size: 11, color: T.tx2 });
     S.callout(g, 'grids on a glass\nslide, support\nfilm facing up', cx + 40, 344, cx + 150, 300, { size: 11, color: T.ac5 });
-    S.text(g, 'air at about\na thousandth\nof normal\npressure', 14, 228, { size: 11, color: T.tx2 });
+    S.text(g, 'air at below\na thousandth\nof normal\npressure', 14, 228, { size: 11, color: T.tx2 });
     S.arrow(g, cx - 140, 392, 60, 392, { color: T.tx3, width: 1.5 }); S.text(g, 'to the pump', 14, 410, { size: 11, color: T.tx2 });
   }
   function droplet(g, T, cx, base, deg, label) {
@@ -960,10 +960,10 @@ function apoModel() {
     ],
     steps: [
       { title: 'Too thick to see through', text: 'A cell grown on the grid and plunge-frozen is several micrometres thick, more than ten times the distance an electron travels before it loses energy. Every electron that enters is scattered many times. In the electron microscope this cell is just a black shape.' },
-      { title: 'Protect and aim', text: 'The grid goes, still frozen, into a second machine with an ion gun. A layer of <b>platinum</b> compound is first sprayed over everything: it shields the top of the cell and gives the beam a smooth, hard edge to cut against. The stage is then tilted until the ion beam skims the grid at a shallow angle.' },
-      { title: 'Rough milling', text: 'A beam of <b>gallium ions</b> at 30 keV is scanned over two rectangles, one above and one below the slice to be kept. Each ion knocks atoms out of the frozen cell, and the vacuum carries them away. A strong beam (about half a nanoampere) clears most of the material in minutes and leaves a slab about a micrometre thick.' },
-      { title: 'Polishing', text: 'The current is turned down in stages to a few tens of picoamperes. A weaker beam is finer and gentler, and it shaves the slab from both faces until a <b>lamella</b> 100 to 200 nm thick remains, held between the uncut parts of the cell on either side. The whole job takes about an hour per cell.' },
-      { title: 'Into the electron microscope', text: 'The grid is transferred, always cold, to the TEM. Now most electrons cross the lamella without losing energy. The stage is tilted in steps and a picture is taken at each angle: the raw data for a <b>tomogram</b>. The lamella lies at the milling angle to the grid, so the tilt it feels is the stage tilt plus that angle.' },
+      { title: 'Protect and aim', text: 'The grid goes, still frozen, into a second machine with an ion gun. A layer of <b>platinum</b> is first deposited over everything (usually a sputtered metal coat plus a thicker layer from an organometallic platinum gas): it shields the top of the cell and gives the beam a smooth, hard edge to cut against. The stage is then tilted until the ion beam skims the grid at a shallow angle.' },
+      { title: 'Rough milling', text: 'A beam of <b>gallium ions</b> at 30 keV is scanned over two rectangles, one above and one below the slice to be kept. Each ion knocks atoms out of the frozen cell, and the vacuum carries them away. A strong beam (about 0.3 to 1 nanoampere) clears most of the material in roughly half an hour and leaves a slab about a micrometre thick.' },
+      { title: 'Polishing', text: 'The current is turned down in stages to a few tens of picoamperes. A weaker beam is finer and gentler, and it shaves the slab from both faces until a <b>lamella</b> 100 to 200 nm thick remains, held between the uncut parts of the cell on either side. The whole job takes roughly an hour per lamella.' },
+      { title: 'Into the electron microscope', text: 'The grid is transferred, always cold, to the TEM. Now most electrons cross the lamella without losing energy. The stage is tilted in steps and a picture is taken at each angle: the raw data for a <b>tomogram</b>. The lamella lies at the milling angle to the grid, so the tilt it feels is the stage tilt plus or minus that angle, depending on how the grid is loaded. The widget shows the case where the two add.' },
     ],
     draw(g, v, api) {
       const T = CX.theme(), st = v.step, al = v.ang * Math.PI / 180, th = v.th / 1000, tm = v.stepT % 11;
@@ -1074,7 +1074,7 @@ function apoModel() {
       scaleBar();
       api.readout('<span class="k">milling angle</span> <b>' + v.ang + '\u00b0</b> to the grid \u00b7 <span class="k">lamella</span> <b>' + v.th + ' nm</b> thick and <b>' + len.toFixed(1) + ' \u00b5m</b> long: ' + (len * 1000 / v.th).toFixed(0) + ' times longer than thick' +
         '<br>' + (st === 1 ? 'A shallower angle gives a longer lamella, with more of the cell in it. Below about 8\u00b0 the rim of the grid and its bars get in the way of the beam.'
-          : st === 2 ? 'Gallium ions of 30 keV knock atoms out of the surface they strike. They are stopped within 20 to 30 nm, so the damage stays at the cut faces.'
+          : st === 2 ? 'Gallium ions of 30 keV knock atoms out of the surface they strike. They penetrate only a few tens of nanometres, so their damage is confined to thin layers at the cut faces.'
           : 'A ' + v.th + ' nm lamella lets ' + pct(Math.exp(-v.th / MFP)) + ' of the electrons through without energy loss. Thinner is cleaner, but holds less of the cell and bends more easily.'));
     },
   });

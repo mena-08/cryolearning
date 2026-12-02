@@ -74,11 +74,11 @@ const STD_KV  = [100, 200, 300];
 CX.widget('w01-wave', {
   title: 'Relativistic electron wavelength, \u03b3 and \u03b2 versus accelerating voltage',
   caption: 'Left: the true wavelength against the non-relativistic h/sqrt(2 m0 e V). They are ' +
-           'indistinguishable below about 20 kV and 13.7 % apart at 300 kV. Right: the Lorentz ' +
+           'within 1 % of each other below about 20 kV and 13.7 % apart at 300 kV. Right: the Lorentz ' +
            'factor, the speed as a fraction of c, and the ratio of the two wavelengths - which ' +
            'is exactly sqrt(1 + eV/2m0c^2). Drag the voltage and watch the readout: the point ' +
-           'to take away is that lambda/2 is always around a hundredth of an angstrom, so the ' +
-           'wavelength never limits anything.',
+           'to take away is that lambda/2 is at most a few hundredths of an angstrom over this whole ' +
+           'range, so the wavelength never limits anything.',
   width: 920, height: 390,
   controls: [
     { id: 'kv',   label: 'Accelerating voltage', min: KVMIN, max: KVMAX, step: 5, value: 300, unit: 'kV' },
@@ -143,7 +143,7 @@ CX.widget('w01-wave', {
       '<br><span class="k">wavelength-limited resolution \u03bb/2 = </span><b>' +
       (lam / 2).toFixed(5) + ' ' + ANG + '</b>' +
       '<span class="k">, i.e. ' + Math.round(1.2 / (lam / 2)) +
-      '\u00d7 finer than the best cryo-EM map ever published (\u22481.2 ' + ANG +
+      '\u00d7 finer than the best published single-particle maps (\u22481.2 ' + ANG +
       '). Diffraction is never the limit.</span>'
     );
   }
@@ -170,9 +170,15 @@ CX.widget('w01-coh', {
            'focal spread, hence by energy spread and supply ripple) and the spatial envelope ' +
            '(set by the illumination angle and the defocus). Their product is what actually ' +
            'attenuates your data; the dashed vertical line is the information limit where it ' +
-           'reaches 1/e^2. Right: the van Cittert-Zernike degree of coherence. Shrink the ' +
-           'illumination angle and watch the coherence width grow past your particle diameter ' +
-           '- then look at the dose rate in the readout and see what it cost.',
+           'reaches 1/e^2. Right: the van Cittert-Zernike degree of coherence against separation. ' +
+           'What must stay coherent is not the particle diameter but the delocalisation ' +
+           'R(k) = lambda k |df - Cs lambda^2 k^2| between each scattered wave and the unscattered ' +
+           'wave; the readout gives R at 3 A. Shrink the illumination angle and watch the coherence ' +
+           'width and the spatial envelope grow - then look at the brightness-limited exposure ' +
+           'rate in the readout and see what it cost. Model caveat: the spatial envelope treats ' +
+           'alpha as the 1/e half-width of a Gaussian source, the van Cittert-Zernike panel as the ' +
+           'hard semi-angle of a uniform disc, so the two panels are not one quantitatively ' +
+           'self-consistent source model.',
   width: 920, height: 420,
   controls: [
     { id: 'src',  label: 'Source', type: 'select', value: 'schottky', options: [
@@ -183,7 +189,7 @@ CX.widget('w01-coh', {
     { id: 'al',   label: 'Illumination \u03b1',  min: 0.005, max: 0.5, step: 0.005, value: 0.05, unit: 'mrad' },
     { id: 'df',   label: 'Defocus \u0394f',      min: 0.1,   max: 4.0, step: 0.05,  value: 1.00, unit: '\u00b5m' },
     { id: 'rip',  label: 'Supply ripple',        min: 0.1,   max: 3.0, step: 0.1,   value: 1.0,  unit: 'ppm' },
-    { id: 'dp',   label: 'Particle diameter',    min: 50,    max: 500, step: 10,    value: 200,  unit: ANG },
+    { id: 'dp',   label: 'Separation \u0394r',     min: 50,    max: 500, step: 10,    value: 200,  unit: ANG },
   ],
   draw(g, v, ctx) {
     const T = CX.theme();
@@ -232,13 +238,13 @@ CX.widget('w01-coh', {
       labelAt(p, kInfo, 0.46, 'info limit ' + (1 / kInfo).toFixed(2) + ' ' + ANG,
               T.ac2, rt ? 'right' : 'left', rt ? -5 : 5, 0);
     }
-    /* achromatic circle: where Cs lam^2 k^2 = df and the spatial envelope returns to 1 */
+    /* stationary point of chi: where Cs lam^2 k^2 = df, the delocalisation vanishes and E_s returns to 1 */
     const kAch = Math.sqrt(dfA / (CS_A * lam * lam));
     if (kAch < KMAXC * 0.985) {
       p.points([kAch], [1.0], { color: T.ac3, size: 4 });
       p.vline(kAch, { color: T.ac3, dash: [2, 5] });
       const rtA = kAch > 0.5 * KMAXC;
-      labelAt(p, kAch, 0.22, 'achromatic circle', T.ac3,
+      labelAt(p, kAch, 0.22, 'E_s = 1 (\u2202\u03c7/\u2202k = 0)', T.ac3,
               rtA ? 'right' : 'left', rtA ? -6 : 6, 0);
     }
     [[1 / 3, '3 ' + ANG], [1 / 2, '2 ' + ANG], [1 / 1.5, '1.5 ' + ANG]].forEach(m => {
@@ -269,7 +275,7 @@ CX.widget('w01-coh', {
             'x_c = ' + (xc < 1000 ? xc.toFixed(0) : (xc / 1000).toFixed(2) + 'k') + ' ' + ANG,
             T.ac3, xc > 0.6 * rmax ? 'right' : 'left', xc > 0.6 * rmax ? -5 : 5, 0);
     q.vline(v.dp, { color: T.ac2, dash: null, width: 1.6 });
-    labelAt(q, v.dp, 0.72, 'particle ' + v.dp + ' ' + ANG, T.ac2,
+    labelAt(q, v.dp, 0.72, '\u0394r = ' + v.dp + ' ' + ANG, T.ac2,
             v.dp > 0.6 * rmax ? 'right' : 'left', v.dp > 0.6 * rmax ? -5 : 5, 0);
     const muP = Math.abs(airyMu(2 * Math.PI * alpha * v.dp / lam));
     q.points([v.dp], [muP], { color: T.ac2, size: 4.5 });
@@ -277,9 +283,11 @@ CX.widget('w01-coh', {
     /* ---------------- readout ---------------- */
     const Vst = vStar(V);
     const doseMax = S.br * Vst * Math.PI * alpha * alpha / QE * 1e-20;
+    const R3 = lam * (1 / 3) * Math.abs(dfA - CS_A * lam * lam / 9);   /* delocalisation at 3 A */
+    const Es3 = Math.exp(-Math.pow(Math.PI * alpha * R3 / lam, 2));
     const verdict = muP > 0.5
-      ? '<span class="k">the whole particle is coherently illuminated.</span>'
-      : '<span class="k">the rim of the particle is incoherent with its centre - close the C2 aperture.</span>';
+      ? '<span class="k">points this far apart still interfere strongly.</span>'
+      : '<span class="k">points this far apart interfere only weakly; a smaller source image (higher spot-size or gun-lens setting) reduces \u03b1.</span>';
     ctx.readout(
       '<b>' + S.n + '</b> at ' + v.kv + ' kV &nbsp;\u00b7&nbsp; B_r = ' +
       CX.fmtSI(S.br, 2) + ' A m\u207b\u00b2 sr\u207b\u00b9 V\u207b\u00b9' +
@@ -288,7 +296,9 @@ CX.widget('w01-coh', {
       ' &nbsp;\u00b7&nbsp; d_info(temporal) = <b>' + dinfo.toFixed(2) + ' ' + ANG + '</b>' +
       '<br>coherence width x_c = \u03bb/2\u03b1 = <b>' + xc.toFixed(0) + ' ' + ANG +
       '</b> <span class="k">(first zero of \u03bc at ' + z1.toFixed(0) + ' ' + ANG + ')</span>' +
-      ' &nbsp;\u00b7&nbsp; \u03bc at ' + v.dp + ' ' + ANG + ' = <b>' + muP.toFixed(2) + '</b> \u2014 ' + verdict +
+      ' &nbsp;\u00b7&nbsp; \u03bc at \u0394r = ' + v.dp + ' ' + ANG + ' is <b>' + muP.toFixed(2) + '</b> \u2014 ' + verdict +
+      '<br>delocalisation at 3 ' + ANG + ': R = \u03bbk|\u0394f \u2212 Cs\u03bb\u00b2k\u00b2| = <b>' + R3.toFixed(0) + ' ' + ANG +
+      '</b>, so E_s(3 ' + ANG + ') = <b>' + Es3.toFixed(2) + '</b>' +
       '<br><span class="k">brightness-limited exposure rate B_r V*\u03c0\u03b1\u00b2/e = </span><b>' +
       CX.fmtSI(doseMax, 2) + ' e\u207b/' + ANG + '\u00b2/s</b>' +
       '<span class="k"> (a session uses 10\u201320). Product J\u00b7x_c\u00b2 is fixed by the gun: ' +
@@ -317,9 +327,10 @@ CX.widget('w01-rays', {
            'bent too strongly and cross the axis before the paraxial rays - that is positive Cs, ' +
            'and Scherzer proved you cannot make it negative with a round lens. Bottom left: the ' +
            'same bundle plotted against the defocus of the recording plane, so the caustic and ' +
-           'its waist are visible; the orange line is your chosen defocus and the grey band the ' +
-           'blur it produces. Right: the aperture trade-off. Geometric blur grows as alpha^3, ' +
-           'diffraction falls as 1/alpha, and the optimum sits where they cross.',
+           'its waist are visible; the green line and band are your chosen defocus and the blur ' +
+           'it produces, and the dashed orange line marks the disc of least confusion. Right: the ' +
+           'aperture trade-off. Geometric blur grows as alpha^3, diffraction falls as 1/alpha, and ' +
+           'the optimum of their quadrature sum sits near where they cross.',
   width: 920, height: 450,
   controls: [
     { id: 'cs',   label: 'Cs',             min: 0,    max: 3.0, step: 0.05, value: 2.70, unit: 'mm' },
@@ -775,7 +786,8 @@ CX.widget('w01-wavefront', {
       'wave aberration at the rim \u00bc Cs \u03b1\u2074 = <b>' + Wrim.toFixed(4) + ' ' + ANG +
       '</b> = <b>' + (Wrim / lam).toFixed(2) + ' \u03bb</b> at ' + v.kv + ' kV ' +
       '<span class="k">\u2014 the caustic is ' + (zMarg / 10).toFixed(0) +
-      ' nm long but the wavefront departs from a sphere by less than a wavelength. ' +
+      ' nm long but the wavefront departs from a sphere by ' +
+      (Wrim < lam ? 'less than a wavelength' : 'only ' + (Wrim / lam).toFixed(1) + ' wavelengths') + '. ' +
       'Cs is a phase error, which is why Chapter 6 can fit it rather than fix it.</span>'
     );
   }

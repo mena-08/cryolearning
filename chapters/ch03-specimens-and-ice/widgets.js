@@ -40,7 +40,8 @@ function critThickness(h, Tc, Rc) {
   }
   return Math.pow(10, 0.5 * (lo + hi)) * 1e6;
 }
-/* critical cooling rate of the water itself */
+/* critical cooling rate of the water itself: a teaching model, 1e6 K/s for pure water at
+   1 bar, falling tenfold per 7.5 % glycerol, and 1000-fold lower at 2100 bar */
 function critRate(bar, glyc) {
   const base = Math.pow(10, 6 - 0.1333 * glyc);
   return bar > 1000 ? base / 1000 : base;
@@ -50,17 +51,18 @@ CX.widget('w03-vitrify', {
   title: 'Vitrification boundary: cooling rate versus specimen thickness',
   caption: 'Each sloping line is the mean cooling rate a free film of that thickness achieves ' +
            'in one coolant (two thermal resistances in series: surface film coefficient, then ' +
-           'internal conduction - note the slope change from -1 to -2 where the Biot number ' +
-           'passes 1). The horizontal band is the critical cooling rate of the water. Anything ' +
-           'above the band vitrifies. Push the thickness slider and watch a 100 nm film clear ' +
-           'the bar by two orders of magnitude while a 20 um droplet does not; then switch ' +
-           'liquid nitrogen on to see the Leidenfrost penalty, or add pressure/glycerol to ' +
-           'lower the bar instead of raising the line.',
+           'internal conduction - note the slope change from -1 to -2 where the two ' +
+           'resistances become equal). The horizontal line is a teaching-model critical cooling ' +
+           'rate of the water (1e6 K/s for pure water at 1 bar, the top of the quoted range). ' +
+           'Anything above it vitrifies in this model. Push the thickness slider and watch a ' +
+           '100 nm film clear the bar by more than an order of magnitude while a 20 um droplet ' +
+           'does not; then switch liquid nitrogen on to see the Leidenfrost penalty, or add ' +
+           'pressure/glycerol to lower the bar instead of raising the line.',
   width: 920, height: 430,
   controls: [
     { id:'ld',    label:'Specimen thickness', min:-2, max:3, step:0.02, value:-1,
-      unit:MU + 'm', fmt: x => (Math.pow(10, x) >= 1 ? Math.pow(10, x).toFixed(1)
-                                                     : (Math.pow(10, x) * 1000).toFixed(0) + ' n/' ) },
+      fmt: x => (Math.pow(10, x) >= 1 ? Math.pow(10, x).toFixed(1) + ' ' + MU + 'm'
+                                      : (Math.pow(10, x) * 1000).toFixed(0) + ' nm') },
     { id:'glyc',  label:'Cryoprotectant (% glycerol)', min:0, max:30, step:1, value:0, unit:'%' },
     { id:'press', label:'Pressure', type:'select', value:1,
       options:[[1, '1 bar (plunge freezing)'], [2100, '2100 bar (high-pressure freezing)']] },
@@ -136,8 +138,8 @@ CX.widget('w03-vitrify', {
 /* ================================================================== */
 /* 2. Ice thickness, transmitted fraction and the log-ratio measurement*/
 /* ================================================================== */
-/* inelastic and elastic mean free paths in vitreous ice, nm
-   (elastic from the Wentzel model of Chapter 4, inelastic measured/Malis-scaled) */
+/* inelastic and elastic mean free paths in vitreous ice, nm: Chapter 4 Table 4.2
+   (elastic from the Wentzel model; inelastic Malis-scaled teaching values, 350 nm at 300 kV) */
 const MFP = { 100: { in:208, el:287 }, 200: { in:298, el:461 }, 300: { in:350, el:575 } };
 
 CX.widget('w03-ice', {
@@ -147,20 +149,22 @@ CX.widget('w03-ice', {
            'thickness. Right: the Poisson scattering budget through that ice, which is what ' +
            'actually limits you. Slide the thickness and watch the multiply-scattered ' +
            'fraction (the part no single-scattering reconstruction can model) grow past 20% ' +
-           'at 200 nm. Change Lambda_in to see how much of a quoted thickness is convention.',
+           'at 200 nm. Change Lambda_in (Rice et al. measured apparent values of 395 nm with ' +
+           'a 15 eV slit and 435 nm with a 20 eV slit) to see how much of a quoted thickness is ' +
+           'convention.',
   width: 920, height: 400,
   controls: [
     { id:'t',   label:'Ice thickness t', min:10, max:500, step:2, value:100, unit:'nm' },
     { id:'kv',  label:'Voltage', type:'select', value:300,
       options:[[100, '100 kV'], [200, '200 kV'], [300, '300 kV']] },
-    { id:'lam', label:'Lambda_in used (300 kV)', min:300, max:420, step:5, value:350, unit:'nm' },
+    { id:'lam', label:'Lambda_in used (300 kV)', min:300, max:450, step:5, value:350, unit:'nm' },
     { id:'filt',label:'Energy filter in', type:'check', value:true },
   ],
   draw(g, v, ctx) {
     const T = CX.theme();
     const base = MFP[v.kv] || MFP[300];
-    const scale = v.lam / 350;
-    const Lin = base.in * scale, Lel = base.el * scale;
+    const scale = v.lam / 350;                 /* rescales the inelastic path only */
+    const Lin = base.in * scale, Lel = base.el;
     const Ltot = 1 / (1 / Lin + 1 / Lel);
     const t = v.t;
 
@@ -255,10 +259,11 @@ CX.widget('w03-awi', {
   caption: 'The mean first-passage time to an interface is h^2/12D, derived in the box above. ' +
            'Left: that time against ice thickness, for your particle and three reference ones. ' +
            'Right: the same number laid against the plunge times real devices achieve - note ' +
-           'that the encounter time is microseconds and every device is at least three decades ' +
-           'to the right of it. Make the ice thinner and the gap gets worse, because the time ' +
-           'scales as h-squared. Use the sticking-probability readout to see what fraction of ' +
-           'particles survive.',
+           'that the encounter time is microseconds and every real device is about three ' +
+           'decades or more to the right of it. Make the ice thinner and the gap gets worse, ' +
+           'because the time scales as h-squared. Use the sticking-probability readout to see ' +
+           'what fraction of particles would stay free of the interface in this model ' +
+           '(R_h = 1.4 x 0.066 M^(1/3) nm).',
   width: 920, height: 410,
   controls: [
     { id:'lm',  label:'Particle mass', min:1, max:3.7, step:0.02, value:2.18, unit:'kDa',
@@ -368,21 +373,21 @@ CX.widget('w03-plunge', {
   caption: 'Press play to run one plunge-freezing cycle: apply, blot the film down to the ' +
            'thickness you set, let it relax, plunge, and cool. The right panel is the cooling ' +
            'trajectory of the same lumped model the widget above uses, on a logarithmic time ' +
-           'axis because a 100 nm film and a 10 micrometre droplet cool three decades apart. ' +
-           'What to watch: the trajectory has to cross the shaded band between the melting ' +
-           'point and the glass transition faster than the critical rate, which is the dashed ' +
-           'line. Thin films clear it by orders of magnitude and the water is simply frozen ' +
-           'liquid; drag the thickness up towards a droplet, or switch the coolant to ' +
-           'nitrogen, and the trajectory falls behind the dashed line and the bottom strip ' +
-           'turns into a hexagonal lattice. Pause anywhere and scrub.',
+           'axis because a 100 nm film and a 10 micrometre droplet cool about two decades ' +
+           'apart. What to watch: the trajectory has to cross the shaded band between the ' +
+           'melting point and the glass transition faster than the critical rate (a teaching ' +
+           'value, as in the widget above), which is the dashed line. Thin films clear it and ' +
+           'the water solidifies as a glass; drag the thickness up towards a droplet, or switch ' +
+           'the coolant to nitrogen, and the trajectory falls behind the dashed line and the ' +
+           'bottom strip turns into a crystal lattice. Pause anywhere and scrub.',
   hint: 'press play',
   width: 920, height: 442,
   controls: [
     { id:'go',  label:'Play', type:'play', value:false },
     { id:'ph',  label:'Cycle position', min:0, max:100, step:1, value:100, unit:'%' },
-    { id:'ld',  label:'Blotted film thickness', min:-2, max:1.2, step:0.02, value:-1, unit:MU + 'm',
-      fmt: x => (Math.pow(10, x) >= 1 ? Math.pow(10, x).toFixed(2) + ' '
-                                      : (Math.pow(10, x) * 1000).toFixed(0) + ' n/') },
+    { id:'ld',  label:'Blotted film thickness', min:-2, max:1.2, step:0.02, value:-1,
+      fmt: x => (Math.pow(10, x) >= 1 ? Math.pow(10, x).toFixed(2) + ' ' + MU + 'm'
+                                      : (Math.pow(10, x) * 1000).toFixed(0) + ' nm') },
     { id:'cool', label:'Coolant', type:'select', value:'ethane',
       options:[['ethane','liquid ethane 93 K'], ['propane','liquid propane 85 K'],
                ['slush','nitrogen slush 63 K'], ['ln2','liquid N2 77 K (film boiling)']] },
@@ -567,7 +572,7 @@ CX.widget('w03-plunge', {
     cc.restore();
     const verdict = !frozen ? 'still above 136 K'
                   : vitrifies ? 'VITREOUS  -  the liquid disorder is simply frozen in'
-                              : 'CRYSTALLINE  -  hexagonal ice, and your specimen is ruined';
+                              : 'CRYSTALLINE  -  ice crystals, and your specimen is ruined';
     Cp.ann(0.5, 0.5, verdict,
            { color: !frozen ? T.tx2 : vitrifies ? T.ac3 : T.ac4, align:'center', box:true });
 

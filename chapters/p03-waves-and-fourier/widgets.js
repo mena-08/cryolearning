@@ -230,7 +230,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
       api.readout('<span class="k">waves included</span> <b>0 to ' + n + '</b> \u00b7 <span class="k">what is still missing (rms difference from the target)</span> <b>' +
         (100 * Math.sqrt(e2) / D.sd).toFixed(0) + ' %</b><br>' +
         (v.shift > 0 ? 'The shape has been slid by <b>' + v.shift + ' %</b> of the box. No bar changed height. Only the hands turned, and the hand of wave m turned m times as far as the hand of wave 1.'
-          : 'Sharp corners need many waves; smooth bumps need few. The square wave never quite settles at its jumps, however many waves are added: that overshoot is a real property of sharp edges.'));
+          : 'Sharp corners need many waves; smooth bumps need few. The square wave never quite settles at its jumps, however many waves are added: that overshoot (the Gibbs phenomenon) is what any sum of a limited number of waves does at a sharp edge.'));
     },
   });
 })();
@@ -817,7 +817,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
     for (let i = 0; i < n * n; i++) { const a = re[i], b = im[i]; re[i] = (a * TR[i] + b * TI[i]) / tnorm; im[i] = (b * TR[i] - a * TI[i]) / tnorm; }
     CX.fft2(re, im, n, true);
     ckey = id; pkey = '';
-    return (D = { img: img, map: re, mm: CX.minmax(re), imm: CX.minmax(img) });
+    return (D = { img: img, mean: mean, map: re, mm: CX.minmax(re), imm: CX.minmax(img) });
   }
   /* picks: the highest peaks above the threshold, each at least most of a particle diameter from the others */
   function pick(thr) {
@@ -872,7 +872,7 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
         const patch = new Float64Array(t * t), prod = new Float64Array(t * t);
         for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) {
           const val = R.img[wrap(by - t / 2 + y) * n + wrap(bx - t / 2 + x)];
-          patch[y * t + x] = val; prod[y * t + x] = val * t0[y * t + x];
+          patch[y * t + x] = val; prod[y * t + x] = (val - R.mean) * t0[y * t + x];      /* the score uses the picture minus its average */
         }
         const score = R.map[by * n + wrap(bx)];
         api.image([512, 8, 100, 124], t0, t, t, { cmap: 'gray', title: 'template' });
@@ -935,8 +935,8 @@ const deg = rad => { let d = Math.round(rad * DEG); while (d > 180) d -= 360; wh
         }
       }
       api.readout(info + ' \u00b7 <span class="k">noise</span> ' + v.noise.toFixed(1) + ' \u00d7 the particle\u2019s own contrast' +
-        '<br>The template is shown with its average grey subtracted, so that a patch which is merely bright does not score well. Protein is shown bright here; in a raw micrograph it is dark.' +
-        '<br><span class="k">' + CXV.provenance('apoferritin_overview') + '</span>, binned twice');
+        '<br>The template is shown with its average grey subtracted, and the product uses the picture minus its own average, so that a patch which is merely bright does not score well. Protein is shown bright here; in a raw micrograph it is dark.' +
+        '<br><span class="k">' + CXV.provenance('apoferritin_overview') + '</span>, binned by 2');
     },
   });
 })();

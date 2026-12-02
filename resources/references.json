@@ -15,6 +15,14 @@
       "ch00",
       "ch02",
       "ch04",
+      "ch06",
+      "ch08",
+      "ch09",
+      "ch11",
+      "ch12",
+      "ch14",
+      "ch15",
+      "ch16",
       "ch90"
     ],
     "checks": [
@@ -153,6 +161,11 @@
     "url": "https://doi.org/10.1073/pnas.1314449110",
     "type": "article",
     "citedIn": [
+      "ch08",
+      "ch09",
+      "ch11",
+      "ch15",
+      "ch16",
       "ch90"
     ],
     "checks": [
@@ -177,6 +190,8 @@
     "url": "https://doi.org/10.1073/pnas.1313802110",
     "type": "article",
     "citedIn": [
+      "ch11",
+      "ch15",
       "ch90"
     ],
     "checks": [
@@ -345,7 +360,9 @@
     "url": "https://doi.org/10.1126/science.1259530",
     "type": "article",
     "citedIn": [
-      "ch03"
+      "ch03",
+      "ch07",
+      "ch13"
     ],
     "checks": [
       {
@@ -417,7 +434,8 @@
     "url": "https://doi.org/10.7554/elife.34257",
     "type": "article",
     "citedIn": [
-      "ch03"
+      "ch03",
+      "ch13"
     ],
     "checks": [
       {
@@ -465,7 +483,8 @@
     "url": "https://doi.org/10.1016/j.yjsbx.2019.100005",
     "type": "article",
     "citedIn": [
-      "ch03"
+      "ch03",
+      "ch13"
     ],
     "checks": [
       {
@@ -490,7 +509,10 @@
     "type": "article",
     "citedIn": [
       "ch03",
-      "ch05"
+      "ch05",
+      "ch10",
+      "ch14",
+      "ch16"
     ],
     "checks": [
       {
@@ -504,6 +526,12 @@
         "claim": "300nm total elastic MFP and395nm inelastic anchor",
         "status": "corrected",
         "note": "PMC6119488 Tables1–2:~300nm ALS coefficient includes energy-filter losses; without filter Krios ALS3329nm,not total elastic MFP. Replaced with course model575nm elastic/350nm inelastic,total218nm; recalculated all dependent Poisson tables,examples,recap,self-test and widget default. Explicit beta²/log scaling gives120kV328/216/130nm and200kV461/290/178nm."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "Apparent inelastic paths of 395/435 nm and aperture-limited coefficients",
+        "status": "confirmed",
+        "note": "PMC6119488 Tables 1-2: 395 ± 11 nm (15 eV slit) and 435 ± 30 nm (20 eV slit) at 300 kV; aperture-limited coefficients of about 250-400 nm with an objective aperture and an energy filter, about ten times longer on a Krios without the filter."
       }
     ]
   },
@@ -569,7 +597,10 @@
     "type": "article",
     "citedIn": [
       "ch03",
-      "ch00"
+      "ch07",
+      "ch09",
+      "ch10",
+      "ch15"
     ],
     "checks": [
       {
@@ -724,7 +755,7 @@
     "authors": "H. Kohl, L. Reimer",
     "year": 2008,
     "title": "Transmission Electron Microscopy: Physics of Image Formation",
-    "container": "Springer New York",
+    "container": "Springer Series in Optical Sciences 36, Springer New York",
     "volume": "",
     "issue": "",
     "pages": "XVI, 590",
@@ -756,7 +787,8 @@
     "url": "https://doi.org/10.1002/jemt.1060080206",
     "type": "article",
     "citedIn": [
-      "ch04"
+      "ch04",
+      "ch05"
     ],
     "checks": [
       {
@@ -828,7 +860,8 @@
     "url": "https://doi.org/10.1039/d0nr04352d",
     "type": "article",
     "citedIn": [
-      "ch05"
+      "ch05",
+      "ch14"
     ],
     "checks": [
       {
@@ -852,7 +885,9 @@
     "url": "https://doi.org/10.1016/0304-3991(96)00035-6",
     "type": "article",
     "citedIn": [
-      "ch05"
+      "ch04",
+      "ch05",
+      "ch10"
     ],
     "checks": [
       {
@@ -924,7 +959,8 @@
     "url": "https://doi.org/10.1016/j.ultramic.2005.11.001",
     "type": "article",
     "citedIn": [
-      "ch05"
+      "ch05",
+      "ch06"
     ],
     "checks": [
       {
@@ -972,7 +1008,8 @@
     "url": "https://doi.org/10.1016/j.ultramic.2017.11.001",
     "type": "article",
     "citedIn": [
-      "ch05"
+      "ch05",
+      "ch06"
     ],
     "checks": [
       {
@@ -1043,9 +1080,7 @@
     "doi": "10.1038/s41592-020-01054-7",
     "url": "https://doi.org/10.1038/s41592-020-01054-7",
     "type": "article",
-    "citedIn": [
-      "ch00"
-    ],
+    "citedIn": [],
     "checks": [
       {
         "chapter": "ch00",
@@ -1068,7 +1103,7 @@
     "url": "https://doi.org/10.1126/science.aaf9620",
     "type": "article",
     "citedIn": [
-      "ch00"
+      "ch11"
     ],
     "checks": [
       {
@@ -1092,7 +1127,8 @@
     "url": "https://doi.org/10.1016/j.jsb.2016.06.007",
     "type": "article",
     "citedIn": [
-      "ch00"
+      "ch10",
+      "ch16"
     ],
     "checks": [
       {
@@ -1105,7 +1141,7 @@
   },
   {
     "key": "ref-zivanov-2018-tools",
-    "authors": "J. Zivanov, T. Nakane, B. O. Forsberg, D. Kimanius, W. J. Hagen, E. Lindahl, S. H. Scheres",
+    "authors": "J. Zivanov, T. Nakane, B. O. Forsberg, D. Kimanius, W. J. H. Hagen, E. Lindahl, S. H. W. Scheres",
     "year": 2018,
     "title": "New tools for automated high-resolution cryo-EM structure determination in RELION-3",
     "container": "eLife",
@@ -1117,7 +1153,8 @@
     "type": "article",
     "citedIn": [
       "ch06",
-      "ch08"
+      "ch08",
+      "ch15"
     ],
     "checks": [
       {
@@ -1147,7 +1184,8 @@
     "url": "https://doi.org/10.1107/s2052252520000081",
     "type": "article",
     "citedIn": [
-      "ch06"
+      "ch06",
+      "ch14"
     ],
     "checks": [
       {
@@ -1171,7 +1209,9 @@
     "url": "https://doi.org/10.1016/j.jsb.2015.08.008",
     "type": "article",
     "citedIn": [
-      "ch06"
+      "ch06",
+      "ch14",
+      "ch15"
     ],
     "checks": [
       {
@@ -1195,7 +1235,9 @@
     "url": "https://doi.org/10.1016/j.jsb.2015.11.003",
     "type": "article",
     "citedIn": [
-      "ch06"
+      "ch06",
+      "ch14",
+      "ch15"
     ],
     "checks": [
       {
@@ -1243,6 +1285,7 @@
     "url": "https://doi.org/10.1016/j.ultramic.2005.11.001",
     "type": "article",
     "citedIn": [
+      "ch05",
       "ch06"
     ],
     "checks": [
@@ -1267,6 +1310,7 @@
     "url": "https://doi.org/10.1016/j.ultramic.2017.11.001",
     "type": "article",
     "citedIn": [
+      "ch05",
       "ch06"
     ],
     "checks": [
@@ -1339,7 +1383,9 @@
     "url": "https://doi.org/10.1038/s41592-019-0580-y",
     "type": "article",
     "citedIn": [
-      "ch06"
+      "ch06",
+      "ch10",
+      "ch16"
     ],
     "checks": [
       {
@@ -1352,7 +1398,7 @@
   },
   {
     "key": "ref-zivanov-2022-bayesian",
-    "authors": "J. Zivanov, J. Otón, Z. Ke, A. von Kügelgen, E. Pyle, K. Qu, D. Morado, D. Castaño-Díez, G. Zanetti, T. A. Bharat, J. A. Briggs, S. H. Scheres",
+    "authors": "J. Zivanov, J. Otón, Z. Ke, A. von Kügelgen, E. Pyle, K. Qu, D. Morado, D. Castaño-Díez, G. Zanetti, T. A. M. Bharat, J. A. G. Briggs, S. H. W. Scheres",
     "year": 2022,
     "title": "A Bayesian approach to single-particle electron cryo-tomography in RELION-4.0",
     "container": "eLife",
@@ -1363,7 +1409,8 @@
     "url": "https://doi.org/10.7554/elife.83724",
     "type": "article",
     "citedIn": [
-      "ch06"
+      "ch06",
+      "ch16"
     ],
     "checks": [
       {
@@ -1459,7 +1506,9 @@
     "url": "https://doi.org/10.1126/science.1259530",
     "type": "article",
     "citedIn": [
-      "ch07"
+      "ch03",
+      "ch07",
+      "ch13"
     ],
     "checks": [
       {
@@ -1483,7 +1532,8 @@
     "url": "https://doi.org/10.1038/nmeth.4193",
     "type": "article",
     "citedIn": [
-      "ch07"
+      "ch07",
+      "ch15"
     ],
     "checks": [
       {
@@ -1507,8 +1557,11 @@
     "url": "https://doi.org/10.7554/elife.06980",
     "type": "article",
     "citedIn": [
+      "ch03",
       "ch07",
-      "ch09"
+      "ch09",
+      "ch10",
+      "ch15"
     ],
     "checks": [
       {
@@ -1538,7 +1591,8 @@
     "url": "https://doi.org/10.1107/s205225251801463x",
     "type": "article",
     "citedIn": [
-      "ch07"
+      "ch07",
+      "ch15"
     ],
     "checks": [
       {
@@ -1611,7 +1665,11 @@
     "type": "article",
     "citedIn": [
       "ch08",
-      "ch09"
+      "ch09",
+      "ch11",
+      "ch15",
+      "ch16",
+      "ch90"
     ],
     "checks": [
       {
@@ -1642,7 +1700,8 @@
     "type": "article",
     "citedIn": [
       "ch08",
-      "ch09"
+      "ch09",
+      "ch11"
     ],
     "checks": [
       {
@@ -1672,7 +1731,8 @@
     "url": "https://doi.org/10.1038/s42003-019-0437-z",
     "type": "article",
     "citedIn": [
-      "ch08"
+      "ch08",
+      "ch15"
     ],
     "checks": [
       {
@@ -1696,7 +1756,8 @@
     "url": "https://doi.org/10.1038/s41592-019-0575-8",
     "type": "article",
     "citedIn": [
-      "ch08"
+      "ch08",
+      "ch15"
     ],
     "checks": [
       {
@@ -1720,8 +1781,11 @@
     "url": "https://doi.org/10.1038/nmeth.4347",
     "type": "article",
     "citedIn": [
+      "ch03",
       "ch08",
-      "ch09"
+      "ch09",
+      "ch13",
+      "ch15"
     ],
     "checks": [
       {
@@ -1776,7 +1840,10 @@
     "type": "article",
     "citedIn": [
       "ch06",
-      "ch08"
+      "ch08",
+      "ch13",
+      "ch14",
+      "ch15"
     ],
     "checks": [
       {
@@ -1807,7 +1874,10 @@
     "type": "article",
     "citedIn": [
       "ch06",
-      "ch08"
+      "ch08",
+      "ch13",
+      "ch14",
+      "ch15"
     ],
     "checks": [
       {
@@ -1826,7 +1896,7 @@
   },
   {
     "key": "ref-nakane-2018-characterisation",
-    "authors": "T. Nakane, D. Kimanius, E. Lindahl, S. H. Scheres",
+    "authors": "T. Nakane, D. Kimanius, E. Lindahl, S. H. W. Scheres",
     "year": 2018,
     "title": "Characterisation of molecular motions in cryo-EM single-particle data by multi-body refinement in RELION",
     "container": "eLife",
@@ -1837,7 +1907,8 @@
     "url": "https://doi.org/10.7554/elife.36861",
     "type": "article",
     "citedIn": [
-      "ch08"
+      "ch08",
+      "ch15"
     ],
     "checks": [
       {
@@ -1861,7 +1932,8 @@
     "url": "https://doi.org/10.1016/j.jsb.2021.107702",
     "type": "article",
     "citedIn": [
-      "ch08"
+      "ch08",
+      "ch15"
     ],
     "checks": [
       {
@@ -1909,7 +1981,8 @@
     "url": "https://doi.org/10.1038/s41592-023-01853-8",
     "type": "article",
     "citedIn": [
-      "ch08"
+      "ch08",
+      "ch15"
     ],
     "checks": [
       {
@@ -1933,7 +2006,8 @@
     "url": "https://doi.org/10.1098/rspa.1970.0119",
     "type": "article",
     "citedIn": [
-      "ch08"
+      "ch08",
+      "ch10"
     ],
     "checks": [
       {
@@ -1981,9 +2055,18 @@
     "url": "https://doi.org/10.1016/j.jmb.2003.07.013",
     "type": "article",
     "citedIn": [
+      "ch00",
+      "ch02",
+      "ch04",
       "ch06",
       "ch08",
-      "ch09"
+      "ch09",
+      "ch11",
+      "ch12",
+      "ch14",
+      "ch15",
+      "ch16",
+      "ch90"
     ],
     "checks": [
       {
@@ -2115,7 +2198,8 @@
     "url": "https://doi.org/10.1016/j.ultramic.2013.06.004",
     "type": "article",
     "citedIn": [
-      "ch09"
+      "ch09",
+      "ch15"
     ],
     "checks": [
       {
@@ -2139,7 +2223,8 @@
     "url": "https://doi.org/10.1038/nmeth.2727",
     "type": "article",
     "citedIn": [
-      "ch09"
+      "ch09",
+      "ch15"
     ],
     "checks": [
       {
@@ -2187,7 +2272,8 @@
     "url": "https://doi.org/10.1038/s41467-017-00782-3",
     "type": "article",
     "citedIn": [
-      "ch09"
+      "ch09",
+      "ch13"
     ],
     "checks": [
       {
@@ -2340,7 +2426,7 @@
   },
   {
     "key": "ref-amunts-2014-structure",
-    "authors": "A. Amunts, A. Brown, X. c. Bai, J. L. Llácer, T. Hussain, P. Emsley, F. Long, G. Murshudov, S. H. W. Scheres, V. Ramakrishnan",
+    "authors": "A. Amunts, A. Brown, X.-C. Bai, J. L. Llácer, T. Hussain, P. Emsley, F. Long, G. Murshudov, S. H. W. Scheres, V. Ramakrishnan",
     "year": 2014,
     "title": "Structure of the Yeast Mitochondrial Large Ribosomal Subunit",
     "container": "Science",
@@ -2372,13 +2458,22 @@
     "doi": "10.1038/s41592-020-01054-7",
     "url": "https://doi.org/10.1038/s41592-020-01054-7",
     "type": "article",
-    "citedIn": [],
+    "citedIn": [
+      "ch11",
+      "ch16"
+    ],
     "checks": [
       {
         "chapter": "ch06",
         "claim": "M per-particle tomography defocus example",
         "status": "unverifiable",
         "note": "REMOVED: Metadata and abstract verified; particular defocus implementation not established by abstract. Removed blanket software list in favour of RELION4 tomography whose abstract explicitly states individual particle defoci."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "In-situ ribosome at 3.5 Å from about 18,000 particles in 65 tomograms",
+        "status": "confirmed",
+        "note": "Published paper: 3.5 Å from 17,890 particles in 65 tomograms of Mycoplasma pneumoniae, B-factor 86 Å²."
       }
     ]
   },
@@ -2394,7 +2489,11 @@
     "doi": "10.1038/s41592-018-0167-z",
     "url": "https://doi.org/10.1038/s41592-018-0167-z",
     "type": "article",
-    "citedIn": [],
+    "citedIn": [
+      "ch10",
+      "ch11",
+      "ch16"
+    ],
     "checks": [
       {
         "chapter": "ch06",
@@ -2439,6 +2538,7 @@
     "url": "https://doi.org/10.1038/s41592-023-01853-8",
     "type": "article",
     "citedIn": [
+      "ch08",
       "ch15"
     ],
     "checks": [
@@ -2463,6 +2563,7 @@
     "url": "https://doi.org/10.1016/j.jsb.2021.107702",
     "type": "article",
     "citedIn": [
+      "ch08",
       "ch15"
     ],
     "checks": [
@@ -2559,6 +2660,7 @@
     "url": "https://doi.org/10.1016/j.ultramic.2013.06.004",
     "type": "article",
     "citedIn": [
+      "ch09",
       "ch15"
     ],
     "checks": [
@@ -2583,6 +2685,7 @@
     "url": "https://doi.org/10.1016/j.yjsbx.2019.100005",
     "type": "article",
     "citedIn": [
+      "ch03",
       "ch13"
     ],
     "checks": [
@@ -2607,6 +2710,7 @@
     "url": "https://doi.org/10.1098/rspa.1970.0119",
     "type": "article",
     "citedIn": [
+      "ch08",
       "ch10"
     ],
     "checks": [
@@ -2662,6 +2766,7 @@
     "url": "https://doi.org/10.1038/s42003-019-0437-z",
     "type": "article",
     "citedIn": [
+      "ch08",
       "ch15"
     ],
     "checks": [
@@ -2686,6 +2791,7 @@
     "url": "https://doi.org/10.1016/j.jsb.2015.08.008",
     "type": "article",
     "citedIn": [
+      "ch06",
       "ch14",
       "ch15"
     ],
@@ -2811,6 +2917,12 @@
         "claim": "PACE-tomo uses a geometric specimen model and parallel image-shift acquisition",
         "status": "confirmed",
         "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Abstract explicitly describes geometric modelling and parallel recording; publication issue is 2023 (online December 2022). No unsupported paper-specific throughput number was added."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "PACE-tomo acquires a tilt series in about 4 minutes",
+        "status": "confirmed",
+        "note": "Published text and abstract: 4.2 ± 0.1 min per tilt series in the demonstrated parallel workflow; throughput depends on the targets per stage position."
       }
     ]
   },
@@ -2906,6 +3018,7 @@
     "url": "https://doi.org/10.1016/j.jsb.2015.11.003",
     "type": "article",
     "citedIn": [
+      "ch06",
       "ch14",
       "ch15"
     ],
@@ -2937,6 +3050,9 @@
     "url": "https://doi.org/10.7554/elife.06980",
     "type": "article",
     "citedIn": [
+      "ch03",
+      "ch07",
+      "ch09",
       "ch10",
       "ch15"
     ],
@@ -2968,6 +3084,8 @@
     "url": "https://doi.org/10.1016/0304-3991(96)00035-6",
     "type": "article",
     "citedIn": [
+      "ch04",
+      "ch05",
       "ch10"
     ],
     "checks": [
@@ -3023,9 +3141,12 @@
     "url": "https://doi.org/10.1073/pnas.1314449110",
     "type": "article",
     "citedIn": [
+      "ch08",
+      "ch09",
       "ch11",
       "ch15",
-      "ch16"
+      "ch16",
+      "ch90"
     ],
     "checks": [
       {
@@ -3453,6 +3574,7 @@
     "url": "https://doi.org/10.1038/nmeth.4193",
     "type": "article",
     "citedIn": [
+      "ch07",
       "ch15"
     ],
     "checks": [
@@ -3477,6 +3599,7 @@
     "url": "https://doi.org/10.7554/elife.36861",
     "type": "article",
     "citedIn": [
+      "ch08",
       "ch15"
     ],
     "checks": [
@@ -3525,6 +3648,7 @@
     "url": "https://doi.org/10.1038/s41467-017-00782-3",
     "type": "article",
     "citedIn": [
+      "ch09",
       "ch13"
     ],
     "checks": [
@@ -3549,6 +3673,7 @@
     "url": "https://doi.org/10.7554/elife.34257",
     "type": "article",
     "citedIn": [
+      "ch03",
       "ch13"
     ],
     "checks": [
@@ -3621,6 +3746,7 @@
     "url": "https://doi.org/10.1107/s205225251801463x",
     "type": "article",
     "citedIn": [
+      "ch07",
       "ch15"
     ],
     "checks": [
@@ -3645,6 +3771,8 @@
     "url": "https://doi.org/10.1038/nmeth.4169",
     "type": "article",
     "citedIn": [
+      "ch06",
+      "ch08",
       "ch13",
       "ch14",
       "ch15"
@@ -3707,6 +3835,8 @@
     "url": "https://doi.org/10.7554/elife.42166",
     "type": "article",
     "citedIn": [
+      "ch06",
+      "ch08",
       "ch15"
     ],
     "checks": [
@@ -3731,6 +3861,7 @@
     "url": "https://doi.org/10.7554/elife.83724",
     "type": "article",
     "citedIn": [
+      "ch06",
       "ch16"
     ],
     "checks": [
@@ -3793,6 +3924,7 @@
     "url": "https://doi.org/10.1038/nmeth.2727",
     "type": "article",
     "citedIn": [
+      "ch09",
       "ch15"
     ],
     "checks": [
@@ -3817,8 +3949,11 @@
     "url": "https://doi.org/10.1016/j.jsb.2018.06.007",
     "type": "article",
     "citedIn": [
+      "ch03",
+      "ch05",
       "ch10",
-      "ch14"
+      "ch14",
+      "ch16"
     ],
     "checks": [
       {
@@ -3848,11 +3983,18 @@
     "url": "https://doi.org/10.1016/j.jmb.2003.07.013",
     "type": "article",
     "citedIn": [
+      "ch00",
+      "ch02",
+      "ch04",
+      "ch06",
+      "ch08",
+      "ch09",
       "ch11",
       "ch12",
       "ch14",
       "ch15",
-      "ch16"
+      "ch16",
+      "ch90"
     ],
     "checks": [
       {
@@ -3900,6 +4042,8 @@
     "url": "https://doi.org/10.1126/science.1259530",
     "type": "article",
     "citedIn": [
+      "ch03",
+      "ch07",
       "ch13"
     ],
     "checks": [
@@ -3972,6 +4116,8 @@
     "url": "https://doi.org/10.1016/j.jsb.2012.09.006",
     "type": "article",
     "citedIn": [
+      "ch06",
+      "ch08",
       "ch13",
       "ch14",
       "ch15"
@@ -4060,13 +4206,14 @@
     "container": "Proceedings of the National Academy of Sciences",
     "volume": "110",
     "issue": "45",
-    "pages": "E4172-4",
+    "pages": "E4172-E4174",
     "doi": "10.1073/pnas.1313802110",
     "url": "https://doi.org/10.1073/pnas.1313802110",
     "type": "article",
     "citedIn": [
       "ch11",
-      "ch15"
+      "ch15",
+      "ch90"
     ],
     "checks": [
       {
@@ -4096,6 +4243,9 @@
     "url": "https://doi.org/10.1038/nmeth.4347",
     "type": "article",
     "citedIn": [
+      "ch03",
+      "ch08",
+      "ch09",
       "ch13",
       "ch15"
     ],
@@ -4213,6 +4363,7 @@
     "url": "https://doi.org/10.1038/s41592-019-0575-8",
     "type": "article",
     "citedIn": [
+      "ch08",
       "ch15"
     ],
     "checks": [
@@ -4261,7 +4412,9 @@
     "url": "https://doi.org/10.1126/sciadv.adk6285",
     "type": "article",
     "citedIn": [
-      "ch11"
+      "ch03",
+      "ch11",
+      "ch16"
     ],
     "checks": [
       {
@@ -4269,6 +4422,12 @@
         "claim": "Cryo-lamella thickness and gallium-induced surface damage",
         "status": "corrected",
         "note": "Bibliography: Crossref DOI record, supplemented by Europe PMC where needed. Identified unnamed Science Advances study as Tuijtel et al. 2024, 10(17), eadk6285. Abstract/full text: no adverse resolution effect up to ~180 nm in the tested ribosome dataset; no detectable damage beyond 30 nm from either surface. Replaced unsourced universal 100 nm and 120–200 nm prescriptions with study-specific results."
+      },
+      {
+        "chapter": "ch16",
+        "claim": "No ion damage beyond about 30 nm from either lamella surface; no resolution loss up to about 180 nm thickness",
+        "status": "confirmed",
+        "note": "First-pass audit against the published paper: damage confined to roughly the outer 30 nm of each surface, and subtomogram-averaging resolution not degraded for lamellae up to about 180 nm thick."
       }
     ]
   },
@@ -4304,11 +4463,13 @@
     "container": "Proceedings of the National Academy of Sciences",
     "volume": "110",
     "issue": "45",
-    "pages": "E4175-7",
+    "pages": "E4175-E4177",
     "doi": "10.1073/pnas.1314353110",
     "url": "https://doi.org/10.1073/pnas.1314353110",
     "type": "article",
     "citedIn": [
+      "ch08",
+      "ch09",
       "ch11"
     ],
     "checks": [
@@ -4333,6 +4494,7 @@
     "url": "https://doi.org/10.1038/s41592-019-0580-y",
     "type": "article",
     "citedIn": [
+      "ch06",
       "ch10",
       "ch16"
     ],
@@ -4412,6 +4574,7 @@
     "url": "https://doi.org/10.1039/d0nr04352d",
     "type": "article",
     "citedIn": [
+      "ch05",
       "ch14"
     ],
     "checks": [
@@ -4515,6 +4678,7 @@
     "url": "https://doi.org/10.1107/s2052252520000081",
     "type": "article",
     "citedIn": [
+      "ch06",
       "ch14"
     ],
     "checks": [
@@ -4545,6 +4709,103 @@
         "claim": "Exact weighting attributed to Radermacher 1986",
         "status": "corrected",
         "note": "Verified record is a short four-author reconstruction note, pp. RP1–RP2 (Europe PMC). The ambiguous lone-author citation was replaced by the explicit 1988 weighted-back-projection review. Harauz & van Heel 1986 was removed because no DOI record or accessible primary text was verified."
+      }
+    ]
+  },
+  {
+    "key": "ref-du-2018-relative",
+    "authors": "M. Du, C. Jacobsen",
+    "year": 2018,
+    "title": "Relative merits and limiting factors for x-ray and electron microscopy of thick, hydrated organic materials",
+    "container": "Ultramicroscopy",
+    "volume": "184",
+    "issue": "",
+    "pages": "293-309",
+    "doi": "10.1016/j.ultramic.2017.10.003",
+    "url": "https://doi.org/10.1016/j.ultramic.2017.10.003",
+    "type": "article",
+    "citedIn": [
+      "ch04"
+    ],
+    "checks": [
+      {
+        "chapter": "ch04",
+        "claim": "Mean energy loss per inelastic event in amorphous ice is about 39 eV",
+        "status": "confirmed",
+        "note": "PMC5696083, section 6.2: single-scattering EELS spectra give a mean energy loss of 39.3 eV for amorphous ice (100 kV data from R. Leapman) and 38.6 eV for EPON, similar to earlier values of about 37 eV for nucleic acids. The spectrum peaks at the plasmon energy, well below the mean."
+      }
+    ]
+  },
+  {
+    "key": "ref-nakane-2020-single",
+    "authors": "T. Nakane, A. Kotecha, A. Sente, G. McMullan, S. Masiulis, P. M. G. E. Brown, I. T. Grigoras, L. Malinauskaite, T. Malinauskas, J. Miehling, T. Uchański, L. Yu, D. Karia, E. V. Pechnikova, E. de Jong, J. Keizer, M. Bischoff, J. McCormack, P. Tiemeijer, S. W. Hardwick, D. Y. Chirgadze, G. Murshudov, A. R. Aricescu, S. H. W. Scheres",
+    "year": 2020,
+    "title": "Single-particle cryo-EM at atomic resolution",
+    "container": "Nature",
+    "volume": "587",
+    "issue": "7832",
+    "pages": "152-156",
+    "doi": "10.1038/s41586-020-2829-0",
+    "url": "https://doi.org/10.1038/s41586-020-2829-0",
+    "type": "article",
+    "citedIn": [
+      "ch05",
+      "ch90"
+    ],
+    "checks": [
+      {
+        "chapter": "ch05",
+        "claim": "A 1.2 Å apoferritin reconstruction applied Ewald-sphere correction",
+        "status": "confirmed",
+        "note": "Second-pass review of the published paper: the authors report that Ewald-sphere-curvature correction was important at this resolution and describe reconstruction with it, for apoferritin at about 1.2 Å."
+      }
+    ]
+  },
+  {
+    "key": "ref-levitz-2022-effects",
+    "authors": "T. S. Levitz, E. J. Brignole, I. Fong, M. C. Darrow, C. L. Drennan",
+    "year": 2022,
+    "title": "Effects of chameleon dispense-to-plunge speed on particle concentration, complex formation, and final resolution: A case study using the Neisseria gonorrhoeae ribonucleotide reductase inactive complex",
+    "container": "Journal of Structural Biology",
+    "volume": "214",
+    "issue": "1",
+    "pages": "107825",
+    "doi": "10.1016/j.jsb.2021.107825",
+    "url": "https://doi.org/10.1016/j.jsb.2021.107825",
+    "type": "article",
+    "citedIn": [
+      "ch13"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "54 ms dispense-to-plunge time on the chameleon",
+        "status": "confirmed",
+        "note": "Second-pass review: the paper calls 54 ms the fastest dispense-to-plunge time it tested."
+      }
+    ]
+  },
+  {
+    "key": "ref-amaya-2018-ice",
+    "authors": "A. J. Amaya, B. E. Wyslouzil",
+    "year": 2018,
+    "title": "Ice nucleation rates near ∼225 K",
+    "container": "The Journal of Chemical Physics",
+    "volume": "148",
+    "issue": "8",
+    "pages": "084501",
+    "doi": "10.1063/1.5019362",
+    "url": "https://doi.org/10.1063/1.5019362",
+    "type": "article",
+    "citedIn": [
+      "ch13"
+    ],
+    "checks": [
+      {
+        "chapter": "ch13",
+        "claim": "Homogeneous ice nucleation rates of about 10^27–10^28 m^-3 s^-1 near 225 K",
+        "status": "confirmed",
+        "note": "Second-pass review: measured rates of 10^21–10^22 cm^-3 s^-1 (10^27–10^28 m^-3 s^-1) in supercooled nanodroplets near 225 K. These rates show why a small film volume alone cannot explain vitrification; fast cooling through the nucleation range does."
       }
     ]
   }

@@ -66,14 +66,15 @@
   <h3>1.2 Can you find the target in a tomogram at all?</h3>
 
   <p>A reconstructed tomogram of a 150&nbsp;nm lamella has a per-voxel signal-to-noise ratio of
-  order 0.1 at a voxel size of 1&ndash;2&nbsp;nm. Objects are recognised not by their density
-  but by their size and distinctive shape against a crowded background whose protein
-  concentration is 200&ndash;300&nbsp;mg/mL. Empirically, template matching finds a complex
-  reliably when it is bigger than roughly 1&nbsp;MDa and has a shape that is not a featureless
-  globule; a ribosome (3.2&nbsp;MDa, 25&nbsp;nm, with a distinctive two-lobed profile and a high
-  RNA density that raises its contrast above protein) is the easy case, and the field's
-  benchmark for a reason. A 300&nbsp;kDa soluble complex 10&nbsp;nm across is at or beyond the
-  edge of what can be located without an external cue.</p>
+  roughly 0.1 at a voxel size of 1&ndash;2&nbsp;nm. Objects are recognised not by their density
+  but by their size and distinctive shape against a crowded background whose macromolecular
+  concentration is 200&ndash;300&nbsp;mg/mL. Empirically, conventional template matching finds a
+  complex reliably when it is bigger than roughly 1&nbsp;MDa and has a shape that is not a
+  featureless globule; an 80S ribosome (about 3.3&nbsp;MDa in yeast, about 4&nbsp;MDa in human
+  cells; 25&ndash;30&nbsp;nm across, with a distinctive two-subunit profile and a high RNA content
+  that raises its contrast above protein) is the easy case, and the field's benchmark for a
+  reason. A 300&nbsp;kDa soluble complex 10&nbsp;nm across is at or beyond the edge of what can be
+  located without an external cue.</p>
 
   <div class="callout insight">
     <span class="lbl">Key insight</span>
@@ -98,7 +99,8 @@
   \(L\) the field width (&micro;m) and \(t\) the lamella thickness (&micro;m). A 4k&ndash;5k
   detector at 2.7&nbsp;&aring;/pixel gives \(L \approx 1.1\text{--}1.6\ \mathrm{\mu m}\); take
   \(L = 1.4\ \mathrm{\mu m}\) and \(t = 0.15\ \mathrm{\mu m}\), so each tomogram samples
-  \(0.29\ \mathrm{\mu m^3}\) of cytoplasm &mdash; about one three-thousandth of a yeast cell.</p>
+  \(0.29\ \mathrm{\mu m^3}\) of cytoplasm &mdash; less than one hundredth of a haploid yeast cell
+  (about 40&nbsp;&micro;m\(^3\)).</p>
 
   <div class="box worked">
     <div class="hd">Example 16.1 &mdash; Can this project ever reach 8 &aring;ngstr&ouml;m?</div>
@@ -119,8 +121,8 @@
 
       <p><b>Answer.</b> Not feasible as stated. <b>Sanity check.</b> Repeat for a ribosome at
       \(\rho = 5000\ \mathrm{\mu m^{-3}}\): \(N_{\text{tomo}} = 1470\), so 34 tomograms, about
-      11&nbsp;hours, times three for attrition is a day and a half. That is exactly why in-situ
-      ribosome structures appeared first and why they are still the field's workhorse
+      11&nbsp;hours, times three for attrition is a day and a half. That is a large part of why
+      in-situ ribosome structures appeared first and why they are still the field's workhorse
       benchmark. The abundance ratio of 50 translates into a time ratio of 50.</p>
 
       <p><b>What to do instead.</b> Three options, in order of how often they work:
@@ -139,7 +141,8 @@
   <table>
     <caption>Table 16.2 &mdash; the real cost structure of a 150-tomogram in-situ project.
     Automation figures assume AutoTEM&nbsp;Cryo / SerialFIB-class FIB automation and
-    PACEtomo-class TEM acquisition.</caption>
+    PACE-tomo-class parallel TEM acquisition. About 200 tilt series are collected to keep 150, and
+    all rates are typical planning values, not guarantees.</caption>
     <thead><tr><th>Resource</th><th>Rate</th><th>For 150 usable tilt series</th></tr></thead>
     <tbody>
       <tr><td>Cryo-fluorescence screening</td><td class="num">1&ndash;2 grids/hour</td>
@@ -148,9 +151,9 @@
           <td class="num">30&ndash;60 min/lamella automated;<br>1&ndash;2 h manual</td>
           <td class="num">150&ndash;300 h (300 lamellae at 50&nbsp;% yield)</td></tr>
       <tr><td>TEM acquisition</td>
-          <td class="num">8&ndash;12 min/tilt series (PACEtomo, multi-target);<br>
-          20&ndash;35 min classic</td>
-          <td class="num">40&ndash;120 h</td></tr>
+          <td class="num">under 5 min/tilt series effective (PACE-tomo, many targets in
+          parallel);<br>20&ndash;35 min one target at a time</td>
+          <td class="num">15&ndash;120 h</td></tr>
       <tr><td>Raw data</td><td class="num">5&ndash;15 GB/tilt series</td>
           <td class="num">1&ndash;3 TB raw, 3&ndash;10 TB with intermediates</td></tr>
       <tr><td>Template matching</td><td class="num">10&ndash;40 GPU-min/tomogram</td>
@@ -161,7 +164,7 @@
   </table>
 
   <p>Note where the time actually goes: the FIB, not the TEM. On most projects the ion beam is
-  the bottleneck by a factor of two to four, which is why the targeting arithmetic of
+  the bottleneck, by several-fold once the TEM collects targets in parallel, which is why the targeting arithmetic of
   <a href="#ch16-s2">Section&nbsp;2</a> matters so much. Every percentage point of targeting
   accuracy buys back hours of milling.</p>
 
@@ -169,8 +172,8 @@
 
   <p><b>Do single-particle analysis instead if</b> the complex can be purified in a state you
   believe, you need better than about 6&nbsp;&aring;, and the biological question does not
-  depend on the surroundings. SPA will give you 2&ndash;3&nbsp;&aring; from a two-day session
-  and a week of processing. Nothing in cryo-ET competes with that.</p>
+  depend on the surroundings. For a well-behaved sample, SPA typically gives 2&ndash;3&nbsp;&aring;
+  from a two-day session and a week of processing. Nothing in cryo-ET competes with that.</p>
 
   <p><b>Do both if</b> you need the atomic detail <em>and</em> the context, which is the usual
   situation in modern work. The standard pattern is: solve the purified complex by SPA to
@@ -187,10 +190,10 @@
     <div class="hd">Example 16.2 &mdash; Three projects, three verdicts</div>
     <div class="bd">
       <p><b>(a) &ldquo;Does the nuclear pore dilate in response to mechanical stress?&rdquo;</b>
-      The nuclear pore complex is 110&nbsp;MDa, 100&nbsp;nm across, unmistakable, confined to a
-      surface you can find, and the question is about a dimension measurable at
-      20&nbsp;&aring;. Cryo-ET, unambiguously &mdash; and a modest number of tomograms suffices
-      because the measurement is geometric, not a resolution claim.</p>
+      The human nuclear pore complex is about 110&ndash;120&nbsp;MDa and roughly 120&nbsp;nm
+      across, unmistakable, confined to a surface you can find, and the question is about a
+      dimension measurable at 20&nbsp;&aring;. Cryo-ET, unambiguously &mdash; and a modest number
+      of tomograms suffices because the measurement is geometric, not a resolution claim.</p>
 
       <p><b>(b) &ldquo;What is the structure of the activated form of a 250&nbsp;kDa
       kinase?&rdquo;</b> Too small to find in a tomogram, purifiable, and the question is about
@@ -208,9 +211,10 @@
   <h2 id="ch16-s2">2. Finding the region of interest: correlative light microscopy</h2>
 
   <p>A FIB-milled lamella samples roughly 150&nbsp;nm out of a 5&ndash;10&nbsp;&micro;m-thick
-  cell. That is 2&ndash;3&nbsp;% of the cell volume, chosen before you can see anything inside
-  it. Unless the target is everywhere (ribosomes, mitochondria), you need an independent signal
-  telling the ion beam where to stop. That signal is almost always fluorescence.</p>
+  cell: 1.5&ndash;3&nbsp;% of its thickness, and only a few percent of its volume, chosen before
+  you can see anything inside it. Unless the target is everywhere (ribosomes, mitochondria), you
+  need an independent signal telling the ion beam where to stop. That signal is almost always
+  fluorescence.</p>
 
   <h3>2.1 What cryo-fluorescence can and cannot deliver</h3>
 
@@ -225,17 +229,21 @@
   </div>
 
   <p>With \(\lambda_{\mathrm{em}} = 520\ \mathrm{nm}\), \(\mathrm{NA} = 0.8\) and \(n = 1\),
-  this gives \(d_{xy} = 400\ \mathrm{nm}\) and \(d_{z} = 1.6\ \mathrm{\mu m}\). The axial figure
-  is four times worse than the lateral one, and it is four to ten times worse than the lamella
-  is thick. <strong>Axial targeting error is the dominant failure mode of cryo-CLEM</strong>,
-  and essentially every technical development in the area &mdash; three-dimensional bead-based
+  this gives \(d_{xy} = 400\ \mathrm{nm}\) and \(d_{z} = 1.6\ \mathrm{\mu m}\), in line with the
+  350&ndash;450&nbsp;nm lateral and 1&ndash;2&nbsp;&micro;m axial resolution usually quoted for
+  conventional cryo-fluorescence microscopy. The axial figure is four times worse than the lateral
+  one, and four to ten times larger than a 150&ndash;400&nbsp;nm lamella is thick.
+  <strong>Axial targeting error is the dominant failure mode of cryo-CLEM</strong>,
+  and most technical development in the area &mdash; three-dimensional bead-based
   registration, cryo-confocal, cryo-SIM, cryo-SMLM &mdash; exists to attack it.</p>
 
   <p>Resolution is not the same as <em>localisation precision</em>. For an isolated bright spot
   the centroid can be located far better than \(d_{xy}\):
   \(\sigma \approx d_{xy} / (2.35\sqrt{N_{\mathrm{ph}}})\) for \(N_{\mathrm{ph}}\) detected
-  photons, so a few thousand photons gives tens of nanometres in \(xy\). What then limits you is
-  not the microscope but the <em>registration</em> between the fluorescence coordinate frame and
+  photons (taking the spot's standard deviation as roughly \(d_{xy}/2.35\)), so a few thousand
+  photons give a few nanometres in principle; background, drift and stage stability usually
+  hold real cryo-measurements to tens of nanometres. Beyond that, what limits you is not the
+  microscope but the <em>registration</em> between the fluorescence coordinate frame and
   the FIB/SEM coordinate frame.</p>
 
   <h3>2.2 Registration, and the error budget</h3>
@@ -248,9 +256,9 @@
     landmarks: 1&ndash;3&nbsp;&micro;m. Enough to pick a cell, useless for picking a depth.</li>
     <li><strong>Fiducial-based 3D correlation</strong> (3DCT and its descendants) using
     fluorescent beads deposited on the grid, fitting a 3D affine or rigid transform between the
-    bead positions in the fluorescence stack and in the FIB/SEM view: 50&ndash;150&nbsp;nm in
-    \(xy\) and 200&ndash;400&nbsp;nm in \(z\) when at least four well-spread beads are
-    used.</li>
+    bead positions in the fluorescence stack and in the FIB/SEM view: typically of order
+    50&ndash;150&nbsp;nm in \(xy\) and a few hundred nanometres in \(z\) when at least four
+    well-spread beads are used.</li>
     <li><strong>On-the-lamella correlation</strong>, imaging the fluorescence again after
     rough milling and refining the target depth before the final polish: this converts a
     one-shot prediction into a feedback loop and is by far the most effective single
@@ -271,7 +279,7 @@
                    \mathrm{erf}\!\left(\frac{\ell/2}{\sigma_{xy}\sqrt 2}\right)}_{\text{in plane}} \]
   </div>
 
-  <p>with \(\ell\) the lamella length. Because \(w\) and \(\ell\) are 10&ndash;20&nbsp;&micro;m
+  <p>with \(\ell\) the lamella length. Because \(w\) and \(\ell\) are about 6&ndash;15&nbsp;&micro;m
   and \(\sigma_{xy}\) is a tenth of a micron, the in-plane factor is essentially 1 and the whole
   problem is the depth term.</p>
 
@@ -294,7 +302,7 @@
       <p><b>Answer.</b> 6.3 lamellae and about 4.7&nbsp;h of ion-beam time per hit.
       <b>Sanity check and the lesson.</b> Improve the axial error to
       \(\sigma_z = 250\ \mathrm{nm}\) with 3D-corrected correlation and the hit rate goes to
-      \(\mathrm{erf}(0.2546) = 0.281\), i.e. 3.6 lamellae and 2.7&nbsp;h &mdash; a 42&nbsp;%
+      \(\mathrm{erf}(0.2546) = 0.281\), i.e. 3.6 lamellae and 2.7&nbsp;h &mdash; a 44&nbsp;%
       saving for a software change. Alternatively mill 250&nbsp;nm lamellae instead of 180:
       \(\mathrm{erf}(125/(450\sqrt2)) = 0.219\), a 27&nbsp;% saving, but you pay it back in
       contrast and resolution (<a href="#ch16-s3">Section&nbsp;3</a>). The first option is
@@ -304,13 +312,16 @@
 
   <div class="callout warn">
     <span class="lbl">Common pitfall</span>
-    <p>A <em>systematic</em> axial offset is far worse than a random one, and it is much easier
+    <p>A <em>systematic</em> axial offset is more insidious than random scatter, and it is easy
     to acquire: a refractive-index mismatch between the vitreous ice and the air objective, an
     uncalibrated \(z\)-piezo, or a stage that sags between the FM and the FIB chamber all shift
-    every target in the same direction. A 200&nbsp;nm bias on a 180&nbsp;nm lamella drops the
-    hit rate from 16&nbsp;% to about 6&nbsp;% and &mdash; crucially &mdash; it will not show up
-    as scatter in your success rate, only as an inexplicably low one. Test for it by milling a
-    deliberate \(z\)-series on a sacrificial cell and seeing which offset works.</p>
+    every target in the same direction. Its cost grows as your random error shrinks. With
+    \(\sigma_z = 450\ \mathrm{nm}\), a 200&nbsp;nm bias on a 180&nbsp;nm lamella only lowers the
+    hit rate from 16&nbsp;% to 14&nbsp;%; with \(\sigma_z = 100\ \mathrm{nm}\) it drops it from
+    63&nbsp;% to 13&nbsp;%, throwing away the whole benefit of the better correlation. Crucially,
+    it will not show up as scatter in your success rate, only as an inexplicably low one. Test
+    for it by milling a deliberate \(z\)-series on a sacrificial cell and seeing which offset
+    works.</p>
   </div>
 
   <p>The explorer below lets you put your own numbers in. The thing to notice is how steep
@@ -348,22 +359,28 @@ for (const sigmaNm of [450, 250]) {
 
   <h3>3.1 Geometry of a lamella</h3>
 
-  <p>A focused gallium (or increasingly plasma xenon) ion beam removes material above and below
+  <p>A focused ion beam &mdash; usually Ga\(^+\) from a liquid-metal source at 30&nbsp;kV, and
+  increasingly plasma sources of xenon or argon ions &mdash; removes material above and below
   a chosen plane, leaving a thin slab bridged to the surrounding ice. The stage is tilted so
-  that the ion beam strikes the grid at a shallow angle &mdash; typically 8&ndash;12&deg; to the
-  grid plane &mdash; because a grazing beam removes material efficiently and leaves a slab
-  parallel to the grid rather than a crater. The consequences for everything downstream are:</p>
+  that the ion beam strikes the grid at a shallow angle &mdash; typically about 6&ndash;16&deg;
+  to the grid plane, depending on cell shape &mdash; so that the slab left behind lies nearly
+  parallel to the grid and is long enough to image. The consequences for everything downstream
+  are:</p>
 
   <ul class="chk-list">
     <li>The lamella plane is tilted by the milling angle relative to the grid plane. In the TEM
-    this appears as a <strong>pretilt</strong> of 8&ndash;12&deg;, so the stage angle at which
+    this appears as a <strong>pretilt</strong> of about 6&ndash;16&deg;, so the stage angle at which
     the beam is perpendicular to the lamella is not zero. Tilt ranges are consequently asymmetric
     in stage coordinates, e.g. \(-70^\circ\) to \(+50^\circ\) for a nominal
     \(\pm 60^\circ\) series on a 10&deg; pretilt.</li>
-    <li>The lamella is typically 10&ndash;20&nbsp;&micro;m wide, 8&ndash;15&nbsp;&micro;m deep
-    from the leading edge, and 100&ndash;250&nbsp;nm thick after polishing.</li>
-    <li>Thin lamellae bend and bow. Stress relief is why the micro-expansion joints cut into the
-    side of a lamella (<a class="cite" href="../../resources/references.html#ref-wolff-2019-mind">Wolff et al., 2019</a>) help protect lamellae against bending and breakage during milling.</li>
+    <li>The lamella is typically 10&ndash;15&nbsp;&micro;m wide, 6&ndash;15&nbsp;&micro;m long
+    (along the ion-beam direction), and 100&ndash;250&nbsp;nm thick after polishing.</li>
+    <li>Thin lamellae bend and bow. Micro-expansion joints, cut beside the lamella to relieve
+    stress, greatly reduce this bending (<a class="cite" href="../../resources/references.html#ref-wolff-2019-mind">Wolff et al., 2019</a>).</li>
+    <li>The ions also damage the material they do not remove. In one systematic study of
+    gallium-milled lamellae, ribosomes more than about 30&nbsp;nm from either surface showed no
+    detectable milling-induced resolution loss (<a class="cite" href="../../resources/references.html#ref-tuijtel-2024-thinner">Tuijtel et al., 2024</a>); treat
+    the outer few tens of nanometres on each side as compromised.</li>
   </ul>
 
   <h3>3.2 Measuring thickness, and the three standard defects</h3>
@@ -378,32 +395,39 @@ for (const sigmaNm of [450, 250]) {
     \[ \frac{t}{\Lambda_{\mathrm{in}}} = \ln\!\left(\frac{I_{\mathrm{total}}}{I_{\mathrm{zero\text{-}loss}}}\right) \]
   </div>
 
-  <p>taking \(\Lambda_{\mathrm{in}} \approx 350\ \mathrm{nm}\) for vitreous ice at 300&nbsp;kV
-  (published values span 300&ndash;400&nbsp;nm; the number you adopt sets the absolute scale of
-  every thickness you quote, so state it). Without a filter, the ratio of the intensity through
-  the lamella to that through an adjacent hole gives the same thing with a shorter apparent mean
-  free path.</p>
+  <p>taking \(\Lambda_{\mathrm{in}} \approx 350\ \mathrm{nm}\) for vitreous ice at 300&nbsp;kV,
+  the course's teaching value. Measured apparent values depend on the slit and aperture: about
+  395&nbsp;nm with a 15&nbsp;eV slit and 435&nbsp;nm with a 20&nbsp;eV slit
+  (<a class="cite" href="../../resources/references.html#ref-rice-2018-routine">Rice et al., 2018</a>). The number you adopt sets the absolute scale of every
+  thickness you quote, so state it. A cheaper alternative compares the intensity through an
+  adjacent hole with that through the lamella; the log of that ratio gives \(t\) in units of an
+  <em>aperture-limited</em> coefficient that depends on the microscope, the objective aperture
+  and whether the energy filter is in. Rice et al. found about 250&ndash;400&nbsp;nm on 120 and
+  200&nbsp;kV microscopes with an objective aperture, and on a Krios with the filter inserted, but
+  about ten times more on a Krios without the filter, so calibrate it for your own setup.</p>
 
   <p>The three defects that determine whether a lamella is worth a tilt series:</p>
 
   <ul class="chk-list">
     <li><strong>Thickness.</strong> Above about 250&nbsp;nm the tilt series will not align well
-    and the high-tilt images carry almost no information; below about 80&nbsp;nm you start
-    milling away the biology and the lamella is fragile. 120&ndash;200&nbsp;nm is the working
-    range.</li>
+    and the high-tilt images carry almost no information; below about 80&nbsp;nm the lamella is
+    fragile, much of it lies in the ion-damaged surface layers, and you have milled away most of
+    the biology. 120&ndash;200&nbsp;nm is the usual working range.</li>
     <li><strong>Curtaining.</strong> Vertical stripes running <em>parallel to the ion-beam
     direction</em>, caused by uneven sputter rates behind surface features &mdash; a hard
     inclusion, an uneven cell boundary, an ice crystal on the surface. The signature is
-    unmistakable once seen: a comb of light and dark bands of 50&ndash;300&nbsp;nm period,
-    strictly aligned with the milling direction and therefore at a fixed angle to the tilt axis.
-    It is a low-frequency artefact, so it damages segmentation and template matching far more
-    than it damages subtomogram averaging. The cure is a protective organometallic platinum
-    layer from the gas injection system before milling.</li>
-    <li><strong>Surface contamination.</strong> Hexagonal ice crystals condensing from residual
-    water vapour during transfer and in the column, at anything from 0.1 to several nanometres
-    per minute depending on the vacuum. They appear as high-contrast faceted objects with
-    diffraction contrast that changes abruptly with tilt &mdash; which is exactly what wrecks a
-    patch-tracking alignment. A sputter-coated conductive layer and short transfer times are the
+    unmistakable once seen: a comb of light and dark bands, typically tens to hundreds of
+    nanometres apart, aligned with the milling direction and therefore at a fixed angle to the
+    tilt axis. It is a low-frequency artefact, so it damages segmentation and template matching
+    far more than it damages subtomogram averaging. The standard mitigation is a protective
+    organometallic platinum layer from the gas injection system, deposited before milling.</li>
+    <li><strong>Surface contamination.</strong> Ice condensing from residual water vapour during
+    transfer, in the FIB chamber and in the TEM column, either as a uniform amorphous layer that
+    adds thickness or as discrete crystals. Some dual-beam chambers have been specified with
+    growth rates as high as 50&nbsp;nm per hour, comparable to the lamella thickness within a
+    few hours. Crystals appear as high-contrast faceted objects with diffraction contrast that
+    changes abruptly with tilt &mdash; which is exactly what wrecks a patch-tracking alignment.
+    Cold, clean stages, cryo-shields and short waits between milling and transfer are the
     remedy.</li>
   </ul>
 
@@ -440,23 +464,27 @@ for (const sigmaNm of [450, 250]) {
       </div>
       <p>with \(N = \rho L^2 t A\, n_{\mathrm{tomo}}\), \(T = \bar T(t)\), and \(A\) the fraction
       of the lamella area left usable by curtaining and contamination. The scheme has exactly
-      three inputs you must declare: the overall B-factor \(B\) (300&ndash;600&nbsp;&aring;\(^2\)
-      is typical for in-situ work and it is the most uncertain number in the whole estimate), and
-      the reference pair \((N_0 T_0, d_0)\), which you calibrate on a project you have actually
-      done. <b>Where it fails:</b> it is blind to everything that is not a counting statistic
+      three inputs you must declare: the overall B-factor \(B\) (a few hundred &aring;\(^2\) is
+      common for in-situ lamella data, though the best-refined in-situ ribosome averages have
+      reached below 100&nbsp;&aring;\(^2\) (<a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al., 2021</a>); it is the most uncertain number in the whole
+      estimate), and the reference pair \((N_0 T_0, d_0)\), which you calibrate on a project you
+      have actually done. <b>Where it fails:</b> it is blind to everything that is not a counting statistic
       &mdash; multiple scattering (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>), alignment error, residual
       conformational heterogeneity &mdash; so it is an upper bound, and an optimistic one.</p>
-      <p>A second, independent limit is geometric. The projection approximation that underlies
-      both tomography and averaging requires the whole specimen to lie within the depth of field
-      \(D = 2 d^{2}/\lambda\) (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>). Setting \(D = t\) gives</p>
+      <p>A second, independent limit is geometric. The projection approximation treats every
+      depth that shares one CTF as if it were at the same defocus, which holds only within the
+      depth of field \(D = 2 d^{2}/\lambda\) (<a href="../ch06-ctf/index.html">Chapter&nbsp;6</a>). If one defocus is used for the
+      whole slab, setting \(D = t\) gives</p>
       <div class="keyeq">
         <span class="tag">Depth-of-field limit on a slab of thickness t</span>
         \[ d_{\mathrm{DOF}} = \sqrt{\tfrac12 \lambda t} \]
       </div>
       <p>At 300&nbsp;kV (\(\lambda = 0.0197\ \mathrm{\mathring A}\)) a 150&nbsp;nm lamella gives
       \(d_{\mathrm{DOF}} = \sqrt{0.0197\times1500/2} = 3.8\ \mathrm{\mathring A}\) and a
-      500&nbsp;nm one gives 7.0&nbsp;&aring;. The achievable resolution is the worse of the two
-      limits.</p>
+      500&nbsp;nm one gives 7.0&nbsp;&aring;. For whole-slab CTF correction the achievable
+      resolution is the worse of the two limits. Subtomogram averaging with a per-particle
+      defocus (<a href="#ch16-s9">Section&nbsp;9.2</a>) relaxes the geometric limit to the
+      particle's own diameter, so for averaging it is a conservative bound.</p>
     </div>
   </div>
 
@@ -471,8 +499,8 @@ for (const sigmaNm of [450, 250]) {
 
       <p><b>Solution.</b> \(\bar T\) falls from 0.75 at 80&nbsp;nm to 0.58 at 150&nbsp;nm, 0.49
       at 200&nbsp;nm and 0.34 at 300&nbsp;nm, while \(N\) rises linearly with \(t\). The product
-      \(N\bar T \propto t\,\bar T(t)\) peaks where \(t\) equals the tilt-averaged mean free path
-      \(\Lambda_{\mathrm{in}}/\langle\sec\alpha\rangle \approx 350/1.21 = 290\ \mathrm{nm}\).
+      \(N\bar T \propto t\,\bar T(t)\) peaks numerically at \(t \approx 290\ \mathrm{nm}\),
+      close to \(\Lambda_{\mathrm{in}}\) divided by a typical \(\sec\alpha\) of about 1.2.
       Evaluating the resolution formula: 9.8&nbsp;&aring; at 80&nbsp;nm, 9.0 at 150, 8.8 at 200,
       <b>8.7&nbsp;&aring; at 290&nbsp;nm</b>, and back to 8.8 at 400.</p>
 
@@ -480,19 +508,23 @@ for (const sigmaNm of [450, 250]) {
       the curve is almost flat &mdash; 80&nbsp;nm and 300&nbsp;nm differ by only 1.1&nbsp;&aring;.
       <b>Sanity check &mdash; and the real answer.</b> This is a case where a correct calculation
       gives the wrong advice, and knowing why is the point. The field mills at
-      120&ndash;200&nbsp;nm because of everything the formula omits: at 300&nbsp;nm roughly half
-      the electrons that reach the detector have scattered more than once, so the weak-phase
-      relation the averaging assumes is broken (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>); patch
+      120&ndash;200&nbsp;nm because of everything the formula omits: at 300&nbsp;nm, averaged
+      over the tilt series, about half of all transmitted electrons have scattered more than once
+      (\(\Lambda_{\mathrm{tot}} \approx 218\ \mathrm{nm}\)), so the single-scattering, weak-phase
+      picture the averaging assumes degrades (<a href="../ch05-multiple-scattering/index.html">Chapter&nbsp;5</a>); patch
       tracking degrades badly because the images are dominated by overlapping structure; and
       template matching, which depends on raw per-voxel contrast and not on averaged counts,
       falls off a cliff. The counting model tells you how much resolution a thinner lamella
-      costs you &mdash; about 0.3&nbsp;&aring; going from 200 to 150&nbsp;nm &mdash; and that
-      cost is small enough to be worth paying.</p>
+      costs you &mdash; about 0.2&nbsp;&aring; going from 200 to 150&nbsp;nm &mdash; and that
+      cost is small enough to be worth paying. Measurement agrees: in one systematic ribosome
+      study, lamellae up to about 180&nbsp;nm thick did not reduce the achieved resolution
+      (<a class="cite" href="../../resources/references.html#ref-tuijtel-2024-thinner">Tuijtel et al., 2024</a>).</p>
     </div>
   </div>
 
   <p>The triage widget below puts thickness, curtaining and contamination on sliders and reports
-  the transmitted fraction, the particle yield, both resolution limits and a verdict. The
+  the transmitted fraction, the particle yield, the count-and-contrast resolution estimate, the
+  single-defocus whole-slab bound and a verdict. The
   density in the tomogram panel is real: it is the in-situ yeast 80S ribosome map <a class="cite" href="../../resources/references.html#ref-weber-2026-simplified">EMD-57666</a> (<a href="https://www.ebi.ac.uk/emdb/EMD-57666">entry</a>),
   projected into a simulated cytoplasm, with the contrast and noise scaled by the model above to
   the lamella you have dialled in. The overview panel is simulated throughout.</p>
@@ -503,8 +535,8 @@ for (const sigmaNm of [450, 250]) {
     <span class="lbl">In practice</span>
     <p>Triage before the tilt series, not after. A two-minute low-magnification montage plus one
     filtered thickness measurement per lamella costs you a few percent of session time and saves
-    the 20&nbsp;minutes you would otherwise spend collecting an unusable series. The
-    accept/reject rule most groups converge on: thickness between 100 and 220&nbsp;nm, no ice
+    the 20&nbsp;minutes you would otherwise spend collecting an unusable series. A
+    typical accept/reject rule: thickness between 100 and 220&nbsp;nm, no ice
     crystal within the intended field, curtaining period longer than the particle spacing, no
     crack, and the lamella visibly flat in the low-magnification view. Expect to reject
     30&ndash;50&nbsp;% of what the FIB produced.</p>
@@ -514,8 +546,9 @@ for (const sigmaNm of [450, 250]) {
 
   <h3>4.1 The dose-symmetric scheme and why it exists</h3>
 
-  <p>A tilt series spends a total dose \(D_{\mathrm{tot}}\) of 100&ndash;150&nbsp;e\(^-\)/&aring;\(^2\)
-  split over \(M = 41\) to 61 images, i.e. 2&ndash;3&nbsp;e\(^-\)/&aring;\(^2\) per tilt. Radiation
+  <p>A tilt series spends a total dose (fluence, in e\(^-\)/&aring;\(^2\), as throughout this
+  course) \(D_{\mathrm{tot}}\) of 100&ndash;150&nbsp;e\(^-\)/&aring;\(^2\) split over \(M = 41\)
+  to 61 images, i.e. roughly 2&ndash;3.5&nbsp;e\(^-\)/&aring;\(^2\) per tilt. Radiation
   damage is cumulative, so what matters is not only how much dose each image receives but
   <em>how much dose the specimen had already absorbed when that image was taken</em>. Using the
   Grant&ndash;Grigorieff critical-exposure curve (<a href="../ch07-motion-and-dose/index.html">Chapter&nbsp;7</a>), the
@@ -533,12 +566,13 @@ for (const sigmaNm of [450, 250]) {
   specimen is least damaged. That is the entire content of the <strong>dose-symmetric
   scheme</strong> (<a class="cite" href="../../resources/references.html#ref-hagen-2017-implementation">Hagen, Wan &amp; Briggs, 2017</a>): start at the pretilt-corrected zero,
   then alternate sides in groups of two or three,
-  \(0, +3, +6, -3, -6, +9, +12, -9, -12, \ldots\), so that the accumulated dose increases
+  \(0, +3, +6, -3, -6, +9, +12, -9, -12, \ldots\), so that the accumulated dose rises almost
   monotonically with \(|\alpha|\).</p>
 
   <table>
-    <caption>Table 16.3 &mdash; accumulated dose at the 0&deg; image for the three common
-    schemes, with 41 tilts and 120&nbsp;e\(^-\)/&aring;\(^2\) total.</caption>
+    <caption>Table 16.3 &mdash; dose received by the specimen up to and including the 0&deg;
+    image for the three common schemes, with 41 tilts and 120&nbsp;e\(^-\)/&aring;\(^2\) total
+    (2.9&nbsp;e\(^-\)/&aring;\(^2\) per tilt).</caption>
     <thead><tr><th>Scheme</th><th>Order</th><th>Dose on specimen at 0&deg;</th>
       <th>Use</th></tr></thead>
     <tbody>
@@ -549,8 +583,9 @@ for (const sigmaNm of [450, 250]) {
           <td class="num">2.9 e&#8315;/&#8491;&#178;</td>
           <td>Legacy; has a discontinuity at the turnaround that hurts alignment</td></tr>
       <tr><td>Unidirectional</td><td class="num">&minus;60 &rarr; +60</td>
-          <td class="num">63 e&#8315;/&#8491;&#178;</td>
-          <td>Fast screening only &mdash; the central views are half-destroyed</td></tr>
+          <td class="num">61 e&#8315;/&#8491;&#178;</td>
+          <td>Fast screening only &mdash; the central views are taken after half the total
+          dose</td></tr>
     </tbody>
   </table>
 
@@ -570,8 +605,10 @@ for (const sigmaNm of [450, 250]) {
     model of the specimen &mdash; pretilt, rotation of the lamella relative to the tilt axis, and
     the position of each target relative to the eucentric point &mdash; and <em>predict</em>
     where each target will be and what defocus it will have at the next tilt. No tracking shots
-    are needed, several targets can be collected in parallel by beam&ndash;image shift, and a
-    41-tilt series takes 8&ndash;12 minutes instead of 25&ndash;35. It fails when the geometry
+    are needed, and many targets can be collected in parallel by beam&ndash;image shift; in the
+    authors' demonstrated workflow a tilt series took 4.2&nbsp;&plusmn;&nbsp;0.1 minutes
+    (the figure depends on the workflow and number of targets), against roughly
+    20&ndash;35 minutes when one target is collected at a time. It fails when the geometry
     model is wrong, which on a bent or badly measured lamella it will be.</li>
   </ul>
 
@@ -588,15 +625,17 @@ for (const sigmaNm of [450, 250]) {
   <h3>4.3 Choosing defocus for tomography</h3>
 
   <p>Single-particle work uses 0.8&ndash;2&nbsp;&micro;m underfocus. Tomography uses
-  2&ndash;5&nbsp;&micro;m, for three reasons: the per-image dose is ten to twenty times lower so
-  you need the low-frequency contrast boost to see anything at all; you need visible features to
-  track and align on; and the first CTF zero must sit beyond the resolution you will ever claim
-  from a single tomogram. At 300&nbsp;kV with \(C_s = 2.7\ \mathrm{mm}\) the first zero sits at
-  19.6&nbsp;&aring; for 2&nbsp;&micro;m, 24.0&nbsp;&aring; for 3&nbsp;&micro;m and
-  31.0&nbsp;&aring; for 5&nbsp;&micro;m underfocus (positive = underfocus throughout this
-  course). If you intend to average, collect at 2&ndash;3&nbsp;&micro;m and CTF-correct; if the
-  tomograms are for interpretation only, 4&ndash;6&nbsp;&micro;m gives a much more readable
-  picture, and a Volta phase plate or a Laplace phase plate gives more still.</p>
+  2&ndash;5&nbsp;&micro;m, for three reasons: the per-image dose is roughly 15&ndash;30 times lower
+  than an SPA exposure, so you need the low-frequency contrast boost to see anything at all; you
+  need visible features to track and align on; and the first CTF zero must sit beyond the
+  resolution you will ever claim from a single tomogram. At 300&nbsp;kV with
+  \(C_s = 2.7\ \mathrm{mm}\) the first zero (pure phase contrast) sits at 19.8&nbsp;&aring; for
+  2&nbsp;&micro;m, 24.3&nbsp;&aring; for 3&nbsp;&micro;m and 31.4&nbsp;&aring; for
+  5&nbsp;&micro;m underfocus (positive = underfocus throughout this course; an amplitude contrast
+  of 0.07 moves each zero out by about 1&nbsp;%). If you intend to average, collect at
+  2&ndash;3&nbsp;&micro;m and CTF-correct; if the tomograms are for interpretation only,
+  4&ndash;6&nbsp;&micro;m gives a much more readable picture, and a Volta phase plate or a laser
+  phase plate gives more still.</p>
 
   <div class="box worked">
     <div class="hd">Example 16.5 &mdash; The defocus gradient across a tilted field</div>
@@ -610,14 +649,18 @@ for (const sigmaNm of [450, 250]) {
       \(\Delta z = 800 \times \sin 50^\circ = 613\ \mathrm{nm} = 0.61\ \mathrm{\mu m}\), i.e.
       \(\pm 20\,\%\) about the nominal 3&nbsp;&micro;m, so the two edges of a
       1.6&nbsp;&micro;m field differ by 1.2&nbsp;&micro;m. The first CTF zero moves from
-      24.0&nbsp;&aring; at \(\Delta f = 3\ \mathrm{\mu m}\) to 26.4&nbsp;&aring; at
-      3.61&nbsp;&micro;m &mdash; a shift of a full ring.</p>
+      24.3&nbsp;&aring; at \(\Delta f = 3\ \mathrm{\mu m}\) to 26.7&nbsp;&aring; at
+      3.61&nbsp;&micro;m. At higher frequency the mismatch grows as \(k^2\): the CTF phase error
+      \(\pi\lambda\,\delta(\Delta f)\,k^{2}\) for \(\delta(\Delta f) = 0.61\ \mathrm{\mu m}\) is
+      0.4&nbsp;rad at 30&nbsp;&aring; but reaches \(\pi\) at about 11&nbsp;&aring;, where the
+      contrast at that particle is inverted relative to the nominal CTF.</p>
       <p><b>Answer.</b> 0.61&nbsp;&micro;m, and yes. <b>Consequence.</b> CTF estimation on a
-      tilted image must be done in strips perpendicular to the tilt axis, or by fitting a
+      tilted image must be done in strips parallel to the tilt axis (along which the defocus is
+      constant), or by fitting a
       defocus <em>gradient</em> rather than a single value (<a class="cite" href="../../resources/references.html#ref-xiong-2009-determination">CTFPLOTTER</a>,
       <a class="cite" href="../../resources/references.html#ref-tegunov-2019-real">Warp</a>), and every subtomogram must carry its own defocus
       computed from its position and the tilt geometry. Ignoring the gradient costs you
-      nothing above 30&nbsp;&aring; and everything below 15&nbsp;&aring;.</p>
+      little above 30&nbsp;&aring; and everything below about 11&nbsp;&aring;.</p>
     </div>
   </div>
 
@@ -625,7 +668,7 @@ for (const sigmaNm of [450, 250]) {
   in-situ ribosome density of <a class="cite" href="../../resources/references.html#ref-weber-2026-simplified">EMD-57666</a>. Press play and the stage tilts through the scheme, the
   projections accumulate, and the tomogram is built by weighted back-projection one tilt at a
   time. Pause anywhere and scrub. Switching to the unidirectional scheme while watching the
-  right-hand panel is the fastest way to understand why nobody uses it.</p>
+  lower right-hand plot is the fastest way to understand why nobody uses it for averaging.</p>
 
   <div id="w16-acquire"></div>
 
@@ -683,19 +726,21 @@ for (const sigmaNm of [450, 250]) {
     <div class="bd">
       <p><b>Problem.</b> A good fiducial alignment on a lamella tilt series reports a mean
       residual of 0.5&nbsp;nm. What resolution does that alone permit?</p>
-      <p><b>Solution.</b> \(\sigma = 5\ \mathrm{\mathring A}\) gives
+      <p><b>Solution.</b> Treating the mean residual as the per-axis \(\sigma\) (an approximation:
+      the exact relation depends on how the residual is averaged, and part of a fiducial residual
+      is bead-centring noise rather than geometry error), \(\sigma = 5\ \mathrm{\mathring A}\) gives
       \(B_{\mathrm{align}} = 8\pi^{2}\times 25 = 1974\ \mathrm{\mathring A^2}\) and
       \(d_{1/e} = 4.44\times5 = 22\ \mathrm{\mathring A}\). Even at 1&nbsp;&aring; residual,
       \(B = 79\ \mathrm{\mathring A^2}\) and \(d_{1/e} = 4.4\ \mathrm{\mathring A}\).</p>
       <p><b>Answer.</b> A 5&nbsp;&aring; global alignment caps you at roughly 2&nbsp;nm.
-      <b>Interpretation.</b> This is the single most important number in the chapter. Every
-      in-situ structure better than about 15&nbsp;&aring; was obtained by <em>re-solving the
-      geometry locally</em> after an initial average existed: per-particle defocus, per-particle
-      position refinement against the tilt series, and per-tilt deformation models (the
-      <em>M</em> program of <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. 2021</a>, <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a>'s tomogram frame alignment,
+      <b>Interpretation.</b> This is the single most important number in the chapter. The best
+      in-situ structures, and most better than about 8&nbsp;&aring;, were obtained by
+      <em>re-solving the geometry locally</em> after an initial average existed: per-particle
+      defocus, per-particle position refinement against the tilt series, and per-tilt deformation
+      models (the <em>M</em> program of <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. 2021</a>, <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a>'s tomogram frame alignment,
       <a class="cite" href="../../resources/references.html#ref-himes-2018-emclarity">emClarity</a>). The global alignment's job is not to be accurate; its job is to be good enough
       that an initial reference can be built. Judge it by whether it is converging, not by
-      whether its residual is small enough for your target resolution &mdash; it never will
+      whether its residual is small enough for your target resolution &mdash; it rarely will
       be.</p>
     </div>
   </div>
@@ -764,7 +809,8 @@ for (const sigmaNm of [450, 250]) {
   misunderstood. A true SIRT reconstruction converges towards the least-squares solution and,
   stopped early, suppresses high frequencies in a characteristic way. IMOD's
   <code>-FakeSIRTiterations</code> applies the equivalent low-pass directly to a weighted
-  back-projection: it is a filter, not an iteration, it is thousands of times faster, and it
+  back-projection: it is a filter, not an iteration, so it costs no more than one weighted
+  back-projection rather than many projection&ndash;back-projection cycles, and it
   gives a visually smoother tomogram. Eight to twenty &ldquo;iterations&rdquo; is the usual
   range. It is excellent for looking at and <em>categorically unsuitable</em> for averaging,
   because it imposes a resolution-dependent weighting that the subtomogram-averaging code's
@@ -776,11 +822,11 @@ for (const sigmaNm of [450, 250]) {
   tool improve them, and they differ fundamentally in how much they can lie to you.</p>
 
   <ul class="chk-list">
-    <li><strong>Deterministic filters.</strong> Warp's deconvolution filter is a Wiener filter
-    built from the fitted CTF and an assumed signal-to-noise spectrum. It is a linear operation
-    with an explicit, invertible transfer function. It cannot create structure that is not in
-    the data; it only reweights what is there. This is the safe option and should be your
-    default.</li>
+    <li><strong>Deterministic filters.</strong> Warp's deconvolution filter is a Wiener-like
+    filter built from the fitted CTF and an assumed signal-to-noise spectrum. It is a linear
+    operation with an explicit, known transfer function. It only reweights spatial frequencies
+    already in the data, so it cannot invent structure; any ringing it adds is predictable from
+    that transfer function. This is the safe option and should be your default.</li>
     <li><strong>Noise2Noise denoisers.</strong> cryoCARE (<a class="cite" href="../../resources/references.html#ref-buchholz-2019-cryo">Buchholz et al., 2019</a>) trains a network
     to map one half of the data to the other &mdash; two tomograms reconstructed from even and
     odd movie frames of the same tilt series. Because the two halves share signal and have
@@ -839,16 +885,16 @@ for (const sigmaNm of [450, 250]) {
     threshold that segments a membrane at the top of the lamella will segment noise at the
     bottom.</li>
     <li><strong>Template matching</strong> for discrete objects: a low-pass-filtered reference is
-    rotated through a few thousand orientations and cross-correlated with the tomogram, with the
-    missing wedge applied to the template so that the comparison is fair. Output is a score
-    volume and an orientation volume. This is both the segmentation tool and the particle picker
-    for large complexes.</li>
+    rotated through thousands of orientations (hundreds of thousands at 3&deg; steps) and
+    cross-correlated with the tomogram, with the missing wedge applied to the template so that
+    the comparison is fair. Output is a score volume and an orientation volume. This is both the
+    segmentation tool and the particle picker for large complexes.</li>
     <li><strong>Supervised deep learning</strong>: <a class="cite" href="../../resources/references.html#ref-chen-2017-convolutional">EMAN2</a>'s neural-network annotation and <a class="cite" href="../../resources/references.html#ref-deteresatrueba-2023-convolutional">DeePiCt</a>
     for general structures; <a class="cite" href="../../resources/references.html#ref-lamm-2026-membrain">MemBrain-seg</a>, specialised for membranes; <a class="cite" href="../../resources/references.html#ref-moebel-2021-deep">DeepFinder</a> for multi-class particle localisation. Typical cost: annotate
     2&ndash;5 tomograms by hand, train, apply to a hundred.</li>
     <li><strong>Reference-free embedding</strong>: <a class="cite" href="../../resources/references.html#ref-rice-2023-tomotwin">TomoTwin</a> embeds subvolumes into a learned
     metric space so that particles can be picked by example rather than by template, which
-    removes the template-bias concern at the cost of a weaker prior.</li>
+    reduces the dependence on an external template at the cost of a weaker prior.</li>
   </ul>
 
   <h3>8.1 Validating a segmentation</h3>
@@ -858,12 +904,13 @@ for (const sigmaNm of [450, 250]) {
 
   <ol>
     <li><strong>Hold-out agreement.</strong> Hand-annotate a tomogram the network never saw,
-    and report the Dice coefficient against the prediction. Below about 0.7 for membranes, do not
-    publish the segmentation as a measurement.</li>
-    <li><strong>Physical plausibility.</strong> A segmented lipid bilayer must be
-    3.5&ndash;4&nbsp;nm thick; a microtubule must be 25&nbsp;nm across; an actin filament
-    7&nbsp;nm. If your segmentation says 6&nbsp;nm for a bilayer it is segmenting the bilayer
-    plus its adsorbed layer, and all your curvature statistics are wrong.</li>
+    and report the Dice coefficient against the prediction. As a rule of thumb, below about 0.7
+    for membranes, do not publish the segmentation as a measurement.</li>
+    <li><strong>Physical plausibility.</strong> A lipid bilayer is about 4&nbsp;nm thick
+    (headgroup to headgroup); a microtubule is 25&nbsp;nm across; an actin filament about
+    7&nbsp;nm. If your segmentation says 6&nbsp;nm for a bilayer, it is including resolution
+    blur, adsorbed protein or a generous threshold, and the thickness and curvature statistics
+    you derive from it will be biased.</li>
     <li><strong>Negative control.</strong> Run the pipeline on a tomogram that does not contain
     the target &mdash; a different cell type, or ice. Whatever it finds there is your false
     positive rate.</li>
@@ -899,17 +946,19 @@ for (const sigmaNm of [450, 250]) {
 
   <ul class="chk-list">
     <li><strong>Template matching</strong> for large, distinctive complexes. Low-pass the
-    template hard &mdash; to 30&ndash;40&nbsp;&aring;, well below any resolution you will claim
-    &mdash; apply the missing wedge of the actual tilt scheme to it, and search a few thousand
-    orientations. Keep the peak list above a score threshold chosen from the score histogram's
-    separation from the noise distribution, not from a round number.</li>
+    template hard &mdash; to 30&ndash;40&nbsp;&aring;, much coarser than any resolution you will
+    claim &mdash; apply the missing wedge of the actual tilt scheme to it, and search thousands
+    of orientations. Keep the peak list above a score threshold chosen from the noise
+    distribution of scores, not from a round number: for example, a threshold at which the
+    expected number of noise peaks, given how many positions and orientations were searched, is
+    about one per tomogram.</li>
     <li><strong>Geometric or membrane-guided picking</strong> for anything bound to a surface.
     Segment the membrane, oversample positions across it at a spacing finer than the expected
     particle spacing, and set each particle's initial orientation from the local surface normal.
     This reduces the orientation search from three angles to one (rotation about the normal), is
-    far more robust than template matching for small membrane proteins, and is how most
-    membrane-protein in-situ structures are actually obtained. The cost is many false positives,
-    which classification must remove.</li>
+    far more robust than template matching for small membrane proteins, and is a common route to
+    in-situ structures of membrane proteins. The cost is many false positives, which
+    classification must remove.</li>
     <li><strong>Deep learning</strong> (DeepFinder, DeePiCt, TomoTwin) when the target is
     distinctive but no good template exists, or when you need several classes at once.</li>
   </ul>
@@ -939,16 +988,21 @@ for (const sigmaNm of [450, 250]) {
   <div class="keyeq">
     <span class="tag">The 3D CTF of a subtomogram</span>
     \[ \mathrm{CTF_{3D}}(\mathbf k) \;=\; \sum_{j=1}^{M}
-       \underbrace{\mathrm{CTF}\big(\mathbf k \cdot \hat{\mathbf u}_j;\, \Delta f_j(\mathbf x)\big)}_{\text{per-tilt CTF at this particle's defocus}}
-       \;\underbrace{W\!\big(k, D_j\big)}_{\text{dose weight}}
+       \underbrace{\mathrm{CTF}\big(|\mathbf k|;\, \Delta f_j(\mathbf x)\big)}_{\text{per-tilt CTF at this particle's defocus}}
+       \;\underbrace{W\!\big(|\mathbf k|, D_j\big)}_{\text{dose weight}}
        \;\underbrace{\delta_{\epsilon}\!\big(\mathbf k \cdot \hat{\mathbf b}_j\big)}_{\text{central slice of tilt } j} \]
   </div>
 
   <p>where \(\hat{\mathbf b}_j\) is the beam direction at tilt \(j\), the delta-like factor
   restricts each term to the central slice that tilt actually measured (the projection&ndash;slice
   theorem, <a href="../ch90-fourier-toolkit/index.html">the Fourier toolkit chapter</a>), and
-  \(\Delta f_j(\mathbf x) = \Delta f_j^{0} + x_{\perp}\sin\alpha_j\) is the particle's own defocus
-  from Example&nbsp;16.5. The union of the measured slices is everything except the missing wedge.
+  \(\Delta f_j(\mathbf x) \approx \Delta f_j^{0} - \big(z\cos\alpha_j - x_{\perp}\sin\alpha_j\big)\) is the
+  particle's own defocus, in the coordinate frame of <a href="../ch10-cryo-et-tilt-series/index.html">Chapter&nbsp;10</a>
+  (beam along \(-z\)): \(x_{\perp}\) is its in-plane distance from the tilt axis (Example&nbsp;16.5)
+  and \(z\) its height in the lamella, so a point raised towards the electron source is less
+  underfocused. Software that stores \(z\) inverted needs the opposite sign, which is why the
+  defocus handedness is calibrated from the observed gradient. The union
+  of the measured slices is everything except the missing wedge.
   <a class="cite" href="../../resources/references.html#ref-zivanov-2022-bayesian">RELION-4</a> constructs
   <em>pseudo-subtomograms</em>: 3D arrays accumulating CTF-premultiplied images, squared CTFs
   and sampling weights to approximate the tilt-image likelihood. <a class="cite" href="../../resources/references.html#ref-burt-2024-image">RELION-5</a>
@@ -971,14 +1025,16 @@ for (const sigmaNm of [450, 250]) {
     <li>Average everything in the picked orientations to get a first, bad reference. If
     geometric picking was used, this already has the right handedness and a sensible shape.</li>
     <li>Align with the orientation search constrained by whatever you know (rotation about the
-    membrane normal only; the tilt-axis prior for template-matched picks).</li>
+    membrane normal only; a local search around the template-matching orientation for
+    template-matched picks).</li>
     <li>Classify <em>without</em> alignment to remove junk: the largest class is usually the
     real one and the rest are membrane edges, gold, and ice.</li>
     <li>Refine with a wider search, then classify again, this time focused on the part that
     moves.</li>
     <li>Only now go to tilt-series-level refinement (M, RELION-5, emClarity): refine per-particle
     position and defocus, and a per-tilt deformation field, against the tilt series rather than
-    against the tomogram. This is where the factor-of-two in resolution lives, and it only works
+    against the tomogram. This is where much of the gain beyond the global-alignment limit of
+    Example&nbsp;16.6 comes from, and it only works
     once the average is good enough to act as a reference for every individual tilt
     image.</li>
   </ol>
@@ -997,15 +1053,15 @@ for (const sigmaNm of [450, 250]) {
   tomography:</p>
 
   <ul class="chk-list">
-    <li><strong>Split the half-sets by tomogram, never by particle.</strong> Two subtomograms
-    extracted from overlapping boxes in the same tomogram share noise. A particle-level split
-    leaks that shared noise across the half-sets and inflates the FSC, sometimes
-    spectacularly.</li>
+    <li><strong>Split the half-sets by tomogram (or at least by region), not at random by
+    particle.</strong> Two subtomograms extracted from overlapping boxes in the same tomogram
+    share noise. A random particle-level split can put such neighbours in opposite half-sets,
+    leak their shared noise across the split and inflate the FSC, sometimes spectacularly.</li>
     <li><strong>Report the resolution anisotropy, not just a number.</strong> A single FSC value
-    from a missing-wedge-affected map is an average over directions that differ by a factor of
-    two. Quote the conical FSC or at least the elongation factor.</li>
+    from a missing-wedge-affected map is an average over directions whose resolutions can differ
+    substantially. Quote the conical FSC or at least the elongation factor.</li>
     <li><strong>Show that the map contains something the template did not.</strong> This is the
-    only real answer to template bias, and it is also the most convincing figure in any in-situ
+    strongest answer to template bias, and it is also the most convincing figure in any in-situ
     paper.</li>
   </ul>
 
@@ -1041,10 +1097,12 @@ for (const sigmaNm of [450, 250]) {
   <p><strong>Resolution expectations, stated honestly.</strong> With 100&ndash;200 tomograms and
   \(10^{4}\text{--}10^{5}\) particles of an abundant large complex, 8&ndash;12&nbsp;&aring; is a
   normal, publishable result and is enough to dock atomic models and distinguish conformational
-  states. Below 6&nbsp;&aring; requires tilt-series-level refinement and essentially always a
-  ribosome-class target. The published records &mdash; in-situ ribosomes near
-  3&ndash;4&nbsp;&aring; &mdash; come from hundreds of thousands of particles, hundreds of
-  tomograms, and per-tilt refinement; they are not what a first project produces. Plan for
+  states. Below 6&nbsp;&aring; requires tilt-series-level refinement and, so far, mostly large,
+  abundant, rigid targets such as ribosomes. The best in-situ ribosome averages have reached
+  about 3.5&nbsp;&aring;; for example, <a class="cite" href="../../resources/references.html#ref-tegunov-2021-multi">Tegunov et al. (2021)</a> reached 3.5&nbsp;&aring;
+  from about 18,000 ribosomes in 65 tomograms of <em>Mycoplasma pneumoniae</em>, cells thin
+  enough to image without milling and packed with ribosomes, using per-tilt refinement in M.
+  That is the best case, not what a first lamella project produces. Plan for
   10&nbsp;&aring;, be delighted by 7.</p>
 
   <div class="box worked">
@@ -1059,14 +1117,14 @@ for (const sigmaNm of [450, 250]) {
       <p>so \(N_2/N_1 = e^{1.613} = 5.0\): five times the data, 500 tomograms, which at
       150 tilt series per week of microscope time plus milling is roughly four more months.</p>
       <p><b>Answer.</b> A factor of five in data for 2&nbsp;&aring;. <b>Sanity check and the
-      alternative.</b> The same 2&nbsp;&aring; could come from halving the B-factor instead
-      &mdash; better alignment, thinner lamellae, tilt-series refinement, removing a
-      heterogeneous subpopulation. Reducing \(B\) from 400 to 200 with the same 100 tomograms
-      gives \(1/d^2 = 1/81 + (1/200 - 1/400)\times 2\ln(1) \ldots\) &mdash; more directly, the
-      B-factor appears as \(d \propto \sqrt{B}\) at fixed \(N\) in the regime where the envelope
-      dominates, so halving \(B\) improves \(d\) by \(\sqrt2\), from 9.0 to 6.4&nbsp;&aring;, for
-      no extra data at all. <strong>Always try to reduce \(B\) before collecting more.</strong>
-      This is the most valuable single habit in the field, and the most commonly ignored.</p>
+      alternative.</b> Improving alignment, using thinner lamellae, refining the tilt series or
+      separating a heterogeneous population may reduce the fitted B-factor. Under the additional
+      simplifying assumption that the Rosenthal&ndash;Henderson intercept is unchanged,
+      \(1/d^{2} = (2/B)(\ln N - c)\) gives \(d \propto \sqrt{B}\) at fixed \(N\); reducing \(B\)
+      from 400 to 200&nbsp;&aring;\(^2\) would then change 9.0&nbsp;&aring; to 6.4&nbsp;&aring;
+      without collecting more data. In practice an intervention can change both slope and
+      intercept, so 6.4&nbsp;&aring; is an illustration rather than a prediction.
+      <strong>Always try to improve data and refinement quality before collecting more.</strong></p>
     </div>
   </div>
 
@@ -1074,7 +1132,8 @@ for (const sigmaNm of [450, 250]) {
   <ul class="chk-list">
     <li>Decide against cryo-ET on arithmetic, not taste: particles per tomogram is
     \(\rho L^2 t\), and if that number is below about 50 for a complex you need
-    \(5\times10^{4}\) of, the project is years of microscope time.</li>
+    \(5\times10^{4}\) of, the project needs a thousand or more tomograms &mdash; months of
+    microscope time.</li>
     <li>The axial registration error of cryo-fluorescence, not the lateral one, decides how many
     lamellae you mill per useful target; \(P_{\mathrm{hit}} = \mathrm{erf}\big((t/2)/(\sigma_z\sqrt2)\big)\).</li>
     <li>Triage lamellae on measured thickness, curtaining and contamination before spending a
@@ -1083,9 +1142,10 @@ for (const sigmaNm of [450, 250]) {
     <li>Dose-symmetric acquisition exists because the information content of an image depends on
     the dose the specimen had <em>already</em> received; the low tilts must be collected
     first.</li>
-    <li>A random alignment error \(\sigma\) is a B-factor \(8\pi^{2}\sigma^{2}\), capping
-    resolution at \(4.44\sigma\). Global tilt-series alignment therefore cannot deliver better
-    than about 2&nbsp;nm; everything beyond comes from per-particle, per-tilt refinement.</li>
+    <li>A random alignment error \(\sigma\) is a B-factor \(8\pi^{2}\sigma^{2}\), with its
+    \(1/e\) point at \(4.44\sigma\). Global tilt-series alignment with a 5&nbsp;&aring; error
+    therefore cannot deliver better than about 2&nbsp;nm; going beyond needs per-particle,
+    per-tilt refinement.</li>
     <li>Make two tomograms: a denoised, SIRT-filtered, binned one to look at and pick from, and a
     plain weighted back-projection to extract from. Never average from the first.</li>
     <li>Denoising that fills the missing wedge is a prediction from a prior, not a measurement.
@@ -1098,16 +1158,20 @@ for (const sigmaNm of [450, 250]) {
     <ol>
       <li>Your complex is at 400 copies per &micro;m\(^3\) and you need \(2\times10^{4}\)
       particles. Field 1.4&nbsp;&micro;m, lamella 160&nbsp;nm. How many tomograms, and how many
-      hours of Krios at 15&nbsp;min each including the lamellae you reject?
+      hours of Krios at 15&nbsp;min each, if rejected lamellae are only discovered after their
+      tilt series has been collected?
       <em>(answer: \(400\times1.4^2\times0.16 = 125\) per tomogram, so 160 tomograms, 40&nbsp;h
       of acquisition; with a 50&nbsp;% lamella rejection rate and a 25&nbsp;% tilt-series failure
-      rate, budget about 110&nbsp;h &mdash; a week of continuous access)</em></li>
+      rate, \(40/(0.5\times0.75) \approx 110\)&nbsp;h &mdash; four to five days of continuous
+      access. Triage before collection removes the rejected lamellae from this budget and brings
+      it to about \(40/0.75 = 53\)&nbsp;h plus the triage time)</em></li>
       <li>Cryo-FM gives \(\sigma_z = 300\ \mathrm{nm}\). You can either improve the correlation to
       \(\sigma_z = 200\ \mathrm{nm}\) or mill 240&nbsp;nm lamellae instead of 160&nbsp;nm. Which
       wins, and what does the second cost? <em>(answer:
       \(\mathrm{erf}(80/(300\sqrt2)) = 0.21\) now; improving \(\sigma_z\) gives
       \(\mathrm{erf}(80/(200\sqrt2)) = 0.31\), thickening gives
-      \(\mathrm{erf}(120/(300\sqrt2)) = 0.31\) &mdash; nearly identical hit rates, but the
+      \(\mathrm{erf}(120/(300\sqrt2)) = 0.31\) &mdash; identical hit rates, because both raise
+      \(t/\sigma_z\) by the same factor of 1.5, but the
       thicker lamella costs contrast, alignment quality and picking reliability, so improve the
       correlation)</em></li>
       <li>An alignment reports a mean residual of 2&nbsp;&aring;. Your target is 6&nbsp;&aring;.
@@ -1116,9 +1180,12 @@ for (const sigmaNm of [450, 250]) {
       that is the normal situation, and per-particle refinement after an initial average is how
       you get past it)</em></li>
       <li>Why must the template used for picking be low-pass filtered to a resolution much worse
-      than the one you intend to claim? <em>(answer: the cross-correlation would otherwise match
-      the template's high-frequency noise structure, imprinting it on the selected subvolumes and
-      reproducing the template in the average &mdash; &ldquo;Einstein from noise&rdquo;)</em></li>
+      than the one you intend to claim? <em>(answer: otherwise the template's high-resolution
+      features correlate with noise in the tomogram, the selected peaks are biased towards noise
+      that resembles those features, and the average reproduces template detail the data do not
+      contain &mdash; &ldquo;Einstein from noise&rdquo;; a low-passed template cannot imprint
+      detail it lacks, so high-resolution features that appear in the average must come from the
+      data)</em></li>
       <li>Your 3D classification produces four classes that differ mainly in the direction in
       which they are smeared. What went wrong? <em>(answer: the similarity measure was not
       restricted to the Fourier region both particle and reference measured, so the

@@ -13,7 +13,7 @@ function nfmt(n) {
 }
 /* critical exposure, Grant & Grigorieff (2015); k in 1/A, result in e-/A^2 */
 function Ncrit(k) { return 0.245 * Math.pow(Math.max(k, 1e-4), -1.665) + 2.81; }
-/* half-bit threshold (van Heel & Schatz 2005) for a shell of n voxels */
+/* half-bit threshold (van Heel & Schatz 2005) for n independent samples (n_eff, about half the shell's voxels) */
 function halfBit(n) {
   const s = Math.sqrt(Math.max(n, 4));
   return (0.2071 + 1.9102 / s) / (1.2071 + 0.9102 / s);
@@ -36,10 +36,12 @@ function crossing(xs, ys, thr) {
 /* 1. FSC from synthetic half-maps                                     */
 /* ================================================================== */
 const NBOX = 48, RMAXS = 24, APIX = 1.0;
+/* SHN[i] = independent complex samples in shell i: the Friedel-independent half of the
+   ~4 pi r^2 voxels, so the simulated FSC noise sigma is 1/sqrt(voxels in the shell), as in section 4 */
 const SHN = [], SHOFF = [];
 let TOT = 0;
 for (let r = 1; r <= RMAXS; r++) {
-  const n = Math.max(8, Math.round(4 * Math.PI * r * r));
+  const n = Math.max(4, Math.round(2 * Math.PI * r * r));
   SHOFF.push(TOT); SHN.push(n); TOT += n;
 }
 let _noiseSeed = -1, _S = null, _N1 = null, _N2 = null;
@@ -55,11 +57,13 @@ const KAPPA = 1.985e-4;   /* fixes the absolute scale: N=1e5, B=100, D=40 -> ~3 
 CX.widget('w09-fsc', {
   title: 'Fourier shell correlation from synthetic half-maps',
   caption: 'Two half-maps are generated voxel by voxel as a common random signal plus ' +
-           'independent noise, with the signal power in each shell set by the real physics: ' +
-           'the number of particles, a Gaussian envelope exp(-Bk\u00b2/2), and the dose-weighted ' +
-           'information N_c(k)[1-exp(-D/N_c(k))] from the critical-exposure curve of Chapter 7. ' +
+           'independent noise, with the signal power in each shell set by a simple teaching ' +
+           'model: the number of particles, a Gaussian power envelope exp(-Bk\u00b2/2), and the ' +
+           'dose-weighted information N_e(k)[1-exp(-D/N_e(k))] from the critical-exposure curve of ' +
+           'Chapter 7, with an overall scale chosen so that N = 10\u2075, B = 100 ' + A2 + ' and ' +
+           '40 e/' + A2 + ' give about 3 ' + ANG + '. ' +
            'The FSC is then computed from equation (9.2) on the actual samples, so the curve ' +
-           'wobbles exactly as a real one does - and wobbles more in the small low-resolution ' +
+           'wobbles as a real one does - and wobbles more in the small low-resolution ' +
            'shells, where there are fewer voxels. Read the 0.143 crossing off the left panel; ' +
            'the right panel shows the same information as a spectral SNR.',
   width: 920, height: 420,
@@ -87,7 +91,7 @@ CX.widget('w09-fsc', {
       const S = (N / 2) * KAPPA * Math.exp(-v.B * k * k / 2) * Nc * (1 - Math.exp(-v.D / Nc));
       ssnr[i] = S;
       exp_[i] = S / (1 + S);
-      hb[i] = halfBit(SHN[i]);
+      hb[i] = halfBit(SHN[i]);   /* SHN is already n_eff, the independent (Friedel-unique) count */
       const amp = Math.sqrt(S);
       let num = 0, d1 = 0, d2 = 0;
       const o = SHOFF[i], n = SHN[i];
@@ -149,9 +153,10 @@ CX.widget('w09-fsc', {
       (v.thr ? ' &nbsp;\u00b7&nbsp; FSC = 0.5 at <b>' + (Number.isFinite(d50) ? d50.toFixed(2) + ' ' + ANG : 'n/a') +
                '</b> &nbsp;\u00b7&nbsp; half-bit at <b>' + (Number.isFinite(dhb) ? dhb.toFixed(2) + ' ' + ANG : 'n/a') + '</b>' : '') +
       '<br><span class="k">At the 0.143 crossing the half-map SSNR is 1/6 and the full map ' +
-      'correlates with the truth at 0.5. Raising N ten-fold moves the crossing by only ' +
-      '\u0394(1/d\u00b2) = 2 ln(10)/B, which at B = ' + v.B + ' ' + A2 + ' is ' +
-      (2 * Math.LN10 / v.B).toFixed(4) + ' ' + ANG + '\u207b\u00b2 - the logarithm in the ' +
+      'correlates with the truth at 0.5. Raising N ten-fold moves the crossing by roughly ' +
+      '\u0394(1/d\u00b2) \u2248 2 ln(10)/B, which at B = ' + v.B + ' ' + A2 + ' is ' +
+      (2 * Math.LN10 / v.B).toFixed(4) + ' ' + ANG + '\u207b\u00b2 (only roughly, because the dose ' +
+      'term also varies with k) - the logarithm in the ' +
       'Rosenthal-Henderson relation, seen directly.</span>'
     );
   }
@@ -196,7 +201,7 @@ CX.widget('w09-rh', {
   width: 920, height: 420,
   controls: [
     { id: 'Bt', label: 'True B of the data', min: 40, max: 250, step: 5, value: 100, unit: A2 },
-    { id: 'sc', label: 'Scatter in 1/d\u00b2', min: 0, max: 0.012, step: 0.001, value: 0.004 },
+    { id: 'sc', label: 'Scatter in 1/d\u00b2', min: 0, max: 0.012, step: 0.001, value: 0.004, unit: '1/' + A2 },
     { id: 'np', label: 'Number of subsets', min: 4, max: 10, step: 1, value: 6 },
     { id: 'Bf', label: 'Your fit: B', min: 20, max: 320, step: 2, value: 160, unit: A2 },
     { id: 'dt', label: 'Target resolution', min: 2.0, max: 4.0, step: 0.05, value: 2.5, unit: ANG },
@@ -253,9 +258,9 @@ CX.widget('w09-rh', {
       CX.fmtSI(Math.exp(lnNuser), 3) + '</b> particles; the least-squares fit predicts <b>' +
       CX.fmtSI(Math.exp(lnNls), 3) + '</b>.' +
       '<br><span class="k">Note how violently the prediction depends on the slope: this is an ' +
-      'extrapolation of an exponential, so a 20% error in B becomes a factor of several in N. ' +
-      'That is why B-factor extrapolations are quoted as orders of magnitude, never as ' +
-      'budget figures.</span>'
+      'extrapolation of an exponential, so a 20% error in B can become a factor of two or more ' +
+      'in N. That is why B-factor extrapolations should be treated as order-of-magnitude ' +
+      'estimates, not budget figures.</span>'
     );
   }
 });
@@ -418,12 +423,13 @@ CX.widget('w09-grow', {
            'number is swept. Press play and watch the two things that have to move together: the ' +
            'measured FSC lifts bodily, so its 0.143 crossing slides out towards Nyquist, and the ' +
            'real density on the right - the deposited TRPV1 map EMD-65644, band-limited to ' +
-           'exactly the resolution the crossing has just reached - sharpens in step. Watch how ' +
-           'slow the second half is: at the default B-factor the whole sweep runs from 7.25 ' +
+           'the resolution the crossing has just reached (never finer than the entry\u2019s own ' +
+           'deposited resolution) - sharpens in step. Watch how ' +
+           'slow the second half is: at the default B-factor the whole sweep runs from 10.0 ' +
            ANG + ' at 316 particles to 2.54 ' + ANG + ' at a million, and it does not run ' +
-           'evenly. The first factor of ten takes the crossing from 7.3 to 4.5 ' + ANG + ', the ' +
-           'next from 4.5 to 3.3 ' + ANG + ', and the last from 3.0 to 2.5 ' + ANG + ', because ' +
-           'the crossing moves as \u0394(1/d\u00b2) = 2 ln(10)/B and the map is paying for every ' +
+           'evenly. The first factor of ten takes the crossing from 10.0 to 4.3 ' + ANG + ', the ' +
+           'next from 4.3 to 3.3 ' + ANG + ', and the last from 3.0 to 2.5 ' + ANG + ', because ' +
+           'the crossing moves by roughly \u0394(1/d\u00b2) \u2248 2 ln(10)/B per decade and the map is paying for every ' +
            '\u00e5ngstr\u00f6m in exponentially more data. Pause anywhere and drag the particle ' +
            'slider by hand, then ' +
            'change B and run it again - a smaller B-factor moves the whole sweep outwards.',

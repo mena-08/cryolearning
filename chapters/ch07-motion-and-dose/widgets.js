@@ -114,7 +114,7 @@ CX.widget('w07-movie', {
   title: 'A dose-fractionated movie, aligned for real',
   caption: 'A 256 ' + ANG + ' synthetic field recorded as a movie with a drift you control. ' +
            'The alignment is not faked: every pair of frames up to three apart is cross-correlated ' +
-           'in Fourier space through a 100-8 ' + ANG + ' bandpass, the peak is located to sub-pixel ' +
+           'in Fourier space through a bandpass of roughly 80-10 ' + ANG + ', the peak is located to sub-pixel ' +
            'precision with a parabolic fit, and the resulting overdetermined system is solved by ' +
            'regularised least squares. Raise the drift and watch the unaligned sum smear while the ' +
            'aligned sum stays sharp. Then take the smoothing weight to zero and add jitter: the ' +
@@ -249,9 +249,9 @@ CX.widget('w07-movie', {
       ' &nbsp;\u00b7&nbsp; residual r.m.s. error <b>' + rms.toFixed(2) + ' ' + ANG + '</b>' +
       '<br><span class="k">that residual costs an envelope B-factor of about </span><b>' +
       (79 * rms * rms).toFixed(0) + ' ' + ANG + '\u00b2</b>' +
-      '<span class="k">, and an unaligned sum would cost </span><b>' +
+      '<span class="k">, and an unaligned sum would cost roughly </span><b>' +
       (79 * (total / Math.sqrt(12)) * (total / Math.sqrt(12))).toFixed(0) + ' ' + ANG + '\u00b2</b>' +
-      '<span class="k"> for the same data.</span>'
+      '<span class="k"> for the same data (treating the drift as uniform along a line).</span>'
     );
   }
 });
@@ -260,7 +260,8 @@ CX.widget('w07-movie', {
 /* 2. The dose-weighting filter                                        */
 /* ================================================================== */
 function critExp(k, kv) {
-  const s = kv >= 250 ? 1.0 : 0.8;
+  /* Grant & Grigorieff (2015): critical exposure at 200 kV expected to be about 25% lower */
+  const s = kv >= 250 ? 1.0 : 0.75;
   return s * (0.245 * Math.pow(Math.max(k, 1e-3), -1.665) + 2.81);
 }
 
@@ -273,8 +274,9 @@ CX.widget('w07-dose', {
            'right: the SNR gain over an unweighted sum, which is 1.0 wherever nothing is damaged ' +
            'and rises steeply past 5 ' + ANG + '. Increase the total dose and watch the gain grow ' +
            'at high resolution while nothing changes at low resolution - extra dose beyond about ' +
-           '20 e-/A^2 buys you nothing at 3 ' + ANG + ' except noise that the filter then has to ' +
-           'throw away.',
+           '20 e-/A^2 buys almost nothing at 3 ' + ANG + ', because the filter gives those late ' +
+           'frames almost no weight there. At 200 kV the critical exposure is scaled by 0.75, ' +
+           'the approximate correction suggested by Grant and Grigorieff.',
   width: 920, height: 410,
   controls: [
     { id: 'dose', label: 'Total dose', min: 10, max: 80, step: 5, value: 40, unit: 'e\u2212/' + ANG + '\u00b2' },
@@ -501,8 +503,8 @@ CX.widget('w07-play', {
            'The right panel draws the trajectory as it is recovered, one point per frame, against ' +
            'the truth. Pause anywhere and step through with the frame slider. Note that the ' +
            'recovery is sequential here - each frame against the running sum - which is the ' +
-           'simplest honest aligner and is exactly the one the global least-squares solve of the ' +
-           'next widget was invented to replace.',
+           'simplest honest aligner; the pairwise least-squares solve of the previous widget ' +
+           'uses redundant pair measurements to make the trajectory more robust.',
   hint: 'press play',
   width: 920, height: 356,
   controls: [
@@ -580,9 +582,9 @@ CX.widget('w07-play', {
       ' &nbsp;\u00b7&nbsp; alignment residual so far <b>' + rms.toFixed(2) + ' ' + ANG + '</b>' +
       '<br><span class="k">That residual is worth an envelope B-factor of 79\u03c3\u00b2 = </span><b>' +
       (79 * rms * rms).toFixed(0) + ' ' + ANG + '\u00b2</b>' +
-      '<span class="k">, against </span><b>' +
+      '<span class="k">, against roughly </span><b>' +
       (79 * Math.pow(path / Math.sqrt(12), 2)).toFixed(0) + ' ' + ANG + '\u00b2</b>' +
-      '<span class="k"> for the unaligned sum in the second panel. Most of the drift happens in ' +
+      '<span class="k"> for the unaligned sum in the second panel (treating the drift as uniform). Most of the drift happens in ' +
       'the first two or three frames, which is why they are the ones the aligner has to get right ' +
       'and the ones dose weighting will shortly tell you to trust most.</span>'
     );

@@ -204,7 +204,7 @@ CX.widget('w15-box', {
   draw(g, v, ctx) {
     const T = CX.theme();
     const lam = P.lambda(v.kv * 1e3), cs = 2.7, dfA = v.df * 1e4;
-    const rDeloc = lam * dfA / v.d;                 /* angstrom */
+    const rDeloc = lam * dfA / v.d + cs * 1e7 * lam * lam * lam / (v.d * v.d * v.d);  /* safe bound, A */
     const boxA = v.D + 2 * rDeloc;
     const boxPx = Math.ceil(boxA / v.a);
     const box = goodBox(boxPx);
@@ -241,9 +241,9 @@ CX.widget('w15-box', {
     /* ---------------- right: delocalisation versus frequency --------- */
     const kmax = Math.max(kNyq, 1 / v.d) * 1.05;
     const k = CX.linspace(1e-4, kmax, 400);
-    const approx = CX.map(k, kk => lam * dfA * kk);
+    const approx = CX.map(k, kk => lam * dfA * kk + cs * 1e7 * lam * lam * lam * kk * kk * kk);
     const exact = CX.map(k, kk => lam * kk * Math.abs(cs * 1e7 * lam * lam * kk * kk - dfA));
-    const ymax = Math.max(1.15 * lam * dfA * kmax, 20);
+    const ymax = Math.max(1.15 * (lam * dfA * kmax + cs * 1e7 * lam * lam * lam * kmax * kmax * kmax), 20);
     const q = ctx.plot({
       rect: [410, 6, 505, 418], xlim: [0, kmax], ylim: [0, ymax],
       xlabel: 'spatial frequency k (' + IA + ')',
@@ -253,8 +253,8 @@ CX.widget('w15-box', {
       xfmt: x => x.toFixed(2),
     });
     q.fill(k, CX.map(k, () => 0), approx, { color: T.ac, alpha: 0.10 });
-    q.line(k, approx, { color: T.ac, width: 2, label: '\u03bb\u0394f k' });
-    q.line(k, exact, { color: T.ac5, width: 1.4, dash: [5, 4], label: 'with Cs term' });
+    q.line(k, approx, { color: T.ac, width: 2, label: '\u03bb\u0394f k + Cs\u03bb\u00b3k\u00b3 (safe bound)' });
+    q.line(k, exact, { color: T.ac5, width: 1.4, dash: [5, 4], label: 'exact \u03bbk|\u0394f \u2212 Cs\u03bb\u00b2k\u00b2|' });
     q.vline(1 / v.d, { color: T.ac2, width: 1.6, dash: [6, 4] });
     q.ann(1 / v.d, ymax * 0.94, ' target ' + v.d.toFixed(1) + ' ' + ANG,
           { color: T.ac2, align: 'left', box: true });
@@ -270,8 +270,8 @@ CX.widget('w15-box', {
     ctx.readout(
       '<b>' + CXV.provenance('apoferritin_overview') + '</b><br>' +
       '\u03bb = ' + lam.toFixed(4) + ' ' + ANG + ' &nbsp;\u00b7&nbsp; ' +
-      'delocalisation r = \u03bb\u0394f/d = ' + lam.toFixed(4) + ' \u00d7 ' + dfA.toFixed(0) +
-      ' / ' + v.d.toFixed(1) + ' = <b>' + rDeloc.toFixed(0) + ' ' + ANG + '</b><br>' +
+      'delocalisation bound r = \u03bb\u0394f/d + Cs\u03bb\u00b3/d\u00b3 = ' + (lam * dfA / v.d).toFixed(0) + ' + ' +
+      (cs * 1e7 * lam * lam * lam / (v.d * v.d * v.d)).toFixed(0) + ' = <b>' + rDeloc.toFixed(0) + ' ' + ANG + '</b><br>' +
       'minimum box = D + 2r = ' + v.D.toFixed(0) + ' + ' + (2 * rDeloc).toFixed(0) +
       ' = <b>' + boxA.toFixed(0) + ' ' + ANG + '</b> = ' + boxPx + ' px &rarr; use <b>' + box +
       ' px</b> (' + (box * v.a).toFixed(0) + ' ' + ANG + ', ' +
@@ -384,12 +384,13 @@ function build2D(snr, K, junkPct) {
 
 CX.widget('w15-class2d', {
   title: 'Animated 2D classification: averages emerging from noise',
-  caption: 'A genuine expectation-maximisation 2D classification, run in the browser. The ' +
+  caption: 'A small 2D classification run in the browser, using hard-assignment ' +
+           'expectation-maximisation. The ' +
            'particles are SIMULATED: four projection directions of the real deposited TRPV1 ' +
            'density EMD-65644, each given a random in-plane rotation, optionally mixed with ' +
            'junk images, and buried in white noise at the signal-to-noise ratio you choose. ' +
-           'Press play. Each iteration assigns every particle to its best (class, rotation) ' +
-           'and re-averages. Watch the averages sharpen and the occupancies settle; then set ' +
+           'Press play. Each iteration assigns every particle to its single best (class, rotation) ' +
+           'and re-averages (RELION probability-weights pose and class assignments; cryoSPARC normally uses the single best pose but probability-weights class assignments). Watch the averages sharpen and the occupancies settle; then set ' +
            'the number of classes to 3 and see two views forced to share one class.',
   hint: 'press play, then change SNR and K',
   width: 920, height: 500,
@@ -860,10 +861,11 @@ function gCase3() {
   CX.fft2(re, im, n, true);
   const smear = new Float32Array(n * n);
   for (let i = 0; i < smear.length; i++) smear[i] = re[i];
-  /* orientation distribution concentrated in a band */
+  /* orientation distribution concentrated around one viewing direction (the y axis),
+     which leaves a missing cone around k_y: the map smears along y */
   const rnd = CX.rng(13), phis = [], thetas = [];
   for (let i = 0; i < 600; i++) {
-    phis.push(rnd() * 360);
+    phis.push(CX.clamp(90 + 12 * CX.gaussian(rnd), 0, 360));
     thetas.push(CX.clamp(90 + 9 * CX.gaussian(rnd), 0, 180));
   }
   for (let i = 0; i < 40; i++) { phis.push(rnd() * 360); thetas.push(rnd() * 180); }
@@ -891,7 +893,7 @@ const VERDICT = [
   'simulated CTF; no real micrograph is involved.)</i>',
 
   '<b>Junk-dominated 2D classification.</b> Keep the two outlined in green \u2014 the side and ' +
-  'top views with internal detail \u2014 which hold 29 of the 100 particles. Discard: the ' +
+  'top views with internal detail \u2014 which hold 29% of the particles. Discard: the ' +
   'straight bright edge (carbon film or hole rim), the off-centre bright blob (ice ' +
   'contamination), the multi-lobed class (aggregate), the featureless disc (a noise class, and ' +
   'at 21% the largest class in the set, which is the usual sign of an over-permissive picking ' +
@@ -901,9 +903,9 @@ const VERDICT = [
   'classes are simulated.)</i>',
 
   '<b>The mask is far too tight and its edge is too sharp.</b> The tight-mask curve never ' +
-  'falls through 0.143 at all, so the job will report the Nyquist limit as its "resolution" ' +
-  '\u2014 a resolution estimate pinned to Nyquist is always a sign that something other than ' +
-  'signal is holding the curve up. The loose-mask curve decays smoothly and crosses properly. ' +
+  'falls through 0.143 at all, so the job will report the Nyquist limit as its "resolution". ' +
+  'A curve pinned at Nyquist means either that the sampling is limiting or, as here, that ' +
+  'something other than signal is holding the curve up. The loose-mask curve decays smoothly and crosses properly. ' +
   'A mask is a multiplication in real space, hence a convolution in Fourier space, so applying ' +
   'the same sharp-edged mask to both half-maps correlates their noise \u2014 the narrower the ' +
   'edge, the wider the kernel, the more correlation. The image shows the second symptom: real ' +
@@ -913,10 +915,10 @@ const VERDICT = [
   'correlation curves are computed from them.)</i>',
 
   '<b>Preferred orientation.</b> The Euler plot shows almost every particle within about ' +
-  '\u00b120\u00b0 of \u03b8 = 90\u00b0: a band, not a sphere. The reconstruction is therefore ' +
-  'missing a cone of Fourier space, and the map is smeared along the direction that was never ' +
-  'viewed \u2014 compare the two images. The FSC will look perfectly healthy, because the FSC ' +
-  'is a radial average and cannot see anisotropy; you need a directional measure such as 3D-FSC ' +
+  '20\u201330\u00b0 of a single viewing direction (\u03c6 = 90\u00b0, \u03b8 = 90\u00b0): a cluster, not a sphere. ' +
+  'The reconstruction is therefore missing a cone of Fourier space, and the map is smeared along ' +
+  'that viewing direction \u2014 compare the two images. The global FSC can still look healthy, because the FSC ' +
+  'averages over all directions and can hide anisotropy; you need a directional measure such as 3D-FSC ' +
   'sphericity. This is a grid problem, not a processing problem: a support film, a surfactant, ' +
   'or tilted collection. <i>(The smeared panel is the real EMD-68809 projection with a ' +
   'simulated missing-cone filter applied.)</i>',
@@ -1058,7 +1060,9 @@ CX.widget('w15-gallery', {
       q.points(C.phis, C.thetas, { color: T.ac, size: 2.1, alpha: 0.5 });
       q.hline(70, { color: T.ac2, dash: [4, 4] });
       q.hline(110, { color: T.ac2, dash: [4, 4] });
-      q.ann(8, 130, 'almost every particle inside this band',
+      q.vline(55, { color: T.ac2, dash: [4, 4] });
+      q.vline(125, { color: T.ac2, dash: [4, 4] });
+      q.ann(130, 130, 'almost every particle inside this box',
             { color: T.ac2, align: 'left' });
       ctx.image([488, 92, 210, 248], C.iso, C.n, C.n, {
         cmap: 'emgray', percentile: 0.005, smooth: true,

@@ -340,7 +340,8 @@ CX.widget('w10-wedge', {
            'this. Right: a model slice after wedge filtering. Watch the horizontal membrane (its ' +
            'normal points along z, so all of its information sits inside the wedge) fade away ' +
            'while the vertical one stays sharp, and watch the three discs stretch along z by ' +
-           'exactly the factor printed below. Turn dual-axis on to replace the missing wedge by a ' +
+           'roughly the factor printed below (e_xz is a second-moment measure, not an exact ' +
+           'stretch). Turn dual-axis on to replace the missing wedge by a ' +
            'missing pyramid.',
   width: 920, height: 368,
   controls: [
@@ -419,7 +420,10 @@ CX.widget('w10-defocus', {
            'ray meets the specimen at a different height. The right panel plots the true defocus ' +
            'against position across the field, together with the staircase of values a ' +
            'strip-based correction would actually apply and the +/- tolerance band for a quarter-' +
-           'wave phase error. Push the tilt to 60 deg and watch the true line walk out of the band.',
+           'wave phase error at 10 A. Sign convention as in Section 4 (beam along -z): a positive ' +
+           'tilt lowers the +u side of the specimen, and the side lowered away from the source is ' +
+           'more underfocused, so the defocus is df0 + u tan(alpha). At 60 deg four strips just keep ' +
+           'the true line inside the band; drop to three strips and watch it walk out.',
   width: 920, height: 404,
   controls: [
     { id: 'alpha', label: 'Tilt \u03b1', min: 0, max: 70, step: 1, value: 60, unit: DEG },
@@ -439,7 +443,9 @@ CX.widget('w10-defocus', {
 
     /* ---------------- left: geometry, drawn to scale ---------------- */
     const CX0 = 196, CY0 = 206, LEN = 142;
-    const ca = Math.cos(v.alpha * D2R), sa = Math.sin(v.alpha * D2R);
+    /* Section 4 convention: a positive tilt lowers the +u (right-hand) side, so the vertical
+       canvas offset uses -sin(alpha) */
+    const ca = Math.cos(v.alpha * D2R), sa = -Math.sin(v.alpha * D2R);
     g.save();
     g.font = '11.5px ui-sans-serif,system-ui,sans-serif';
     g.fillStyle = T.tx; g.textAlign = 'center'; g.textBaseline = 'top';
@@ -482,7 +488,7 @@ CX.widget('w10-defocus', {
       g.strokeStyle = T.tx3; g.lineWidth = 0.9; g.setLineDash([2, 3]);
       g.beginPath(); g.moveTo(Math.min(bx, CX0) - 6, by); g.lineTo(Math.max(bx, CX0) + 6, by); g.stroke();
       g.setLineDash([]);
-      const dfv = v.df0 + s * swing;
+      const dfv = v.df0 + s * swing;              /* lowered side (s > 0) is more underfocused */
       g.fillStyle = T.tx2; g.textBaseline = 'bottom';
       g.fillText(dfv.toFixed(2), bx, by - 10);
     });
@@ -652,9 +658,10 @@ CX.widget('w10-acquire', {
            'built from exactly the tilts acquired so far, with and without the ramp filter: the ' +
            'unfiltered one is the same object convolved with 1/r, and the blur it carries never ' +
            'goes away however many tilts you add. Pause at any tilt and compare them. Switch the ' +
-           'order to dose-symmetric and play it again - the same 41 images arrive, but the ' +
-           'low-tilt ones that carry most of the information arrive first, so the tomogram is ' +
-           'recognisable a third of the way in.',
+           'order to dose-symmetric and play it again - the same 41 images arrive in a different ' +
+           'order. In this model every image has equal noise and there is no thickness or damage, ' +
+           'so the order only changes which directions arrive first: a partial series smears ' +
+           'along an oblique direction in the sequential order and along z in the dose-symmetric one.',
   hint: 'press play',
   width: 920, height: 334,
   controls: [
@@ -777,8 +784,9 @@ CX.widget('w10-acquire', {
       (2 * RSUP * (span > 0 ? span * D2R / Math.max(1, got.length - 1) : Math.PI)).toFixed(1) +
       ' px</b>' +
       '<br><span class="k">The dose-symmetric order collects the same 41 images in a different ' +
-      'sequence. Geometrically it front-loads the low tilts, which carry the most signal and the ' +
-      'least thickness; the radiation-damage argument for it is in Section 2.</span>'
+      'sequence. This model gives every image the same noise and has no thickness or damage, so ' +
+      'the order changes only which directions arrive first; the real advantage (low tilts ' +
+      'recorded first, with the least damage and the shortest path) is in Section 2.</span>'
     );
   }
 });
